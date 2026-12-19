@@ -6,7 +6,8 @@ export interface ObservedCatalogAddition {
   source: CatalogEvidenceSource;
   alsoObservedInPhoto?: boolean;
   sourceUrl?: string;
-  productType: 'دارو' | 'مکمل' | 'بهداشتی';
+  productType: 'دارو' | 'مکمل' | 'بهداشتی' | 'تجهیزات پزشکی';
+  directorySection?: 'care' | 'nutrition' | 'sports' | 'children' | 'devices';
   brand: string;
   brandFa: string;
   labelCompany?: string;
@@ -25,9 +26,9 @@ const drug = (id: string, slug: string, fact: Fact): ObservedCatalogAddition => 
   sourceUrl: `https://www.darooyab.ir/B-${id}/${slug}`,
 });
 
-const supplement = (slug: string, fact: Fact): ObservedCatalogAddition => ({
+const supplement = (slug: string, fact: Fact, productType: ObservedCatalogAddition['productType'] = 'مکمل'): ObservedCatalogAddition => ({
   ...fact, id: 'library-darukade-' + slug.slice(slug.lastIndexOf('-') + 1), source: 'darukade',
-  productType: 'مکمل', sourceUrl: `https://darukade.com/products/${slug}`,
+  productType, sourceUrl: `https://darukade.com/products/${slug}`,
 });
 
 const photo = (slug: string, productType: ObservedCatalogAddition['productType'], fact: Fact): ObservedCatalogAddition => ({
@@ -323,7 +324,75 @@ const CORROBORATED_PHOTOS: Readonly<Record<string, Enrichment>> = {
   'minoxidil-topical-2-60': withDarooyab('B-1228081040/MINOXIDIL-SEPIDAJ-2-60ML-TOP-SOL'),
 };
 
+const metfortex = { brand: 'Metfortex', brandFa: 'متفورتکس', ingredient: 'Metformin', form: 'قرص' };
+const allokim = { brand: 'Allokim', brandFa: 'آلوکیم', ingredient: 'Allopurinol', form: 'قرص', labelCompany: 'حکیم' };
+const migratex = { brand: 'Migratex', brandFa: 'میگراتکس', ingredient: 'Sumatriptan', form: 'قرص', labelCompany: 'زهراوی' };
+const thyrox = { brand: 'L-Thyrox', brandFa: 'ال‌تیروکس', ingredient: 'Levothyroxine sodium', form: 'قرص', labelCompany: 'HEXAL' };
+const darooyabCategorySeeds = [
+  drug('1228034497','METFORTEX-500MG-TAB', { ...metfortex, strength: '500 mg' }),
+  drug('1228143236','METFORTEX-1000MG-TAB', { ...metfortex, strength: '1000 mg' }),
+  drug('1228051333','ALLOKIM-100MG-TAB', { ...allokim, strength: '100 mg' }),
+  drug('1228122026','ALLOKIM-300MG-TAB', { ...allokim, strength: '300 mg' }),
+  drug('7345085310653779','MIGRATEX-100MG-TAB', { ...migratex, strength: '100 mg' }),
+  drug('8375645985789899','MIGRATEX-50MG-TAB', { ...migratex, strength: '50 mg' }),
+  drug('1228069543','SALBODIC-2MG-5ML-120ML-SYRUP', { brand:'Salbodic', brandFa:'سالبودیک', ingredient:'Salbutamol',
+    form:'شربت', strength:'2 mg/5 mL', volumeMl:120, labelCompany:'کاسپین تأمین' }),
+  drug('2972084018813613','ASTHALIN-100-ug-dose-200-DOSE-SPRAY', { brand:'Asthalin', brandFa:'آستالین', ingredient:'Salbutamol',
+    form:'اسپری استنشاقی', strength:'100 mcg/dose', variant:'۲۰۰ دوز', labelCompany:'CIPLA' }),
+  drug('1228107139','L-THYROX-Tablet-50-mcg', { ...thyrox, strength:'50 mcg' }),
+  drug('1228095283','L-THYROX-Tablet-100-mcg', { ...thyrox, strength:'100 mcg' }),
+  drug('1228076947','VALBIOATE-200MG-EC-TAB', { brand:'Valbioate', brandFa:'والبایوات', ingredient:'Sodium valproate',
+    form:'قرص روکش‌روده‌ای', strength:'200 mg', labelCompany:'باختر بیوشیمی' }),
+  drug('1228043116','VALPROATE-SODIUM-ABIDI-200MG-5ML-120ML-SYRUP', { brand:'Valproate Sodium Abidi', brandFa:'والپروات سدیم عبیدی',
+    ingredient:'Sodium valproate', form:'شربت', strength:'200 mg/5 mL', volumeMl:120, labelCompany:'داروسازی دکتر عبیدی' }),
+];
+const care = (slug: string, fact: Fact) => supplement(slug, { ...fact, directorySection:'care' }, 'بهداشتی');
+const sports = (slug: string, fact: Fact) => supplement(slug, { ...fact, directorySection:'sports' });
+const device = (slug: string, fact: Fact) => supplement(slug, { ...fact, directorySection:'devices' }, 'تجهیزات پزشکی');
+
+const darukadeCategorySeeds = [
+  care('cosmetic-oily-skin-sunscreen-58/cream-oil-free-sunscreen-tinted-cream-spf30-2086', {
+    brand:'Ellaro Oil Free Tinted SPF30', brandFa:'ضدآفتاب رنگی بدون چربی الارو', labelCompany:'الارو', form:'کرم', variant:'SPF 30' }),
+  care('cosmetic-scar-repair-8/cream-mimosa-10-cream-1630', {
+    brand:'Mimosa 10% Cream', brandFa:'کرم میموزا سی گل', labelCompany:'سی گل', form:'کرم', strength:'10%' }),
+  care('cosmetic-scar-repair-8/cream-cicasome-repair-cream-3439', {
+    brand:'Cicasome', brandFa:'کرم سیکازوم', labelCompany:'فیس دوکس', form:'کرم' }),
+  care('cosmetic-face-anti-spot-507/cream-melalift-cream-7373', {
+    brand:'Melalift', brandFa:'کرم ملالیفت', labelCompany:'درمالیفت', form:'کرم' }),
+  care('cosmetic-eye-cleaners--375/shampoo-eyesol-ophthalmic-cleansing-shampoo-3339', {
+    brand:'Eyesol', brandFa:'شامپو شست‌وشوی پلک و مژه آیسول', labelCompany:'آیسول', form:'شامپو' }),
+  care('cosmetic-anti-hair-loss-29/shampoo-palminex-booster-shampoo-2265', {
+    brand:'Palminex Booster', brandFa:'شامپو پالمینکس اویدرم', labelCompany:'اویدرم', form:'شامپو' }),
+  sports('supplement-whey-protein-172/powder-whey-isolate-concentrate-hydrolyzed-34042', {
+    brand:'Whey Protein Complex', brandFa:'وی پروتئین کامپلکس بایو فرمولا', labelCompany:'بایو فرمولا', form:'پودر' }),
+  sports('supplement-whey-protein-172/powder-whey-protein-100-1800-g-20601', {
+    brand:'Whey Protein 100%', brandFa:'وی پروتئین ۱۰۰ درصد کاله پرو', labelCompany:'کاله پرو', form:'پودر', variant:'۱۸۰۰ گرم' }),
+  sports('supplement-arginine-864/tablet-l-arginine-1000-mg-90-1324', {
+    brand:'L-Arginine Karen', brandFa:'ال‌آرژنین کارن', labelCompany:'کارن', form:'قرص', strength:'1000 mg', variant:'۹۰ عدد' }),
+  sports('supplement-creatine-171/powder-creatine-monohydrate-10517', {
+    brand:'Creatine Monohydrate PNC', brandFa:'کراتین منوهیدرات پی‌ان‌سی', labelCompany:'پی‌ان‌سی', form:'پودر' }),
+  sports('supplement-l-carnitine-869/tablet-karen-l-carnitine-1000-6188', {
+    brand:'Karen L-Carnitine 1000', brandFa:'ال‌کارنیتین ۱۰۰۰ کارن', labelCompany:'کارن', form:'قرص', strength:'1000 mg' }),
+  sports('supplement-creatine-171/powder-doobis-creatine-monohydrate-300-g-14337', {
+    brand:'Doobis Creatine Monohydrate', brandFa:'کراتین منوهیدرات دوبیس', labelCompany:'دوبیس', form:'پودر', variant:'۳۰۰ گرم' }),
+  device('medical-equipment-breathing-mask-1189/facial-mask-3ply-disposable-medical-face-mask-17696', {
+    brand:'Hayat 3-ply Medical Mask', brandFa:'ماسک پزشکی سه‌لایه حیات', labelCompany:'حیات', form:'ماسک' }),
+  device('medical-equipment-breathing-mask-1189/facial-mask-3ply-disposable-medical-baby-face-mask-18649', {
+    brand:'Hayat 3-ply Kids Mask', brandFa:'ماسک پزشکی سه‌لایه کودک حیات', labelCompany:'حیات', form:'ماسک کودک' }),
+  device('medical-equipment-hot-water-bag-773/pad-hot-and-cold-relaxation-eye-pads-12298', {
+    brand:'Endler Hot and Cold Eye Pad', brandFa:'پد ژله‌ای گرم و سرد چشمی اندلر', labelCompany:'اندلر', form:'پد' }),
+  device('medical-equipment-blood-glucose-meter-347/blood-glucose-test-strips-caresens-n-blood-glucose-test-strips-21673', {
+    brand:'CareSens N Test Strips', brandFa:'نوار تست قند خون کر‌سنس N', labelCompany:'CareSens', form:'نوار تست' }),
+  device('medical-equipment-diagnosis-of-pregnancy-1224/kit-pregnancy-test-11848', {
+    brand:'Medicore Pregnancy Test', brandFa:'تست بارداری خودکاری مدیکور', labelCompany:'مدیکور', form:'کیت تست' }),
+  device('medical-equipment-blood-pressure-meter-482/blood-pressure-monitor-bp-ag1-20-blood-pressure-kit-7383', {
+    brand:'Microlife BP AG1 20', brandFa:'فشارسنج عقربه‌ای BP AG1 20 میکرولایف', labelCompany:'میکرولایف', form:'فشارسنج عقربه‌ای' }),
+  device('medical-equipment-insulin-protector-757/insulin-protector-case-large-size-frio-insulin-travel-wallet-7550', {
+    brand:'Frio Insulin Travel Wallet', brandFa:'کیف خنک نگهدارندهٔ انسولین فریو', labelCompany:'فریو', form:'کیف', variant:'سایز بزرگ' }),
+];
+
 export const OBSERVED_CATALOG_ADDITIONS: readonly ObservedCatalogAddition[] = [
+  ...darooyabCategorySeeds, ...darukadeCategorySeeds,
   ...darooyab, ...secondDarooyab, ...darukade, ...secondDarukade,
   ...ownedPhotos.map((row) => {
     const extra = CORROBORATED_PHOTOS[row.id.slice('library-photo-'.length)];

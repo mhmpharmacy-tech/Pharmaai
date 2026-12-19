@@ -17,6 +17,7 @@ import {
 import { countFormularyByCategory, searchLocalFormulary } from '../utils/localDrugSearch';
 import { getClinicalEvidenceForDrug } from '../data/clinicalEvidence';
 import { IRAN_REFERENCE_INDEX, IRAN_INDEX_PROVENANCE } from '../data/iranReference';
+import { SourceCategoryIndex } from './SourceCategoryIndex';
 import { OBSERVED_CATALOG_ADDITIONS, type CatalogEvidenceSource } from '../data/observedCatalogAdditions';
 import { DAROOYAB_RECOGNITION_PRODUCTS, DAROOYAB_SOURCE_CONFLICTS } from '../data/darooyabRecognitionBatch';
 import { IRAN_MANUFACTURERS, IRAN_MARKET_PRODUCT_EXEMPLARS, IRAN_REGULATOR_PORTALS } from '../data/iranManufacturerProducts';
@@ -49,7 +50,7 @@ export function LocalFormularyView({
   onInspectDrugMonograph,
 }: LocalFormularyViewProps) {
   const [query, setQuery] = useState('');
-  const [libraryView, setLibraryView] = useState<'clinical' | 'iran-index' | 'iran-products'>('clinical');
+  const [libraryView, setLibraryView] = useState<'clinical' | 'iran-index' | 'iran-products' | 'source-index'>('clinical');
   const [iranQuery, setIranQuery] = useState('');
   const [iranVisible, setIranVisible] = useState(PAGE_SIZE);
   const [manufacturerQuery, setManufacturerQuery] = useState('');
@@ -138,6 +139,8 @@ export function LocalFormularyView({
     [catalog]
   );
 
+  if (libraryView === 'source-index') return <SourceCategoryIndex onBack={() => setLibraryView('iran-products')} />;
+
   if (libraryView === 'iran-products') {
     return (
       <section aria-label="نمونه محصولات و شرکت‌های داروسازی ایران"
@@ -152,10 +155,16 @@ export function LocalFormularyView({
               {' · '}{formatPersianDigits(OBSERVED_CATALOG_ADDITIONS.length)} مدخل تازهٔ کتابخانه
             </p>
           </div>
-          <button type="button" onClick={() => setLibraryView('clinical')}
-            className="min-h-[40px] rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-teal-800">
-            بازگشت به مونوگراف‌ها
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setLibraryView('source-index')}
+              className="min-h-[40px] rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white">
+              دسته‌های دارویاب و داروکده
+            </button>
+            <button type="button" onClick={() => setLibraryView('clinical')}
+              className="min-h-[40px] rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-teal-800">
+              بازگشت به مونوگراف‌ها
+            </button>
+          </div>
         </div>
         <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-950" role="note">
           این نمونه‌ها صرفاً اطلاعات شرکت/برند/قدرت/فرم دارویی از کاتالوگ ۲۰۲۴ یا فهرست ثانویه‌اند.
