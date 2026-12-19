@@ -96,3 +96,9 @@ test('existing manufacturer catalogue recognizes a printed brand without assigni
   assert.ok(result.matchedReferenceIds.includes('daana-zaxime-400'));
   assert.equal(result.clinicallyVerified,false);
 });
+
+test('Darooyab data maps new source-linked names but will not shorten a longer source label',()=>{
+  assert.equal(reconcileReceiptDrugText(observed('بیلاستین ۲۰ mg','بیلاستین','۲۰ mg')).genericName,'Bilastine');
+  assert.equal(reconcileReceiptDrugText(observed('بیلاستین اکتوور ۲۰ mg','بیلاستین','۲۰ mg')).status,'unreadable');
+  assert.equal(reconcileReceiptDrugText(observed('بیلاستین اکتوور ۲۰ mg','بیلاستین اکتوور','۲۰ mg')).status,'name-candidate');
+});

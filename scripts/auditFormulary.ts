@@ -3,6 +3,7 @@
  * medication records and provenance coverage without treating any entry
  * as approved. Run: bun run audit:formulary
  */
+import { DAROOYAB_RECOGNITION_FACTS } from '../src/data/darooyabRecognitionBatch';
 import { LOCAL_DRUG_FORMULARY } from '../src/data/localDrugFormulary';
 import { CLINICAL_EVIDENCE_NOTES, getClinicalEvidenceForDrug } from '../src/data/clinicalEvidence';
 import { IRAN_REFERENCE_INDEX, IRAN_INDEX_PROVENANCE } from '../src/data/iranReference';
@@ -47,6 +48,9 @@ const report = {
   meaning: 'Data completeness only; NO drug dose has been approved by this audit',
   totalFormularyRecords: LOCAL_DRUG_FORMULARY.length,
   ifdaTTACVerifiedRegistryRows: 0,
+  darooyabNewObservedBrandPages: DAROOYAB_RECOGNITION_FACTS.length,
+  darooyabFrontLabelManufacturerReferencesNotApproved: DAROOYAB_RECOGNITION_FACTS.filter((r) => r.companyPackshot).length,
+  nationalMarketCount: null,
   licensedAndReviewedIranianPackagePhotos: 0,
   realWorldVisualRecognitionAccuracyMeasured: false,
   registryIngestionCapability: 'authorized export -> staged pending review only',

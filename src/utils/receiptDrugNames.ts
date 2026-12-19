@@ -1,6 +1,7 @@
 import { LOCAL_DRUG_FORMULARY } from '../data/localDrugFormulary';
 import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from '../data/darooyabPublicFacts';
 import { IRAN_REFERENCE_INDEX } from '../data/iranReference';
+import { DAROOYAB_RECOGNITION_FACTS } from '../data/darooyabRecognitionBatch';
 import { IRAN_MARKET_PRODUCT_EXEMPLARS } from '../data/iranManufacturerProducts';
 
 export type ReceiptNameStatus = 'name-candidate' | 'ambiguous' | 'historical-only' | 'not-found' | 'unreadable';
@@ -102,6 +103,13 @@ for (const product of IRAN_MARKET_PRODUCT_EXEMPLARS) {
   if (product.sourceTier === 'manufacturer-submitted-2024') {
     add(product.brand, product.genericName, product.id, 2);
   }
+}
+for (const row of DAROOYAB_RECOGNITION_FACTS) {
+  const id = 'darooyab-b-' + row.directoryId;
+  add(row.brand, row.genericName, id, 2);
+  add(row.brandFa, row.genericName, id, 2);
+  add(row.genericName, row.genericName, id, 2);
+  add(row.genericNameFa, row.genericName, id, 2);
 }
 const HISTORICAL=new Map<string,string[]>();
 for(const p of IRAN_REFERENCE_INDEX){

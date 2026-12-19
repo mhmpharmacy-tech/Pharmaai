@@ -17,6 +17,7 @@ import {
 import { countFormularyByCategory, searchLocalFormulary } from '../utils/localDrugSearch';
 import { getClinicalEvidenceForDrug } from '../data/clinicalEvidence';
 import { IRAN_REFERENCE_INDEX, IRAN_INDEX_PROVENANCE } from '../data/iranReference';
+import { DAROOYAB_RECOGNITION_PRODUCTS } from '../data/darooyabRecognitionBatch';
 import { IRAN_MANUFACTURERS, IRAN_MARKET_PRODUCT_EXEMPLARS, IRAN_REGULATOR_PORTALS } from '../data/iranManufacturerProducts';
 import { normalizeSearchText } from '../utils/localDrugSearch';
 import { formatPersianDigits, getMedicationKey } from '../utils/pharmacyLogic';
@@ -31,6 +32,8 @@ interface LocalFormularyViewProps {
 }
 
 const PAGE_SIZE = 24;
+const SEARCHABLE_PRODUCT_REFERENCES = [...IRAN_MARKET_PRODUCT_EXEMPLARS, ...DAROOYAB_RECOGNITION_PRODUCTS];
+const DAROOYAB_FILTER = 'darooyab';
 
 export function LocalFormularyView({
   catalog,
@@ -70,11 +73,12 @@ export function LocalFormularyView({
 
   const matchedManufacturerProducts = useMemo(() => {
     const tokens = normalizeSearchText(manufacturerQuery).split(' ').filter(Boolean);
-    return IRAN_MARKET_PRODUCT_EXEMPLARS.filter((product) => {
-      if (manufacturerFilter !== 'all' && product.manufacturerId !== manufacturerFilter) return false;
+    return SEARCHABLE_PRODUCT_REFERENCES.filter((product) => {
+      if (manufacturerFilter === DAROOYAB_FILTER && product.sourceTier !== 'darooyab-public-fact') return false;
+      if (manufacturerFilter !== 'all' && manufacturerFilter !== DAROOYAB_FILTER && product.manufacturerId !== manufacturerFilter) return false;
       const maker = IRAN_MANUFACTURERS.find((m) => m.id === product.manufacturerId);
       const searchable = normalizeSearchText(
-        [product.brand, product.genericName, product.strengthLabel, product.form, maker?.nameFa, maker?.nameEn].join(' ')
+        [product.brand, product.brandFa, product.genericName, product.strengthLabel, product.form, product.listedManufacturer, maker?.nameFa, maker?.nameEn].join(' ')
       );
       return tokens.every((token) => searchable.includes(token));
     });
@@ -123,6 +127,7 @@ export function LocalFormularyView({
             <p className="mt-1 text-sm leading-6 text-slate-600">
               {formatPersianDigits(IRAN_MARKET_PRODUCT_EXEMPLARS.length)} نمونه فرآورده از
               {formatPersianDigits(IRAN_MANUFACTURERS.length)} شرکت با منبع مشخص
+              {' · '}{formatPersianDigits(DAROOYAB_RECOGNITION_PRODUCTS.length)} مدخل بازبینی دارویاب
             </p>
           </div>
           <button type="button" onClick={() => setLibraryView('clinical')}
@@ -142,9 +147,10 @@ export function LocalFormularyView({
             className="min-h-[44px] flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-700 focus:outline-none"
           />
           <select value={manufacturerFilter} onChange={(e) => setManufacturerFilter(e.target.value)}
-            aria-label="فیلتر شرکت سازنده"
+            aria-label="فیلتر شرکت سازنده یا منبع"
             className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm">
-            <option value="all">همه تولیدکنندگان</option>
+            <option value="all">همه منابع</option>
+            <option value={DAROOYAB_FILTER}>مدخل‌های دارویاب</option>
             {IRAN_MANUFACTURERS.map((maker) => (
               <option key={maker.id} value={maker.id}>{maker.nameFa}</option>
             ))}
@@ -161,21 +167,27 @@ export function LocalFormularyView({
               const maker = IRAN_MANUFACTURERS.find((m) => m.id === product.manufacturerId);
               return (
                 <li key={product.id} className="rounded-xl border border-slate-200 p-4">
-                  <p className="text-sm font-bold text-slate-900">{product.brand}</p>
+                  <p className="text-sm font-bold text-slate-900">
+                    {product.brandFa ? `${product.brandFa} (${product.brand})` : product.brand}
+                  </p>
                   <p className="mt-1 text-xs text-slate-700">{product.genericName}</p>
                   <p className="mt-1 text-xs text-slate-600" dir="ltr">
                     {product.strengthLabel} · {product.form}
+                    {product.packageVolumeMl !== undefined ? ` · ${product.packageVolumeMl} mL pack` : ''}
                   </p>
-                  <p className="mt-2 text-xs font-medium text-slate-800">{maker?.nameFa}</p>
+                  <p className="mt-2 text-xs font-medium text-slate-800">{product.listedManufacturer ?? maker?.nameFa}</p>
                   <p className="mt-2 text-[11px] text-amber-800">
-                    IRC استعلام نشده · عکس مرجعِ مجاز ثبت نشده
+                    {product.sourceTier === 'darooyab-public-fact' ? 'دارویاب · ' : ''}
+                    IRC استعلام نشده · عکس مرجع تأیید نشده
                   </p>
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs">
                     <a target="_blank" rel="noopener noreferrer" href={product.sourceUrl}
                       className="font-semibold text-teal-700 underline underline-offset-2">منبع ثبت محصول</a>
                     {product.externalPhotoPageUrl && (
                       <a target="_blank" rel="noopener noreferrer" href={product.externalPhotoPageUrl}
-                        className="font-semibold text-teal-700 underline underline-offset-2">مشاهده صفحه حاوی عکس محصول</a>
+                        className="font-semibold text-teal-700 underline underline-offset-2">
+                        {product.sourceTier === 'darooyab-public-fact' ? 'عکس پیشنهادی در سایت شرکت' : 'مشاهده صفحه حاوی عکس محصول'}
+                      </a>
                     )}
                   </div>
                 </li>
@@ -292,7 +304,8 @@ export function LocalFormularyView({
             <span className="mx-2">·</span>
             <strong>{formatPersianDigits(IRAN_REFERENCE_INDEX.length)} مدخل تاریخی</strong> صرفاً برای جست‌وجوی نام
             <span className="mx-2">·</span>
-            <strong>{formatPersianDigits(IRAN_MARKET_PRODUCT_EXEMPLARS.length)} نمونه محصول ایرانی</strong> با هویت شرکت
+            <strong>{formatPersianDigits(IRAN_MARKET_PRODUCT_EXEMPLARS.length)} نمونه محصول ایرانی</strong>
+            {' و '}{formatPersianDigits(DAROOYAB_RECOGNITION_PRODUCTS.length)} مدخل دارویاب
           </p>
           <button type="button" onClick={() => setLibraryView('iran-index')}
             className="min-h-[38px] rounded-lg border border-teal-700 bg-white px-3.5 py-2 text-xs font-bold text-teal-800 hover:bg-teal-50">

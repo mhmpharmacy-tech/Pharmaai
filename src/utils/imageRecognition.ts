@@ -30,6 +30,20 @@ function receipt(value: unknown): ReceiptTextEvidence {
   };
 }
 
+/** Standalone total volume only; a denominator such as 5 mL in 2.5 mg/5 mL is not pack size. */
+function volumeOnSameLine(line: string, value: string): boolean {
+  const clean = (text: string) => text.normalize('NFKC').toLowerCase()
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/میلی[\s\u200c]*لیتر/g, 'ml')
+    .replace(/[٫,]/g, '.');
+  const requested = clean(value).match(/^(\d+(?:\.\d+)?)\s*ml$/);
+  if (!requested) return false;
+  const text = clean(line).replace(/\/\s*/g, '/');
+  const volumes = [...text.matchAll(/(?<![\p{L}\p{N}./])(\d+(?:\.\d+)?)\s*ml(?![\p{L}\p{N}/])/gu)];
+  return volumes.length === 1 && Number(volumes[0][1]) === Number(requested[1]);
+}
+
 function packageText(value: unknown): ObservedPackageText {
   const v = object(value);
   const visibleText = Array.isArray(v.visibleText)
@@ -46,6 +60,7 @@ function packageText(value: unknown): ObservedPackageText {
     manufacturer: visible('manufacturer'),
     strength: visible('strength', true),
     dosageForm: visible('dosageForm'),
+    packageSize: visibleText.some((line) => volumeOnSameLine(line, read(v.packageSize, 32))) ? read(v.packageSize, 32) : '',
     irc: visible('irc'),
     gtin: visible('gtin'),
     visibleText,

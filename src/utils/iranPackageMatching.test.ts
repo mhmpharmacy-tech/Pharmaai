@@ -100,3 +100,23 @@ test('unknown form, partially visible pack and unrelated brand suffix do not mat
   assert.equal(matchIranianPackage({ ...base, visualQuality: 'partial' }).status, 'insufficient-evidence');
   assert.equal(matchIranianPackage({ ...base, brand: 'Zaxime Plus' }).status, 'not-found');
 });
+
+test('DarooYab pilot is traceable, deduplicated by B-page, and never official or photo-approved', async () => {
+  const { DAROOYAB_RECOGNITION_PRODUCTS: batch } = await import('../data/darooyabRecognitionBatch');
+  assert.equal(batch.length, 12);
+  assert.equal(new Set(batch.map((p) => p.id)).size, batch.length);
+  for (const product of batch) {
+    assert.match(product.sourceUrl, /^https:\/\/www\.darooyab\.ir\/B-\d+\//);
+    assert.equal(product.registration.status, 'not-verified');
+    assert.equal(product.packageImage.status, 'missing-authorized-image');
+  }
+  const exact = matchIranianPackage({
+    brand: 'کیورکسیکا پلاس', strength: '۱۸۰ میلی‌گرم/۱۰ میلی‌گرم',
+    manufacturer: 'داروسازی دکتر عبیدی', dosageForm: 'قرص', visualQuality: 'clear',
+  });
+  assert.equal(exact.status, 'catalog-candidate');
+  assert.equal(exact.productId, 'darooyab-b-9110761793719412');
+  assert.equal(matchIranianPackage({
+    brand: 'زیلیکات دو', strength: '10/180 mg', manufacturer: 'درمان یاب دارو', dosageForm: 'tablet',
+  }).status, 'conflict');
+});

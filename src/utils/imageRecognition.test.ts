@@ -94,3 +94,32 @@ test('actual scanner HTTP endpoint preserves mixed rows and rejects bad mode/ima
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 });
+
+test('Darooyab batch preserves medicine names and distinguishes the labelled 120 mL solution from its tablet', () => {
+  const liquid = { kind: 'box', packagingEvidence: {
+    brand: 'Ziveria Kids', generic: 'Bilastine', strength: '2.5 mg/1mL',
+    dosageForm: 'Oral Solution', manufacturer: 'abidi', packageSize: '120 mL', visualQuality: 'clear',
+    visibleText: ['Ziveria Kids', 'Bilastine 2.5 mg/1mL', '120 mL Oral Solution', 'abidi'],
+  } };
+  const observations = [liquid, row('قرص زیوریا ۲۰ میلی گرم', 'زیوریا', '۲۰ میلی گرم'),
+    row('شربت نئوتادین ۲٫۵ میلی گرم/۵ میلی لیتر', 'نئوتادین', '۲٫۵ میلی گرم/۵ میلی لیتر')];
+  const r = reconcileImageRecognition({ observations }, 'auto', 'fixture');
+  assert.equal(r.medications[0].packagingResolution?.productId, 'darooyab-b-9891760725815096');
+  assert.equal(r.medications[0].packagingResolution?.sourceTier, 'darooyab-public-fact');
+  assert.equal(r.medications[0].packagingResolution?.photoVerified, false);
+  assert.equal(r.medications[1].genericName, 'Bilastine');
+  assert.equal(r.medications[2].genericName, 'Desloratadine');
+});
+
+test('liquid concentration denominator, not another box’s volume, can never validate this package', () => {
+  const base = { brand:'بیلاستا', strength:'2.5 mg/mL', dosageForm:'شربت', manufacturer:'افق تولید دارو پارس',
+    visualQuality:'clear', visibleText:['بیلاستا','2.5 mg/mL','شربت','افق تولید دارو پارس'] };
+  const invalidVolumes = [
+    { ...base, packageSize:'120 mL' },
+    { ...base, packageSize:'60 mL', visibleText:[...base.visibleText, '60 mL'] },
+    { ...base, strength:'2.5 mg/5 mL', packageSize:'5 mL', visibleText:[...base.visibleText, '2.5 mg/5 mL'] },
+  ];
+  const r = reconcileImageRecognition({ observations:invalidVolumes.map((e) => ({ kind:'box', packagingEvidence:e })) }, 'box', 'p');
+  assert.deepEqual(r.medications.map((m) => m.packagingResolution?.status), ['insufficient-evidence', 'conflict', 'conflict']);
+  assert.ok(r.medications.every((m) => !m.genericName));
+});
