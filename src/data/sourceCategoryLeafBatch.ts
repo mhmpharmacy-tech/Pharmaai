@@ -72,6 +72,23 @@ const entries: readonly RetailRow[] = [
   ["cosmetic-dry-skin-moisturizer-6/cream-atopi-med-ceramide-moisturizing-cream-32891", "care", "بهداشتی", "Atopi Med Ceramide Moisturizing Cream", "کرم مرطوب کننده سرامید آتوپی مد", "کرم", "دکتر اخوی"],
   ["cosmetic-normal-and-combination-skin-moisturizer-889/cream-vitamin-e-cream-dr-jila-1676", "care", "بهداشتی", "Vitamin E Cream Dr Jila", "کرم ویتامین ای دکتر ژیلا", "کرم", "آوندفر سرآمد"],
   ["cosmetic-moisturizing-for-all-skin-types-1371/cream-avocado-oil-and-calendula-extract-moisturizing-cream-26464", "care", "بهداشتی", "Avocado Oil And Calendula Extract Moisturizing Cream", "کرم مرطوب کننده روغن آووکادو و عصاره کالاندولا", "کرم", "آراشیمی پارس"],
+  // Personal care and medical equipment references.
+  ["cosmetic-sunscreen-for-all-skin-types-1379/cream-whitening-sunblock-cream-spf50-4362", "care", "بهداشتی", "Whitening Sunblock Cream SPF50", "کرم ضد آفتاب روشن کننده کرم پودری SPF50", "کرم", "پارس حیان"],
+  ["cosmetic-tinted-moisturizing-1372/cream-tinted-moisturizing-cream-spf30-5826", "care", "بهداشتی", "Tinted Moisturizing Cream SPF30", "کرم مرطوب کننده رنگی SPF30 پوست چرب", "کرم", "دکتر اخوی"],
+  ["cosmetic-eye-and-lip-anti-wrinkle-763/cream-dr-jila-eye-contour-cream-1664", "care", "بهداشتی", "Dr Jila Eye Contour Cream", "کرم دور چشم دکتر ژیلا", "کرم", "آوندفر سرآمد"],
+  ["cosmetic-foot-moisturizing-1370/cream-cream-for-hand-and-foot-9390", "care", "بهداشتی", "Cream For Hand And Foot", "کرم ترک پا جی", "کرم", "شرکت تولیدی بازرگانی جی"],
+  ["cosmetic-mask-896/facial-mask-sulfur5-anti-acne-clarifying-mask-16468", "care", "بهداشتی", "Sulfur5 Facial Mask", "ماسک صورت سولفور ۵", "ماسک صورت", "پارس حیان"],
+  ["cosmetic-foot-file-947/pumice-electronic-foot-file-8542", "care", "بهداشتی", "Electronic Foot File", "سوهان پای الکترونیکی پدی شول", "سوهان پا", "ریکیت بنکیزر"],
+  ["cosmetic-hair-brush-1132/brush-biol-beauty-tools-brush-34187", "care", "بهداشتی", "Biol Beauty Tools Brush", "برس موی مستطیل", "برس", "شکوفامنش"],
+  ["cosmetic-anti-dandruff-26/shampoo-ciclozinc-anti-dandruff-shampoo-2267", "care", "بهداشتی", "Ciclozinc Anti Dandruff Shampoo", "شامپو ضد شوره سیکلوزینک", "شامپو", "کیمیا فراز زیبایی"],
+  ["cosmetic-anti-lice-1232/solution-no-lice-topical-solution-11695", "care", "بهداشتی", "No Lice Topical Solution", "محلول موضعی ضد شپش نو لایس", "محلول", "شرکت ژرف اندیشان نوید سلامت"],
+  ["cosmetic-colored-hair-30/shampoo-caring-and-protecting-shampoo-200-ml-1621", "care", "بهداشتی", "Caring And Protecting Shampoo 200 ml", "شامپو موی رنگ شده ۲۰۰ میلی لیتر", "شامپو", "پارس حیان"],
+  ["cosmetic-shaving-foam-and-gel-923/foam-caspian-sensitive-shaving-foam-17708", "care", "بهداشتی", "Caspian Sensitive Shaving Foam", "فوم اصلاح پوست های حساس کاسپین", "فوم", "فومن شیمی بهداشت"],
+  ["cosmetic-after-shave-925/gel-herbal-after-shave-gel-4166", "care", "بهداشتی", "Herbal After Shave Gel", "ژل پس از اصلاح گیاهی", "ژل", "دکتر اخوی"],
+  ["orthopedic-toe-support-1134/toe-separators-opelon-hallux-valgus-splint-7012-21059", "devices", "تجهیزات پزشکی", "Opelon Hallux Valgus Splint 7012", "اسپیلنت هالوکس والگوس اپلون ۷۰۱۲", "بین انگشتی", "شرکت همیار طب کسری"],
+  ["medical-equipment-crutches-1141/crutches-ergo-dynamic-white-crutches-13943", "devices", "تجهیزات پزشکی", "Ergo Dynamic White Crutches", "عصای آلبو کراچ مدل ارگو داینامیک", "عصا", "اف دی آی فرنس مدیکال"],
+  ["medical-equipment-medicine-holder-857/box-weekly-pill-reminder-8020", "devices", "تجهیزات پزشکی", "Weekly Pill Reminder", "جعبه دارویی هفتگی", "جعبه", "شرکت پل ایده آل پارس"],
+  ["medical-equipment-bedpan-859/bedpan-multiclean-bedpan-8014", "devices", "تجهیزات پزشکی", "Multiclean Bedpan", "لگن بهداشتی بیمار", "لگن بهداشتی", "شرکت پل ایده آل پارس"],
 ];
 
 export const SOURCE_CATEGORY_LEAF_BATCH: readonly Entry[] = entries.map(

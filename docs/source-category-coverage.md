@@ -7,7 +7,7 @@ This dated snapshot (2026-12-19) contains navigation labels, their parent relati
 | Source | Navigation | With local references | Without local references | Unique local references |
 | --- | ---: | ---: | ---: | ---: |
 | [Darooyab Martindale directory](https://www.darooyab.ir/DrugGroups) | 62 published groups | 57 | 5 | 167 |
-| [Darukade product menu](https://darukade.com/) | 1,066 entries, 880 distinct destinations, 5 product roots | 327 | 739 | 203 |
+| [Darukade product menu](https://darukade.com/) | 1,066 entries, 880 distinct destinations, 5 product roots | 354 | 712 | 219 |
 
 The Darukade snapshot uses the public homepage's rendered navigation data, not an undocumented API. It includes the five product branches (beauty/hygiene, dietary supplements, sports supplements, mother and child, and medical equipment). The pharmacy-information and magazine links in the header are not product branches. A destination can recur under several branches. Menu entries include some filters and curated destinations; neither 1,066 nor 880 is a count of physical products. The Darooyab count is for the published Martindale listing, not an assertion that any separate AHFS index is populated.
 
@@ -29,10 +29,12 @@ The nutrition and child-care pass added **28 Darukade product references**, for 
 
 | Darukade branch | Menu entries with a local product | All menu entries |
 | --- | ---: | ---: |
-| Beauty and hygiene | 76 | 282 |
+| Beauty and hygiene | 96 | 282 |
 | Dietary and health supplements | 95 | 286 |
 | Sports supplements | 43 | 297 |
 | Mother and child | 62 | 89 |
-| Medical equipment | 51 | 112 |
+| Medical equipment | 58 | 112 |
 
 These are navigation counts, not counts of the physical products carried by the retailer.
+
+The next batch added **16 browse-only references** for personal care and medical equipment, bringing the totals to **394 additions** and **354 populated Darukade navigation entries**. It excludes listings where the sampled item's stated identity differed from the subgroup label. See the [exact package benchmark](catalog-size-benchmark.md) for comparing the size of the three inventories without treating menu entries or partial reference counts as products.
