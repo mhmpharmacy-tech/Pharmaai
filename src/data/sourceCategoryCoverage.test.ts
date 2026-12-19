@@ -65,7 +65,7 @@ test('followup fills previously empty groups and keeps variant strengths and uni
   }
   assert.equal(productsForDirectoryNode('dk-1002').find(p => p.brand === 'Karen CLA 1600')?.strength, undefined);
   assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:338 });
-  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:378, noLocal:688, uniqueLocalReferences:249 });
+  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:418, noLocal:648, uniqueLocalReferences:285 });
 });
 
 test('gap batch maps explicit source categories while keeping exact strengths and pack evidence', () => {
@@ -200,4 +200,16 @@ test('retailer additions preserve distinct package references across hygiene, sp
   for (const id of ['7287','5860']) assert.ok(expectNode('dk-2289',id));
   for (const id of ['10168','10167']) assert.ok(expectNode('dk-2570',id));
   assert.equal(productsForDirectoryNode('dk-2437').filter(p => p.brand.startsWith('Cerelac')).length, 3);
+});
+
+test('brand-filtered sports leaves use exact retailer membership, not manufacturer similarity', () => {
+  const ids = (node: string) => productsForDirectoryNode(node).map(p => p.id);
+  assert.ok(ids('dk-2729').includes('library-darukade-29821'));
+  assert.ok(ids('dk-2730').includes('library-darukade-6222'));
+  assert.ok(ids('dk-2732').includes('library-darukade-14224'));
+  assert.ok(!ids('dk-2732').includes('library-darukade-6222'));
+  assert.ok(ids('dk-2249').includes('library-darukade-5215'));
+  assert.ok(ids('dk-2569').includes('library-darukade-17559'));
+  assert.equal(localDirectoryCount('dk-2186'), 0); // Sampled portable bidet is not a bath scrubber.
+  assert.equal(productsForDirectoryNode('dk-2205').find(p => p.id === 'library-darukade-2960')?.volumeMl, undefined);
 });

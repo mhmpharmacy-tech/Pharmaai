@@ -2,7 +2,7 @@ import type { ObservedCatalogAddition as Entry } from './observedCatalogAddition
 
 type RetailRow = readonly [
   path: string, section: NonNullable<Entry['directorySection']>, type: Entry['productType'],
-  titleEn: string, titleFa: string, form: string, labelCompany?: string, volumeMl?: number,
+  titleEn: string, titleFa: string, form: string, labelCompany?: string, volumeMl?: number, listingNode?: string,
 ];
 
 // Only identity fields from individual product pages linked by the public category pages.
@@ -120,13 +120,51 @@ const entries: readonly RetailRow[] = [
   ["cosmetic-baby-skin-burn-941/spray-cu-zn-spray-27955", "children", "بهداشتی", "Elvina Cu Zn Spray", "اسپری کیوزینک الوینا", "اسپری", "سایا طب مانا", 120],
   ["supplement-safety-system-954/tablet-novoheal-21642", "nutrition", "مکمل", "Novoheal", "نووهیل", "قرص", "داروسازی فاران شیمی"],
   ["supplement-safety-system-954/suspension-licolage-immune-34304", "nutrition", "مکمل", "Licolage Immune", "لیکلاژ ایمیون", "سوسپانسیون", "آلاشت فارمد"],
+  // Verified underrepresented leaf categories and brand listings.
+  ["medical-equipment-insulin-syringe-1193/syringe-bd-insulin-syringe-05-ml-17559", "devices", "تجهیزات پزشکی", "BD Insulin Syringe 0.5 ml", "سرنگ انسولین بی دی ۰.۵ میلی لیتری", "سرنگ", "بکتون دیکینسون"],
+  ["cosmetic-cotton-swab-1092/cotton-swabs-cubic-cotton-swabs-10622", "devices", "بهداشتی", "Cubic Cotton Swabs", "گوش پاکن مکعبی", "گوش پاک کن", "مروارید پنبه ریز"],
+  ["cosmetic-anti-frizz-113/serum-anti-frizz-serum-1470", "care", "بهداشتی", "Anti Frizz Serum", "سرم نرم کننده مو آنتی فریز", "سرم", "طبیعت زنده"],
+  ["cosmetic-hair-dryer-544/hair-dryer-hair-dryers-hp8103-3905", "care", "بهداشتی", "Hair Dryers HP8103", "سشوار مو HP8103", "سشوار", "فیلیپس"],
+  ["cosmetic-shoes-deodorant-1368/powder-foot-and-shoe-deodorant-softener-powder-15467", "care", "بهداشتی", "Foot And Shoe Deodorant Softener Powder", "پودر بوگیر پا و کفش", "پودر", "ناک"],
+  ["cosmetic-men-hygiene-gel-1163/gel-intime-genital-cleansing-gel-for-men-15355", "care", "بهداشتی", "Intime Genital Cleansing Gel For Men", "ژل بهداشتی آقایان", "ژل", "پارس حیان"],
+  ["cosmetic-adult-diaper-863/adult-diaper-elderly-protective-underwear-13474", "care", "بهداشتی", "Elderly Protective Underwear", "پوشینه شورتی قابل شستشو مخصوص بزرگسالان", "پوشک بزرگسال", "اس.بی.تی"],
+  ["cosmetic-hand-wash-1381/liquid-deeply-nourishing-hand-wash-2960", "care", "بهداشتی", "Deeply Nourishing Hand Wash", "مایع دستشویی رطوبت رسان", "مایع", "یونیلیور"],
+  ["cosmetic-female-hygiene-gel-879/gel-firooz-intimate-gel-for-ladies-150-ml-2832", "care", "بهداشتی", "Firooz Intimate Gel For Ladies 150 ml", "ژل بهداشتی بانوان فیروز ۱۵۰ میلی لیتر", "ژل", "فیروز", 150],
+  ["cosmetic-antiseptic-341/solution-antiseptic-spray-500-ml-16699", "care", "بهداشتی", "Antiseptic Spray 500 ml", "اسپری ضد عفونی کننده دست ۵۰۰ میلی لیتر", "محلول اسپری", "کیمیا الکل زنجان", 500],
+  ["cosmetic-compact-powder-905/compact-powder-compact-powder-34921", "care", "بهداشتی", "Compact Powder", "پنکک نوتریکا", "پنکیک", "دایان رخ نوتریکا"],
+  ["cosmetic-fundation-542/cream-waterproof-concealing-foundation-spf30-13241", "care", "بهداشتی", "Waterproof Concealing Foundation SPF30", "کرم پودر صورت SPF30", "کرم", "فارمکو"],
+  ["cosmetic-blush-on-906/blush-cheek-cream-blush-34903", "care", "بهداشتی", "Cheek Cream Blush", "رژ گونه مایع", "رژ گونه", "دایان رخ نوتریکا"],
+  ["cosmetic-bb-cream-1374/cream-bbvest-blemish-balm-cream-10285", "care", "بهداشتی", "BBVEST Blemish Balm Cream", "کرم پوشاننده ب ب وست SPF40", "کرم", "شرکت آرا شیمی"],
+  ["cosmetic-primer-1192/primer--expertage-matt-primer-17044", "care", "بهداشتی", "ExpertAge Matt Primer", "پرایمر مات کننده اکسپرتیج", "پرایمر", "پارس حیان"],
+  ["cosmetic-nail-polish-remover-893/solution-acetone-11102", "care", "بهداشتی", "Acetone", "استون", "محلول", "فارابی"],
+  ["cosmetic-mascara-878/mascara-lash-duplicator-volume-and-length-mascara-16908", "care", "بهداشتی", "Lash Duplicator Volume And Length Mascara", "ریمل حجم دهنده و بلند کننده دوپلیکیتور", "ریمل", "لابراتوار کریس اند کارل"],
+  ["cosmetic-eye-shadow-543/eyeshadow-eye-shadow-duo-11467", "care", "بهداشتی", "Eye Shadow Duo", "سایه چشم مخملی دو رنگ", "سایه چشم", "کنتافارم"],
+  ["cosmetic-nail-polish-914/nail-polish-inlay-nail-polish-33155", "care", "بهداشتی", "Inlay Nail Polish", "لاک ناخن این‌لی", "لاک", "طبیعت زنده"],
+  ["cosmetic-mirror-1124/mirror-leather-mirror-12019", "care", "بهداشتی", "Leather Mirror", "آینه طرح دار چرمی", "آینه", "پاریس"],
+  ["cosmetic-brush-1385/pen-contouring-brush-11978", "care", "بهداشتی", "Contouring Brush", "برس رژگونه مسواکی", "برس آرایشی", "دلیکس"],
+  ["cosmetic-eye-pen-912/eye-pencil-notrika-eye-pencil-carbon-black-ep02-34888", "care", "بهداشتی", "Notrika Eye Pencil Carbon Black EP02", "مداد چشم شمعی ۰۲", "مداد چشم", "دایان رخ نوتریکا"],
+  ["cosmetic-eye-line-909/eye-liner-fabulous-dip-liner-17031", "care", "بهداشتی", "Fabulous Dip Liner", "خط چشم ماژیکی بلک فبیولس", "خط چشم", "آریان کیمیاتک"],
+  ["cosmetic-eyebrow-pen-911/eyebrow-pencil-eyebrow-pencil-mavala-556", "care", "بهداشتی", "Eyebrow Pencil Mavala", "مداد ابرو ماوالا", "مداد ابرو", "ماوالا"],
+  ["supplement-whey-protein-172/sachet-whey-protein-concentrate-29821", "sports", "مکمل", "Whey Protein Concentrate", "پروتئین وی کنسانتره کاله پرو", "ساشه", "شرکت سولیکو کاله", undefined, "dk-2729"],
+  ["supplement-whey-protein-172/sachet-pure-protein-powder-14224", "sports", "مکمل", "Pure Protein powder", "پودر پیور پروتئین کارن", "ساشه", "کارن", undefined, "dk-2732"],
+  ["supplement-whey-protein-172/powder-golden-whey-6222", "sports", "مکمل", "Golden Whey", "گلدن وی پی‌ان‌سی پی ان سی", "پودر", "کارن", undefined, "dk-2730"],
+  ["supplement-whey-protein-172/powder-vitamin-whey-protein-17443", "sports", "مکمل", "Vitamin Whey Protein", "وی پروتئین و پرمیکس ویتامین پگاه", "پودر", "شرکت شیر خشک نوزاد پگاه", undefined, "dk-2731"],
+  ["supplement-whey-protein-172/powder-iso-gold-2270-g-15975", "sports", "مکمل", "Iso Gold 2270 g", "ایزو وی ۲۲۷۰ گرم گلد ژن استار", "پودر", "ستارگان نیک", undefined, "dk-2741"],
+  ["supplement-whey-protein-172/powder-protein-whey-phantom-16617", "sports", "مکمل", "Protein Whey Phantom", "پروتئین وی فانتوم فانتوم نوتریشن", "پودر", "عرشیا مکمل", undefined, "dk-2737"],
+  ["supplement-whey-protein-172/powder-suppland-whey-protein-isolate-2270-g-22315", "sports", "مکمل", "Suppland Whey Protein Isolate 2270 g", "وی پروتئین ایزوله ساپلند ۲۲۷۰ گرمی ساپلند نوتریشن", "پودر", "عرشیا مکمل", undefined, "dk-2743"],
+  ["supplement-whey-protein-172/powder-iso-whey-1500-g-16643", "sports", "مکمل", "Iso Whey 1500 g", "ایزو وی ۱۵۰۰ گرم شکلات دوبیس", "پودر", "صنایع غذایی ایلیا پارس", undefined, "dk-2735"],
+  ["supplement-carbo-1152/powder-ultra-power-carbo-22692", "sports", "مکمل", "Ultra Power Carbo", "کربو اولترا پاور پگاه", "پودر", "شرکت شیر خشک نوزاد پگاه", undefined, "dk-2699"],
+  ["supplement-carbo-1152/powder-genestar-carbo-vit-400-g-15121", "sports", "مکمل", "Genestar Carbo Vit 400 g", "کربو ویت ژن استار ۴۰۰ گرم", "پودر", "ستارگان نیک", undefined, "dk-2697"],
+  ["supplement-gainer-957/powder-gain-up-hard-gainer-5215", "sports", "مکمل", "Gain UP Hard Gainer", "گین آپ بزرگسالان پی‌ان‌سی", "پودر", "کارن", undefined, "dk-2249"],
+  ["medical-equipment-hot-water-bag-773/hot-water-bottle-hot-and-cold-pack-small-10215", "devices", "تجهیزات پزشکی", "Endler Hot and Cold Pack Small", "پک سرما و گرما کوچک اندلر", "پک گرم و سرد", "ناجات گروپ"],
 ];
 
 export const SOURCE_CATEGORY_LEAF_BATCH: readonly Entry[] = entries.map(
-  ([path, directorySection, productType, brand, brandFa, form, labelCompany, volumeMl]) => ({
+  ([path, directorySection, productType, brand, brandFa, form, labelCompany, volumeMl, listingNode]) => ({
     id: 'library-darukade-' + path.slice(path.lastIndexOf('-') + 1),
     source: 'darukade',
     sourceUrl: 'https://darukade.com/products/' + path,
+    publicListingNodes: listingNode ? [listingNode] : undefined,
     directorySection, productType, brand, brandFa, form, labelCompany, volumeMl,
   }),
 );
