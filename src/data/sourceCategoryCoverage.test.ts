@@ -64,7 +64,7 @@ test('followup fills previously empty groups and keeps variant strengths and uni
     assert.ok(localDirectoryCount(id) > 0, id);
   }
   assert.equal(productsForDirectoryNode('dk-1002').find(p => p.brand === 'Karen CLA 1600')?.strength, undefined);
-  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:214 });
+  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:275 });
   assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:354, noLocal:712, uniqueLocalReferences:219 });
 });
 
@@ -158,4 +158,17 @@ test('additional DarooYab presentations preserve release, strength, form and pac
   const analgesics = productsForDirectoryNode('dy-1');
   assert.equal(analgesics.find(p => p.brand === 'Acetaminophen Minoo')?.strength, undefined);
   assert.equal(analgesics.find(p => p.brand === 'Ibuprofen Tedapharm')?.volumeMl, 120);
+});
+
+test('low-coverage DarooYab groups distinguish product form, route, strength and pack data', () => {
+  const steroids = productsForDirectoryNode('dy-24');
+  const topical = steroids.filter(p => p.brand === 'Clobetasol Medipharm');
+  assert.deepEqual(topical.map(p => [p.form,p.variant]), [['پماد موضعی','۱۵ گرم'],['کرم موضعی','۱۵ گرم']]);
+  assert.deepEqual(steroids.filter(p => p.brand === 'Frenolyn').map(p => [p.strength,p.variant]),
+    [['200 mcg/dose','۲۰۰ دوز'],['400 mcg/dose','۲۰۰ دوز']]);
+  assert.equal(steroids.find(p => p.brand === 'Budenix')?.form,'اسپری بینی');
+  assert.equal(productsForDirectoryNode('dy-25').find(p => p.brand === 'Hidonac')?.volumeMl, 25);
+  assert.equal(productsForDirectoryNode('dy-25').find(p => p.form === 'محلول استنشاقی' && p.brand === 'Fluimucil')?.volumeMl, undefined);
+  const solifenacin = productsForDirectoryNode('dy-57').filter(p => p.brand === 'Vesifen');
+  assert.deepEqual(solifenacin.map(p => p.strength), ['5 mg','10 mg']);
 });

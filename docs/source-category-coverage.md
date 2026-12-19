@@ -6,7 +6,7 @@ This dated snapshot (2026-12-19) contains navigation labels, their parent relati
 
 | Source | Navigation | With local references | Without local references | Unique local references |
 | --- | ---: | ---: | ---: | ---: |
-| [Darooyab Martindale directory](https://www.darooyab.ir/DrugGroups) | 62 published groups | 57 | 5 | 214 |
+| [Darooyab Martindale directory](https://www.darooyab.ir/DrugGroups) | 62 published groups | 57 | 5 | 275 |
 | [Darukade product menu](https://darukade.com/) | 1,066 entries, 880 distinct destinations, 5 product roots | 354 | 712 | 219 |
 
 The Darukade snapshot uses the public homepage's rendered navigation data, not an undocumented API. It includes the five product branches (beauty/hygiene, dietary supplements, sports supplements, mother and child, and medical equipment). The pharmacy-information and magazine links in the header are not product branches. A destination can recur under several branches. Menu entries include some filters and curated destinations; neither 1,066 nor 880 is a count of physical products. The Darooyab count is for the published Martindale listing, not an assertion that any separate AHFS index is populated.
@@ -40,3 +40,5 @@ These are navigation counts, not counts of the physical products carried by the 
 The next batch added **16 browse-only references** for personal care and medical equipment, bringing the totals to **394 additions** and **354 populated Darukade navigation entries**. It excludes listings where the sampled item's stated identity differed from the subgroup label. See the [exact package benchmark](catalog-size-benchmark.md) for comparing the size of the three inventories without treating menu entries or partial reference counts as products.
 
 The DarooYab presentation pass added **47 product-page references** across seven Martindale groups, for **441 browse-only entries** overall and **214 DarooYab directory references** including the 35 earlier recognition references. Separate strengths, immediate and extended-release tablets, oral liquids, nebulizer solutions and inhalers remain distinct. An explicit total bottle volume is stored separately from any concentration denominator; unknown strength or pack volume is left blank. Two source links with the same numeric DarooYab ID cannot count twice. This pass does not change Darukade coverage, scanner behavior, or the availability of a full competitive benchmark.
+
+The low-coverage DarooYab pass added **61 source-linked references across 12 Martindale groups**, increasing the browse-only batch to **502 records**. This includes paired strengths and distinct presentations such as clobetasol cream versus ointment, and budesonide nasal spray versus inhaler. An inhaler count and the strength per actuation are different fields. Ambiguous parent-category links, such as the sampled hypromellose list with other eye products, were not used as composition evidence. Darukade counts and scanner behavior did not change.
