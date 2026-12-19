@@ -96,7 +96,7 @@ function brandMatches(observed: string, brand: string): boolean {
   const o = normalizePackageText(observed);
   const b = normalizePackageText(brand);
   // Visible product may contain "Brand 125", but not a wholly different name.
-  return Boolean(o && b && (o === b || o.startsWith(b + ' ')));
+  return Boolean(o && b && (o === b || (o.startsWith(b + ' ') && /^\d+$/.test(o.slice(b.length).trim()))));
 }
 
 function manufacturerMatches(observed: string, companyId: string): boolean | null {
@@ -136,7 +136,7 @@ export function matchIranianPackage(
   observed: ObservedPackageText,
   catalog: readonly IranianMarketProduct[] = IRAN_MARKET_PRODUCT_EXEMPLARS
 ): PackagingResolution {
-  if (observed.visualQuality === 'unreadable') {
+  if (observed.visualQuality === 'unreadable' || observed.visualQuality === 'partial') {
     return result('insufficient-evidence', ['تصویر برای شناسایی بسته‌بندی خوانا نیست.']);
   }
   if (!observed.brand?.trim() || !observed.strength?.trim()) {
@@ -167,6 +167,9 @@ export function matchIranianPackage(
     return result('conflict', ['قدرت خوانده‌شده با رکوردهای برند تطبیق ندارد؛ امکان اشتباه OCR یا تفاوت فرآورده وجود دارد.']);
   }
   const observedForm = formFromObserved(observed.dosageForm || '');
+  if (observed.dosageForm?.trim() && !observedForm) {
+    return result('insufficient-evidence', ['شکل دارویی خوانده‌شده در کاتالوگ فعلی قابل تطبیق نیست.']);
+  }
   const afterForm = observedForm ? exactStrengths.filter((p) => p.form === observedForm) : exactStrengths;
   if (!afterForm.length) return result('conflict', ['شکل دارویی مشاهده‌شده با فرآورده‌های دارای این برند و قدرت مطابقت ندارد.']);
 

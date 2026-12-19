@@ -230,7 +230,6 @@ export default function App() {
           imageBase64,
           mimeType,
           scanMode,
-          existingDrugNames: medications.map((m) => `${m.genericName} ${m.strength}`),
         }),
       });
 
@@ -239,7 +238,7 @@ export default function App() {
         throw new Error(data.error || 'خطا در تحلیل تصویر نسخه یا جلد دارو.');
       }
 
-      const shouldMerge = scanMode === 'box' && medications.length > 0;
+      const shouldMerge = data.detectedSourceType === 'box' && medications.length > 0;
       applyAnalyzedResult(data as AnalyzeResponsePayload, shouldMerge, previewUrl);
     } catch (err) {
       setErrorMessage(

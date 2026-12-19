@@ -93,3 +93,10 @@ test('compound strength can be matched only to a declared alternative', () => {
   assert.equal(known.status, 'catalog-candidate');
   assert.equal(known.productId, 'daana-clamox-625');
 });
+
+test('unknown form, partially visible pack and unrelated brand suffix do not match a known product', () => {
+  const base = { brand: 'Zaxime', strength: '400 mg', dosageForm: 'tablet', manufacturer: 'Daana' };
+  assert.equal(matchIranianPackage({ ...base, dosageForm: 'cream' }).status, 'insufficient-evidence');
+  assert.equal(matchIranianPackage({ ...base, visualQuality: 'partial' }).status, 'insufficient-evidence');
+  assert.equal(matchIranianPackage({ ...base, brand: 'Zaxime Plus' }).status, 'not-found');
+});
