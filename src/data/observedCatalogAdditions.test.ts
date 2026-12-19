@@ -7,9 +7,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:650, darukade:348, photo:43 });
+  ])), { darooyab:704, darukade:373, photo:43 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 998);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 1077);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -102,4 +102,17 @@ test('diabetes and cardiovascular additions preserve release and combination str
   assert.ok(valfort.every(r => r.ingredient === 'Amlodipine + Valsartan + Hydrochlorothiazide' && r.variant === undefined));
   assert.ok(rows.some(r => r.brand === 'Lozaten' && r.strength === '50 mg'));
   assert.ok(!rows.some(r => r.brand === 'Lozaten-H' || r.brand === 'Biolozax-H'));
+});
+
+test('public product links preserve package forms and do not infer a seller default size', () => {
+  assert.deepEqual(rows.filter(r => ['Selen Plus 40 Capsule','Selen Plus Tablet'].includes(r.brand))
+    .map(r => [r.id,r.form]), [
+      ['library-darukade-13761','کپسول'],['library-darukade-22797','قرص'],
+    ]);
+  const arms = rows.filter(r => ['library-darukade-20951','library-darukade-21013'].includes(r.id));
+  assert.equal(arms.length,2);
+  assert.ok(arms.every(r => r.form === 'آویز دست' && !r.variant && !r.brandFa.includes('متوسط')));
+  const azithro = rows.filter(r => /Azithromycin Loghman/i.test(r.brand));
+  assert.ok(azithro.some(r => r.form === 'کپسول' && r.strength === '250 mg'));
+  assert.ok(azithro.some(r => r.form === 'قرص' && r.strength === '500 mg'));
 });
