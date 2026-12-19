@@ -6,8 +6,8 @@ This dated snapshot (2026-12-19) contains navigation labels, their parent relati
 
 | Source | Navigation | With local references | Without local references | Unique local references |
 | --- | ---: | ---: | ---: | ---: |
-| [Darooyab Martindale directory](https://www.darooyab.ir/DrugGroups) | 62 published groups | 57 | 5 | 151 |
-| [Darukade product menu](https://darukade.com/) | 1,066 entries, 880 distinct destinations, 5 product roots | 165 | 901 | 107 |
+| [Darooyab Martindale directory](https://www.darooyab.ir/DrugGroups) | 62 published groups | 57 | 5 | 167 |
+| [Darukade product menu](https://darukade.com/) | 1,066 entries, 880 distinct destinations, 5 product roots | 219 | 847 | 140 |
 
 The Darukade snapshot uses the public homepage's rendered navigation data, not an undocumented API. It includes the five product branches (beauty/hygiene, dietary supplements, sports supplements, mother and child, and medical equipment). The pharmacy-information and magazine links in the header are not product branches. A destination can recur under several branches. Menu entries include some filters and curated destinations; neither 1,066 nor 880 is a count of physical products. The Darooyab count is for the published Martindale listing, not an assertion that any separate AHFS index is populated.
 
@@ -20,3 +20,5 @@ A zero local count means no mapped record in this app snapshot. It does not mean
 The next coverage pass adds **60 browse-only records** (39 Darooyab and 21 Darukade) for a total of **266**. An explicit Darooyab group is supported by its public group-to-generic listing, and a Darukade subgroup override is used only when the exact product link appears on that subgroup's public list. This covers the nested orthopedic listings whose product URLs use narrower group IDs. Known conflicting pack counts and changeable retailer variant selections are not treated as package facts.
 
 The five Darooyab groups still without a local record are 22, 30, 38, 41, and 47. The observed source group pages did not yield an exact product record; that does not prove these categories lack products in the source or market.
+
+The variant pass added **49 product-page entries** (16 Darooyab and 33 Darukade), for **315 browse-only entries** in total. The five unpopulated Martindale groups were revisited; the observed category content did not link to an exact product in any of them. On the populated groups, additional forms, strengths and pack volumes were kept separate. The Darukade subset extends dietary supplement, pediatric accessories, oral care, cosmetics, and orthopedic coverage. Product quantities and colors that depend on the retailer's default selector were not copied as fixed pack attributes.

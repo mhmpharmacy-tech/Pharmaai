@@ -1,6 +1,7 @@
 /** Browse-only identity observations. These records are not imported by the scanner. */
 import { SOURCE_CATEGORY_FOLLOWUP } from './sourceCategoryFollowup';
 import { SOURCE_CATEGORY_GAP_BATCH } from './sourceCategoryGapBatch';
+import { SOURCE_CATEGORY_VARIANT_BATCH } from './sourceCategoryVariantBatch';
 export type CatalogEvidenceSource = 'photo' | 'darooyab' | 'darukade';
 
 export interface ObservedCatalogAddition {
@@ -397,6 +398,7 @@ const darukadeCategorySeeds = [
 ];
 
 export const OBSERVED_CATALOG_ADDITIONS: readonly ObservedCatalogAddition[] = [
+  ...SOURCE_CATEGORY_VARIANT_BATCH,
   ...SOURCE_CATEGORY_GAP_BATCH,
   ...SOURCE_CATEGORY_FOLLOWUP,
   ...darooyabCategorySeeds, ...darukadeCategorySeeds,

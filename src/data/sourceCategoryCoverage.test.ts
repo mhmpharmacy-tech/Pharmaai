@@ -64,8 +64,8 @@ test('followup fills previously empty groups and keeps variant strengths and uni
     assert.ok(localDirectoryCount(id) > 0, id);
   }
   assert.equal(productsForDirectoryNode('dk-1002').find(p => p.brand === 'Karen CLA 1600')?.strength, undefined);
-  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:151 });
-  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:165, noLocal:901, uniqueLocalReferences:107 });
+  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:167 });
+  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:219, noLocal:847, uniqueLocalReferences:140 });
 });
 
 test('gap batch maps explicit source categories while keeping exact strengths and pack evidence', () => {
@@ -85,4 +85,24 @@ test('gap batch maps explicit source categories while keeping exact strengths an
     ['سایز ۵','سایز ۴']);
   assert.ok(productsForDirectoryNode('dk-40').some(p => p.brand === 'Cinere CC Cream SPF40'));
   assert.ok(productsForDirectoryNode('dk-38').some(p => p.brand === 'Pro Sense Floss'));
+});
+
+test('variant pass keeps pack sizes, routes, and aliases tied to exact source pages', () => {
+  const intratect = productsForDirectoryNode('dy-51').filter(p => p.brand === 'Intratect');
+  assert.deepEqual(intratect.map(p => p.volumeMl).sort((a,b) => a!-b!), [50,100]);
+  assert.ok(intratect.every(p => p.strength === '50 mg/mL'));
+  const miso = productsForDirectoryNode('dy-44').filter(p => p.brand === 'Misoglandin');
+  assert.deepEqual(miso.map(p => p.strength).sort(), ['100 mcg','200 mcg']);
+  const pituitary = productsForDirectoryNode('dy-33');
+  const minirin = pituitary.find(p => p.brand === 'Minirin Melt');
+  assert.equal(minirin?.form,'قرص زیرزبانی');
+  assert.equal(minirin?.volumeMl,undefined);
+  assert.ok(pituitary.some(p => p.form === 'اسپری بینی'));
+  assert.ok(productsForDirectoryNode('dk-2015').some(p => p.brand === 'Lactawell'));
+  assert.ok(productsForDirectoryNode('dk-2008').some(p => p.id === 'library-darukade-7508'));
+  assert.ok(productsForDirectoryNode('dk-2036').some(p => p.id === 'library-darukade-7508'));
+  assert.equal(productsForDirectoryNode('dk-2').filter(p => p.id === 'library-darukade-7508').length,1);
+  assert.ok(productsForDirectoryNode('dk-2493').some(p => p.id === 'library-darukade-20930'));
+  assert.ok(productsForDirectoryNode('dk-2445').some(p => p.id === 'library-darukade-12153'));
+  for (const id of [22,30,38,41,47]) assert.equal(localDirectoryCount('dy-' + id),0);
 });
