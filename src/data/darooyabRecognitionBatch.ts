@@ -26,7 +26,53 @@ const ofogh = 'افق تولید دارو پارس';
 const abidiAliases = ['abidi', 'dr abidi', 'dr abidi pharmaceuticals', abidi] as const;
 const bilateral = { genericName: 'Bilastine', genericNameFa: 'بیلاستین', strength: '20 mg', form: 'tablet' } as const;
 
+type DirectoryPresentation = readonly [
+  directoryId: string, sourceSlug: string, brand: string, brandFa: string,
+  manufacturerAsListed: string, form: 'tablet' | 'syrup',
+];
+
+const DESLORATADINE_PAGES = [
+  ['6602100018579513', 'DELONEX-5-MG-Tablet', 'Delonex', 'دلونکس', 'داروسازی الحاوی', 'tablet'],
+  ['9883265938411467', 'DESLORATADINE-EXIR-2-5MG-5ML-120-ML-Syrup', 'Desloratadine Exir', 'دس لوراتادین اکسیر', 'داروسازی اکسیر', 'syrup'],
+  ['6934763071762625', 'DESOKID-2-5MG-5ML-120-ML-Syrup', 'Desokid', 'دزوکید', 'داروسازی الحاوی', 'syrup'],
+  ['7606403172715071', 'VIATADIN-5-mg-Tablet', 'Viatadin', 'ویاتادین', 'دارو صنعت ویانا', 'tablet'],
+  ['3126732480074908', 'DESLORATADINE-AVICENNA-5-MG-Tablet', 'Desloratadine Avicenna', 'دس لوراتادین آوه سینا', 'داروسازی آوه سینا', 'tablet'],
+  ['1693088915379806', 'DESLORATADINE-PURSINA-5-MG-Tablet', 'Desloratadine Pursina', 'دس لوراتادین پورسینا', 'داروسازی پور سینا', 'tablet'],
+  ['1975777890468318', 'DESLORATADINE-AFA-CHEMIE-5-mg-Tablet', 'Desloratadine Afa Chemie', 'دس لوراتادین آفاشیمی', 'داروسازی آفا شیمی', 'tablet'],
+  ['6285183780907706', 'DESLORATADINE-PHARMACHEMIE-5-MG-Tablet', 'Desloratadine Pharmachemie', 'نئونکس', 'داروسازی فارماشیمی', 'tablet'],
+  ['2875777682516399', 'DESLORATADINE-AFA-CHEMIE-2-5mg-5ml-120-ml-Syrup', 'Desloratadine Afa Chemie', 'دس لوراتادین آفاشیمی', 'داروسازی آفا شیمی', 'syrup'],
+  ['8810832318314493', 'DESLORATADINE-EXIR-5-MG-Tablet', 'Desloratadine Exir', 'دس لوراتادین اکسیر', 'داروسازی اکسیر', 'tablet'],
+  ['6261197900830', 'DESLORAGIN-5-mg-Tablet', 'Desloragin', 'دسلوراژین', 'داروسازی روژین دارو', 'tablet'],
+  ['9320672796336094', 'DESLOTA-5-mg-Tablet', 'Deslota', 'دسلوتا', 'دارو درمان آرنگ', 'tablet'],
+  ['3291713527823547', 'LORADESCO-5-mg-Tablet', 'Loradesco', 'لورادسکو', 'داروسازی کوثر', 'tablet'],
+  ['3429504746780515', 'DESLORATADINE-LOGHMAN-5-mg-Tablet', 'Desloratadine Loghman', 'دس لوراتادین لقمان', 'داروسازی لقمان', 'tablet'],
+  ['6012884312293565', 'DESDINA-5-mg-Tablet', 'Desdina', 'دسدینا', 'داروسازی دارو درمان پارس', 'tablet'],
+  ['3607524779157955', 'DESLORATADINE-PURSINA-2-5mg-5ml-120-ml-Syrup', 'Desloratadine Pursina', 'دس لوراتادین پورسینا', 'داروسازی پور سینا', 'syrup'],
+  ['9299522711361235', 'DESLORATADINE-CHIMIDAROU-5mg-Tablet', 'Desloratadine Chimidarou', 'دس لوراتادین کیمیدارو', 'داروسازی کیمیدارو', 'tablet'],
+  ['6177840570825503', 'DESDINA-2-5mg-5ml-120-ml-Syrup', 'Desdina', 'دسدینا', 'داروسازی دارو درمان پارس', 'syrup'],
+  ['2734931130360569', 'HAYDINE-5-mg-Tablet', 'Haydine', 'هیدین', actover, 'tablet'],
+  ['5024568043512017', 'DESLORATADINE-JALINOUS-5mg-Tablet', 'Desloratadine Jalinous', 'دس لوراتادین جالینوس', 'داروسازی جالینوس', 'tablet'],
+  ['9386642334944413', 'LOREXTADIN-5-MG-Tablet', 'Lorextadin', 'لورکستادین', 'داروسازی خوارزمی', 'tablet'],
+  ['3684927994611880', 'LOREXTADIN-2-5MG-5ML-120-ML-Syrup', 'Lorextadin', 'لورکستادین', 'داروسازی خوارزمی', 'syrup'],
+  ['6576923263071392', 'BEHNITIS-5-MG-Tablet', 'Behnitis', 'بهنیتیس', 'داروسازی بهستان تولید', 'tablet'],
+] satisfies readonly DirectoryPresentation[];
+
+const DESLORATADINE_FACTS: readonly DarooyabRecognitionFact[] = DESLORATADINE_PAGES.map(
+  ([directoryId, sourceSlug, brand, brandFa, manufacturerAsListed, form]) => ({
+    directoryId, sourceSlug, brand, brandFa, manufacturerAsListed, form,
+    genericName: 'Desloratadine', genericNameFa: 'دسلوراتادین',
+    strength: form === 'tablet' ? '5 mg' : '2.5 mg/5 mL',
+    ...(form === 'syrup' ? { packageVolumeMl: 120 } : {}),
+  }),
+);
+
+export const DAROOYAB_SOURCE_CONFLICTS = [
+  { labelFa: 'شربت دسلوراتادین آسا دارو', directoryId: '4333737829686867', sourceSlug: 'DESLORATADINE-ASA-2-5MG-5ML-60-ML-Syrup', reason: 'denominator-unit-conflict' },
+  { labelFa: 'شربت نئونکس فارماشیمی', directoryId: '5861356747265029', sourceSlug: 'DESLORATADINE-PHARMACHEMIE-2-5mg-5ml-60-ml-Syrup-NEONEX', reason: 'bottle-volume-conflict' },
+] as const;
+
 export const DAROOYAB_RECOGNITION_FACTS: readonly DarooyabRecognitionFact[] = [
+  ...DESLORATADINE_FACTS,
   { ...bilateral, directoryId: '2956227194610837', sourceSlug: 'REMYAL-20-mg-Tablet',
     brand: 'Remyal', brandFa: 'رمیال', manufacturerAsListed: 'داروسازی آنوشا' },
   { ...bilateral, directoryId: '1478371946150778', sourceSlug: 'BILATENIX-20-mg-Tablet',

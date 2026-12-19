@@ -17,7 +17,7 @@ import {
 import { countFormularyByCategory, searchLocalFormulary } from '../utils/localDrugSearch';
 import { getClinicalEvidenceForDrug } from '../data/clinicalEvidence';
 import { IRAN_REFERENCE_INDEX, IRAN_INDEX_PROVENANCE } from '../data/iranReference';
-import { DAROOYAB_RECOGNITION_PRODUCTS } from '../data/darooyabRecognitionBatch';
+import { DAROOYAB_RECOGNITION_PRODUCTS, DAROOYAB_SOURCE_CONFLICTS } from '../data/darooyabRecognitionBatch';
 import { IRAN_MANUFACTURERS, IRAN_MARKET_PRODUCT_EXEMPLARS, IRAN_REGULATOR_PORTALS } from '../data/iranManufacturerProducts';
 import { normalizeSearchText } from '../utils/localDrugSearch';
 import { formatPersianDigits, getMedicationKey } from '../utils/pharmacyLogic';
@@ -200,6 +200,24 @@ export function LocalFormularyView({
             className="mt-5 min-h-[42px] rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-teal-800">
             نمایش موارد بیشتر ({formatPersianDigits(matchedManufacturerProducts.length - manufacturerShown.length)} باقی‌مانده)
           </button>
+        )}
+        {(manufacturerFilter === 'all' || manufacturerFilter === DAROOYAB_FILTER) && (
+          <details className="mt-5 rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-xs leading-6 text-amber-950">
+            <summary className="cursor-pointer font-semibold">
+              {formatPersianDigits(DAROOYAB_SOURCE_CONFLICTS.length)} مدخل دارویاب با اطلاعات ناسازگار، خارج از تطبیق اسکنر
+            </summary>
+            <ul className="mt-2">
+              {DAROOYAB_SOURCE_CONFLICTS.map((hold) => (
+                <li key={hold.directoryId}>
+                  <a className="underline" target="_blank" rel="noopener noreferrer"
+                    href={`https://www.darooyab.ir/B-${hold.directoryId}/${hold.sourceSlug}`}>
+                    {hold.labelFa}
+                  </a>
+                  {' · '}{hold.reason === 'denominator-unit-conflict' ? 'واحد غلظت ناسازگار' : 'حجم بسته ناسازگار'}
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
         <p className="mt-6 text-xs text-slate-600">
           بررسی شناسه اصالت و اطلاعات رسمی: <a href={IRAN_REGULATOR_PORTALS.ttac} target="_blank"

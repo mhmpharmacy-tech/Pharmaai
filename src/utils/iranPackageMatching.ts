@@ -89,6 +89,9 @@ export type PackagingForm = IranianMarketProduct['form'];
 function formFromObserved(text: string): PackagingForm | null {
   const n = normalizePackageText(text);
   if (!n) return null;
+  // This pilot contains no reviewed mappings for modified-release subtypes.
+  // Never reduce explicit release information to a plain tablet/capsule.
+  if (/\b(?:xr|er|sr|cr|dr|mr|xl|retard)\b|(?:extended|sustained|controlled|delayed|modified) release|enteric coated|اهسته\s*رهش|آهسته\s*رهش|پیوسته\s*رهش|تاخیری|تأخیری|روده\s*ای/.test(n)) return null;
   if (/prefilled|pre filled|سرنگ.*(پر|آماده)|pfs/.test(n)) return 'prefilled-syringe';
   if (/\b(?:injection\s+pen|auto[ -]?injector|pen)\b|قلم تزریق|قلم/.test(n)) return 'injection-pen';
   if (/suspension|powder.*susp|سوسپانسیون|پودر.*شربت/.test(n)) return 'oral-suspension';
