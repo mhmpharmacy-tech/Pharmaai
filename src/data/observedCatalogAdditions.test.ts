@@ -7,9 +7,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:490, darukade:348, photo:43 });
+  ])), { darooyab:650, darukade:348, photo:43 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 838);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 998);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -89,4 +89,17 @@ test('food products are catalogued as food rather than medicine or supplements',
     const row = rows.find((r) => r.id === 'library-darukade-' + id);
     assert.equal(row?.productType, 'غذایی');
   }
+});
+
+test('diabetes and cardiovascular additions preserve release and combination strengths', () => {
+  assert.deepEqual(rows.filter(r => r.brand === 'Diabezid MR').map(r => [r.strength,r.form]),
+    [['30 mg','قرص رهش‌تغییریافته'],['60 mg','قرص رهش‌تغییریافته']]);
+  assert.equal(rows.find(r => r.brand === 'Diabezid' && r.strength === '80 mg')?.form,'قرص');
+  assert.equal(rows.find(r => r.brand === 'Avanomet')?.form,'قرص پیوسته‌رهش');
+  const valfort = rows.filter(r => r.brand === 'Valfort HCT');
+  assert.deepEqual(valfort.map(r => r.strength),
+    ['10 mg / 160 mg / 25 mg','5 mg / 160 mg / 12.5 mg','5 mg / 160 mg / 25 mg','10 mg / 160 mg / 12.5 mg']);
+  assert.ok(valfort.every(r => r.ingredient === 'Amlodipine + Valsartan + Hydrochlorothiazide' && r.variant === undefined));
+  assert.ok(rows.some(r => r.brand === 'Lozaten' && r.strength === '50 mg'));
+  assert.ok(!rows.some(r => r.brand === 'Lozaten-H' || r.brand === 'Biolozax-H'));
 });
