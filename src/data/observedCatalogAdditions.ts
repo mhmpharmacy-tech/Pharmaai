@@ -399,6 +399,16 @@ const darukadeCategorySeeds = [
     brand:'Frio Insulin Travel Wallet', brandFa:'کیف خنک نگهدارندهٔ انسولین فریو', labelCompany:'فریو', form:'کیف', variant:'سایز بزرگ' }),
 ];
 
+// Exact retailer filter links checked without creating another product record.
+const RETAILER_FORM_LISTING_NODES: Readonly<Record<string, readonly string[]>> = {
+  'library-darukade-1222': ["dk-2011"],
+  'library-darukade-1324': ["dk-2917"],
+  'library-darukade-19234': ["dk-2387"],
+  'library-darukade-2247': ["dk-2240"],
+  'library-darukade-6188': ["dk-2767", "dk-2920"],
+  'library-darukade-7508': ["dk-2009", "dk-2055", "dk-2057"],
+};
+
 export const OBSERVED_CATALOG_ADDITIONS: readonly ObservedCatalogAddition[] = [
   ...SOURCE_CATEGORY_VARIANT_BATCH,
   ...SOURCE_CATEGORY_LEAF_BATCH,
@@ -412,4 +422,7 @@ export const OBSERVED_CATALOG_ADDITIONS: readonly ObservedCatalogAddition[] = [
     return extra ? { ...row, ...extra, alsoObservedInPhoto: true } : row;
   }),
   ...secondPhotos,
-];
+].map((row) => {
+  const links = RETAILER_FORM_LISTING_NODES[row.id];
+  return links ? { ...row, publicListingNodes: [...new Set([...(row.publicListingNodes ?? []), ...links])] } : row;
+});

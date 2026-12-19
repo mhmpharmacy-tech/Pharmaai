@@ -65,7 +65,7 @@ test('followup fills previously empty groups and keeps variant strengths and uni
   }
   assert.equal(productsForDirectoryNode('dk-1002').find(p => p.brand === 'Karen CLA 1600')?.strength, undefined);
   assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:525 });
-  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:446, noLocal:620, uniqueLocalReferences:318 });
+  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:486, noLocal:580, uniqueLocalReferences:348 });
 });
 
 test('gap batch maps explicit source categories while keeping exact strengths and pack evidence', () => {
@@ -252,4 +252,17 @@ test('respiratory, cardiovascular and GI presentations preserve delivery form an
   assert.deepEqual(pick('dy-31','Bisacodyl Tolid Darou').filter(p => p.strength==='5 mg').map(p => p.form), ['شیاف','قرص']);
   assert.equal(pick('dy-31','Lactulose Toliddarou')[0]?.volumeMl, 240);
   assert.equal(pick('dy-31','Lactulose Exir')[0]?.volumeMl, undefined);
+});
+
+test('verified oral-form filters distinguish vials, sachets, tablets and effervescent tablets', () => {
+  const keys = (node: string) => productsForDirectoryNode(node).map(p => [p.id, p.form]);
+  assert.deepEqual(keys('dk-2767'), [['library-darukade-6188','قرص']]);
+  assert.deepEqual(keys('dk-2768'), [['library-darukade-34261','ساشه']]);
+  assert.deepEqual(keys('dk-2769'), [['library-darukade-9826','ویال خوراکی']]);
+  assert.deepEqual(keys('dk-2916'), [['library-darukade-13220','ویال خوراکی']]);
+  assert.deepEqual(keys('dk-2009'), [['library-darukade-7508','قرص جوشان']]);
+  assert.deepEqual(keys('dk-2387'), [['library-darukade-19234','قرص']]);
+  assert.deepEqual(keys('dk-2358'), [['library-darukade-11773','ساشه']]);
+  assert.deepEqual(keys('dk-2453'), [['library-darukade-2247','پودر']]);
+  assert.deepEqual(keys('dk-2240'), [['library-darukade-2247','پودر']]);
 });

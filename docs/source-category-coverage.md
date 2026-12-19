@@ -7,7 +7,7 @@ This dated snapshot (2026-12-19) contains navigation labels, their parent relati
 | Source | Navigation | With local references | Without local references | Unique local references |
 | --- | ---: | ---: | ---: | ---: |
 | [Darooyab Martindale directory](https://www.darooyab.ir/DrugGroups) | 62 published groups | 57 | 5 | 525 |
-| [Darukade product menu](https://darukade.com/) | 1,066 entries, 880 distinct destinations, 5 product roots | 446 | 620 | 318 |
+| [Darukade product menu](https://darukade.com/) | 1,066 entries, 880 distinct destinations, 5 product roots | 486 | 580 | 348 |
 
 The Darukade snapshot uses the public homepage's rendered navigation data, not an undocumented API. It includes the five product branches (beauty/hygiene, dietary supplements, sports supplements, mother and child, and medical equipment). The pharmacy-information and magazine links in the header are not product branches. A destination can recur under several branches. Menu entries include some filters and curated destinations; neither 1,066 nor 880 is a count of physical products. The Darooyab count is for the published Martindale listing, not an assertion that any separate AHFS index is populated.
 
@@ -29,10 +29,10 @@ The nutrition and child-care pass added **28 Darukade product references**, for 
 
 | Darukade branch | Menu entries with a local product | All menu entries |
 | --- | ---: | ---: |
-| Beauty and hygiene | 126 | 282 |
-| Dietary and health supplements | 101 | 286 |
-| Sports supplements | 56 | 297 |
-| Mother and child | 74 | 89 |
+| Beauty and hygiene | 128 | 282 |
+| Dietary and health supplements | 117 | 286 |
+| Sports supplements | 77 | 297 |
+| Mother and child | 75 | 89 |
 | Medical equipment | 89 | 112 |
 
 These are navigation counts, not counts of the physical products carried by the retailer.
@@ -54,3 +54,5 @@ The child-care and home-device pass added **33 references** and linked **two exi
 The next DarooYab pass added **92 references across ten groups**, including antifungal products and alternate oral, topical, and infusion presentations. This brings the library to **756 browse-only additions** and the DarooYab directory to **430 local references**. Identical strengths do not collapse different routes or containers. The [Furantoin page](https://www.darooyab.ir/B-960687668/FURANTOIN-25MG-5ML-80ML-SUSP) has conflicting Persian and English strength numbers. A [Samen 100 mL infusion page](https://www.darooyab.ir/B-1228130175/SODIUM-CHLORIDE-0-9-SAMEN-100ML-INF-P-BAG) has an ambiguous decimal in the Persian heading. Neither candidate was imported. Darukade and recognition behavior were unchanged.
 
 The respiratory, cardiovascular and gastrointestinal pass added **95 DarooYab references** (24 respiratory, 34 cardiovascular and 37 gastrointestinal), bringing the library to **851 browse-only additions** and the DarooYab directory to **525 local references**. Inhalation form, paired strengths and advertised actuation counts are separate fields. Modified release was retained when explicit in the source. Where the source gave only a concentration, a package volume was not inferred. A repeated public link with an indistinguishable named formulation was not added a second time. No scanner, `main`, or deployment change.
+
+The oral-form and sports pass added **30 Darukade references** and mapped **six existing product IDs** to newly evidenced filters without duplicate entries. The browse-only catalogue now has **881 additions**, with **486 Darukade menu entries** populated (40 more). Oral vials, sachets, tablets, and effervescent tablets were checked against the exact seller listings and product-page form. For brand-filter membership, the individual product page also had to identify the matching seller brand. The older child-care links for Gain Up remain intact. No consumption claims or numeric strengths were inferred from a marketing title. Darooyab and the scanner were unchanged.
