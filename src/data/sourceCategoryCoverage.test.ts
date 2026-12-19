@@ -64,7 +64,7 @@ test('followup fills previously empty groups and keeps variant strengths and uni
     assert.ok(localDirectoryCount(id) > 0, id);
   }
   assert.equal(productsForDirectoryNode('dk-1002').find(p => p.brand === 'Karen CLA 1600')?.strength, undefined);
-  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:275 });
+  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:338 });
   assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:354, noLocal:712, uniqueLocalReferences:219 });
 });
 
@@ -171,4 +171,21 @@ test('low-coverage DarooYab groups distinguish product form, route, strength and
   assert.equal(productsForDirectoryNode('dy-25').find(p => p.form === 'محلول استنشاقی' && p.brand === 'Fluimucil')?.volumeMl, undefined);
   const solifenacin = productsForDirectoryNode('dy-57').filter(p => p.brand === 'Vesifen');
   assert.deepEqual(solifenacin.map(p => p.strength), ['5 mg','10 mg']);
+});
+
+test('ophthalmic and thyroid variants preserve per-unit presentation and withhold source conflicts', () => {
+  const eye = productsForDirectoryNode('dy-56');
+  const mydrax = eye.filter(p => p.brand === 'Mydrax');
+  assert.deepEqual(mydrax.map(p => [p.strength,p.volumeMl,p.form]), [
+    ['0.5%',10,'قطره چشمی'],
+    ['0.5%',undefined,'قطره چشمی تک‌دوز'],
+    ['1%',undefined,'قطره چشمی تک‌دوز'],
+    ['1%',10,'قطره چشمی'],
+  ]);
+  assert.equal(eye.find(p => p.brand === 'Dorzim-I')?.strength, '2% / 0.5%');
+  assert.ok(!eye.some(p => p.id === 'library-darooyab-1228059957'));
+  const thyroid = productsForDirectoryNode('dy-50');
+  assert.deepEqual(thyroid.filter(p => p.brand === 'Levoxine').map(p => p.strength), ['100 mcg','75 mcg','50 mcg']);
+  assert.ok(!thyroid.some(p => p.id === 'library-darooyab-4211332773515502'));
+  assert.equal(productsForDirectoryNode('dy-28').find(p => p.brand === 'Sinemet CR')?.form,'قرص کنترل‌رهش');
 });
