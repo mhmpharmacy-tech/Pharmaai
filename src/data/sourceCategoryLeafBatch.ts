@@ -2,7 +2,7 @@ import type { ObservedCatalogAddition as Entry } from './observedCatalogAddition
 
 type RetailRow = readonly [
   path: string, section: NonNullable<Entry['directorySection']>, type: Entry['productType'],
-  titleEn: string, titleFa: string, form: string, labelCompany?: string,
+  titleEn: string, titleFa: string, form: string, labelCompany?: string, volumeMl?: number,
 ];
 
 // Only identity fields from individual product pages linked by the public category pages.
@@ -89,13 +89,44 @@ const entries: readonly RetailRow[] = [
   ["medical-equipment-crutches-1141/crutches-ergo-dynamic-white-crutches-13943", "devices", "تجهیزات پزشکی", "Ergo Dynamic White Crutches", "عصای آلبو کراچ مدل ارگو داینامیک", "عصا", "اف دی آی فرنس مدیکال"],
   ["medical-equipment-medicine-holder-857/box-weekly-pill-reminder-8020", "devices", "تجهیزات پزشکی", "Weekly Pill Reminder", "جعبه دارویی هفتگی", "جعبه", "شرکت پل ایده آل پارس"],
   ["medical-equipment-bedpan-859/bedpan-multiclean-bedpan-8014", "devices", "تجهیزات پزشکی", "Multiclean Bedpan", "لگن بهداشتی بیمار", "لگن بهداشتی", "شرکت پل ایده آل پارس"],
+  // Additional verified retailer listings, including distinct child-care presentations.
+  ["cosmetic-dd-cream-1375/cream-dd-cream-23266", "care", "بهداشتی", "DD Cream", "دی‌دی کرم", "کرم", "دکتر کامکار"],
+  ["orthopedic-stretch-abdominal-binder-787/abdominal-binder-support-abdominal-binder-2162-2130", "devices", "تجهیزات پزشکی", "Abdominal Binder 2162", "کلیه بند ۲۱۶۲", "کلیه بند", "اپو"],
+  ["medical-equipment-oximeter-1199/oximeter-medisachek-fingertip-pulse-oximter-td-8255-31834", "devices", "تجهیزات پزشکی", "Medisachek Fingertip Pulse Oximeter TD 8255", "پالس اکسیمتر انگشتی TD 8255", "اکسیژن سنج", "شرکت مدیسا نوین پایش"],
+  ["medical-equipment-air-humidifiers-802/humidifier-air-humidifiers-lb-50-5078", "devices", "تجهیزات پزشکی", "Air Humidifiers LB 50", "مرطوب‌کننده هوا LB 50", "دستگاه بخور", "بیورر"],
+  ["medical-equipment-air-conditioner-745/air-purifier-ionic-air-purifier-xj-3900a-6799", "devices", "تجهیزات پزشکی", "Ionic Air Purifier XJ 3900A", "دستگاه تصفیه هوا XJ 3900A", "دستگاه تصفیه هوا", "نئو تک"],
+  ["medical-equipment-artificial-tears-766/drops-artelac-advanced-5601", "devices", "تجهیزات پزشکی", "Artelac Advanced", "اشک مصنوعی آرتلاک ادونسد", "قطره", "ولیان دارو"],
+  ["orthopedic-hallux-valgus-1100/hallux-valgus-halux-valgus-splint-left-foot-21274", "devices", "تجهیزات پزشکی", "Halux Valgus Splint Left Foot", "هالوکس والگوس اسپلینت پای چپ", "هالوکس والگوس", "طب و صنعت"],
+  ["medical-equipment-insulin-pen-needles-1097/needle-insulin-pen-needle-4-mm-10168", "devices", "تجهیزات پزشکی", "Insulin Pen Needle 4 mm", "سر سوزن قلم انسولین ۴ میلی متر", "سر سوزن", "فریر آسا طب"],
+  ["medical-equipment-insulin-pen-needles-1097/needle-insupen-pen-needle-5-mm-10167", "devices", "تجهیزات پزشکی", "Insupen Pen Needle 5 mm", "سر سوزن قلم انسولین ۵ میلی متر", "سر سوزن", "فریر آسا طب"],
+  ["orthopedic-orthopedic-shoes-1142/orthopedic-shoes-red-orthopedic-shoes-medium-14083", "devices", "تجهیزات پزشکی", "Red Orthopedic Shoes Medium", "کفش راحتی قرمز مدل روفرشی سایز متوسط", "کفش طبی", "پلی اوره تان"],
+  ["medical-equipment-ear-plugs-820/ear-plugs-diamond-ear-plugs-19040", "devices", "تجهیزات پزشکی", "Diamond Ear Plugs", "موم گوش ژله ای دیاموند", "گوش گیر", "پایا طب"],
+  ["cosmetic-gritted-teeth-1191/teeth-guard-night-guard-17464", "devices", "تجهیزات پزشکی", "Night Guard", "محافظ دندان قروچه", "محافظ دندان", "تخصص کار"],
+  ["supplement-hair-care-1157/softgel-hair-vit-1276", "nutrition", "مکمل", "Hair Vit", "هیرویت", "سافت ژل", "شرکت نیک اختر آریا"],
+  ["supplement-heart-health-711/tablet-allium-s-1969", "nutrition", "مکمل", "Allium S", "آلیوم اس", "قرص", "مجتمع صنایع دینه ایران"],
+  ["supplement-safety-system-954/capsule-noaxa-30877", "nutrition", "مکمل", "Noaxa", "نواکسا", "کپسول", "داروسازی دکتر عبیدی"],
+  ["supplement-memory-and-concentration-1053/tablet-mental-energie-23642", "nutrition", "مکمل", "Mental Energie", "منتال انرژی", "قرص", "حکیمان طب کار"],
+  ["supplement-carbo-1152/powder-carbo-mass-2-7287", "sports", "مکمل", "Carbo Mass 2", "کربومس ۲", "پودر", "کارن"],
+  ["supplement-carbo-1152/powder-carbo-charge-5860", "sports", "مکمل", "Carbo Charge", "کربوشارژ", "پودر", "کارن"],
+  ["supplement-complementary-feeding-for-babies-318/powder-cerelac-wheat-and-date-pieces-with-milk-2678", "children", "غذایی", "Cerelac Wheat and Date Pieces With Milk", "سرلاک گندم و تکه های خرما به همراه شیر", "پودر", "نستله"],
+  ["supplement-complementary-feeding-for-babies-318/powder-cerelac-wheat-and-honey-with-milk-2679", "children", "غذایی", "Cerelac Wheat and Honey with Milk", "سرلاک گندم و عسل به همراه شیر", "پودر", "نستله"],
+  ["cosmetic-hair-care-products-818/shampoo-baby-hair-and-body-shampoo-250-ml-19502", "children", "بهداشتی", "Elvina Baby Hair and Body Shampoo", "شامپو سر و بدن کودک الوینا", "شامپو", "سایا طب مانا", 250],
+  ["cosmetic-hair-care-products-818/hair-conditioner-baby-hair-conditioner-20061", "children", "بهداشتی", "Elvina Baby Hair Conditioner", "نرم‌کننده موی کودک الوینا", "نرم‌کننده مو", "سایا طب مانا", 200],
+  ["cosmetic-baby-hair-spray-1149/spray-baby-hair-detangler-spray-19501", "children", "بهداشتی", "Elvina Baby Hair Detangler Spray", "اسپری نرم‌کننده موی کودک الوینا", "اسپری", "سایا طب مانا", 200],
+  ["cosmetic-kids-skin-humidifier-817/cream-emollient-cream-atopy-prone-skin-27957", "children", "بهداشتی", "Elvina Emollient Cream", "کرم امولیانت آتوپیک الوینا", "کرم", "سایا طب مانا", 100],
+  ["cosmetic-kids-skin-humidifier-817/balm-emollient-balm-atopy-prone-skin-27956", "children", "بهداشتی", "Elvina Emollient Balm", "بالم امولیانت آتوپیک الوینا", "بالم", "سایا طب مانا", 30],
+  ["supplement-nicotin-amid-1425/capsule-activage-25484", "nutrition", "مکمل", "Activage", "اکتیوایج", "کپسول", "زیست اروند فارمد"],
+  ["cosmetic-anti-lice-1232/solution-elvina-anti-lice-solution-34547", "children", "بهداشتی", "Elvina Anti Lice Solution", "محلول ضدشپش الوینا", "محلول", "پارس صدرا فناور", 100],
+  ["cosmetic-baby-skin-burn-941/spray-cu-zn-spray-27955", "children", "بهداشتی", "Elvina Cu Zn Spray", "اسپری کیوزینک الوینا", "اسپری", "سایا طب مانا", 120],
+  ["supplement-safety-system-954/tablet-novoheal-21642", "nutrition", "مکمل", "Novoheal", "نووهیل", "قرص", "داروسازی فاران شیمی"],
+  ["supplement-safety-system-954/suspension-licolage-immune-34304", "nutrition", "مکمل", "Licolage Immune", "لیکلاژ ایمیون", "سوسپانسیون", "آلاشت فارمد"],
 ];
 
 export const SOURCE_CATEGORY_LEAF_BATCH: readonly Entry[] = entries.map(
-  ([path, directorySection, productType, brand, brandFa, form, labelCompany]) => ({
+  ([path, directorySection, productType, brand, brandFa, form, labelCompany, volumeMl]) => ({
     id: 'library-darukade-' + path.slice(path.lastIndexOf('-') + 1),
     source: 'darukade',
     sourceUrl: 'https://darukade.com/products/' + path,
-    directorySection, productType, brand, brandFa, form, labelCompany,
+    directorySection, productType, brand, brandFa, form, labelCompany, volumeMl,
   }),
 );

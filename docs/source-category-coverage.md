@@ -7,7 +7,7 @@ This dated snapshot (2026-12-19) contains navigation labels, their parent relati
 | Source | Navigation | With local references | Without local references | Unique local references |
 | --- | ---: | ---: | ---: | ---: |
 | [Darooyab Martindale directory](https://www.darooyab.ir/DrugGroups) | 62 published groups | 57 | 5 | 338 |
-| [Darukade product menu](https://darukade.com/) | 1,066 entries, 880 distinct destinations, 5 product roots | 354 | 712 | 219 |
+| [Darukade product menu](https://darukade.com/) | 1,066 entries, 880 distinct destinations, 5 product roots | 378 | 688 | 249 |
 
 The Darukade snapshot uses the public homepage's rendered navigation data, not an undocumented API. It includes the five product branches (beauty/hygiene, dietary supplements, sports supplements, mother and child, and medical equipment). The pharmacy-information and magazine links in the header are not product branches. A destination can recur under several branches. Menu entries include some filters and curated destinations; neither 1,066 nor 880 is a count of physical products. The Darooyab count is for the published Martindale listing, not an assertion that any separate AHFS index is populated.
 
@@ -29,11 +29,11 @@ The nutrition and child-care pass added **28 Darukade product references**, for 
 
 | Darukade branch | Menu entries with a local product | All menu entries |
 | --- | ---: | ---: |
-| Beauty and hygiene | 96 | 282 |
-| Dietary and health supplements | 95 | 286 |
-| Sports supplements | 43 | 297 |
+| Beauty and hygiene | 100 | 282 |
+| Dietary and health supplements | 100 | 286 |
+| Sports supplements | 45 | 297 |
 | Mother and child | 62 | 89 |
-| Medical equipment | 58 | 112 |
+| Medical equipment | 71 | 112 |
 
 These are navigation counts, not counts of the physical products carried by the retailer.
 
@@ -44,3 +44,5 @@ The DarooYab presentation pass added **47 product-page references** across seven
 The low-coverage DarooYab pass added **61 source-linked references across 12 Martindale groups**, increasing the browse-only batch to **502 records**. This includes paired strengths and distinct presentations such as clobetasol cream versus ointment, and budesonide nasal spray versus inhaler. An inhaler count and the strength per actuation are different fields. Ambiguous parent-category links, such as the sampled hypromellose list with other eye products, were not used as composition evidence. Darukade counts and scanner behavior did not change.
 
 The ophthalmic and thyroid follow-up added **63 product references across seven groups**, including 22 ophthalmic and 12 thyroid references, bringing the browse-only batch to **565**. The four Mydrax entries separate strength from single-dose and multi-dose packaging; unit volume is not represented as full pack volume. Two candidates are on hold: [Accu-Thyrox](https://www.darooyab.ir/B-4211332773515502/ACCU-THYROX-20-mcg-ml-100-ml-Oral-Solution) disagrees across the same page's language headings on package volume, and the [DarooYab Cosopt page](https://www.darooyab.ir/B-1228059957/COSOPT-Drop,Ophthalmic-2-0-05-,5-ml) has a concentration discrepancy with the [official product label](https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=23bdf1c1-3134-4ad1-8e7c-bc655156bdc6&type=display). Neither is added based on a guessed correction for the Iranian package.
+
+The next retail pass added **30 Darukade product references**, raising the library to **595 browse-only additions** and the retailer's navigation coverage to **378 populated entries**, up by 24. Verified subsets include the Elvina cream and balm, distinct-length pen needles, sports carbohydrate powders, and two baby cereal flavours. Unstable retailer default selections were not stored as fixed attributes. References with ambiguous classification were set aside rather than added under a guessed label. DarooYab and recognition behavior were unchanged.

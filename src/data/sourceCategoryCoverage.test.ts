@@ -65,7 +65,7 @@ test('followup fills previously empty groups and keeps variant strengths and uni
   }
   assert.equal(productsForDirectoryNode('dk-1002').find(p => p.brand === 'Karen CLA 1600')?.strength, undefined);
   assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:338 });
-  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:354, noLocal:712, uniqueLocalReferences:219 });
+  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:378, noLocal:688, uniqueLocalReferences:249 });
 });
 
 test('gap batch maps explicit source categories while keeping exact strengths and pack evidence', () => {
@@ -188,4 +188,16 @@ test('ophthalmic and thyroid variants preserve per-unit presentation and withhol
   assert.deepEqual(thyroid.filter(p => p.brand === 'Levoxine').map(p => p.strength), ['100 mcg','75 mcg','50 mcg']);
   assert.ok(!thyroid.some(p => p.id === 'library-darooyab-4211332773515502'));
   assert.equal(productsForDirectoryNode('dy-28').find(p => p.brand === 'Sinemet CR')?.form,'قرص کنترل‌رهش');
+});
+
+test('retailer additions preserve distinct package references across hygiene, sport and equipment', () => {
+  const expectNode = (node: string, id: string) => productsForDirectoryNode(node).find(p => p.id === 'library-darukade-' + id);
+  assert.equal(expectNode('dk-2423','27957')?.form, 'کرم');
+  assert.equal(expectNode('dk-2423','27957')?.volumeMl, 100);
+  assert.equal(expectNode('dk-2423','27956')?.form, 'بالم');
+  assert.equal(expectNode('dk-2423','27956')?.volumeMl, 30);
+  assert.equal(expectNode('dk-2504','31834')?.brand, 'Medisachek Fingertip Pulse Oximeter TD 8255');
+  for (const id of ['7287','5860']) assert.ok(expectNode('dk-2289',id));
+  for (const id of ['10168','10167']) assert.ok(expectNode('dk-2570',id));
+  assert.equal(productsForDirectoryNode('dk-2437').filter(p => p.brand.startsWith('Cerelac')).length, 3);
 });
