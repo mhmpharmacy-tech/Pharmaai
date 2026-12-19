@@ -64,7 +64,7 @@ test('followup fills previously empty groups and keeps variant strengths and uni
     assert.ok(localDirectoryCount(id) > 0, id);
   }
   assert.equal(productsForDirectoryNode('dk-1002').find(p => p.brand === 'Karen CLA 1600')?.strength, undefined);
-  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:430 });
+  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:525 });
   assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:446, noLocal:620, uniqueLocalReferences:318 });
 });
 
@@ -239,4 +239,17 @@ test('additional DarooYab formulations retain route and container differences an
   assert.equal(entries('dy-9','Loratadine Ramopharmin').find(p => p.form === 'شربت')?.strength, undefined);
   assert.ok(!productsForDirectoryNode('dy-57').some(p => p.id === 'library-darooyab-960687668'));
   assert.ok(!productsForDirectoryNode('dy-29').some(p => p.id === 'library-darooyab-1228130175'));
+});
+
+test('respiratory, cardiovascular and GI presentations preserve delivery form and package attributes', () => {
+  const pick = (node: string, brand: string) => productsForDirectoryNode(node).filter(p => p.brand === brand);
+  assert.deepEqual(pick('dy-19','Pulmoton').map(p => [p.strength,p.variant]), [
+    ['160 / 4.5 mcg/dose','۶۰ دوز'],['320 / 9 mcg/dose','۶۰ دوز'],
+  ]);
+  assert.equal(pick('dy-19','Foradil')[0]?.form,'کپسول استنشاقی');
+  assert.equal(pick('dy-20','Metoprolol Ave Sina')[0]?.form,'قرص پیوسته‌رهش');
+  assert.equal(pick('dy-31','Ondasflash')[0]?.form,'قرص دهان‌بازشو');
+  assert.deepEqual(pick('dy-31','Bisacodyl Tolid Darou').filter(p => p.strength==='5 mg').map(p => p.form), ['شیاف','قرص']);
+  assert.equal(pick('dy-31','Lactulose Toliddarou')[0]?.volumeMl, 240);
+  assert.equal(pick('dy-31','Lactulose Exir')[0]?.volumeMl, undefined);
 });
