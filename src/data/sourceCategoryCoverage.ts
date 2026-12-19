@@ -145,7 +145,8 @@ for (const row of OBSERVED_CATALOG_ADDITIONS) {
     form:row.form, strength:row.strength, volumeMl:row.volumeMl, variant:row.variant, url:row.sourceUrl,
   };
   if (row.source === 'darooyab') {
-    attachDarooyab(item, row.ingredient);
+    if (row.martindaleGroup !== undefined) addAt('dy-' + row.martindaleGroup, item);
+    else attachDarooyab(item, row.ingredient);
     continue;
   }
   const group = sellerGroupOfProduct(row.sourceUrl);
@@ -153,6 +154,9 @@ for (const row of OBSERVED_CATALOG_ADDITIONS) {
   const rootBySection = { care:'dk-1', nutrition:'dk-2', sports:'dk-6', children:'dk-3', devices:'dk-4' } as const;
   addAt(rootBySection[forcedDepartment], item);
   if (row.productType === 'مکمل') addAt('dk-2', item);
+  for (const id of row.publicListingNodes ?? []) {
+    if (BY_ID.get(id)?.source === 'darukade') addAt(id, item);
+  }
   if (!group) continue;
   const formType = row.form === 'شربت' ? '68' : /قطره/.test(row.form) ? '71' : undefined;
   for (const s of SELECTORS_BY_GROUP.get(group) ?? []) {

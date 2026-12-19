@@ -28,7 +28,7 @@ test('coverage reports only local references; product groups and aliases do not 
     const allRefs = new Set(SOURCE_CATEGORIES[source].flatMap((node) => productsForDirectoryNode(node.id).map((p) => p.id)));
     assert.equal(allRefs.size, coverage.uniqueLocalReferences);
   }
-  assert.equal(localDirectoryCount('dy-13'), 0);
+  assert.equal(localDirectoryCount('dy-22'), 0);
   assert.equal(localDirectoryCount('dy-9'), 33);
   for (const id of ['dk-1','dk-2','dk-3','dk-4','dk-6']) assert.ok(localDirectoryCount(id) > 0, id);
 });
@@ -64,6 +64,25 @@ test('followup fills previously empty groups and keeps variant strengths and uni
     assert.ok(localDirectoryCount(id) > 0, id);
   }
   assert.equal(productsForDirectoryNode('dk-1002').find(p => p.brand === 'Karen CLA 1600')?.strength, undefined);
-  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:39, noLocal:23, uniqueLocalReferences:112 });
-  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:126, noLocal:940, uniqueLocalReferences:86 });
+  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:151 });
+  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:165, noLocal:901, uniqueLocalReferences:107 });
+});
+
+test('gap batch maps explicit source categories while keeping exact strengths and pack evidence', () => {
+  for (const id of [13,21,23,27,32,37,40,42,43,44,45,48,49,53,58,59,61,62]) {
+    assert.ok(localDirectoryCount('dy-' + id) > 0, 'dy-' + id);
+  }
+  assert.deepEqual(productsForDirectoryNode('dy-23').filter(p => p.brand === 'Omnipaque').map(p => [p.strength,p.volumeMl]),
+    [['240 mg iodine/mL',50],['300 mg iodine/mL',50]]);
+  assert.deepEqual(productsForDirectoryNode('dy-32').filter(p => p.brand === 'Diprivan').map(p => p.volumeMl),[50,20]);
+  assert.equal(productsForDirectoryNode('dy-48').find(p => p.brand === 'Artelac')?.volumeMl, undefined);
+  assert.deepEqual(productsForDirectoryNode('dy-43').filter(p => p.brand === 'Kametrin').map(p => p.variant),['۳۰ گرم','۶۰ گرم']);
+  assert.ok(productsForDirectoryNode('dk-2481').some(p => p.brand === 'Neoprene Knee Stabilizer 5021'));
+  assert.ok(productsForDirectoryNode('dk-2476').some(p => p.brand === 'Neoprene Knee Stabilizer 5021'));
+  assert.equal(productsForDirectoryNode('dk-2476').filter(p => p.brand === 'Opelon Wrist Support 3150').length,1);
+  assert.ok(!productsForDirectoryNode('dk-2481').some(p => p.brand === 'Neoprene Elbow Support 2050'));
+  assert.deepEqual(productsForDirectoryNode('dk-2439').filter(p => p.brand.startsWith('Molfix')).map(p => p.variant),
+    ['سایز ۵','سایز ۴']);
+  assert.ok(productsForDirectoryNode('dk-40').some(p => p.brand === 'Cinere CC Cream SPF40'));
+  assert.ok(productsForDirectoryNode('dk-38').some(p => p.brand === 'Pro Sense Floss'));
 });
