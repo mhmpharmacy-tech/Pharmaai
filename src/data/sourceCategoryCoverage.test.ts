@@ -64,8 +64,8 @@ test('followup fills previously empty groups and keeps variant strengths and uni
     assert.ok(localDirectoryCount(id) > 0, id);
   }
   assert.equal(productsForDirectoryNode('dk-1002').find(p => p.brand === 'Karen CLA 1600')?.strength, undefined);
-  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:739 });
-  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:486, noLocal:580, uniqueLocalReferences:373 });
+  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:777 });
+  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:486, noLocal:580, uniqueLocalReferences:403 });
 });
 
 test('gap batch maps explicit source categories while keeping exact strengths and pack evidence', () => {
@@ -151,7 +151,7 @@ test('additional DarooYab presentations preserve release, strength, form and pac
     ['50 mg / 500 mg','50 mg / 1000 mg']);
   const azithromycin = productsForDirectoryNode('dy-3').filter(p => p.brand === 'Zithrochem');
   assert.deepEqual(azithromycin.map(p => [p.strength,p.volumeMl]),
-    [['200 mg/5 mL',15],['200 mg/5 mL',30]]);
+    [['200 mg/5 mL',15],['200 mg/5 mL',30],['200 mg/5 mL',22.5]]);
   const salbutamol = productsForDirectoryNode('dy-19');
   assert.equal(salbutamol.find(p => p.brand === 'Salbuair')?.volumeMl, undefined);
   assert.equal(salbutamol.find(p => p.brand === 'Ventolin Evohaler')?.form, 'اسپری استنشاقی');

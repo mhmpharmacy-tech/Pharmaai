@@ -7,9 +7,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:704, darukade:373, photo:43 });
+  ])), { darooyab:742, darukade:403, photo:43 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 1077);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 1145);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -115,4 +115,14 @@ test('public product links preserve package forms and do not infer a seller defa
   const azithro = rows.filter(r => /Azithromycin Loghman/i.test(r.brand));
   assert.ok(azithro.some(r => r.form === 'کپسول' && r.strength === '250 mg'));
   assert.ok(azithro.some(r => r.form === 'قرص' && r.strength === '500 mg'));
+});
+
+test('aqueous denominator and total pack volume are distinct and disputed headings stay out', () => {
+  const z = rows.filter(r => r.brand === 'Zaxime' && r.strength === '100 mg/5 mL');
+  assert.deepEqual(z.map(r => [r.id,r.volumeMl]), [
+    ['library-darooyab-1228140327',50],['library-darooyab-1228097034',100],
+  ]);
+  assert.ok(!rows.some(r => r.id === 'library-darooyab-9577177328291284'));
+  const twoStrengths = rows.filter(r => r.brand === 'Clarithromycin Dorsa' && r.volumeMl === 100);
+  assert.deepEqual(twoStrengths.map(r => r.strength).sort(),['125 mg/5 mL','250 mg/5 mL']);
 });
