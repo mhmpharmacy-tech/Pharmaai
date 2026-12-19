@@ -2,6 +2,7 @@
 import { SOURCE_CATEGORY_FOLLOWUP } from './sourceCategoryFollowup';
 import { SOURCE_CATEGORY_GAP_BATCH } from './sourceCategoryGapBatch';
 import { SOURCE_CATEGORY_VARIANT_BATCH } from './sourceCategoryVariantBatch';
+import { SOURCE_CATEGORY_LEAF_BATCH } from './sourceCategoryLeafBatch';
 export type CatalogEvidenceSource = 'photo' | 'darooyab' | 'darukade';
 
 export interface ObservedCatalogAddition {
@@ -9,7 +10,7 @@ export interface ObservedCatalogAddition {
   source: CatalogEvidenceSource;
   alsoObservedInPhoto?: boolean;
   sourceUrl?: string;
-  productType: 'دارو' | 'مکمل' | 'بهداشتی' | 'تجهیزات پزشکی';
+  productType: 'دارو' | 'مکمل' | 'بهداشتی' | 'تجهیزات پزشکی' | 'غذایی';
   directorySection?: 'care' | 'nutrition' | 'sports' | 'children' | 'devices';
   martindaleGroup?: number;
   /** Explicit seller nodes whose public listing displayed this exact page. */
@@ -399,6 +400,7 @@ const darukadeCategorySeeds = [
 
 export const OBSERVED_CATALOG_ADDITIONS: readonly ObservedCatalogAddition[] = [
   ...SOURCE_CATEGORY_VARIANT_BATCH,
+  ...SOURCE_CATEGORY_LEAF_BATCH,
   ...SOURCE_CATEGORY_GAP_BATCH,
   ...SOURCE_CATEGORY_FOLLOWUP,
   ...darooyabCategorySeeds, ...darukadeCategorySeeds,

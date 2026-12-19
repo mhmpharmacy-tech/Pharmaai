@@ -7,7 +7,7 @@ This dated snapshot (2026-12-19) contains navigation labels, their parent relati
 | Source | Navigation | With local references | Without local references | Unique local references |
 | --- | ---: | ---: | ---: | ---: |
 | [Darooyab Martindale directory](https://www.darooyab.ir/DrugGroups) | 62 published groups | 57 | 5 | 167 |
-| [Darukade product menu](https://darukade.com/) | 1,066 entries, 880 distinct destinations, 5 product roots | 219 | 847 | 140 |
+| [Darukade product menu](https://darukade.com/) | 1,066 entries, 880 distinct destinations, 5 product roots | 278 | 788 | 175 |
 
 The Darukade snapshot uses the public homepage's rendered navigation data, not an undocumented API. It includes the five product branches (beauty/hygiene, dietary supplements, sports supplements, mother and child, and medical equipment). The pharmacy-information and magazine links in the header are not product branches. A destination can recur under several branches. Menu entries include some filters and curated destinations; neither 1,066 nor 880 is a count of physical products. The Darooyab count is for the published Martindale listing, not an assertion that any separate AHFS index is populated.
 
@@ -22,3 +22,5 @@ The next coverage pass adds **60 browse-only records** (39 Darooyab and 21 Daruk
 The five Darooyab groups still without a local record are 22, 30, 38, 41, and 47. The observed source group pages did not yield an exact product record; that does not prove these categories lack products in the source or market.
 
 The variant pass added **49 product-page entries** (16 Darooyab and 33 Darukade), for **315 browse-only entries** in total. The five unpopulated Martindale groups were revisited; the observed category content did not link to an exact product in any of them. On the populated groups, additional forms, strengths and pack volumes were kept separate. The Darukade subset extends dietary supplement, pediatric accessories, oral care, cosmetics, and orthopedic coverage. Product quantities and colors that depend on the retailer's default selector were not copied as fixed pack attributes.
+
+The leaf-category pass added **35 distinct Darukade product pages**, taking the browse-only batch to **350 records**. It checked the category listing and the exact product page before adding each record. This populated 59 more menu entries across all five branches, including sun care, individual vitamins, sports nutrition, mother and baby, and equipment. Alias paths continue to share one product record. Baby cereal and protein bars are labelled as food, not medicine or supplements. Conflicting HMB counts and default aloe gel size were not exported as package attributes. Darooyab coverage, the scanner, and published inventory are unchanged.

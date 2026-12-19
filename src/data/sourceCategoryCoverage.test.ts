@@ -65,7 +65,7 @@ test('followup fills previously empty groups and keeps variant strengths and uni
   }
   assert.equal(productsForDirectoryNode('dk-1002').find(p => p.brand === 'Karen CLA 1600')?.strength, undefined);
   assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:167 });
-  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:219, noLocal:847, uniqueLocalReferences:140 });
+  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:278, noLocal:788, uniqueLocalReferences:175 });
 });
 
 test('gap batch maps explicit source categories while keeping exact strengths and pack evidence', () => {
@@ -105,4 +105,26 @@ test('variant pass keeps pack sizes, routes, and aliases tied to exact source pa
   assert.ok(productsForDirectoryNode('dk-2493').some(p => p.id === 'library-darukade-20930'));
   assert.ok(productsForDirectoryNode('dk-2445').some(p => p.id === 'library-darukade-12153'));
   for (const id of [22,30,38,41,47]) assert.equal(localDirectoryCount('dy-' + id),0);
+});
+
+test('leaf additions cover all retailer branches without duplicating menu aliases', () => {
+  const cases = [
+    ['dk-2074', '4794', 'کرم'],
+    ['dk-2003', '21554', 'قرص آهسته رهش'],
+    ['dk-2250', '21824', 'شکلات'],
+    ['dk-2437', '2676', 'پودر'],
+    ['dk-2516', '6105', 'گرمکن پا'],
+  ];
+  for (const [node, id, form] of cases) {
+    assert.equal(productsForDirectoryNode(node).find(p => p.id === 'library-darukade-' + id)?.form, form);
+  }
+  for (const node of ['dk-2246', 'dk-2275', 'dk-6']) {
+    const rows = productsForDirectoryNode(node).filter(p => p.id === 'library-darukade-7947');
+    assert.equal(rows.length, 1, node);
+    assert.equal(rows[0].variant, undefined);
+  }
+  for (const node of ['dk-2392', 'dk-2489']) {
+    assert.ok(productsForDirectoryNode(node).some(p => p.id === 'library-darukade-21026'));
+  }
+  assert.equal(productsForDirectoryNode('dk-2076').find(p => p.id === 'library-darukade-4780')?.volumeMl, undefined);
 });

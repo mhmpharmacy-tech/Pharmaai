@@ -7,9 +7,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:132, darukade:140, photo:43 });
+  ])), { darooyab:132, darukade:175, photo:43 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 272);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 307);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   for (const r of rows) {
@@ -72,4 +72,11 @@ test('same-class or nearly identical labels are separate, without invented equiv
   assert.deepEqual(rows.filter((r) => r.brand === 'Pedia Best Multi Vitamin').map((r) => r.volumeMl),[30,150]);
   assert.deepEqual(rows.filter((r) => r.brand === 'Bili-Stop' || r.brand === 'Neo Neaster').map((r) => r.strength),['300 mg/mL','300 mg/mL']);
   assert.equal(rows.filter((r) => r.brand === 'Irofix' || r.brand === 'Irofix Forte').length,2);
+});
+
+test('baby food and protein bars are catalogued as food rather than medicine or supplements', () => {
+  for (const id of ['2676', '21824']) {
+    const row = rows.find((r) => r.id === 'library-darukade-' + id);
+    assert.equal(row?.productType, 'غذایی');
+  }
 });
