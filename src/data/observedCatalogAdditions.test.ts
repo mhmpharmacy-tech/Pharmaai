@@ -7,9 +7,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:132, darukade:219, photo:43 });
+  ])), { darooyab:179, darukade:219, photo:43 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 351);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 398);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -21,6 +21,7 @@ test('new library references are unique, have evidence by source, and contain no
       assert.equal(url.hostname, 'www.darooyab.ir');
       assert.match(url.pathname, /^\/B-\d+\//);
       assert.ok(!darooyabKeys.has(url.pathname.split('/')[1]), r.id);
+      darooyabKeys.add(url.pathname.split('/')[1]);
     }
     if (r.source === 'darukade') {
       const url = new URL(r.sourceUrl!);

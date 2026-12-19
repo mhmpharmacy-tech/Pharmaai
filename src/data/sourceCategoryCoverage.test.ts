@@ -64,7 +64,7 @@ test('followup fills previously empty groups and keeps variant strengths and uni
     assert.ok(localDirectoryCount(id) > 0, id);
   }
   assert.equal(productsForDirectoryNode('dk-1002').find(p => p.brand === 'Karen CLA 1600')?.strength, undefined);
-  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:167 });
+  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:214 });
   assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:354, noLocal:712, uniqueLocalReferences:219 });
 });
 
@@ -141,4 +141,21 @@ test('nutrition and child-care references populate the exact source groups', () 
   }
   assert.equal(localDirectoryCount('dk-2513'), 0); // A manual scrub glove is not an electric massager.
   assert.equal(productsForDirectoryNode('dk-2610').find(p => p.id === 'library-darukade-26464')?.volumeMl, undefined);
+});
+
+test('additional DarooYab presentations preserve release, strength, form and package attributes', () => {
+  const antidiabetics = productsForDirectoryNode('dy-5');
+  assert.deepEqual(antidiabetics.filter(p => p.brand === 'Metforsam').map(p => [p.form,p.strength]),
+    [['قرص','1000 mg'],['قرص پیوسته‌رهش','1000 mg']]);
+  assert.deepEqual(antidiabetics.filter(p => p.brand === 'Metglipt').map(p => p.strength),
+    ['50 mg / 500 mg','50 mg / 1000 mg']);
+  const azithromycin = productsForDirectoryNode('dy-3').filter(p => p.brand === 'Zithrochem');
+  assert.deepEqual(azithromycin.map(p => [p.strength,p.volumeMl]),
+    [['200 mg/5 mL',15],['200 mg/5 mL',30]]);
+  const salbutamol = productsForDirectoryNode('dy-19');
+  assert.equal(salbutamol.find(p => p.brand === 'Salbuair')?.volumeMl, undefined);
+  assert.equal(salbutamol.find(p => p.brand === 'Ventolin Evohaler')?.form, 'اسپری استنشاقی');
+  const analgesics = productsForDirectoryNode('dy-1');
+  assert.equal(analgesics.find(p => p.brand === 'Acetaminophen Minoo')?.strength, undefined);
+  assert.equal(analgesics.find(p => p.brand === 'Ibuprofen Tedapharm')?.volumeMl, 120);
 });
