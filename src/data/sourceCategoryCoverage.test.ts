@@ -29,7 +29,7 @@ test('coverage reports only local references; product groups and aliases do not 
     assert.equal(allRefs.size, coverage.uniqueLocalReferences);
   }
   assert.equal(localDirectoryCount('dy-22'), 0);
-  assert.equal(localDirectoryCount('dy-9'), 33);
+  assert.equal(localDirectoryCount('dy-9'), 48);
   for (const id of ['dk-1','dk-2','dk-3','dk-4','dk-6']) assert.ok(localDirectoryCount(id) > 0, id);
 });
 
@@ -64,7 +64,7 @@ test('followup fills previously empty groups and keeps variant strengths and uni
     assert.ok(localDirectoryCount(id) > 0, id);
   }
   assert.equal(productsForDirectoryNode('dk-1002').find(p => p.brand === 'Karen CLA 1600')?.strength, undefined);
-  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:338 });
+  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:430 });
   assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:446, noLocal:620, uniqueLocalReferences:318 });
 });
 
@@ -225,4 +225,18 @@ test('exact child-care and device listings distinguish sibling forms and enrich 
   assert.ok(rows('dk-2453').some(p => p.id === 'library-darukade-2247'));
   assert.ok(rows('dk-2473').some(p => p.id === 'library-darukade-2247'));
   assert.equal(localDirectoryCount('dk-2513'), 0);
+});
+
+test('additional DarooYab formulations retain route and container differences and exclude conflicting labels', () => {
+  const entries = (node: string, brand: string) => productsForDirectoryNode(node).filter(p => p.brand === brand);
+  assert.deepEqual(entries('dy-7','Clotrimazole Behsa').map(p => [p.form,p.strength,p.variant]), [
+    ['کرم واژینال','2%','۲۰ گرم'], ['کرم موضعی','1%','۱۵ گرم'],
+  ]);
+  assert.deepEqual(entries('dy-29','Sodium Chloride Samen').filter(p => p.strength === '0.45%').map(p => [p.form,p.strength,p.volumeMl]), [
+    ['کیسه انفوزیون','0.45%',1000], ['بطری انفوزیون','0.45%',1000],
+  ]);
+  assert.deepEqual(entries('dy-27','DB Scrub').map(p => p.volumeMl), [250,500]);
+  assert.equal(entries('dy-9','Loratadine Ramopharmin').find(p => p.form === 'شربت')?.strength, undefined);
+  assert.ok(!productsForDirectoryNode('dy-57').some(p => p.id === 'library-darooyab-960687668'));
+  assert.ok(!productsForDirectoryNode('dy-29').some(p => p.id === 'library-darooyab-1228130175'));
 });
