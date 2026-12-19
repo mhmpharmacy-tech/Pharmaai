@@ -6,7 +6,7 @@ export interface ObservedCatalogAddition {
   source: CatalogEvidenceSource;
   alsoObservedInPhoto?: boolean;
   sourceUrl?: string;
-  productType: 'دارو' | 'مکمل';
+  productType: 'دارو' | 'مکمل' | 'بهداشتی';
   brand: string;
   brandFa: string;
   labelCompany?: string;
@@ -153,7 +153,8 @@ const ownedPhotos = [
   photo('minoxidil-topical-2-60','دارو', { brand: 'Minoxidil Topical Solution', brandFa: 'ماینوکسیدیل محلول موضعی',
     ingredient: 'Minoxidil', form: 'محلول موضعی', strength: '2%', volumeMl: 60 }),
   photo('dalazan-1-60','دارو', { brand: 'Dalazan', brandFa: 'دالازان', labelCompany: 'بهوزان',
-    ingredient: 'Clindamycin', form: 'محلول موضعی', strength: '1%', volumeMl: 60 }),
+    ingredient: 'Clindamycin', form: 'محلول موضعی', strength: '1%', volumeMl: 60,
+    reviewNote: '۱٪ طبق عکس بسته. عنوان مدخل دارویاب ۱ mg/mL است؛ به این مدخل متصل نشد.' }),
   photo('feroglobin-plus-liquid','مکمل', { brand: 'Feroglobin Plus Liquid', brandFa: 'فروگلوبین پلاس لیکوئید',
     labelCompany: 'Vitabiotics', form: 'مایع خوراکی',
     reviewNote: 'بستهٔ پلاس با فروگلوبین ب۱۲ مجاور یکی نیست؛ حجم از خود بستهٔ پلاس خوانده نشد.' }),
@@ -163,4 +164,170 @@ const ownedPhotos = [
   })),
 ];
 
-export const OBSERVED_CATALOG_ADDITIONS: readonly ObservedCatalogAddition[] = [...darooyab, ...darukade, ...ownedPhotos];
+const z = { labelCompany: 'های هلث', form: 'قطره', volumeMl: 30 };
+const dy = { labelCompany: 'دایونیکس فارما', form: 'قطره', volumeMl: 30 };
+const km = { labelCompany: 'کیمیا کالای رازی' };
+const kidsCough = 'supplement-kids-anti-cough-suplement-964/';
+const kidsDigestive = 'supplement-kids-digestive-system-suplement-959/';
+const secondDarukade = [
+  supplement(pediatricIron+'drops-irofix-drops-14270', { ...observed, ...dy, brand: 'Irofix', brandFa: 'آیروفیکس' }),
+  supplement(pediatricIron+'powder-feramax-12939', { brand: 'FeraMAX', brandFa: 'فرامکس', form: 'پودر', labelCompany: 'بیوساینت' }),
+  supplement(pediatricIron+'syrup-kinder-ferromin-7680', { brand: 'Kinder Ferromin', brandFa: 'کیندر فرومین',
+    form: 'شربت', volumeMl: 200, labelCompany: 'فیشر کیندر' }),
+  supplement(pediatricIron+'drops-ferosis-drops-12606', { brand: 'Ferosis', brandFa: 'فروسیس', form: 'قطره', labelCompany: 'VivaKids' }),
+  supplement(pediatricIron+'drops-lipiferr-forte-20327', { ...km, brand: 'Lipiferr Forte', brandFa: 'لیپیفر فورت', form: 'قطره', volumeMl: 30 }),
+  supplement(pediatricIron+'suspension-lipiferr-oral-suspension-21247', { ...km, brand: 'Lipiferr Oral Suspension',
+    brandFa: 'سوسپانسیون لیپیفر', form: 'سوسپانسیون خوراکی', volumeMl: 120 }),
+  supplement(pediatricIron+'drops-felip-fort-iron-drops-24348', { ...z, brand: 'Felip Fort', brandFa: 'فلیپ فورت' }),
+  supplement(pediatricIron+'drops-felip-iron-drops-22523', { ...z, brand: 'Felip', brandFa: 'فلیپ' }),
+  supplement(pediatricIron+'drops-sun-actin-forte-16864', { labelCompany: 'ایده دارو طب', form: 'قطره',
+    volumeMl: 30, brand: 'SunActin Forte', brandFa: 'سان اکتین فورت' }),
+  supplement(pediatricIron+'drops-irofix-forte-23464', { ...dy, brand: 'Irofix Forte', brandFa: 'آیروفیکس فورت' }),
+  supplement(pediatricIron+'drops-liposofer-multi-27839', { brand: 'Liposofer Multi', brandFa: 'لیپوزوفر مولتی',
+    form: 'قطره', volumeMl: 30, labelCompany: 'بنیان سلامت کسری' }),
+  supplement(pediatricIron+'syrup-hemosom-plus-28073', { brand: 'Hemosom Plus', brandFa: 'هموزوم پلاس',
+    form: 'شربت', volumeMl: 150, labelCompany: 'وندا فارمد' }),
+  supplement(grow+'drops-vitane-drops-1176', { brand: 'Vitane Drops', brandFa: 'قطره ویتان',
+    form: 'قطره', volumeMl: 30, labelCompany: 'Vitane' }),
+  supplement('supplement-kids-memory-and-concentration-suplements-963/chewable-tablet-fokusplus-kids-26616',
+    { brand: 'FokusPlus Kids', brandFa: 'فوکوس پلاس کیدز', form: 'قرص جویدنی', labelCompany: 'EuRho Vital', variant: '۶۰ عدد' }),
+  supplement('supplement-bone-strengthening-and-growth-1158/syrup-calci-sure-200-ml-1170',
+    { brand: 'Calci Sure', brandFa: 'کلسی شور', form: 'شربت', volumeMl: 200, labelCompany: 'Vitane' }),
+  supplement('supplement-bone-strengthening-and-growth-1158/syrup-argi-plus-23775',
+    { ...observed, brand: 'ArgiPlus', brandFa: 'آرژی پلاس', form: 'شربت', volumeMl: 200, labelCompany: 'EuRho Vital' }),
+  supplement(kidsCough+'syrup-coughstop-10214', { ...observed, brand: 'Coughstop', brandFa: 'کاف استاپ',
+    form: 'شربت', volumeMl: 60, labelCompany: 'باریج اسانس' }),
+  supplement(kidsCough+'syrup-pedia-best-cough-28707', { ...observed, brand: 'Pedia Best Cough', brandFa: 'پدیابست کاف',
+    form: 'شربت', volumeMl: 150, labelCompany: 'Pedia Best' }),
+  supplement(kidsCough+'syrup-culic-pediatric-16780', { ...observed, brand: 'Culic Pediatric', brandFa: 'کالیک اطفال',
+    form: 'شربت', labelCompany: 'نوتک فار' }),
+  supplement(kidsCough+'syrup-broncold-kids-34027', { brand: 'Broncold Kids', brandFa: 'برون کلد کیدز',
+    form: 'شربت', volumeMl: 200, labelCompany: 'HealthAid' }),
+  supplement(kidsCough+'syrup-ivy-kids-cough-syrup-15417', { brand: 'Ivy Kids Cough Syrup', brandFa: 'شربت سرفه کودکان ایوی',
+    form: 'شربت', labelCompany: 'سینا پیشگام دارو' }),
+  supplement(kidsDigestive+'syrup-sega-nose-10165', { ...observed, brand: 'Sega Nose', brandFa: 'سگا نوز',
+    form: 'شربت', volumeMl: 200, labelCompany: 'سلامت گستر آرتیمان' }),
+  supplement(kidsDigestive+'drops-milkazyme-25587', { ...observed, brand: 'Milkazyme', brandFa: 'میلکازیم',
+    form: 'قطره', volumeMl: 15, labelCompany: 'فرابیوتیک' }),
+  supplement(kidsDigestive+'suspension-colife-18772', { ...observed, brand: 'Colife', brandFa: 'کولیف',
+    form: 'سوسپانسیون خوراکی', volumeMl: 30, labelCompany: 'بنیان سلامت کسری' }),
+  supplement(kidsDigestive+'syrup-gripe-water-6689', { ...observed, brand: 'Dineh Gripe Water', brandFa: 'گرایپ واتر دینه',
+    form: 'شربت', labelCompany: 'دینه' }),
+  supplement(kidsDigestive+'drops-pediabest-colic-mint-32413', { brand: 'Pedia Best Colic Mint', brandFa: 'کولیک پدیابست نعنا',
+    form: 'قطره', volumeMl: 30, labelCompany: 'Pedia Best', variant: 'نعنا' }),
+  supplement(kidsDigestive+'drops-neo-neaster-23640', { ...observed, brand: 'Neo Neaster', brandFa: 'نئوناستر',
+    form: 'قطره', volumeMl: 15, labelCompany: 'ارس', ingredient: 'Mannitol', strength: '300 mg/mL' }),
+  supplement(kidsDigestive+'syrup-gripe-mixture-24121', { ...observed, brand: 'Minoo Gripe Mixture', brandFa: 'مینو گرایپ میکسچر',
+    form: 'شربت', volumeMl: 120, labelCompany: 'مینو' }),
+  supplement(kidsDigestive+'drops-pepazym-lactase-oral-drops-33801', { brand: 'Pepazym Lactase', brandFa: 'پپازیم لاکتاز',
+    form: 'قطره خوراکی', volumeMl: 15, labelCompany: 'آویوال' }),
+  supplement('supplement-bone-strengthening-and-growth-1158/syrup-osteo-wellchild-syrup-32125',
+    { ...observed, brand: 'Osteo WellChild', brandFa: 'استئو ول چایلد', form: 'شربت', volumeMl: 200, labelCompany: 'Vitalogic' }),
+];
+
+const secondDarooyab = [
+  drug('9188207561213361','PARAKID-120-mg-5-ml-120-ml-Suspension', { brand: 'ParaKid', brandFa: 'پاراکید',
+    ingredient: 'Acetaminophen', form: 'سوسپانسیون خوراکی', strength: '120 mg/5 mL', volumeMl: 120 }),
+  drug('1228144417','Nolpaza-20-MG-EN-TAB', { brand: 'Nolpaza', brandFa: 'نولپازا', ingredient: 'Pantoprazole',
+    form: 'قرص روکش‌روده‌ای', strength: '20 mg' }),
+  drug('1228038228','MINOXIDIL-SEPIDAJ-5-60ML-TOP-SOL', { brand: 'Minoxidil Sepidaj', brandFa: 'ماینوکسیدیل سپیداج',
+    ingredient: 'Minoxidil', form: 'محلول موضعی', strength: '5%', volumeMl: 60, labelCompany: 'سپیداج' }),
+  drug('4281102005365516','HALOPERIDOL-SOBHAN-2MG-ML-15ML-ORAL-DROP', { ...observed, brand: 'Haloperidol Sobhan',
+    brandFa: 'هالوپریدول سبحان', ingredient: 'Haloperidol', form: 'قطره خوراکی', strength: '2 mg/mL',
+    volumeMl: 15, labelCompany: 'سبحان دارو' }),
+  drug('6388734362426134','DALAZAN-2-40-gr-VAGINAL-CREAM', { brand: 'Dalazan', brandFa: 'دالازان',
+    ingredient: 'Clindamycin', form: 'کرم واژینال', strength: '2%', variant: '۴۰ گرم' }),
+  drug('6765548648687285','DALAZAN-1-15-gr-Topical-Gel', { brand: 'Dalazan', brandFa: 'دالازان',
+    ingredient: 'Clindamycin', form: 'ژل موضعی', strength: '1%', variant: '۱۵ گرم' }),
+  drug('3593574015379391','PLAMIDGUT-4-mg-ml-15-ml-Drop', { ...observed, brand: 'PlamidGut', brandFa: 'پلامیدگات',
+    ingredient: 'Metoclopramide', form: 'قطره خوراکی', strength: '4 mg/mL', volumeMl: 15, labelCompany: 'خوارزمی' }),
+];
+
+const secondPhotos = [
+  photo('onelyte-original-500','مکمل', { brand: 'OneLyte Original', brandFa: 'وان‌لایت اورجینال',
+    form: 'محلول خوراکی الکترولیت', volumeMl: 500 }),
+  photo('renorm-vaginal-gel','بهداشتی', { brand: 'Renorm', brandFa: 'رنورم', form: 'ژل واژینال', variant: 'تیوب ۴۲ گرمی، ۷ اپلیکاتور' }),
+  photo('tetratopic-3','دارو', { brand: 'Tetratopic', brandFa: 'تتراتاپیک', labelCompany: 'سبحان دارو',
+    ingredient: 'Tetracycline', form: 'فرآورده موضعی', strength: '3%' }),
+  photo('lidocaine-spray-10','دارو', { brand: 'Lidocaine', brandFa: 'لیدوکائین', ingredient: 'Lidocaine',
+    form: 'محلول برای اسپری', strength: '10%' }),
+  photo('permethrin-topical-1-60','دارو', { brand: 'Permethrin', brandFa: 'پرمترین', ingredient: 'Permethrin',
+    form: 'فرآورده موضعی', strength: '1%', volumeMl: 60 }),
+  photo('nylice-topical','بهداشتی', { brand: 'Nylice', brandFa: 'نای‌لایس', form: 'فرآورده موضعی ضدشپش' }),
+  photo('picovi-drops','دارو', { brand: 'Picovi', brandFa: 'پیکووی', form: 'قطره خوراکی', ingredient: 'Sodium picosulfate' }),
+  photo('urtica-zarband','دارو', { brand: 'Urtica', brandFa: 'عصاره اورتیکا', form: 'محلول خوراکی گیاهی', labelCompany: 'زردبند' }),
+  photo('pelargin-adult','مکمل', { brand: 'Pelargin Adult', brandFa: 'پلارژین بزرگسال', form: 'شربت' }),
+  photo('bron-cold-shelf','مکمل', { brand: 'Broncold', brandFa: 'برون کلد', labelCompany: 'HealthAid', form: 'شربت',
+    reviewNote: 'نمای عکس عبارت Kids ندارد؛ با مدخل جداگانهٔ کیدز ادغام نشد.' }),
+  photo('thymex-plus','مکمل', { brand: 'Thymex Plus', brandFa: 'تیمکس پلاس', form: 'شربت' }),
+  photo('prospan-shelf','مکمل', { brand: 'Prospan', brandFa: 'پروسان', form: 'شربت' }),
+  photo('d3fort-12000-15','مکمل', { brand: 'D3Fort High Strength', brandFa: 'دی۳ فورت', labelCompany: 'BSK',
+    form: 'قطره خوراکی', ingredient: 'Cholecalciferol', strength: '12,000 IU/mL', volumeMl: 15 }),
+  photo('feriron-drops','مکمل', { brand: 'Feriron', brandFa: 'فریرون', form: 'قطره خوراکی', ingredient: 'آهن' }),
+  photo('vivakids-multivitamin-drops','مکمل', { brand: 'VivaKids Multivitamin Drops', brandFa: 'مولتی ویتامین ویواکیدز',
+    form: 'قطره خوراکی', volumeMl: 30 }),
+  photo('eurho-ad-drops','مکمل', { brand: 'EuRho Vital A+D Drops', brandFa: 'قطره آ+د یوروویتال', form: 'قطره خوراکی', volumeMl: 30 }),
+  photo('pedia-best-multivitamin-liquid','مکمل', { brand: 'Pedia Best Multi Vitamin', brandFa: 'مولتی ویتامین مایع پدیابست',
+    form: 'مایع خوراکی', volumeMl: 150, reviewNote: 'بستهٔ مایع قفسه با قطرهٔ ۳۰ میلی‌لیتری فرق دارد.' }),
+  photo('pedia-best-sleep','مکمل', { brand: 'Pedia Best Sleep', brandFa: 'پدیابست اسلیپ', form: 'مایع خوراکی', volumeMl: 150 }),
+  photo('pedia-best-zinc-plus-multi','مکمل', { brand: 'Pedia Best Zinc Plus Multi', brandFa: 'پدیابست زینک پلاس مولتی',
+    form: 'مایع خوراکی', volumeMl: 150 }),
+  photo('citra-bone-30-tablets','مکمل', { brand: 'Citra Bone', brandFa: 'سیترا بون', form: 'قرص روکش‌دار', variant: '۳۰ عدد' }),
+  photo('calcimer-d3-k2','مکمل', { brand: 'Calcimer + D3 + K2', brandFa: 'کلسیمر دی۳ و کا۲', form: 'فرآورده خوراکی',
+    variant: 'بسته با نشان 1000 mg' }),
+  photo('prime-ls','بهداشتی', { brand: 'Prime LS Choked Lice', brandFa: 'سرم ضدشپش پرایم LS', form: 'سرم موضعی', labelCompany: 'Prime' }),
+  photo('neo-plus-contact-lens-solution','بهداشتی', { brand: 'Neo Plus Multi-Purpose', brandFa: 'محلول چندمنظوره لنز نئو پلاس',
+    form: 'محلول لنز تماسی', volumeMl: 360 }),
+  photo('zinc-oxide-25','دارو', { brand: 'Zinc Oxide', brandFa: 'زینک اکسید', form: 'پماد موضعی', strength: '25%' }),
+  photo('venustat-120-shelf','دارو', { brand: 'Venustat 120', brandFa: 'ونوستات ۱۲۰', ingredient: 'Orlistat',
+    form: 'کپسول', variant: '۲۱ کپسول؛ نشان ۱۲۰ روی بسته' }),
+  photo('dentol-shelf','بهداشتی', { brand: 'Dentol', brandFa: 'دنتول', form: 'فرآورده موضعی دهان و دندان' }),
+  photo('bili-stop-15','دارو', { brand: 'Bili-Stop', brandFa: 'بیلی‌استاپ', ingredient: 'Mannitol',
+    form: 'فرآورده خوراکی مایع', strength: '300 mg/mL', volumeMl: 15 }),
+  photo('adzofer','مکمل', { brand: 'Adzofer', brandFa: 'آدزوفر', labelCompany: 'BSK',
+    form: 'قطره خوراکی', ingredient: 'آهن لیپوزومال، ویتامین A، ویتامین D و زینک' }),
+  photo('klevikids','مکمل', { brand: 'Klevikids', brandFa: 'کلوی‌کیدز', labelCompany: 'BSK',
+    form: 'قطره خوراکی', ingredient: 'DHA به‌همراه ویتامین A و D' }),
+  photo('melatonight-drops','مکمل', { brand: 'Melatonight', brandFa: 'ملاتونایت', labelCompany: 'Vitaviva', form: 'قطره' }),
+  photo('bd-vitamin-e-30','مکمل', { brand: 'B&D Vitamin E', brandFa: 'ویتامین E بی‌انددی',
+    labelCompany: 'B&D', form: 'قطره خوراکی', ingredient: 'ویتامین E', volumeMl: 30 }),
+  photo('amoxicillin-125-shelf-100','دارو', { brand: 'Amoxicillin 125', brandFa: 'آموکسی‌سیلین ۱۲۵',
+    ingredient: 'Amoxicillin', form: 'پودر برای سوسپانسیون خوراکی', volumeMl: 100,
+    reviewNote: 'عدد ۱۲۵ روی نما خواناست؛ واحد کامل قدرت یا شرکت از همین نما ثبت نشد.' }),
+];
+
+type Enrichment = { source: 'darukade' | 'darooyab'; sourceUrl: string; volumeMl?: number; variant?: string; reviewNote?: string };
+const withDarukade = (path: string, extra?: Omit<Enrichment, 'source' | 'sourceUrl'>): Enrichment => ({
+  source: 'darukade', sourceUrl: `https://darukade.com/products/${path}`, ...extra,
+});
+const withDarooyab = (path: string, extra?: Omit<Enrichment, 'source' | 'sourceUrl'>): Enrichment => ({
+  source: 'darooyab', sourceUrl: `https://www.darooyab.ir/${path}`, ...extra,
+});
+
+/** Keep stable IDs when a second source confirms the same visible presentation. */
+const CORROBORATED_PHOTOS: Readonly<Record<string, Enrichment>> = {
+  'ferro-fort-children-30': withDarukade(pediatricIron+'drops-ferro-fort-children-24230'),
+  'pedia-best-iron-shelf-30': withDarukade(pediatricIron+'drops-pedia-best-iron-17787', { variant: 'توت‌فرنگی؛ بدون عنوان Forte' }),
+  'irovit-lipo-forte-30': withDarukade(pediatricIron+'drops-irovit-drop-1174'),
+  'ferrokids-drops-30': withDarukade(pediatricIron+'drops-ferrokids-6554'),
+  'sunactin-30': withDarukade(pediatricIron+'drops-sun-actin-oral-drop-14487'),
+  'lipiferr-red': withDarukade(pediatricIron+'drops-lipiferr-16861', { volumeMl: 30 }),
+  'feroglobin-plus-liquid': withDarukade(pediatricIron+'syrup-feroglobin-plus-syrup-17190', {
+    volumeMl: 200, reviewNote: '۲۰۰ میلی‌لیتر طبق داروکده؛ مدخل پلاس با فروگلوبین ب۱۲ جداست.',
+  }),
+  'tussian-children-goldaru': withDarukade(kidsCough+'syrup-tussian-child-cough-syrup-6679', {
+    volumeMl: 60, reviewNote: '۶۰ میلی‌لیتر طبق داروکده؛ حجم در نمای عکس خوانا نبود.',
+  }),
+  'parakid-100-15': withDarooyab('B-1228219870/Parakid-100-mg-ml-Drop'),
+  'nolpaza-40': withDarooyab('B-1228144424/Nolpaza-40-MG-EN-TAB'),
+  'minoxidil-topical-2-60': withDarooyab('B-1228081040/MINOXIDIL-SEPIDAJ-2-60ML-TOP-SOL'),
+};
+
+export const OBSERVED_CATALOG_ADDITIONS: readonly ObservedCatalogAddition[] = [
+  ...darooyab, ...secondDarooyab, ...darukade, ...secondDarukade,
+  ...ownedPhotos.map((row) => {
+    const extra = CORROBORATED_PHOTOS[row.id.slice('library-photo-'.length)];
+    return extra ? { ...row, ...extra, alsoObservedInPhoto: true } : row;
+  }),
+  ...secondPhotos,
+];

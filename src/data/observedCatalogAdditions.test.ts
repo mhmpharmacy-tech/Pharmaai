@@ -7,9 +7,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:16, darukade:19, photo:22 });
+  ])), { darooyab:26, darukade:57, photo:43 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 35);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 83);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   for (const r of rows) {
@@ -44,4 +44,32 @@ test('library additions do not connect retailer or photo records to the drug sca
     brand: 'Children Ferro Fort', manufacturer: 'داروسازی دکتر عبیدی', dosageForm: 'قطره', strength: '15 mg/mL',
     packageSize: '30 mL', visualQuality: 'clear',
   }).status, 'not-found');
+});
+
+
+test('corroborating a photo with a separate product page does not create duplicates or change stable IDs', () => {
+  const cases = [
+    ['ferro-fort-children-30','darukade','24230'],
+    ['feroglobin-plus-liquid','darukade','17190'],
+    ['tussian-children-goldaru','darukade','6679'],
+    ['parakid-100-15','darooyab','B-1228219870'],
+    ['nolpaza-40','darooyab','B-1228144424'],
+  ] as const;
+  for (const [id, source, publicKey] of cases) {
+    const row = rows.find((r) => r.id === 'library-photo-' + id);
+    assert.ok(row);
+    assert.equal(row.source,source);
+    assert.equal(row.alsoObservedInPhoto,true);
+    assert.ok(row.sourceUrl?.includes(publicKey));
+    assert.equal(rows.filter((r) => r.sourceUrl === row.sourceUrl).length,1);
+  }
+  assert.equal(rows.find((r) => r.id === 'library-photo-tussian-children-goldaru')?.volumeMl,60);
+  assert.equal(rows.find((r) => r.id === 'library-photo-dalazan-1-60')?.sourceUrl,undefined);
+});
+
+test('same-class or nearly identical labels are separate, without invented equivalence', () => {
+  assert.deepEqual(rows.filter((r) => r.brand === 'ParaKid').map((r) => r.volumeMl).sort((a,b) => (a??0)-(b??0)),[15,120]);
+  assert.deepEqual(rows.filter((r) => r.brand === 'Pedia Best Multi Vitamin').map((r) => r.volumeMl),[30,150]);
+  assert.deepEqual(rows.filter((r) => r.brand === 'Bili-Stop' || r.brand === 'Neo Neaster').map((r) => r.strength),['300 mg/mL','300 mg/mL']);
+  assert.equal(rows.filter((r) => r.brand === 'Irofix' || r.brand === 'Irofix Forte').length,2);
 });
