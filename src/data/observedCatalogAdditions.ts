@@ -1,4 +1,5 @@
 /** Browse-only identity observations. These records are not imported by the scanner. */
+import { SOURCE_CATEGORY_FOLLOWUP } from './sourceCategoryFollowup';
 export type CatalogEvidenceSource = 'photo' | 'darooyab' | 'darukade';
 
 export interface ObservedCatalogAddition {
@@ -392,6 +393,7 @@ const darukadeCategorySeeds = [
 ];
 
 export const OBSERVED_CATALOG_ADDITIONS: readonly ObservedCatalogAddition[] = [
+  ...SOURCE_CATEGORY_FOLLOWUP,
   ...darooyabCategorySeeds, ...darukadeCategorySeeds,
   ...darooyab, ...secondDarooyab, ...darukade, ...secondDarukade,
   ...ownedPhotos.map((row) => {

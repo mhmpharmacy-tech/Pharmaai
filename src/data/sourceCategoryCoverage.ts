@@ -80,6 +80,13 @@ const DAROOYAB_GENERIC_GROUP: Readonly<Record<string, number>> = {
   sumatriptan: 11, oseltamivir: 15, haloperidol: 16, salbutamol: 19, 'bempedoic acid + ezetimibe': 20,
   'selenium sulfide': 26, minoxidil: 26, ondansetron: 31, pantoprazole: 31, esomeprazole: 31, metoclopramide: 31,
   'levothyroxine sodium': 50,
+  albendazole: 2, mebendazole: 2, escitalopram: 4, fluoxetine: 4, hydroxychloroquine: 10,
+  dicyclomine: 12, metronidazole: 14, albumin: 17, alendronate: 18, teriparatide: 18,
+  budesonide: 24, clobetasol: 24, acetylcysteine: 25, bromhexine: 25, 'levodopa-c': 28,
+  'sodium chloride inf': 29, desmopressin: 33, azathioprine: 34, 'lidocaine-local': 35,
+  baclofen: 36, calcitriol: 39, 'contraceptive ld': 46, 'immune globulin intravenous': 51,
+  'silybum marianum': 52, donepezil: 54, pramipexole: 55, brimonidine: 56, tamsulosin: 57,
+  'saccharomyces boulardii': 60,
 };
 
 function groupFromPath(path: string): string | undefined {
