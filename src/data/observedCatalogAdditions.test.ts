@@ -7,11 +7,12 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:132, darukade:175, photo:43 });
+  ])), { darooyab:132, darukade:203, photo:43 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 307);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 335);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
+  const sellerIds = new Set<string>();
   for (const r of rows) {
     assert.ok(r.brandFa && r.form);
     if (r.source === 'photo') assert.equal(r.sourceUrl, undefined);
@@ -21,7 +22,15 @@ test('new library references are unique, have evidence by source, and contain no
       assert.match(url.pathname, /^\/B-\d+\//);
       assert.ok(!darooyabKeys.has(url.pathname.split('/')[1]), r.id);
     }
-    if (r.source === 'darukade') assert.equal(new URL(r.sourceUrl!).hostname, 'darukade.com');
+    if (r.source === 'darukade') {
+      const url = new URL(r.sourceUrl!);
+      assert.equal(url.origin, 'https://darukade.com');
+      const productId = url.pathname.match(/^\/products\/[^/]+\/[^/]+-(\d+)\/?$/)?.[1];
+      assert.ok(productId, r.sourceUrl);
+      assert.equal(url.search + url.hash, '', r.sourceUrl);
+      assert.ok(!sellerIds.has(productId), 'duplicate seller ID: ' + productId);
+      sellerIds.add(productId);
+    }
     assert.equal('imagePath' in r || 'irc' in r || 'currentStock' in r, false);
   }
 });
@@ -74,8 +83,8 @@ test('same-class or nearly identical labels are separate, without invented equiv
   assert.equal(rows.filter((r) => r.brand === 'Irofix' || r.brand === 'Irofix Forte').length,2);
 });
 
-test('baby food and protein bars are catalogued as food rather than medicine or supplements', () => {
-  for (const id of ['2676', '21824']) {
+test('food products are catalogued as food rather than medicine or supplements', () => {
+  for (const id of ['2676', '21824', '6645', '2683']) {
     const row = rows.find((r) => r.id === 'library-darukade-' + id);
     assert.equal(row?.productType, 'غذایی');
   }

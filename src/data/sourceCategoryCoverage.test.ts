@@ -65,7 +65,7 @@ test('followup fills previously empty groups and keeps variant strengths and uni
   }
   assert.equal(productsForDirectoryNode('dk-1002').find(p => p.brand === 'Karen CLA 1600')?.strength, undefined);
   assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:167 });
-  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:278, noLocal:788, uniqueLocalReferences:175 });
+  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:327, noLocal:739, uniqueLocalReferences:203 });
 });
 
 test('gap batch maps explicit source categories while keeping exact strengths and pack evidence', () => {
@@ -127,4 +127,18 @@ test('leaf additions cover all retailer branches without duplicating menu aliase
     assert.ok(productsForDirectoryNode(node).some(p => p.id === 'library-darukade-21026'));
   }
   assert.equal(productsForDirectoryNode('dk-2076').find(p => p.id === 'library-darukade-4780')?.volumeMl, undefined);
+});
+
+test('nutrition and child-care references populate the exact source groups', () => {
+  for (const [node, id, form] of [
+    ['dk-2347', '12580', 'کپسول'],
+    ['dk-2589', '19234', 'قرص'],
+    ['dk-2417', '2683', 'پودر'],
+    ['dk-2429', '4214', 'شامپو'],
+    ['dk-2432', '15337', 'مسواک'],
+  ]) {
+    assert.equal(productsForDirectoryNode(node).find(p => p.id === 'library-darukade-' + id)?.form, form);
+  }
+  assert.equal(localDirectoryCount('dk-2513'), 0); // A manual scrub glove is not an electric massager.
+  assert.equal(productsForDirectoryNode('dk-2610').find(p => p.id === 'library-darukade-26464')?.volumeMl, undefined);
 });
