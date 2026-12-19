@@ -65,7 +65,7 @@ test('followup fills previously empty groups and keeps variant strengths and uni
   }
   assert.equal(productsForDirectoryNode('dk-1002').find(p => p.brand === 'Karen CLA 1600')?.strength, undefined);
   assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:338 });
-  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:418, noLocal:648, uniqueLocalReferences:285 });
+  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:446, noLocal:620, uniqueLocalReferences:318 });
 });
 
 test('gap batch maps explicit source categories while keeping exact strengths and pack evidence', () => {
@@ -212,4 +212,17 @@ test('brand-filtered sports leaves use exact retailer membership, not manufactur
   assert.ok(ids('dk-2569').includes('library-darukade-17559'));
   assert.equal(localDirectoryCount('dk-2186'), 0); // Sampled portable bidet is not a bath scrubber.
   assert.equal(productsForDirectoryNode('dk-2205').find(p => p.id === 'library-darukade-2960')?.volumeMl, undefined);
+});
+
+test('exact child-care and device listings distinguish sibling forms and enrich existing references', () => {
+  const rows = (node: string) => productsForDirectoryNode(node);
+  assert.deepEqual(rows('dk-2411').map(p => p.form), ['شیردوش دستی']);
+  assert.deepEqual(rows('dk-2412').map(p => p.form), ['شیردوش برقی']);
+  assert.deepEqual(rows('dk-2566').map(p => p.id), ['library-darukade-24859']);
+  assert.deepEqual(rows('dk-2567').map(p => p.id), ['library-darukade-21673']);
+  assert.deepEqual(rows('dk-2568').map(p => p.id), ['library-darukade-24860']);
+  assert.ok(rows('dk-2468').some(p => p.id === 'library-darukade-4092'));
+  assert.ok(rows('dk-2453').some(p => p.id === 'library-darukade-2247'));
+  assert.ok(rows('dk-2473').some(p => p.id === 'library-darukade-2247'));
+  assert.equal(localDirectoryCount('dk-2513'), 0);
 });

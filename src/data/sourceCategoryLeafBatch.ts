@@ -2,7 +2,7 @@ import type { ObservedCatalogAddition as Entry } from './observedCatalogAddition
 
 type RetailRow = readonly [
   path: string, section: NonNullable<Entry['directorySection']>, type: Entry['productType'],
-  titleEn: string, titleFa: string, form: string, labelCompany?: string, volumeMl?: number, listingNode?: string,
+  titleEn: string, titleFa: string, form: string, labelCompany?: string, volumeMl?: number, listingNode?: string | readonly string[],
 ];
 
 // Only identity fields from individual product pages linked by the public category pages.
@@ -63,7 +63,7 @@ const entries: readonly RetailRow[] = [
   ["cosmetic-baby-cleaning-pads-937/wipe-baby-wet-wipes-3603", "children", "بهداشتی", "Baby Wet Wipes", "دستمال مرطوب پاک کننده کودک", "دستمال", "شرکت سیلانه سبز"],
   ["cosmetic-clothes-softener-1183/liquid-baby-fabric-softener-16519", "children", "بهداشتی", "Baby Fabric Softener", "مایع نرم کننده لباس کودک", "مایع", "فیروز"],
   ["cosmetic-kids-skin-humidifier-817/cream-atopic-dermatitis-relief-moisturising-kids-cream-14348", "children", "بهداشتی", "Kids Moisturising Cream", "کرم مرطوب‌کننده کودک", "کرم", "شرکت فارمد سلامت سینا"],
-  ["cosmetic-baby-skin-burn-941/cream-healing-and-soothing-cream-4092", "children", "بهداشتی", "Healing And Soothing Cream", "کرم زینک اکساید و روغن کبد ماهی", "کرم", "پارس حیان"],
+  ["cosmetic-baby-skin-burn-941/cream-healing-and-soothing-cream-4092", "children", "بهداشتی", "Healing And Soothing Cream", "کرم زینک اکساید و روغن کبد ماهی", "کرم", "پارس حیان", undefined, "dk-2468"],
   ["cosmetic-the-glass-child-877/baby-bottle-nipple-orthodontic-silicone-nipple-265-7062", "children", "بهداشتی", "Orthodontic Silicone Nipple 265", "سر شیشه کودک ارتودنسی ۲۶۵", "سر شیشه", "کالا کودک توس"],
   ["cosmetic-manicure-and-pedicure-1107/nail-clipper-baby-manicure-set-511-21873", "children", "بهداشتی", "Baby Manicure Set 511", "ست مانیکور کودک ۵۱۱", "ناخن گیر", "بی بی لند"],
   ["supplement-auxiliary-food-for-mothers-1039/powder-ladymil-2683", "children", "غذایی", "Ladymil", "لیدی میل", "پودر", "بهداشت کار"],
@@ -157,6 +157,40 @@ const entries: readonly RetailRow[] = [
   ["supplement-carbo-1152/powder-genestar-carbo-vit-400-g-15121", "sports", "مکمل", "Genestar Carbo Vit 400 g", "کربو ویت ژن استار ۴۰۰ گرم", "پودر", "ستارگان نیک", undefined, "dk-2697"],
   ["supplement-gainer-957/powder-gain-up-hard-gainer-5215", "sports", "مکمل", "Gain UP Hard Gainer", "گین آپ بزرگسالان پی‌ان‌سی", "پودر", "کارن", undefined, "dk-2249"],
   ["medical-equipment-hot-water-bag-773/hot-water-bottle-hot-and-cold-pack-small-10215", "devices", "تجهیزات پزشکی", "Endler Hot and Cold Pack Small", "پک سرما و گرما کوچک اندلر", "پک گرم و سرد", "ناجات گروپ"],
+  // Child-care and home-device categories with listing-level evidence.
+  ["cosmetic-kids-skin-humidifier-817/skin-oil-moisturizing-baby-oil-7520", "children", "بهداشتی", "Moisturizing Baby Oil", "روغن بدن کودک ۲۰۰ میلی لیتر", "روغن پوست", "فیروز", 200, "dk-2425"],
+  ["cosmetic-kids-skin-cleanser-940/pain-baby-syndet-bar-7156", "children", "بهداشتی", "Baby Syndet Bar", "پن درماتولوژیک کودکان", "پن غیرصابونی", "گل افشان آرایش", undefined, "dk-2430"],
+  ["cosmetic-mothers-tools-936/breast-pad-wee-pad-7100", "children", "بهداشتی", "Wee Pad", "پد سینه وی", "پد سینه", "رزآرای آسیا", undefined, "dk-2413"],
+  ["medical-equipment-breast-pump-758/electric-milk-pump-breast-pump-single-electric-5407", "children", "تجهیزات پزشکی", "Breast Pump Single Electric", "شیردوش برقی فیلیپس اونت", "شیردوش برقی", "فیلیپس اونت", undefined, "dk-2412"],
+  ["cosmetic-kids-skin-humidifier-817/lotion-baby-body-lotion-100-g-4216", "children", "بهداشتی", "Baby Body Lotion 100 g", "لوسیون بدن بچه ۱۰۰ گرم", "لوسیون", "آوندفر سرآمد", undefined, "dk-2426"],
+  ["medical-equipment-breast-pump-758/breast-pump-practical-breast-pump-7720", "children", "تجهیزات پزشکی", "Practical Breast Pump", "شیردوش دستی فیروز", "شیردوش دستی", "فیروز", undefined, "dk-2411"],
+  ["cosmetic-baby-skin-burn-941/powder-baby-powder-9949", "children", "بهداشتی", "Baby Powder", "پودر بچه", "پودر", "فیروز", undefined, "dk-2427"],
+  ["cosmetic-pacifier-815/pacifier-orthodontic-luminescent-pacifier-482-14762", "children", "بهداشتی", "Orthodontic Luminescent Pacifier 482", "پستانک شب تاب ارتودنسی ۴۸۲", "پستانک", "شکوفامنش"],
+  ["cosmetic-baby-bottle-816/glass-penguin-water-bottle-260-ml-11266", "children", "بهداشتی", "Penguin Water Bottle 260 ml", "لیوان دهانه دار پنگوئنی کودک ۲۶۰ میلی لیتری", "لیوان", "فیلیپس اونت", 260, "dk-2447"],
+  ["cosmetic-kids-toothbrush-934/toothbrush-kids-toothbrush-code-489-22552", "children", "بهداشتی", "Kids Toothbrush Code 489", "مسواک کودک کد ۴۸۹", "مسواک", "شکوفامنش"],
+  ["supplement-weight-gain-1081/powder-gain-up-2247", "children", "مکمل", "Gain Up", "گین آپ کودک کارن", "پودر", "کارن", undefined, ["dk-2453", "dk-2473"]],
+  ["cosmetic-teether-1150/baby-teether-soft-massage-silicone-teether-214-29262", "children", "بهداشتی", "Soft Massage Silicone Teether 214", "دندانگیر کودک طرح ماهی ۲۱۴", "دندان گیر", "کالا کودک توس"],
+  ["cosmetic-baby-nasal-cleaner-1162/nasal-cleaner-baby-nasal-aspirator-code-4531-21697", "children", "بهداشتی", "Baby Nasal Aspirator code 4531", "پوار بینی کودک کد ۴۵۳۱", "پوار بینی", "پارس سیلیکون"],
+  ["cosmetic-baby-cleaning-pads-937/wipe-baby-wet-wipes-100-17751", "children", "بهداشتی", "Baby Wet Wipes 100", "دستمال مرطوب پاک کننده کودک ۱۰۰ عدد", "دستمال", "شرکت انجیر طلایی"],
+  ["cosmetic-kids-sunscreen-861/cream-total-sunblock-cream-spf30-for-children-hydroderm-1703", "children", "بهداشتی", "Total Sunblock Cream SPF30 For Children Hydroderm", "کرم ضد آفتاب کودکان SPF30 هیدرودرم", "کرم", "پارس حیان", 50],
+  ["cosmetic-manicure-and-pedicure-1107/nail-clipper-baby-nail-cilpper-349-18788", "children", "بهداشتی", "Baby Nail Cilpper 349", "ناخن گیر کودک ۳۴۹", "ناخن گیر", "شکوفامنش"],
+  ["orthopedic-ankle-support-with-splints-1204/ankle-support-ankle-support-6011-20931", "devices", "تجهیزات پزشکی", "Ankle Support 6011", "قوزک بند آتل دار نئوپرن ۶۰۱۱", "قوزک بند", "شرکت همیار طب کسری"],
+  ["medical-equipment-blood-glucose-meter-347/blood-glucose-monitoring-system-free-sens-blood-glucose-monitoring-kit-24859", "devices", "تجهیزات پزشکی", "Free Sens Blood Glucose Monitoring Kit", "دستگاه تست قند خون فری سنس", "دستگاه قند خون", "فریر آسا طب", undefined, ["dk-2505", "dk-2566"]],
+  ["medical-equipment-oral-thermometer-748/thermometer-clinical-thermometer-10656", "devices", "تجهیزات پزشکی", "Clinical Thermometer", "دماسنج بالینی", "دماسنج", "وکس هونگوانگ"],
+  ["medical-equipment-blood-glucose-meter-347/needle-free-sens-sterile-lancets-30-giv-24860", "devices", "تجهیزات پزشکی", "Free Sens Sterile Lancets 30G", "سوزن تست قند خون فری سنس مدل ۳۰ گیو", "لانست", "فریر آسا طب", undefined, ["dk-2507", "dk-2568"]],
+  ["medical-equipment-arm-blood-pressure-machine-352/blood-pressure-monitor-easy-rapid-blood-pressure-monitor-20815", "devices", "تجهیزات پزشکی", "Easy Rapid Blood Pressure Monitor", "فشارسنج بازویی مدل ایزی راپید", "دستگاه فشار سنج", "فابریکادو"],
+  ["medical-equipment-humidifiers-296/humidifier-air-humidifiers-lb44-4625", "devices", "تجهیزات پزشکی", "Air Humidifiers LB44", "دستگاه بخور سرد مدل LB44", "دستگاه بخور", "بیورر"],
+  ["medical-equipment-digital-scale-466/digital-scale-digital-scale-ps-240-6072", "devices", "تجهیزات پزشکی", "Digital Scale PS 240", "ترازوی دیجیتال PS 240", "ترازو دیجیتال", "بیورر"],
+  ["medical-equipment-adhesive-gauze-band-comfeel-1095/surgifix-surgifix-for-hea-29927", "devices", "تجهیزات پزشکی", "Surgifix for Head", "سرجی فیکس مخصوص سر", "سرجی فیکس", "سالم", undefined, "dk-2528"],
+  ["medical-equipment-adhesive-gauze-band-comfeel-1095/band-aids-fabric-plaster-13673", "devices", "تجهیزات پزشکی", "Fabric Plaster", "چسب زخم پارچه ای", "چسب زخم", "پنبه ریز", undefined, "dk-2525"],
+  ["medical-equipment-adhesive-gauze-band-comfeel-1095/pansement-biatain-super-adhesive-4615-12125", "devices", "تجهیزات پزشکی", "Biatain Super Adhesive 4615", "بیاتین چسب دار سوپر ۴۶۱۵", "پانسمان", "کلوپلاست", undefined, "dk-2523"],
+  ["medical-equipment-adhesive-gauze-band-comfeel-1095/sterile-gauze-sterile-gauze-10147", "devices", "تجهیزات پزشکی", "Sterile Gauze", "گاز استریل", "گاز استریل", "صفاطب", undefined, "dk-2524"],
+  ["medical-equipment-covid-19-diagnosis-1221/kit-corona-antigen-quick-kit-22460", "devices", "تجهیزات پزشکی", "Corona Antigen Quick kit", "تست سریع آنتی ژن کرونا", "کیت", "شرکت دانش بنیان پیشتازطب زمان"],
+  ["orthopedic-orthopedic-shoes-1142/orthopedic-shoes-blue-orthopedic-shoes-large-14084", "devices", "تجهیزات پزشکی", "Blue Orthopedic Shoes Large", "کفش راحتی سرمه ای مدل روفرشی سایز بزرگ", "کفش طبی", "پلی اوره تان"],
+  ["cosmetic-electric-toothbrush-935/toothbrush-professional-care-oxyjet-and-3000-power-toothbrush-4791", "devices", "بهداشتی", "Professional Care Oxyjet And 3000 Power Toothbrush", "مسواک برقی پروفشنال و کر اوکسی جت ۳۰۰۰", "مسواک", "پروکتر اند گمبل"],
+  ["medical-equipment-keeping-trash-858/box-safety-boxes-pocket-8015", "devices", "تجهیزات پزشکی", "Safety Boxes Pocket", "سیفتی باکس جیبی", "جعبه", "شرکت پل ایده آل پارس"],
+  ["cosmetic-ear-plugs-820/ear-plugs-sunamor-silicone-earplugs-34749", "devices", "تجهیزات پزشکی", "Sunamor Silicone Earplugs", "گوش گیر سیلیکونی", "گوش گیر", "سان آمور"],
+  ["supplement-boost-baby-growth-320/suspension-asmavit-5348", "children", "مکمل", "Asmavit", "آسماویت", "سوسپانسیون", "ویتا آریا", 200],
 ];
 
 export const SOURCE_CATEGORY_LEAF_BATCH: readonly Entry[] = entries.map(
@@ -164,7 +198,7 @@ export const SOURCE_CATEGORY_LEAF_BATCH: readonly Entry[] = entries.map(
     id: 'library-darukade-' + path.slice(path.lastIndexOf('-') + 1),
     source: 'darukade',
     sourceUrl: 'https://darukade.com/products/' + path,
-    publicListingNodes: listingNode ? [listingNode] : undefined,
+    publicListingNodes: typeof listingNode === 'string' ? [listingNode] : listingNode,
     directorySection, productType, brand, brandFa, form, labelCompany, volumeMl,
   }),
 );

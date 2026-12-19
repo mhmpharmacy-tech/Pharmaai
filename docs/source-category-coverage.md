@@ -7,7 +7,7 @@ This dated snapshot (2026-12-19) contains navigation labels, their parent relati
 | Source | Navigation | With local references | Without local references | Unique local references |
 | --- | ---: | ---: | ---: | ---: |
 | [Darooyab Martindale directory](https://www.darooyab.ir/DrugGroups) | 62 published groups | 57 | 5 | 338 |
-| [Darukade product menu](https://darukade.com/) | 1,066 entries, 880 distinct destinations, 5 product roots | 418 | 648 | 285 |
+| [Darukade product menu](https://darukade.com/) | 1,066 entries, 880 distinct destinations, 5 product roots | 446 | 620 | 318 |
 
 The Darukade snapshot uses the public homepage's rendered navigation data, not an undocumented API. It includes the five product branches (beauty/hygiene, dietary supplements, sports supplements, mother and child, and medical equipment). The pharmacy-information and magazine links in the header are not product branches. A destination can recur under several branches. Menu entries include some filters and curated destinations; neither 1,066 nor 880 is a count of physical products. The Darooyab count is for the published Martindale listing, not an assertion that any separate AHFS index is populated.
 
@@ -30,10 +30,10 @@ The nutrition and child-care pass added **28 Darukade product references**, for 
 | Darukade branch | Menu entries with a local product | All menu entries |
 | --- | ---: | ---: |
 | Beauty and hygiene | 126 | 282 |
-| Dietary and health supplements | 100 | 286 |
+| Dietary and health supplements | 101 | 286 |
 | Sports supplements | 56 | 297 |
-| Mother and child | 62 | 89 |
-| Medical equipment | 74 | 112 |
+| Mother and child | 74 | 89 |
+| Medical equipment | 89 | 112 |
 
 These are navigation counts, not counts of the physical products carried by the retailer.
 
@@ -48,3 +48,5 @@ The ophthalmic and thyroid follow-up added **63 product references across seven 
 The next retail pass added **30 Darukade product references**, raising the library to **595 browse-only additions** and the retailer's navigation coverage to **378 populated entries**, up by 24. Verified subsets include the Elvina cream and balm, distinct-length pen needles, sports carbohydrate powders, and two baby cereal flavours. Unstable retailer default selections were not stored as fixed attributes. References with ambiguous classification were set aside rather than added under a guessed label. DarooYab and recognition behavior were unchanged.
 
 The next pass added **36 Darukade references** and populated **40 more menu entries**, bringing the library to **631 browse-only additions** and the retailer's navigation reference coverage to **418 of 1,066 entries**. It adds personal care and medical equipment, plus sport nutrition in exact public brand-filtered lists. A brand-filter association was included only when the listing linked the exact page and that page independently identified the same seller brand. The retailer's brand is not inferred from the manufacturer. A portable bidet surfaced on the bath-scrubber list was not assigned there, and multi-size/default colours were not exported as fixed variants.
+
+The child-care and home-device pass added **33 references** and linked **two existing records** to verified product-type filters without duplicating them. This brings the library to **664 browse-only additions** and Darukade navigation to **446 populated entries**, up by 28. Manual and electric breast pumps were identified separately, as were glucose meters, strips, and lancets in their exact leaf filters. Parent nodes still include their children's references. Alias links reuse the same product ID. A scrub glove and an ovulation kit advertised under incongruent retailer labels were not imported from those listings. DarooYab and the scanner were unchanged.

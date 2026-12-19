@@ -390,7 +390,7 @@ const darukadeCategorySeeds = [
   device('medical-equipment-hot-water-bag-773/pad-hot-and-cold-relaxation-eye-pads-12298', {
     brand:'Endler Hot and Cold Eye Pad', brandFa:'پد ژله‌ای گرم و سرد چشمی اندلر', labelCompany:'اندلر', form:'پد' }),
   device('medical-equipment-blood-glucose-meter-347/blood-glucose-test-strips-caresens-n-blood-glucose-test-strips-21673', {
-    brand:'CareSens N Test Strips', brandFa:'نوار تست قند خون کر‌سنس N', labelCompany:'CareSens', form:'نوار تست' }),
+    brand:'CareSens N Test Strips', brandFa:'نوار تست قند خون کر‌سنس N', labelCompany:'CareSens', form:'نوار تست', publicListingNodes:["dk-2506", "dk-2567"] }),
   device('medical-equipment-diagnosis-of-pregnancy-1224/kit-pregnancy-test-11848', {
     brand:'Medicore Pregnancy Test', brandFa:'تست بارداری خودکاری مدیکور', labelCompany:'مدیکور', form:'کیت تست' }),
   device('medical-equipment-blood-pressure-meter-482/blood-pressure-monitor-bp-ag1-20-blood-pressure-kit-7383', {
