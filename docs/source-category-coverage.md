@@ -6,8 +6,8 @@ This dated snapshot (2026-12-19) contains navigation labels, their parent relati
 
 | Source | Navigation | With local references | Without local references | Unique local references |
 | --- | ---: | ---: | ---: | ---: |
-| [Darooyab Martindale directory](https://www.darooyab.ir/DrugGroups) | 62 published groups | 57 | 5 | 845 |
-| [Darukade product menu](https://darukade.com/) | 1,066 entries, 880 distinct destinations, 5 product roots | 486 | 580 | 472 |
+| [Darooyab Martindale directory](https://www.darooyab.ir/DrugGroups) | 62 published groups | 57 | 5 | 894 |
+| [Darukade product menu](https://darukade.com/) | 1,066 entries, 880 distinct destinations, 5 product roots | 486 | 580 | 498 |
 
 The Darukade snapshot uses the public homepage's rendered navigation data, not an undocumented API. It includes the five product branches (beauty/hygiene, dietary supplements, sports supplements, mother and child, and medical equipment). The pharmacy-information and magazine links in the header are not product branches. A destination can recur under several branches. Menu entries include some filters and curated destinations; neither 1,066 nor 880 is a count of physical products. The Darooyab count is for the published Martindale listing, not an assertion that any separate AHFS index is populated.
 
@@ -66,3 +66,5 @@ The next review of the public CSV queue added **68 browse-only references**: 38 
 The next public queue pass added **72 browse-only references**: 43 DarooYab oral tablets/capsules and 29 Darukade products. The resulting CSV contains **1,260 source references** and the separate pending queue contains **1,016 links**. The batch preserves exact product distinctions such as Sertraline Pursina 50 vs 100 mg, and distinct Beurer digital scale models. A label that says only tablet or capsule does not establish a release profile; titles with unresolved versions, default retailer variants, or ambiguous category identity were held. The changes do not cover clinical guidance, registration or market stock.
 
 The next public queue pass added **65 source references** (25 DarooYab and 40 Darukade), for **1,325 browse-only references** and a separate **951-link pending queue**. Explicitly concordant extended-release product headings were retained, including the two Deprilax strengths. Candidates with an English delayed-release heading and a nonspecific Persian slow-release heading, such as [Pantozol 40](https://www.darooyab.ir/B-1228057083/PANTOZOL-Tablet-40-mg,Delayed-Release), were not promoted without product-specific corroboration. Retail default choices remained out. Coverage counts are still source references, not independently reconciled exact package totals or a comparative result.
+
+This public queue pass added **75 browse-only source references** (49 DarooYab and 26 Darukade), for **1,400** in the reference CSV. The remaining queue has **876 links**, including **20 reviewed links still requiring product-specific evidence**; their CSV status is `checked_needs_product_evidence` so they are not retried as new candidates or included in package counts. The batch distinguishes explicitly labelled oral solid strengths and release forms and exact seller model IDs. An English heading missing a strength unit, a mismatched form, or an unverified retailer color was not used to invent a distinct package.
