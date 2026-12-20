@@ -126,7 +126,8 @@ const darukade = [
     brand: 'Nurse Harvey’s Gripe Mixture', brandFa: 'گریپ میکسچر نرس هارویز', labelCompany: 'Nurse Harvey’s',
     form: 'شربت', volumeMl: 145 }),
   supplement(pediatricIron+'drops-liposofer-fort-18720', { ...observed, brand: 'Liposofer Fort', brandFa: 'لیپوزوفر فورت',
-    labelCompany: 'بنیان سلامت کسری', form: 'قطره', volumeMl: 30, ingredient: 'آهن لیپوزومال' }),
+    labelCompany: 'بنیان سلامت کسری', form: 'قطره', volumeMl: 30, ingredient: 'آهن لیپوزومال',
+    strength: '14 mg/mL', variant: 'تافی', packagePhotoUrl: 'https://statics.darukade.com/Images/Products/1717561872020259611.jpg' }),
   supplement(pediatricIron+'drops-liposofer-13962', { ...observed, brand: 'Liposofer', brandFa: 'لیپوزوفر',
     labelCompany: 'بنیان سلامت کسری', form: 'قطره', volumeMl: 30, ingredient: 'آهن لیپوزومال' }),
 ];
