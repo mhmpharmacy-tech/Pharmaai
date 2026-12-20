@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { CataloguePackagePhoto } from '../components/CataloguePackagePhoto';
 import { OBSERVED_CATALOG_ADDITIONS as rows } from './observedCatalogAdditions';
 import { DAROOYAB_RECOGNITION_PRODUCTS } from './darooyabRecognitionBatch';
 import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
@@ -7,9 +10,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:859, darukade:498, photo:43 });
+  ])), { darooyab:859, darukade:502, photo:43 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 1357);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 1361);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -149,4 +152,33 @@ test('queued oral solids preserve distinct strengths without assuming missing st
   assert.deepEqual(x.map(r => [r.strength,r.form]).sort(),[['100 mg','قرص'],['50 mg','قرص']]);
   assert.ok(!rows.some(r => r.id === 'library-darooyab-3843221117195553'));
   assert.ok(!rows.some(r => r.id === 'library-darukade-20523'));
+});
+
+test('GTIN package photos retain the exact pack count and original credited image', () => {
+  const withPhotos = rows.filter(r => r.gtinOnLabel);
+  assert.deepEqual(withPhotos.map(r => [r.id, r.packCount]), [
+    ['library-darukade-17251', 60], ['library-darukade-24708', 60],
+    ['library-darukade-18241', 100], ['library-darukade-21981', 60],
+  ]);
+  assert.equal(new Set(withPhotos.map(r => r.gtinOnLabel)).size, withPhotos.length);
+  for (const r of withPhotos) {
+    const gtin = r.gtinOnLabel!;
+    assert.match(gtin, /^\d{14}$/);
+    assert.equal([...gtin].reverse().reduce((sum, d, i) => sum + Number(d) * (i % 2 ? 3 : 1), 0) % 10, 0);
+    assert.match(r.packagePhotoUrl!, /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/);
+    assert.ok(r.alsoObservedInPhoto);
+  }
+});
+
+test('catalogue photo UI renders the source photo and suppresses unrelated URLs', () => {
+  for (const r of rows.filter(r => r.packagePhotoUrl)) {
+    const markup = renderToStaticMarkup(createElement(CataloguePackagePhoto, { name:r.brandFa, url:r.packagePhotoUrl }));
+    assert.ok(markup.includes(`<img src="${r.packagePhotoUrl}"`));
+    assert.ok(markup.includes(`href="${r.packagePhotoUrl}"`));
+    assert.ok(markup.includes('no-referrer'));
+    assert.ok(markup.includes('عکس بسته'));
+  }
+  for (const url of [undefined, 'http://statics.darukade.com/Images/Products/99.jpg', 'https://other.invalid/image.jpg']) {
+    assert.equal(renderToStaticMarkup(createElement(CataloguePackagePhoto, { name:'test', url })), '');
+  }
 });

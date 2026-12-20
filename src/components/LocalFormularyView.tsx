@@ -19,6 +19,7 @@ import { getClinicalEvidenceForDrug } from '../data/clinicalEvidence';
 import { IRAN_REFERENCE_INDEX, IRAN_INDEX_PROVENANCE } from '../data/iranReference';
 import { SourceCategoryIndex } from './SourceCategoryIndex';
 import { OBSERVED_CATALOG_ADDITIONS, type CatalogEvidenceSource } from '../data/observedCatalogAdditions';
+import { CataloguePackagePhoto } from './CataloguePackagePhoto';
 import { DAROOYAB_RECOGNITION_PRODUCTS, DAROOYAB_SOURCE_CONFLICTS } from '../data/darooyabRecognitionBatch';
 import { IRAN_MANUFACTURERS, IRAN_MARKET_PRODUCT_EXEMPLARS, IRAN_REGULATOR_PORTALS } from '../data/iranManufacturerProducts';
 import { normalizeSearchText } from '../utils/localDrugSearch';
@@ -99,7 +100,7 @@ export function LocalFormularyView({
         && !(manufacturerFilter === 'photo' && item.alsoObservedInPhoto)) return false;
       const label = normalizeSearchText([
         item.brand, item.brandFa, item.labelCompany, item.ingredient, item.productType,
-        item.form, item.strength, item.volumeMl, item.variant, OBSERVED_SOURCE_LABELS[item.source],
+        item.form, item.strength, item.volumeMl, item.packCount, item.gtinOnLabel, item.variant, OBSERVED_SOURCE_LABELS[item.source],
       ].filter(Boolean).join(' '));
       return tokens.every((token) => label.includes(token));
     });
@@ -237,7 +238,7 @@ export function LocalFormularyView({
                 <li key={item.id} className="rounded-xl border border-slate-200 p-4">
                   <p className="text-sm font-bold text-slate-900">{item.brandFa} ({item.brand})</p>
                   <p className="mt-1 text-xs text-slate-700">
-                    {[item.productType, item.form, item.strength, item.volumeMl ? `${formatPersianDigits(item.volumeMl)} میلی‌لیتر` : undefined, item.variant]
+                    {[item.productType, item.form, item.strength, item.volumeMl ? `${formatPersianDigits(item.volumeMl)} میلی‌لیتر` : undefined, item.packCount ? `${formatPersianDigits(item.packCount)} عدد در بسته` : undefined, item.variant]
                       .filter(Boolean).join(' · ')}
                   </p>
                   {item.ingredient && <p className="mt-1 text-xs text-slate-700">{item.ingredient}</p>}
@@ -246,6 +247,8 @@ export function LocalFormularyView({
                     {OBSERVED_SOURCE_LABELS[item.source]}{item.alsoObservedInPhoto ? ' + عکس بسته' : ''} · فقط مرجع کتابخانه
                   </p>
                   {item.reviewNote && <p className="mt-1 text-xs text-slate-600">{item.reviewNote}</p>}
+                  {item.gtinOnLabel && <p className="mt-1 text-xs text-slate-600">GTIN روی بسته: <bdi>{item.gtinOnLabel}</bdi></p>}
+                  <CataloguePackagePhoto name={item.brandFa} url={item.packagePhotoUrl} />
                   {item.sourceUrl && <a target="_blank" rel="noopener noreferrer" href={item.sourceUrl}
                     className="mt-2 inline-block text-xs font-semibold text-teal-700 underline underline-offset-2">مشاهدهٔ منبع محصول</a>}
                 </li>

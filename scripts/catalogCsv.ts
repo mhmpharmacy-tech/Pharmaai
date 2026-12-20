@@ -8,12 +8,12 @@ try {
   if (mode === 'references' && input && !output) {
     const headers = ['reference_id','source','source_url','product_type','brand','brand_fa','label_company',
       'ingredient','form','strength','volume_ml','variant','martindale_group','directory_section',
-      'public_listing_nodes','photo_corroborated','identity_status'];
+      'public_listing_nodes','photo_corroborated','identity_status','pack_count','gtin_on_label','package_photo_url'];
     writeFileSync(input, catalogCsv(headers, references.map(r => [
       r.id,r.source,r.sourceUrl,r.productType,r.brand,r.brandFa,r.labelCompany,r.ingredient,
       r.form,r.strength,r.volumeMl,r.variant,r.martindaleGroup,r.directorySection,
       r.publicListingNodes?.join('|'),r.source === 'photo' || !!r.alsoObservedInPhoto,
-      'source_reference_not_crosswalked',
+      r.gtinOnLabel ? 'gtin_observed_on_package_label' : 'source_reference_not_crosswalked',r.packCount,r.gtinOnLabel,r.packagePhotoUrl,
     ])), { flag:'wx', mode:0o600 });
     console.log(JSON.stringify({referenceRows:references.length,status:'source-references-only'}));
   } else if (mode === 'template' && input && !output) {

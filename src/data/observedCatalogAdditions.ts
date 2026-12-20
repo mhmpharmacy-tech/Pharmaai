@@ -11,6 +11,11 @@ export interface ObservedCatalogAddition {
   source: CatalogEvidenceSource;
   alsoObservedInPhoto?: boolean;
   sourceUrl?: string;
+  /** Link to the exact package at its public source; image bytes are not mirrored. */
+  packagePhotoUrl?: string;
+  /** From the photographed package label, not a regulator lookup. */
+  gtinOnLabel?: string;
+  packCount?: number;
   productType: 'دارو' | 'مکمل' | 'بهداشتی' | 'تجهیزات پزشکی' | 'غذایی';
   directorySection?: 'care' | 'nutrition' | 'sports' | 'children' | 'devices';
   martindaleGroup?: number;
@@ -409,7 +414,16 @@ const RETAILER_FORM_LISTING_NODES: Readonly<Record<string, readonly string[]>> =
   'library-darukade-7508': ["dk-2009", "dk-2055", "dk-2057"],
 };
 
+// Photos are linked at the original host. These observations do not verify regulatory status or stock.
+const GTIN_PHOTO_VERIFIED_LABELS = [
+  supplement("supplement-vitamin-d-1032/tablet-bonferol-vitamin-d3-17251", {"brand": "Bonferol Vitamin D3", "brandFa": "ویتامین د۳ بن‌فرول درسا دارو", "labelCompany": "درسا دارو", "form": "قرص", "strength": "2000 IU", "packagePhotoUrl": "https://statics.darukade.com/Images/Products/942517251202161411.jpg", "gtinOnLabel": "06260646701097", "packCount": 60, "ingredient": "Cholecalciferol", "directorySection": "nutrition", "alsoObservedInPhoto": true}),
+  supplement("supplement-vitamin-d-1032/softgel-nextyle-vitamin-d3-1000-iu-24708", {"brand": "Nextyle Vitamin D3", "brandFa": "ویتامین د۳ نکستایل", "labelCompany": "نکسوس (دارندهٔ پروانه روی برچسب)", "form": "سافت‌ژل", "strength": "1000 IU", "packagePhotoUrl": "https://statics.darukade.com/Images/Products/16132424708202671311.jpg", "gtinOnLabel": "06267429500250", "packCount": 60, "ingredient": "Cholecalciferol", "directorySection": "nutrition", "alsoObservedInPhoto": true}),
+  supplement("supplement-vitamin-d-1032/tablet-vitamin-d3-1000-iu-100-18241", {"brand": "Jalinous Vitamin D3", "brandFa": "ویتامین د۳ جالینوس", "labelCompany": "داروسازی جالینوس", "form": "قرص خط‌دار", "strength": "1000 IU", "packagePhotoUrl": "https://statics.darukade.com/Images/Products/14182418241202081721.jpg", "gtinOnLabel": "06260164701098", "packCount": 100, "ingredient": "Cholecalciferol", "directorySection": "nutrition", "alsoObservedInPhoto": true}),
+  supplement("supplement-vitamin-d-1032/tablet-bronson-vitamin-d3-2000-iu-21981", {"brand": "Bronson Vitamin D3", "brandFa": "ویتامین د۳ برونسون", "labelCompany": "کارن (سازنده)؛ گیتی سلامت آریا (دارندهٔ پروانه)", "form": "قرص", "strength": "2000 IU", "packagePhotoUrl": "https://statics.darukade.com/Images/Products/11743219812021112221.jpg", "gtinOnLabel": "06261929802418", "packCount": 60, "ingredient": "Cholecalciferol", "directorySection": "nutrition", "alsoObservedInPhoto": true}),
+];
+
 export const OBSERVED_CATALOG_ADDITIONS: readonly ObservedCatalogAddition[] = [
+  ...GTIN_PHOTO_VERIFIED_LABELS,
   ...SOURCE_CATEGORY_VARIANT_BATCH,
   ...SOURCE_CATEGORY_LEAF_BATCH,
   ...DAROOYAB_PRESENTATION_BATCH,
