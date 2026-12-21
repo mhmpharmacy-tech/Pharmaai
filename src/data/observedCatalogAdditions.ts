@@ -159,8 +159,8 @@ const ownedPhotos = [
   photo('tussian-children-goldaru','دارو', { brand: 'Children’s Tussian', brandFa: 'توسیان کودکان', labelCompany: 'گل‌دارو',
     form: 'شربت گیاهی', reviewNote: 'حجم روی نمای خوانای بسته دیده نشد.' }),
   photo('selco-25-140','دارو', { brand: 'Selco', brandFa: 'سلکو', ...sel, strength: '2.5%', volumeMl: 140 }),
-  photo('parakid-100-15','دارو', { brand: 'ParaKid', brandFa: 'پاراکید', ingredient: 'Acetaminophen', form: 'قطره خوراکی سوسپانسیون',
-    strength: '100 mg/mL', volumeMl: 15 }),
+  photo('parakid-100-15','دارو', { brand: 'ParaKid', brandFa: 'پاراکید', labelCompany: 'داروسازی الحاوی', ingredient: 'Acetaminophen', form: 'قطره خوراکی سوسپانسیون',
+    strength: '100 mg/mL', volumeMl: 15, reviewNote: 'سازنده و تصویر همان قطره در فهرست رسمی الحاوی: https://www.alhavipharma.com/kids/ . بارکد چاپی تأیید نشده است.' }),
   photo('nolpaza-40','دارو', { brand: 'Nolpaza', brandFa: 'نولپازا', ingredient: 'Pantoprazole',
     form: 'قرص روکش‌روده‌ای', strength: '40 mg', variant: '۲۸ قرص' }),
   photo('erythromycin-topical-2-60','دارو', { brand: 'Erythromycin Topical Solution', brandFa: 'اریترومایسین محلول موضعی',
@@ -243,8 +243,8 @@ const secondDarukade = [
 ];
 
 const secondDarooyab = [
-  drug('9188207561213361','PARAKID-120-mg-5-ml-120-ml-Suspension', { brand: 'ParaKid', brandFa: 'پاراکید',
-    ingredient: 'Acetaminophen', form: 'سوسپانسیون خوراکی', strength: '120 mg/5 mL', volumeMl: 120 }),
+  drug('9188207561213361','PARAKID-120-mg-5-ml-120-ml-Suspension', { brand: 'ParaKid', brandFa: 'پاراکید', labelCompany: 'داروسازی الحاوی',
+    ingredient: 'Acetaminophen', form: 'سوسپانسیون خوراکی', strength: '120 mg/5 mL', volumeMl: 120, reviewNote: 'سوسپانسیون پاراکید در فهرست رسمی الحاوی از قطره جداست: https://www.alhavipharma.com/parakid100/ . بارکد چاپی تأیید نشده است.' }),
   drug('1228144417','Nolpaza-20-MG-EN-TAB', { brand: 'Nolpaza', brandFa: 'نولپازا', ingredient: 'Pantoprazole',
     form: 'قرص روکش‌روده‌ای', strength: '20 mg' }),
   drug('1228038228','MINOXIDIL-SEPIDAJ-5-60ML-TOP-SOL', { brand: 'Minoxidil Sepidaj', brandFa: 'ماینوکسیدیل سپیداج',
