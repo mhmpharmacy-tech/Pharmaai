@@ -213,7 +213,7 @@ test('brand-filtered sports leaves use exact retailer membership, not manufactur
   // The original portable bidet was withheld; exact group-836 bath-scrubber rows now exist.
   const bath = productsForDirectoryNode('dk-2186');
   for (const id of ['18858','19857','20755','21882']) assert.ok(bath.some(p => p.id === 'library-darukade-' + id));
-  assert.ok(bath.every(p => p.sourceUrl && new URL(p.sourceUrl).pathname.startsWith('/products/cosmetic-personal-hygiene-836/')));
+  assert.ok(bath.every(p => new URL(p.url).pathname.startsWith('/products/cosmetic-personal-hygiene-836/')));
   assert.equal(productsForDirectoryNode('dk-2205').find(p => p.id === 'library-darukade-2960')?.volumeMl, undefined);
 });
 
