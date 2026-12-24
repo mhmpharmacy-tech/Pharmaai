@@ -7,10 +7,10 @@
  * (information submitted by manufacturers) and Farabi secondary catalogue.
  * Iranian IRC/GTIN and package images MUST be separately reviewed via TTAC.
  */
-export type ProductSourceTier = 'manufacturer-submitted-2024' | 'secondary-product-catalogue' | 'darooyab-public-fact';
+export type ProductSourceTier = 'manufacturer-submitted-2024' | 'secondary-product-catalogue';
 export type PackagingForm =
   | 'tablet' | 'chewable-tablet' | 'capsule' | 'softgel'
-  | 'oral-suspension' | 'syrup' | 'oral-solution' | 'injection-vial' | 'prefilled-syringe' | 'injection-pen';
+  | 'oral-suspension' | 'injection-vial' | 'prefilled-syringe' | 'injection-pen';
 
 export interface IranianManufacturer {
   id: string;
@@ -25,10 +25,6 @@ export interface IranianMarketProduct {
   id: string;
   manufacturerId: string;
   brand: string;
-  brandFa?: string;
-  listedManufacturer?: string;
-  exactManufacturerAliases?: readonly string[];
-  packageVolumeMl?: number;
   genericName: string;
   strengthLabel: string;
   form: PackagingForm;

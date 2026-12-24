@@ -393,10 +393,7 @@ export function normalizeDrugName(name: string): string {
     .trim();
 }
 
-export function getMedicationKey(med: Pick<MedicationItem, 'genericName' | 'persianName' | 'strength'>
-  & Partial<Pick<MedicationItem, 'id' | 'receiptEvidence' | 'packagingEvidence'>>): string {
-  // OCR observations are evidence for physical lines/packages, not a deduplicated drug list.
-  if (med.id && (med.receiptEvidence || med.packagingEvidence)) return `observation::${med.id}`;
+export function getMedicationKey(med: Pick<MedicationItem, 'genericName' | 'persianName' | 'strength'>): string {
   const base = normalizeDrugName(med.genericName || med.persianName);
   const strength = normalizeDrugName(med.strength || '');
   return `${base}::${strength}`;
