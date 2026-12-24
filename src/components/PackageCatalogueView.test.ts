@@ -12,8 +12,8 @@ import { formatPersianDigits as fa } from '../utils/pharmacyLogic';
 const rows = OBSERVED_CATALOG_ADDITIONS;
 test('package bank displays the verified-package count separately from clinical monographs', () => {
   const count = verifiedPackageCount(rows);
-  assert.ok(count >= 1413);
-  assert.ok(rows.length >= 2813);
+  assert.ok(count >= 1487);
+  assert.ok(rows.length >= 3149);
   assert.ok(count < rows.length);
   const html = renderToStaticMarkup(createElement(LocalFormularyView, {
     catalog: LOCAL_DRUG_FORMULARY, storageEngine:'memory', activeMedications:[],
@@ -28,7 +28,7 @@ test('package bank displays the verified-package count separately from clinical 
   assert.ok(!html.includes('افزودن به نسخه'));
   const nav = renderToStaticMarkup(createElement(TopBar, { activeTab:'formulary', onSelectTab:()=>{},
     onStartNewPrescription:()=>{}, medicationCount:0, majorInteractionCount:0, historyCount:0, formularyCount:LOCAL_DRUG_FORMULARY.length }));
-  assert.ok(nav.includes(fa(count)+' بسته'));
+  assert.equal(nav.split(fa(count)+' بسته').length - 1, 2); // desktop and mobile
 });
 test('catalogue search uses exact package GTIN, source and category; only verified filter is safe', () => {
   const first = rows.find(isVerifiedPackage)!;
