@@ -136,7 +136,7 @@ export function TopBar({
                       ? ShieldAlert
                       : History;
             const countHint =
-              item.id === 'formulary' ? null : getCountHint(item.id);
+              getCountHint(item.id);
             return (
               <button
                 key={item.id}
