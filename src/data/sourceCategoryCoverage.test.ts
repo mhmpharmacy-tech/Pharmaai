@@ -29,7 +29,7 @@ test('coverage reports only local references; product groups and aliases do not 
     assert.equal(allRefs.size, coverage.uniqueLocalReferences);
   }
   assert.equal(localDirectoryCount('dy-22'), 0);
-  assert.equal(localDirectoryCount('dy-9'), 48);
+  assert.equal(localDirectoryCount('dy-9'), 51);
   for (const id of ['dk-1','dk-2','dk-3','dk-4','dk-6']) assert.ok(localDirectoryCount(id) > 0, id);
 });
 
@@ -55,7 +55,9 @@ test('followup fills previously empty groups and keeps variant strengths and uni
   }
   assert.deepEqual(productsForDirectoryNode('dy-28').filter(p => p.brand === 'Levodopa-C Jalinous').map(p => p.strength),
     ['100 mg / 10 mg','100 mg / 25 mg']);
-  assert.ok(productsForDirectoryNode('dy-39').every(p => p.strength === '0.25 mcg'));
+  assert.ok(productsForDirectoryNode('dy-39')
+    .filter(p => /Calcitriol|Zavitrol/i.test(p.brand))
+    .every(p => p.strength === '0.25 mcg'));
   assert.ok(productsForDirectoryNode('dy-51').some(p => p.brand === 'Intratect' && p.volumeMl === 100));
   const sharbats = productsForDirectoryNode('dy-12');
   assert.equal(sharbats.find(p => p.form === 'شربت')?.strength, undefined);
@@ -64,8 +66,8 @@ test('followup fills previously empty groups and keeps variant strengths and uni
     assert.ok(localDirectoryCount(id) > 0, id);
   }
   assert.equal(productsForDirectoryNode('dk-1002').find(p => p.brand === 'Karen CLA 1600')?.strength, undefined);
-  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:894 });
-  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:534, noLocal:532, uniqueLocalReferences:1933 });
+  assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:1036 });
+  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:596, noLocal:470, uniqueLocalReferences:2053 });
 });
 
 test('gap batch maps explicit source categories while keeping exact strengths and pack evidence', () => {
@@ -139,7 +141,7 @@ test('nutrition and child-care references populate the exact source groups', () 
   ]) {
     assert.equal(productsForDirectoryNode(node).find(p => p.id === 'library-darukade-' + id)?.form, form);
   }
-  assert.equal(localDirectoryCount('dk-2513'), 0); // A manual scrub glove is not an electric massager.
+  assert.ok(productsForDirectoryNode('dk-2513').every(p => p.form === 'ماساژور')); // Only verified electric massagers, never manual scrub gloves.
   assert.equal(productsForDirectoryNode('dk-2610').find(p => p.id === 'library-darukade-26464')?.volumeMl, undefined);
 });
 
@@ -227,7 +229,7 @@ test('exact child-care and device listings distinguish sibling forms and enrich 
   assert.ok(rows('dk-2468').some(p => p.id === 'library-darukade-4092'));
   assert.ok(rows('dk-2453').some(p => p.id === 'library-darukade-2247'));
   assert.ok(rows('dk-2473').some(p => p.id === 'library-darukade-2247'));
-  assert.equal(localDirectoryCount('dk-2513'), 0);
+  assert.ok(rows('dk-2513').length >= 4 && rows('dk-2513').every(p => p.form === 'ماساژور'));
 });
 
 test('additional DarooYab formulations retain route and container differences and exclude conflicting labels', () => {

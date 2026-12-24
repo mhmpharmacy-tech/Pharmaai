@@ -5,7 +5,11 @@ import { SOURCE_CATEGORY_VARIANT_BATCH } from './sourceCategoryVariantBatch';
 import { SOURCE_CATEGORY_LEAF_BATCH } from './sourceCategoryLeafBatch';
 import { DAROOYAB_PRESENTATION_BATCH } from './darooyabPresentationBatch';
 import darukadeRecoveredPhotos from './darukadeRecoveredPhotos.json';
+import darooyabRecoveredPhotos from './darooyabRecoveredPhotos.json';
+import verifiedDarooyabExpansion from './verifiedDarooyabExpansion.json';
+import verifiedDarukadeExpansion from './verifiedDarukadeExpansion.json';
 const RECOVERED_DARUKADE_PHOTOS: Record<string, string> = darukadeRecoveredPhotos;
+const RECOVERED_DAROOYAB_PHOTOS: Record<string, string> = darooyabRecoveredPhotos;
 export type CatalogEvidenceSource = 'photo' | 'darooyab' | 'darukade';
 
 export interface ObservedCatalogAddition {
@@ -1872,9 +1876,11 @@ export const OBSERVED_CATALOG_ADDITIONS: readonly ObservedCatalogAddition[] = [
     return extra ? { ...row, ...extra, alsoObservedInPhoto: true } : row;
   }),
   ...secondPhotos,
+  ...(verifiedDarooyabExpansion as ObservedCatalogAddition[]),
+  ...(verifiedDarukadeExpansion as ObservedCatalogAddition[]),
 ].map((row) => {
   const links = RETAILER_FORM_LISTING_NODES[row.id];
-  const recoveredPhoto = RECOVERED_DARUKADE_PHOTOS[row.id];
+  const recoveredPhoto = RECOVERED_DARUKADE_PHOTOS[row.id] ?? RECOVERED_DAROOYAB_PHOTOS[row.id];
   const withLinks = links ? { ...row, publicListingNodes: [...new Set([...(row.publicListingNodes ?? []), ...links])] } : row;
   // Update missing photos or the verified replacement for broken source URLs without altering barcode/photo verification flags.
   return recoveredPhoto ? { ...withLinks, packagePhotoUrl: recoveredPhoto } : withLinks;

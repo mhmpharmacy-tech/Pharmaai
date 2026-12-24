@@ -1,9 +1,14 @@
 import { useState } from 'react';
 
-/** A source-hosted photo, without copying a binary or sending a referring URL. */
+const ALLOWED_PACKAGE_PHOTO_PATTERNS = [
+  /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/,
+  /^https:\/\/www\.darooyab\.ir\/Content\/BrandMultimedia\/image\/[A-Za-z0-9._%()-]+\.(?:webp|jpg|jpeg|png)$/i,
+];
+
+/** A source-hosted photo from an authorized public source, without copying a binary or sending a referring URL. */
 export function CataloguePackagePhoto({ name, url }: { name: string; url?: string }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  if (!url || !/^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/.test(url)) return null;
+  if (!url || !ALLOWED_PACKAGE_PHOTO_PATTERNS.some((pattern) => pattern.test(url))) return null;
   return (
     <div className="mt-2">
       <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`مشاهدهٔ عکس منبع ${name}`}>
