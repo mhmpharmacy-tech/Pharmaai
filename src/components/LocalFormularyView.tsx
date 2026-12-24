@@ -21,6 +21,8 @@ import { IRAN_MANUFACTURERS, IRAN_MARKET_PRODUCT_EXEMPLARS, IRAN_REGULATOR_PORTA
 import { normalizeSearchText } from '../utils/localDrugSearch';
 import { formatPersianDigits, getMedicationKey } from '../utils/pharmacyLogic';
 import type { MedicationItem } from '../types/pharmacy';
+import { PackageCatalogueView } from './PackageCatalogueView';
+import { SourceCategoryIndex } from './SourceCategoryIndex';
 
 interface LocalFormularyViewProps {
   catalog: FormularyDrugRecord[];
@@ -40,7 +42,7 @@ export function LocalFormularyView({
   onInspectDrugMonograph,
 }: LocalFormularyViewProps) {
   const [query, setQuery] = useState('');
-  const [libraryView, setLibraryView] = useState<'clinical' | 'iran-index' | 'iran-products'>('clinical');
+  const [libraryView, setLibraryView] = useState<'packages' | 'clinical' | 'iran-index' | 'iran-products' | 'source-index'>('packages');
   const [iranQuery, setIranQuery] = useState('');
   const [iranVisible, setIranVisible] = useState(PAGE_SIZE);
   const [manufacturerQuery, setManufacturerQuery] = useState('');
@@ -112,6 +114,9 @@ export function LocalFormularyView({
     () => catalog.filter((item) => item.cachedFromAi).length,
     [catalog]
   );
+
+  if (libraryView === 'packages') return <PackageCatalogueView clinicalCount={catalog.length} onOpenClinical={() => setLibraryView('clinical')} onOpenSources={() => setLibraryView('source-index')} />;
+  if (libraryView === 'source-index') return <SourceCategoryIndex onBack={() => setLibraryView('packages')} />;
 
   if (libraryView === 'iran-products') {
     return (
@@ -294,6 +299,10 @@ export function LocalFormularyView({
             <span className="mx-2">·</span>
             <strong>{formatPersianDigits(IRAN_MARKET_PRODUCT_EXEMPLARS.length)} نمونه محصول ایرانی</strong> با هویت شرکت
           </p>
+          <button type="button" onClick={() => setLibraryView('packages')}
+            className="min-h-[38px] rounded-lg bg-teal-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-800">
+            بانک بسته‌ها و عکس محصولات ایران
+          </button>
           <button type="button" onClick={() => setLibraryView('iran-index')}
             className="min-h-[38px] rounded-lg border border-teal-700 bg-white px-3.5 py-2 text-xs font-bold text-teal-800 hover:bg-teal-50">
             نمایه ژنریک ایران

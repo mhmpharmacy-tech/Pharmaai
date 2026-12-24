@@ -7,6 +7,8 @@ export interface ObservedPackageText {
   generic?: string;
   strength?: string;
   dosageForm?: string;
+  /** Optional observed volume; this legacy matcher does not promote it to a clinical dose. */
+  packageSize?: string;
   irc?: string;
   gtin?: string;
   visibleText?: string[];

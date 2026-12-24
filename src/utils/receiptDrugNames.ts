@@ -140,3 +140,44 @@ export function reconcileReceiptDrugText(e:ReceiptTextEvidence):ReceiptNameResol
   return {...base,status:'not-found',genericName:null,matchedReferenceIds:[],
     reasons:['نام در فهرست متنی محدود پیدا نشد؛ بدون جایگزینی حدسی نیازمند بررسی است.']};
 }
+
+// Compatibility exports for the independent, non-routed image evidence module.
+function formatOcrText(value: string): string {
+  return value.normalize('NFKC').toLowerCase()
+    .replace(/[۰-۹٠-٩]/g, (ch) => PERSIAN_DIGITS[ch] ?? ch)
+    .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[أإ]/g, 'ا').replace(/ؤ/g, 'و')
+    .replace(/[\u064b-\u065f\u0640\u200c\u200d]/g, '')
+    .replace(/\s+/g, ' ').trim();
+}
+
+function words(value: string): string[] {
+  return formatOcrText(value).match(/[\p{L}\p{N}]+/gu) ?? [];
+}
+
+export function phraseOnSameLine(line: string, phrase: string): boolean {
+  if (/[\r\n\u2028\u2029]/.test(line) || /[\r\n\u2028\u2029]/.test(phrase)) return false;
+  const needle = words(phrase);
+  const hay = words(line);
+  return needle.length > 0 && hay.some((_, i) => needle.every((part, j) => part === hay[i + j]));
+}
+
+const STRENGTH_NUMBER = String.raw`\d+(?:[.,٫]\d+)?`;
+const MASS_OR_UNIT = String.raw`mg|mcg|μg|ug|iu|meq|mmol|g|units?|میلی\s*گرم|میکرو\s*گرم|گرم|واحد|درصد|[%٪]`;
+const VOLUME_UNIT = String.raw`ml|میلی\s*لیتر`;
+const DOSE = `${STRENGTH_NUMBER}\\s*(?:${MASS_OR_UNIT})`;
+const SLASH = String.raw`\s*[/／]\s*`;
+const EXACT_STRENGTH_RE = new RegExp(
+  `^(?:${DOSE}(?:${SLASH}(?:${DOSE}|(?:${STRENGTH_NUMBER}\\s*)?(?:${VOLUME_UNIT})))?|${STRENGTH_NUMBER}${SLASH}${DOSE})$`, 'u',
+);
+const STRENGTH_IN_LINE = new RegExp(
+  `(?<![\\p{L}\\p{N}.,٫/／])(?:${DOSE}(?:${SLASH}(?:${DOSE}|(?:${STRENGTH_NUMBER}\\s*)?(?:${VOLUME_UNIT})))?|${STRENGTH_NUMBER}${SLASH}${DOSE})(?![\\p{L}\\p{N}٫/%٪／]|[.,]\\d|\\s*[/／])`, 'gu',
+);
+
+export function strengthOnSameLine(line: string, strength: string): boolean {
+  if (/[\r\n\u2028\u2029]/.test(line) || /[\r\n\u2028\u2029]/.test(strength)) return false;
+  const target = formatOcrText(strength);
+  if (!EXACT_STRENGTH_RE.test(target)) return false;
+  const compact = (value: string) => value.replace(/\s+/g, '');
+  return [...formatOcrText(line).matchAll(STRENGTH_IN_LINE)].some(([term]) => compact(term) === compact(target));
+}
+

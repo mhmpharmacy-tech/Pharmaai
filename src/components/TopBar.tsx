@@ -1,6 +1,9 @@
 import { BookOpen, Camera, FileText, History, Plus, ShieldAlert } from 'lucide-react';
 import type { WorkspaceTab } from '../types/pharmacy';
 import { formatPersianDigits } from '../utils/pharmacyLogic';
+import { OBSERVED_CATALOG_ADDITIONS } from '../data/observedCatalogAdditions';
+import { verifiedPackageCount } from './PackageCatalogueView';
+const PACKAGE_COUNT = verifiedPackageCount(OBSERVED_CATALOG_ADDITIONS);
 
 interface TopBarProps {
   activeTab: WorkspaceTab;
@@ -31,7 +34,7 @@ export function TopBar({
 }: TopBarProps) {
   const getCountHint = (id: WorkspaceTab): string | null => {
     if (id === 'formulary' && formularyCount > 0) {
-      return formatPersianDigits(formularyCount);
+      return PACKAGE_COUNT > 0 ? `${formatPersianDigits(PACKAGE_COUNT)} بسته` : `${formatPersianDigits(formularyCount)} مونوگراف`;
     }
     if (id === 'monograph' && medicationCount > 0) {
       return formatPersianDigits(medicationCount);
