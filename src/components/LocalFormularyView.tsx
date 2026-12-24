@@ -17,6 +17,10 @@ import {
 import { countFormularyByCategory, searchLocalFormulary } from '../utils/localDrugSearch';
 import { getClinicalEvidenceForDrug } from '../data/clinicalEvidence';
 import { IRAN_REFERENCE_INDEX, IRAN_INDEX_PROVENANCE } from '../data/iranReference';
+import { SourceCategoryIndex } from './SourceCategoryIndex';
+import { OBSERVED_CATALOG_ADDITIONS, type CatalogEvidenceSource } from '../data/observedCatalogAdditions';
+import { CataloguePackagePhoto } from './CataloguePackagePhoto';
+import { DAROOYAB_RECOGNITION_PRODUCTS, DAROOYAB_SOURCE_CONFLICTS } from '../data/darooyabRecognitionBatch';
 import { IRAN_MANUFACTURERS, IRAN_MARKET_PRODUCT_EXEMPLARS, IRAN_REGULATOR_PORTALS } from '../data/iranManufacturerProducts';
 import { normalizeSearchText } from '../utils/localDrugSearch';
 import { formatPersianDigits, getMedicationKey } from '../utils/pharmacyLogic';
@@ -31,6 +35,13 @@ interface LocalFormularyViewProps {
 }
 
 const PAGE_SIZE = 24;
+const SEARCHABLE_PRODUCT_REFERENCES = [...IRAN_MARKET_PRODUCT_EXEMPLARS, ...DAROOYAB_RECOGNITION_PRODUCTS];
+const DAROOYAB_FILTER = 'darooyab';
+const OBSERVED_SOURCE_LABELS: Record<CatalogEvidenceSource, string> = {
+  photo: 'عکس بسته',
+  darooyab: 'دارویاب',
+  darukade: 'داروکده',
+};
 
 export function LocalFormularyView({
   catalog,
@@ -40,7 +51,7 @@ export function LocalFormularyView({
   onInspectDrugMonograph,
 }: LocalFormularyViewProps) {
   const [query, setQuery] = useState('');
-  const [libraryView, setLibraryView] = useState<'clinical' | 'iran-index' | 'iran-products'>('clinical');
+  const [libraryView, setLibraryView] = useState<'clinical' | 'iran-index' | 'iran-products' | 'source-index'>('clinical');
   const [iranQuery, setIranQuery] = useState('');
   const [iranVisible, setIranVisible] = useState(PAGE_SIZE);
   const [manufacturerQuery, setManufacturerQuery] = useState('');
@@ -70,16 +81,32 @@ export function LocalFormularyView({
 
   const matchedManufacturerProducts = useMemo(() => {
     const tokens = normalizeSearchText(manufacturerQuery).split(' ').filter(Boolean);
-    return IRAN_MARKET_PRODUCT_EXEMPLARS.filter((product) => {
-      if (manufacturerFilter !== 'all' && product.manufacturerId !== manufacturerFilter) return false;
+    return SEARCHABLE_PRODUCT_REFERENCES.filter((product) => {
+      if (manufacturerFilter === DAROOYAB_FILTER && product.sourceTier !== 'darooyab-public-fact') return false;
+      if (manufacturerFilter !== 'all' && manufacturerFilter !== DAROOYAB_FILTER && product.manufacturerId !== manufacturerFilter) return false;
       const maker = IRAN_MANUFACTURERS.find((m) => m.id === product.manufacturerId);
       const searchable = normalizeSearchText(
-        [product.brand, product.genericName, product.strengthLabel, product.form, maker?.nameFa, maker?.nameEn].join(' ')
+        [product.brand, product.brandFa, product.genericName, product.strengthLabel, product.form, product.listedManufacturer, maker?.nameFa, maker?.nameEn].join(' ')
       );
       return tokens.every((token) => searchable.includes(token));
     });
   }, [manufacturerQuery, manufacturerFilter]);
   const manufacturerShown = matchedManufacturerProducts.slice(0, manufacturerVisible);
+  const matchedAdditions = useMemo(() => {
+    const tokens = normalizeSearchText(manufacturerQuery).split(' ').filter(Boolean);
+    return OBSERVED_CATALOG_ADDITIONS.filter((item) => {
+      if (manufacturerFilter !== 'all'
+        && item.source !== manufacturerFilter
+        && !(manufacturerFilter === 'photo' && item.alsoObservedInPhoto)) return false;
+      const label = normalizeSearchText([
+        item.brand, item.brandFa, item.labelCompany, item.ingredient, item.productType,
+        item.form, item.strength, item.volumeMl, item.packCount, item.gtinOnLabel, item.variant, OBSERVED_SOURCE_LABELS[item.source],
+      ].filter(Boolean).join(' '));
+      return tokens.every((token) => label.includes(token));
+    });
+  }, [manufacturerQuery, manufacturerFilter]);
+  const visibleAdditions = matchedAdditions.slice(0, manufacturerVisible);
+
 
   const activeKeys = useMemo(
     () => new Set(activeMedications.map((m) => getMedicationKey(m))),
@@ -113,6 +140,8 @@ export function LocalFormularyView({
     [catalog]
   );
 
+  if (libraryView === 'source-index') return <SourceCategoryIndex onBack={() => setLibraryView('iran-products')} />;
+
   if (libraryView === 'iran-products') {
     return (
       <section aria-label="نمونه محصولات و شرکت‌های داروسازی ایران"
@@ -123,12 +152,20 @@ export function LocalFormularyView({
             <p className="mt-1 text-sm leading-6 text-slate-600">
               {formatPersianDigits(IRAN_MARKET_PRODUCT_EXEMPLARS.length)} نمونه فرآورده از
               {formatPersianDigits(IRAN_MANUFACTURERS.length)} شرکت با منبع مشخص
+              {' · '}{formatPersianDigits(DAROOYAB_RECOGNITION_PRODUCTS.length)} مدخل بازبینی دارویاب
+              {' · '}{formatPersianDigits(OBSERVED_CATALOG_ADDITIONS.length)} مدخل تازهٔ کتابخانه
             </p>
           </div>
-          <button type="button" onClick={() => setLibraryView('clinical')}
-            className="min-h-[40px] rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-teal-800">
-            بازگشت به مونوگراف‌ها
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setLibraryView('source-index')}
+              className="min-h-[40px] rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white">
+              دسته‌های دارویاب و داروکده
+            </button>
+            <button type="button" onClick={() => setLibraryView('clinical')}
+              className="min-h-[40px] rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-teal-800">
+              بازگشت به مونوگراف‌ها
+            </button>
+          </div>
         </div>
         <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-950" role="note">
           این نمونه‌ها صرفاً اطلاعات شرکت/برند/قدرت/فرم دارویی از کاتالوگ ۲۰۲۴ یا فهرست ثانویه‌اند.
@@ -142,40 +179,50 @@ export function LocalFormularyView({
             className="min-h-[44px] flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-700 focus:outline-none"
           />
           <select value={manufacturerFilter} onChange={(e) => setManufacturerFilter(e.target.value)}
-            aria-label="فیلتر شرکت سازنده"
+            aria-label="فیلتر شرکت سازنده یا منبع"
             className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm">
-            <option value="all">همه تولیدکنندگان</option>
+            <option value="all">همه منابع</option>
+            <option value={DAROOYAB_FILTER}>مدخل‌های دارویاب</option>
+            <option value="darukade">مدخل‌های داروکده</option>
+            <option value="photo">اقلام مشاهده‌شده در عکس بسته</option>
             {IRAN_MANUFACTURERS.map((maker) => (
               <option key={maker.id} value={maker.id}>{maker.nameFa}</option>
             ))}
           </select>
         </div>
         <p className="mt-3 text-xs text-slate-500" data-testid="iran-manufacturer-result-count">
-          {formatPersianDigits(matchedManufacturerProducts.length)} نتیجه
+          {formatPersianDigits(matchedManufacturerProducts.length + matchedAdditions.length)} نتیجه
         </p>
-        {manufacturerShown.length === 0 ? (
+        {manufacturerShown.length === 0 && visibleAdditions.length === 0 && (
           <p className="mt-6 text-sm text-slate-600">محصولی مطابق این جست‌وجو ثبت نشده است.</p>
-        ) : (
+        )}
+        {manufacturerShown.length > 0 && (
           <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" data-testid="iran-manufacturer-products">
             {manufacturerShown.map((product) => {
               const maker = IRAN_MANUFACTURERS.find((m) => m.id === product.manufacturerId);
               return (
                 <li key={product.id} className="rounded-xl border border-slate-200 p-4">
-                  <p className="text-sm font-bold text-slate-900">{product.brand}</p>
+                  <p className="text-sm font-bold text-slate-900">
+                    {product.brandFa ? `${product.brandFa} (${product.brand})` : product.brand}
+                  </p>
                   <p className="mt-1 text-xs text-slate-700">{product.genericName}</p>
                   <p className="mt-1 text-xs text-slate-600" dir="ltr">
                     {product.strengthLabel} · {product.form}
+                    {product.packageVolumeMl !== undefined ? ` · ${product.packageVolumeMl} mL pack` : ''}
                   </p>
-                  <p className="mt-2 text-xs font-medium text-slate-800">{maker?.nameFa}</p>
+                  <p className="mt-2 text-xs font-medium text-slate-800">{product.listedManufacturer ?? maker?.nameFa}</p>
                   <p className="mt-2 text-[11px] text-amber-800">
-                    IRC استعلام نشده · عکس مرجعِ مجاز ثبت نشده
+                    {product.sourceTier === 'darooyab-public-fact' ? 'دارویاب · ' : ''}
+                    IRC استعلام نشده · عکس مرجع تأیید نشده
                   </p>
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs">
                     <a target="_blank" rel="noopener noreferrer" href={product.sourceUrl}
                       className="font-semibold text-teal-700 underline underline-offset-2">منبع ثبت محصول</a>
                     {product.externalPhotoPageUrl && (
                       <a target="_blank" rel="noopener noreferrer" href={product.externalPhotoPageUrl}
-                        className="font-semibold text-teal-700 underline underline-offset-2">مشاهده صفحه حاوی عکس محصول</a>
+                        className="font-semibold text-teal-700 underline underline-offset-2">
+                        {product.sourceTier === 'darooyab-public-fact' ? 'عکس پیشنهادی در سایت شرکت' : 'مشاهده صفحه حاوی عکس محصول'}
+                      </a>
                     )}
                   </div>
                 </li>
@@ -183,11 +230,55 @@ export function LocalFormularyView({
             })}
           </ul>
         )}
-        {matchedManufacturerProducts.length > manufacturerShown.length && (
+        {visibleAdditions.length > 0 && (
+          <section aria-label="مدخل‌های تازهٔ کتابخانه" className="mt-6">
+            <h2 className="text-sm font-bold text-slate-900">مدخل‌های تازهٔ کتابخانه</h2>
+            <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2" data-testid="observed-catalog-additions">
+              {visibleAdditions.map((item) => (
+                <li key={item.id} className="rounded-xl border border-slate-200 p-4">
+                  <p className="text-sm font-bold text-slate-900">{item.brandFa} ({item.brand})</p>
+                  <p className="mt-1 text-xs text-slate-700">
+                    {[item.productType, item.form, item.strength, item.volumeMl ? `${formatPersianDigits(item.volumeMl)} میلی‌لیتر` : undefined, item.packCount ? `${formatPersianDigits(item.packCount)} عدد در بسته` : undefined, item.variant]
+                      .filter(Boolean).join(' · ')}
+                  </p>
+                  {item.ingredient && <p className="mt-1 text-xs text-slate-700">{item.ingredient}</p>}
+                  {item.labelCompany && <p className="mt-1 text-xs text-slate-700">{item.labelCompany}</p>}
+                  <p className="mt-2 text-[11px] text-amber-900">
+                    {OBSERVED_SOURCE_LABELS[item.source]}{item.alsoObservedInPhoto ? ' + عکس بسته' : ''} · فقط مرجع کتابخانه
+                  </p>
+                  {item.reviewNote && <p className="mt-1 text-xs text-slate-600">{item.reviewNote}</p>}
+                  {item.gtinOnLabel && <p className="mt-1 text-xs text-slate-600">GTIN روی بسته: <bdi>{item.gtinOnLabel}</bdi></p>}
+                  <CataloguePackagePhoto name={item.brandFa} url={item.packagePhotoUrl} />
+                  {item.sourceUrl && <a target="_blank" rel="noopener noreferrer" href={item.sourceUrl}
+                    className="mt-2 inline-block text-xs font-semibold text-teal-700 underline underline-offset-2">مشاهدهٔ منبع محصول</a>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {matchedManufacturerProducts.length + matchedAdditions.length > manufacturerShown.length + visibleAdditions.length && (
           <button type="button" onClick={() => setManufacturerVisible((n) => n + PAGE_SIZE)}
             className="mt-5 min-h-[42px] rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-teal-800">
-            نمایش موارد بیشتر ({formatPersianDigits(matchedManufacturerProducts.length - manufacturerShown.length)} باقی‌مانده)
+            نمایش موارد بیشتر ({formatPersianDigits(matchedManufacturerProducts.length + matchedAdditions.length - manufacturerShown.length - visibleAdditions.length)} باقی‌مانده)
           </button>
+        )}
+        {(manufacturerFilter === 'all' || manufacturerFilter === DAROOYAB_FILTER) && (
+          <details className="mt-5 rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-xs leading-6 text-amber-950">
+            <summary className="cursor-pointer font-semibold">
+              {formatPersianDigits(DAROOYAB_SOURCE_CONFLICTS.length)} مدخل دارویاب با اطلاعات ناسازگار، خارج از تطبیق اسکنر
+            </summary>
+            <ul className="mt-2">
+              {DAROOYAB_SOURCE_CONFLICTS.map((hold) => (
+                <li key={hold.directoryId}>
+                  <a className="underline" target="_blank" rel="noopener noreferrer"
+                    href={`https://www.darooyab.ir/B-${hold.directoryId}/${hold.sourceSlug}`}>
+                    {hold.labelFa}
+                  </a>
+                  {' · '}{hold.reason === 'denominator-unit-conflict' ? 'واحد غلظت ناسازگار' : 'حجم بسته ناسازگار'}
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
         <p className="mt-6 text-xs text-slate-600">
           بررسی شناسه اصالت و اطلاعات رسمی: <a href={IRAN_REGULATOR_PORTALS.ttac} target="_blank"
@@ -292,7 +383,8 @@ export function LocalFormularyView({
             <span className="mx-2">·</span>
             <strong>{formatPersianDigits(IRAN_REFERENCE_INDEX.length)} مدخل تاریخی</strong> صرفاً برای جست‌وجوی نام
             <span className="mx-2">·</span>
-            <strong>{formatPersianDigits(IRAN_MARKET_PRODUCT_EXEMPLARS.length)} نمونه محصول ایرانی</strong> با هویت شرکت
+            <strong>{formatPersianDigits(IRAN_MARKET_PRODUCT_EXEMPLARS.length)} نمونه محصول ایرانی</strong>
+            {' و '}{formatPersianDigits(DAROOYAB_RECOGNITION_PRODUCTS.length)} مدخل دارویاب
           </p>
           <button type="button" onClick={() => setLibraryView('iran-index')}
             className="min-h-[38px] rounded-lg border border-teal-700 bg-white px-3.5 py-2 text-xs font-bold text-teal-800 hover:bg-teal-50">

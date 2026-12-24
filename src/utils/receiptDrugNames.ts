@@ -1,6 +1,8 @@
 import { LOCAL_DRUG_FORMULARY } from '../data/localDrugFormulary';
 import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from '../data/darooyabPublicFacts';
 import { IRAN_REFERENCE_INDEX } from '../data/iranReference';
+import { DAROOYAB_RECOGNITION_FACTS } from '../data/darooyabRecognitionBatch';
+import { IRAN_MARKET_PRODUCT_EXEMPLARS } from '../data/iranManufacturerProducts';
 
 export type ReceiptNameStatus = 'name-candidate' | 'ambiguous' | 'historical-only' | 'not-found' | 'unreadable';
 
@@ -45,17 +47,32 @@ export function normalizeReceiptName(value:string):string{
 const DOSAGE_WORDS = ['قرص','کپسول','شربت','سوسپانسیون','قطره','آمپول','ویال','پماد','کرم','ژل',
   'شیاف','اسپری','پودر','پرل','تابلت','tablet','tab','capsule','cap'];
 const prefixes=DOSAGE_WORDS.map(normalizeReceiptName).sort((a,b)=>b.length-a.length);
-function stripDosageWords(value:string):string{
-  let n=normalizeReceiptName(value);
-  // Never strip within drug name. Only an explicit prefix/suffix descriptor.
-  for(let i=0;i<2;i++){
-    const prefix=prefixes.find(word=>n.startsWith(word)&&n.length>word.length+2);
-    if(prefix)n=n.slice(prefix.length);
-    const suffix=prefixes.find(word=>n.endsWith(word)&&n.length>word.length+2);
-    if(suffix)n=n.slice(0,-suffix.length);
-  }
-  return n;
+function formatOcrText(value: string): string {
+  return value.normalize('NFKC').toLowerCase()
+    .replace(/[۰-۹٠-٩]/g, (ch) => PERSIAN_DIGITS[ch] ?? ch)
+    .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[أإ]/g, 'ا').replace(/ؤ/g, 'و')
+    .replace(/[\u064b-\u065f\u0640\u200c\u200d]/g, '')
+    .replace(/\s+/g, ' ').trim();
 }
+
+function words(value: string): string[] {
+  return formatOcrText(value).match(/[\p{L}\p{N}]+/gu) ?? [];
+}
+
+function stripDosageWords(value: string): string {
+  const segments = words(value);
+  while (segments.length > 1 && prefixes.includes(segments[0])) segments.shift();
+  while (segments.length > 1 && prefixes.includes(segments[segments.length - 1])) segments.pop();
+  return segments.join('');
+}
+
+export function phraseOnSameLine(line: string, phrase: string): boolean {
+  if (/[\r\n\u2028\u2029]/.test(line) || /[\r\n\u2028\u2029]/.test(phrase)) return false;
+  const needle = words(phrase);
+  const hay = words(line);
+  return needle.length > 0 && hay.some((_, i) => needle.every((part, j) => part === hay[i + j]));
+}
+
 interface Entry { generic:string; id:string; priority:number }
 const known=new Map<string,Entry[]>();
 function add(key:string|undefined,generic:string|undefined,id:string,priority:number){
@@ -81,6 +98,19 @@ for(const p of DAROOYAB_PUBLIC_PRODUCT_FACTS){
     add(p.ingredient,p.ingredient,'darooyab:'+p.id,2);
   }
 }
+// Existing company-submitted catalogue identities are name candidates only.
+for (const product of IRAN_MARKET_PRODUCT_EXEMPLARS) {
+  if (product.sourceTier === 'manufacturer-submitted-2024') {
+    add(product.brand, product.genericName, product.id, 2);
+  }
+}
+for (const row of DAROOYAB_RECOGNITION_FACTS) {
+  const id = 'darooyab-b-' + row.directoryId;
+  add(row.brand, row.genericName, id, 2);
+  add(row.brandFa, row.genericName, id, 2);
+  add(row.genericName, row.genericName, id, 2);
+  add(row.genericNameFa, row.genericName, id, 2);
+}
 const HISTORICAL=new Map<string,string[]>();
 for(const p of IRAN_REFERENCE_INDEX){
   const persian=(p.heading.match(/[\u0600-\u06ff][\u0600-\u06ff\s\u200c\-]+/g)??[])
@@ -92,32 +122,57 @@ for(const p of IRAN_REFERENCE_INDEX){
     HISTORICAL.set(key,ids);
   }
 }
-const STRENGTH_UNITS='mg|mcg|µg|ug|iu|g|میلی\\s*گرم|میکرو\\s*گرم|گرم|واحد|درصد';
-const STRENGTH_RE=new RegExp('(?:^|\\s)(\\d+(?:[.,]\\d+)?)\\s*('+STRENGTH_UNITS+')(?=\\s|$|/|٪|%)','iu');
-function visibleStrengthOnSameLine(e:ReceiptTextEvidence):string|null{
-  const line=e.visibleLine.trim();
-  const strength=(e.visibleStrength??'').trim();
-  if(!line || !strength)return null;
-  const matched=strength.replace(/[۰-۹٠-٩]/g,ch=>PERSIAN_DIGITS[ch]??ch).match(STRENGTH_RE);
-  if(!matched)return null;
-  const literal=normalizeReceiptName(strength);
-  if(!literal||!normalizeReceiptName(line).includes(literal))return null;
-  return strength.slice(0,45);
+function receiptAliasesOnLine(line: string): Array<{ key: string; start: number; end: number }> {
+  const tokens = words(line);
+  const hits: Array<{ key: string; start: number; end: number }> = [];
+  for (let start = 0; start < tokens.length; start++) {
+    let key = '';
+    for (let end = start; end < Math.min(start + 8, tokens.length); end++) {
+      key += tokens[end];
+      if (known.has(key) || HISTORICAL.has(key)) hits.push({ key, start, end });
+    }
+  }
+  return hits.filter((h) => !hits.some((other) =>
+    other.start <= h.start && other.end >= h.end && (other.start < h.start || other.end > h.end)));
 }
+
+const STRENGTH_NUMBER = String.raw`\d+(?:[.,٫]\d+)?`;
+const MASS_OR_UNIT = String.raw`mg|mcg|μg|ug|iu|meq|mmol|g|units?|میلی\s*گرم|میکرو\s*گرم|گرم|واحد|درصد|[%٪]`;
+const VOLUME_UNIT = String.raw`ml|میلی\s*لیتر`;
+const DOSE = `${STRENGTH_NUMBER}\\s*(?:${MASS_OR_UNIT})`;
+const SLASH = String.raw`\s*[/／]\s*`;
+const STRENGTH_RE = new RegExp(
+  `^(?:${DOSE}(?:${SLASH}(?:${DOSE}|(?:${STRENGTH_NUMBER}\\s*)?(?:${VOLUME_UNIT})))?|${STRENGTH_NUMBER}${SLASH}${DOSE})$`, 'u',
+);
+const STRENGTH_IN_LINE = new RegExp(
+  `(?<![\\p{L}\\p{N}.,٫/／])(?:${DOSE}(?:${SLASH}(?:${DOSE}|(?:${STRENGTH_NUMBER}\\s*)?(?:${VOLUME_UNIT})))?|${STRENGTH_NUMBER}${SLASH}${DOSE})(?![\\p{L}\\p{N}٫/%٪／]|[.,]\\d|\\s*[/／])`, 'gu',
+);
+
+export function strengthOnSameLine(line: string, strength: string): boolean {
+  if (/[\r\n\u2028\u2029]/.test(line) || /[\r\n\u2028\u2029]/.test(strength)) return false;
+  const target = formatOcrText(strength);
+  if (!STRENGTH_RE.test(target)) return false;
+  const compact = (value: string) => value.replace(/\s+/g, '');
+  return [...formatOcrText(line).matchAll(STRENGTH_IN_LINE)].some(([term]) => compact(term) === compact(target));
+}
+
 export function reconcileReceiptDrugText(e:ReceiptTextEvidence):ReceiptNameResolution{
   const observed=(e.visibleDrugName??'').trim().slice(0,140);
   const line=(e.visibleLine??'').trim().slice(0,350);
-  const base={observedName:observed,explicitStrength:visibleStrengthOnSameLine(e),
-    visibleDosageForm:(e.visibleDosageForm??'').trim().slice(0,50)||null,
-    visibleRegimen:(e.visibleRegimen??'').trim().slice(0,100)||null,
-    clinicallyVerified:false as const};
-  if(e.readability==='unreadable'||!observed||!line)
-    return {...base,status:'unreadable',genericName:null,matchedReferenceIds:[],
-      reasons:['نام دارو یا خط واقعی رسید قابل‌خواندن نیست.']};
   const normalized=stripDosageWords(observed);
-  if(normalized.length<4 || !normalizeReceiptName(line).includes(normalized))
+  const aliases = receiptAliasesOnLine(line);
+  const knownButCoveredByLongerAlias = (known.has(normalized) || HISTORICAL.has(normalized))
+    && !aliases.some((alias) => alias.key === normalized);
+  const nameOnLine=!knownButCoveredByLongerAlias && e.readability==='clear' && normalized.length>=4 && phraseOnSameLine(line, observed);
+  const reportedStrength=(e.visibleStrength??'').trim();
+  const base={observedName:nameOnLine ? observed : '',
+    explicitStrength:nameOnLine && aliases.length === 1 && aliases[0].key === normalized && strengthOnSameLine(line, reportedStrength) ? reportedStrength : null,
+    visibleDosageForm:nameOnLine && phraseOnSameLine(line,e.visibleDosageForm??'') ? (e.visibleDosageForm??'').trim().slice(0,50) : null,
+    visibleRegimen:nameOnLine && phraseOnSameLine(line,e.visibleRegimen??'') ? (e.visibleRegimen??'').trim().slice(0,100) : null,
+    clinicallyVerified:false as const};
+  if(!nameOnLine)
     return {...base,status:'unreadable',genericName:null,matchedReferenceIds:[],
-      reasons:['نام گزارش‌شده باید در متن همان خطِ خوانده‌شده وجود داشته باشد.']};
+      reasons:['نام باید واضح و به‌صورت کامل در همان خط نسخه قابل‌خواندن باشد.']};
   const matches=known.get(normalized)??[];
   if(matches.length){
     const distinctGenerics=new Map<string,string>();

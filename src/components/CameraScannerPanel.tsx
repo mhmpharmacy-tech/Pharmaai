@@ -35,7 +35,7 @@ interface CameraScannerPanelProps {
 const MODE_OPTIONS: { value: ScanMode; label: string }[] = [
   { value: 'prescription', label: 'متن فیش / رسید' },
   { value: 'auto', label: 'تشخیص خودکار' },
-  { value: 'box', label: 'عکس بسته (بعداً)' },
+  { value: 'box', label: 'عکس یک یا چند بسته' },
 ];
 
 export function CameraScannerPanel({

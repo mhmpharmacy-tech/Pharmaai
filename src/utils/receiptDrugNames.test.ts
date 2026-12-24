@@ -66,3 +66,39 @@ test('poor quality receipt text is not promoted to a product identity',()=>{
   assert.equal(result.status,'unreadable');
   assert.equal(result.genericName,null);
 });
+
+test('rejects strength not attributed to this row, including decimals and concentration prefixes',()=>{
+  assert.equal(reconcileReceiptDrugText(observed('دومپریدون ۰٫۵ mg','دومپریدون','۵ mg')).explicitStrength,null);
+  assert.equal(reconcileReceiptDrugText(observed('دومپریدون ۵ mg / ۵ ml','دومپریدون','۵ mg')).explicitStrength,null);
+  assert.equal(reconcileReceiptDrugText(observed('دومپریدون ۵ mg / ۵ ml','دومپریدون','۵ mg/۵ ml')).explicitStrength,'۵ mg/۵ ml');
+  assert.equal(reconcileReceiptDrugText(observed('دومپریدون و امپرازول ۲۰ mg','دومپریدون','۲۰ mg')).explicitStrength,null);
+});
+
+test('partial images and fabricated matching fragments stay unmatched',()=>{
+  for (const sample of [
+    observed('دومپریدونکس ۱۰ mg','دومپریدون','۱۰ mg'),
+    observed('اس امپرازول ۲۰ mg','امپرازول','۲۰ mg'),
+    observed('دومپریدون\n۱۰ mg','دومپریدون','۱۰ mg'),
+    {...observed('دومپریدون ۱۰ mg','دومپریدون','۱۰ mg'),readability:'partial' as const},
+  ]) {
+    const r=reconcileReceiptDrugText(sample);
+    assert.equal(r.genericName,null,sample.visibleLine);
+    assert.equal(r.explicitStrength,null,sample.visibleLine);
+  }
+});
+
+test('existing manufacturer catalogue recognizes a printed brand without assigning a pack variant',()=>{
+  const result=reconcileReceiptDrugText(observed('Zaxime 200 mg','Zaxime','200 mg'));
+  assert.equal(result.status,'name-candidate');
+  assert.equal(result.genericName,'Cefixime');
+  assert.equal(result.explicitStrength,'200 mg');
+  assert.ok(result.matchedReferenceIds.includes('daana-zaxime-200'));
+  assert.ok(result.matchedReferenceIds.includes('daana-zaxime-400'));
+  assert.equal(result.clinicallyVerified,false);
+});
+
+test('Darooyab data maps new source-linked names but will not shorten a longer source label',()=>{
+  assert.equal(reconcileReceiptDrugText(observed('بیلاستین ۲۰ mg','بیلاستین','۲۰ mg')).genericName,'Bilastine');
+  assert.equal(reconcileReceiptDrugText(observed('بیلاستین اکتوور ۲۰ mg','بیلاستین','۲۰ mg')).status,'unreadable');
+  assert.equal(reconcileReceiptDrugText(observed('بیلاستین اکتوور ۲۰ mg','بیلاستین اکتوور','۲۰ mg')).status,'name-candidate');
+});
