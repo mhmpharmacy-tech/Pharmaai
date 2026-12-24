@@ -45,7 +45,9 @@ test('similar name, strength, pack volume and visual variant stay separate', () 
   assert.equal(tamavir60?.strength,'60 mg/5 mL (12 mg/mL)');
   const demitron = rows.find((r) => r.id === 'library-darooyab-6260136650362');
   assert.equal(demitron?.volumeMl,60);
-  assert.equal(demitron?.strength,undefined);
+  assert.equal(demitron?.strength,'4 mg/5 mL');
+  assert.match(demitron?.reviewNote ?? '', /tehranchemie\.com\/product\/demitron-syr\//);
+  assert.equal(demitron?.gtinOnLabel, undefined);
   assert.equal(rows.filter((r) => r.brand === 'Fefol Kids Liposomal Iron').length,6);
   assert.deepEqual(rows.filter((r) => r.brand === 'Chymublock').map((r) => r.strength),['5 mg','10 mg']);
   assert.deepEqual(rows.filter((r) => r.brand === 'Erythromycin Topical Solution').map((r) => r.strength),['2%','4%']);
@@ -156,7 +158,10 @@ test('queued oral solids preserve distinct strengths without assuming missing st
 
 test('GTIN package photos retain the exact pack count and original credited image', () => {
   const withPhotos = rows.filter(r => r.gtinOnLabel);
-  assert.deepEqual(withPhotos.map(r => [r.id, r.packCount]), [
+  // Compare every independently recorded identity/count without imposing intake order.
+  const actualCounts = new Map<string, number | undefined>(withPhotos.map(r => [r.id, r.packCount]));
+  assert.equal(actualCounts.size, withPhotos.length);
+  const expectedCounts = new Map<string, number | undefined>([
     ['library-darukade-17251', 60], ['library-darukade-24708', 60],
     ['library-darukade-18241', 100], ['library-darukade-21981', 60],
     ['library-darukade-34028', 60],
@@ -1567,6 +1572,7 @@ test('GTIN package photos retain the exact pack count and original credited imag
     ['library-darukade-12326', undefined],
     ['library-darukade-12757', undefined],
   ]);
+  assert.deepEqual(actualCounts, expectedCounts);
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-26484')?.volumeMl, 150);
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-12776')?.volumeMl, 40);
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-16038')?.volumeMl, 120);
