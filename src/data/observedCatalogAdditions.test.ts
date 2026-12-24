@@ -10,9 +10,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:859, darukade:1568, photo:43 });
+  ])), { darooyab:859, darukade:1578, photo:43 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 2427);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 2437);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -638,6 +638,16 @@ test('GTIN package photos retain the exact pack count and original credited imag
     ['library-darukade-9433', 3],
     ['library-darukade-9434', 3],
     ['library-darukade-9986', 1],
+    ['library-darukade-10192', 1],
+    ['library-darukade-10313', 1],
+    ['library-darukade-11122', 30],
+    ['library-darukade-15225', 30],
+    ['library-darukade-16130', 30],
+    ['library-darukade-16725', 30],
+    ['library-darukade-17112', 1],
+    ['library-darukade-7351', 60],
+    ['library-darukade-8064', 30],
+    ['library-darukade-8752', 30],
     ['library-darukade-10960', 30],
     ['library-darukade-15335', 30],
     ['library-darukade-16575', 30],
