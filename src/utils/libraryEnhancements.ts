@@ -292,7 +292,12 @@ export function findMatchingFormularyDrug(
   }
 
   if (!candidates || candidates.length === 0) return null;
-  if (candidates.length === 1) return candidates[0];
+  if (candidates.length === 1) {
+    const observed = normalizeSearchText(pkg.strength ?? '');
+    const expected = normalizeSearchText(candidates[0].strength ?? '');
+    if (!observed || !expected || observed !== expected) return null;
+    return candidates[0];
+  }
 
   // If multiple strengths exist, prefer exact strength match
   const pkgStrength = normalizeSearchText(pkg.strength ?? '');
