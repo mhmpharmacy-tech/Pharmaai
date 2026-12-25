@@ -370,6 +370,8 @@ async function startServer() {
   app.post('/api/ocr-local', async (req, res) => {
     res.set('Cache-Control', 'no-store');
     if (process.env.PHARMAAI_ENABLE_LOCAL_OCR !== 'true' ||
+        !['localhost', '127.0.0.1', '[::1]'].includes(req.hostname) ||
+        req.headers['x-forwarded-for'] || req.headers['forwarded'] || req.headers['x-forwarded-host'] ||
         !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '')) {
       res.status(503).json({ error: 'LOCAL_OCR_DISABLED' });
       return;
@@ -550,7 +552,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  app.listen(PORT, process.env.PHARMAAI_ENABLE_LOCAL_OCR === 'true' ? '127.0.0.1' : '0.0.0.0', () => {
     console.log(`DaruYar server listening on http://0.0.0.0:${PORT}`);
   });
 }
