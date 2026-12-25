@@ -38,9 +38,15 @@ const digits: Record<string, string> = {
 };
 
 export function normalizePackageText(text: string): string {
-  return text.toLowerCase()
+  return text
+    .normalize('NFKC')
+    .toLowerCase()
     .replace(/[۰-۹٠-٩]/g, (d) => digits[d] ?? d)
-    .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک')
+    .replace(/[يى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/[أإ]/g, 'ا')
+    .replace(/ؤ/g, 'و')
+    .replace(/ة/g, 'ه')
     .replace(/[\u200c\u200d\u064b-\u065f\u0640®™]/g, '')
     .replace(/[‐‑–—]/g, '-')
     .replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ')

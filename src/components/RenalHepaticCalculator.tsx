@@ -10,6 +10,7 @@ import {
   type ChildPughClass,
 } from '../utils/renalHepaticDosing';
 import { formatDoseNumber } from '../utils/pediatricDosing';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface RenalHepaticCalculatorProps {
   medication: MedicationItem;
@@ -39,6 +40,7 @@ function StatusIcon({ status }: { status: AdjustmentStatus }) {
 }
 
 export function RenalHepaticCalculator({ medication }: RenalHepaticCalculatorProps) {
+  const { locale, t } = useLanguage();
   const [ageInput, setAgeInput] = useState('');
   const [weightInput, setWeightInput] = useState('');
   const [scrInput, setScrInput] = useState('');
@@ -86,10 +88,10 @@ export function RenalHepaticCalculator({ medication }: RenalHepaticCalculatorPro
               id="heading-renal-hepatic-calculator"
               className="text-sm font-bold text-slate-900"
             >
-              محاسبه‌گر کلیرنس کراتینین (CrCl) و تعدیل دوز کلیوی / کبدی
+              {t.renal.title}
             </h4>
             <p className="mt-0.5 text-xs leading-5 text-slate-500">
-              محاسبه قطعی Cockcroft-Gault (بزرگسالان ≥۱۸ سال) همراه با ارزیابی کلاس Child-Pugh؛ تأیید نهایی داروساز الزامی است.
+              {t.renal.subtitle}
             </p>
           </div>
         </div>
@@ -101,7 +103,7 @@ export function RenalHepaticCalculator({ medication }: RenalHepaticCalculatorPro
             className="inline-flex min-h-[34px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>پاک کردن</span>
+            <span>{t.renal.reset}</span>
           </button>
         )}
       </div>
@@ -110,18 +112,18 @@ export function RenalHepaticCalculator({ medication }: RenalHepaticCalculatorPro
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <label htmlFor="crcl-sex" className="block text-[11px] font-semibold text-slate-600">
-            جنس
+            {t.renal.sex}
           </label>
           <div
             id="crcl-sex"
             role="group"
-            aria-label="انتخاب جنس برای فرمول Cockcroft-Gault"
+            aria-label={t.renal.sex}
             className="mt-1 flex min-h-[40px] items-center gap-1 rounded-lg bg-slate-200/70 p-1"
           >
             {(
               [
-                { key: 'male', label: 'مرد' },
-                { key: 'female', label: 'زن' },
+                { key: 'male', label: t.renal.male },
+                { key: 'female', label: t.renal.female },
               ] as const
             ).map((opt) => (
               <button
@@ -143,7 +145,7 @@ export function RenalHepaticCalculator({ medication }: RenalHepaticCalculatorPro
 
         <div>
           <label htmlFor="crcl-age" className="block text-[11px] font-semibold text-slate-600">
-            سن (سال)
+            {t.renal.age}
           </label>
           <input
             id="crcl-age"
@@ -152,14 +154,14 @@ export function RenalHepaticCalculator({ medication }: RenalHepaticCalculatorPro
             dir="ltr"
             value={ageInput}
             onChange={(e) => setAgeInput(e.target.value)}
-            placeholder="مثلاً 65"
+            placeholder="65"
             className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
           />
         </div>
 
         <div>
           <label htmlFor="crcl-weight" className="block text-[11px] font-semibold text-slate-600">
-            وزن واقعی (kg)
+            {t.renal.weight}
           </label>
           <input
             id="crcl-weight"
@@ -168,14 +170,14 @@ export function RenalHepaticCalculator({ medication }: RenalHepaticCalculatorPro
             dir="ltr"
             value={weightInput}
             onChange={(e) => setWeightInput(e.target.value)}
-            placeholder="مثلاً 72"
+            placeholder="72"
             className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
           />
         </div>
 
         <div>
           <label htmlFor="crcl-scr" className="block text-[11px] font-semibold text-slate-600">
-            کراتینین سرم (mg/dL)
+            {t.renal.scr}
           </label>
           <input
             id="crcl-scr"
@@ -184,14 +186,14 @@ export function RenalHepaticCalculator({ medication }: RenalHepaticCalculatorPro
             dir="ltr"
             value={scrInput}
             onChange={(e) => setScrInput(e.target.value)}
-            placeholder="مثلاً 1.4"
+            placeholder="1.4"
             className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
           />
         </div>
 
         <div>
           <label htmlFor="crcl-height" className="block text-[11px] font-semibold text-slate-600">
-            قد (cm — اختیاری)
+            {t.renal.height}
           </label>
           <input
             id="crcl-height"
@@ -200,7 +202,7 @@ export function RenalHepaticCalculator({ medication }: RenalHepaticCalculatorPro
             dir="ltr"
             value={heightInput}
             onChange={(e) => setHeightInput(e.target.value)}
-            placeholder="مثلاً 170"
+            placeholder="170"
             className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
           />
         </div>
@@ -216,11 +218,11 @@ export function RenalHepaticCalculator({ medication }: RenalHepaticCalculatorPro
         </p>
       )}
 
-      {crclResult.status === 'ok' && crclResult.crcl !== undefined && (
+      {crclResult.status === 'ok' && crclResult.crcl !== undefined && crclResult.stage && (
         <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold text-slate-500">کلیرنس کراتینین برآوردی (CrCl)</p>
+              <p className="text-[11px] font-semibold text-slate-500">{t.renal.crclLabel}</p>
               <p className="mt-1 flex items-baseline gap-1.5 tabular-nums">
                 <span className="text-2xl font-extrabold text-teal-900">
                   {formatDoseNumber(crclResult.crcl)}
@@ -228,12 +230,13 @@ export function RenalHepaticCalculator({ medication }: RenalHepaticCalculatorPro
                 <span className="text-xs font-semibold text-slate-500">mL/min</span>
               </p>
             </div>
-            <div className="text-right">
-              <p className="text-xs font-bold text-slate-900">{crclResult.stageLabelFa}</p>
+            <div className="text-start sm:text-end">
+              <p className="text-xs font-bold text-slate-900">{t.renal.stages[crclResult.stage]}</p>
               <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
-                مبنای وزن: {crclResult.weightBasisLabelFa} ({formatDoseNumber(crclResult.weightUsedKg ?? 0)} kg)
+                {t.renal.weightBasisLabel}{' '}
+                {locale === 'en' ? crclResult.weightBasis : crclResult.weightBasisLabelFa} ({formatDoseNumber(crclResult.weightUsedKg ?? 0)} kg)
                 {crclResult.weightBasis !== 'actual' && crclResult.actualCrCl !== undefined
-                  ? ` · بر مبنای وزن واقعی: ${formatDoseNumber(crclResult.actualCrCl)} mL/min`
+                  ? ` · ${t.renal.actualCrClPrefix} ${formatDoseNumber(crclResult.actualCrCl)} mL/min`
                   : ''}
               </p>
             </div>
@@ -256,10 +259,10 @@ export function RenalHepaticCalculator({ medication }: RenalHepaticCalculatorPro
       <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
         <div className={`rounded-xl border p-3.5 ${statusToneClasses(guidance.renal.status)}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-bold text-slate-900">راهنمای تعدیل دوز کلیوی</p>
+            <p className="text-xs font-bold text-slate-900">{t.renal.renalHeading}</p>
             <span className="inline-flex items-center gap-1 text-xs font-bold">
               <StatusIcon status={guidance.renal.status} />
-              <span>{guidance.renal.statusLabelFa}</span>
+              <span>{t.renal.statuses[guidance.renal.status]}</span>
             </span>
           </div>
           <p className="mt-2 text-xs leading-6">{guidance.renal.guidance}</p>
@@ -267,15 +270,15 @@ export function RenalHepaticCalculator({ medication }: RenalHepaticCalculatorPro
 
         <div className={`rounded-xl border p-3.5 ${statusToneClasses(guidance.hepatic.status)}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-bold text-slate-900">راهنمای نارسایی کبدی (Child-Pugh)</p>
+            <p className="text-xs font-bold text-slate-900">{t.renal.hepaticHeading}</p>
             <span className="inline-flex items-center gap-1 text-xs font-bold">
               <StatusIcon status={guidance.hepatic.status} />
-              <span>{guidance.hepatic.statusLabelFa}</span>
+              <span>{t.renal.statuses[guidance.hepatic.status]}</span>
             </span>
           </div>
           <div
             role="group"
-            aria-label="انتخاب کلاس نارسایی کبدی Child-Pugh"
+            aria-label={t.renal.hepaticHeading}
             className="mt-2 flex flex-wrap gap-1 rounded-lg bg-white/80 p-1"
           >
             {CHILD_PUGH_OPTIONS.map((opt) => (
@@ -290,7 +293,7 @@ export function RenalHepaticCalculator({ medication }: RenalHepaticCalculatorPro
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
-                {opt.labelFa}
+                {t.renal.childPugh[opt.key]}
               </button>
             ))}
           </div>
@@ -299,7 +302,7 @@ export function RenalHepaticCalculator({ medication }: RenalHepaticCalculatorPro
       </div>
 
       <p className="mt-3 border-t border-slate-200/70 pt-2.5 text-[11px] leading-5 text-slate-600">
-        <strong className="text-slate-800">متن مرجع مونوگراف: </strong>
+        <strong className="text-slate-800">{t.renal.monographRefLabel} </strong>
         {guidance.monographNote}
       </p>
     </section>

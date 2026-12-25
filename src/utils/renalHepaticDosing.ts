@@ -537,6 +537,667 @@ const CURATED_RULES: Readonly<Record<string, CuratedOrganRule>> = {
         ? { status: 'standard', guidance: 'دوز معمول.' }
         : { status: 'adjust', guidance: '۵۰ mg هر ۱۲ ساعت در سیروز پیشرفته (خطر تجمع و تشنج).' },
   },
+  'db-warfarin-5': {
+    renal: (c) =>
+      c >= 30
+        ? { status: 'caution', guidance: 'پایش منظم INR و خطر خونریزی.' }
+        : { status: 'adjust', guidance: 'نیاز به دوز کمتر و پایش نزدیک‌تر INR در نارسایی کلیوی پیشرفته.' },
+    hepatic: (cp) =>
+      cp === 'none'
+        ? { status: 'standard', guidance: 'دوز بر اساس INR.' }
+        : { status: 'avoid', guidance: 'افزایش شدید ریسک خونریزی به دلیل اختلال سنتز فاکتورهای انعقادی؛ احتیاط و پایش بسیار دقیق INR.' },
+  },
+  'db-clopidogrel-75': {
+    renal: () => ({ status: 'standard', guidance: 'نیاز به تعدیل دوز کلیوی ندارد؛ پایش علائم خونریزی.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'caution', guidance: 'در نارسایی شدید کبدی (Child-Pugh C) ممکن است فعال‌سازی پیش‌دارو کاهش و ریسک خونریزی افزایش یابد.' },
+  },
+  'db-amiodarone-200': {
+    renal: () => ({ status: 'standard', guidance: 'دفع کلیوی ناچیز؛ تعدیل دوز کلیوی لازم نیست.' }),
+    hepatic: (cp) =>
+      cp === 'none'
+        ? { status: 'caution', guidance: 'پایش منظم ALT/AST هر ۶ ماه.' }
+        : { status: 'caution', guidance: 'تجمع در بافت کبد و خطر هپاتوتوکسیسیتی؛ تنها با نظر متخصص قلب و پایش نزدیک آنزیم‌های کبدی.' },
+  },
+  'db-ketorolac-10': {
+    renal: (c) =>
+      c >= 50
+        ? { status: 'caution', guidance: 'حداکثر ۵ روز؛ پایش هیدراتاسیون و کراتینین.' }
+        : { status: 'avoid', guidance: 'در نارسایی کلیوی متوسط تا شدید (یا CrCl<50) به دلیل ریسک آسیب حاد کلیوی منع مصرف دارد.' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'caution', guidance: 'محدودیت حداکثر ۵ روز.' }
+        : { status: 'avoid', guidance: 'پرهیز در سیروز و نارسایی پیشرفته کبدی (خطر خونریزی و سندرم هپاتورنال).' },
+  },
+  'db-valproate-500': {
+    renal: () => ({ status: 'standard', guidance: 'نیاز به کاهش روتین دوز کلیوی نیست (در اورمی شدید افزایش جزء آزاد خون).' }),
+    hepatic: (cp) =>
+      cp === 'none'
+        ? { status: 'caution', guidance: 'پایش ALT/AST و آمونیاک در صورت خواب‌آلودگی.' }
+        : { status: 'avoid', guidance: 'در بیماری فعال یا شدید کبدی (Child-Pugh B/C) منع مصرف مطلق دارد.' },
+  },
+  'db-carbamazepine-200': {
+    renal: (c) =>
+      c >= 10
+        ? { status: 'standard', guidance: 'دوز معمول؛ پایش سدیم سرم.' }
+        : { status: 'adjust', guidance: 'کاهش دوز به ۷۵٪ در CrCl<10.' },
+    hepatic: (cp) =>
+      cp === 'none'
+        ? { status: 'caution', guidance: 'پایش منظم LFT.' }
+        : { status: 'avoid', guidance: 'متابولیسم عمده کبدی؛ در بیماری فعال/پیشرفته کبدی پرهیز شود.' },
+  },
+  'db-sacubitril-valsartan-97': {
+    renal: (c) =>
+      c >= 30
+        ? { status: 'standard', guidance: 'دوز معمول با پایش پتاسیم و کراتینین.' }
+        : { status: 'adjust', guidance: 'در CrCl<30 شروع با نصف دوز (۲۴/۲۶ mg دو بار در روز) و افزایش تدریجی.' },
+    hepatic: (cp) => {
+      if (cp === 'none' || cp === 'A') return { status: 'standard', guidance: 'دوز معمول.' };
+      if (cp === 'B') return { status: 'adjust', guidance: 'شروع با ۲۴/۲۶ mg دو بار در روز.' };
+      return { status: 'avoid', guidance: 'در Child-Pugh C توصیه نمی‌شود.' };
+    },
+  },
+  'db-glimepiride-2': {
+    renal: (c) =>
+      c >= 30
+        ? { status: 'caution', guidance: 'شروع با دوز پایین در سالمندان.' }
+        : { status: 'adjust', guidance: 'شروع حداکثر ۱ mg روزانه و پایش دقیق هیپوگلیسمی؛ گزینه‌های ایمن‌تر کلیوی ترجیح داده می‌شوند.' },
+  },
+  'db-febuxostat-40': {
+    renal: (c) =>
+      c >= 30
+        ? { status: 'standard', guidance: 'دوز معمول ۴۰ تا ۸۰ mg روزانه.' }
+        : { status: 'adjust', guidance: 'در CrCl<30 حداکثر ۴۰ mg روزانه با پایش دقیق.' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'caution', guidance: 'داده محدود در Child-Pugh C؛ پایش ALT/AST.' },
+  },
+  'db-memantine-10': {
+    renal: (c) =>
+      c >= 30
+        ? { status: 'standard', guidance: 'افزایش تدریجی تا ۱۰ mg دو بار در روز.' }
+        : { status: 'adjust', guidance: 'در CrCl 5–29 حداکثر دوز ۵ mg دو بار در روز (۱۰ mg روزانه).' },
+  },
+  'db-tolterodine-2': {
+    renal: (c) =>
+      c >= 30
+        ? { status: 'standard', guidance: 'دوز معمول ۲ mg دو بار در روز (یا ۴ mg آهسته‌رهش).' }
+        : { status: 'adjust', guidance: 'کاهش به ۱ mg دو بار در روز (یا ۲ mg آهسته‌رهش).' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'adjust', guidance: 'کاهش به ۱ mg دو بار در روز در نارسایی قابل‌توجه کبدی.' },
+  },
+  'db-risedronate-35': {
+    renal: (c) =>
+      c >= 30
+        ? { status: 'standard', guidance: 'دوز معمول ۳۵ mg هفتگی.' }
+        : { status: 'avoid', guidance: 'در CrCl<30 توصیه نمی‌شود (تجمع دارو و ریسک آسیب کلیوی).' },
+  },
+  'db-nitroglycerin-04': {
+    renal: () => ({ status: 'standard', guidance: 'نیاز به تعدیل دوز کلیوی ندارد؛ افت فشار وضعیتی پایش شود.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'caution', guidance: 'در نارسایی شدید کبدی متابولیسم کندتر و خطر افت فشار بیشتر است.' },
+  },
+  'db-ticagrelor-90': {
+    renal: () => ({ status: 'standard', guidance: 'نیاز به تعدیل دوز کلیوی ندارد (در دیالیز با احتیاط).' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : cp === 'B'
+          ? { status: 'caution', guidance: 'افزایش سطح دارو؛ پایش علائم خونریزی.' }
+          : { status: 'avoid', guidance: 'در نارسایی شدید کبدی (Child-Pugh C) منع مصرف دارد.' },
+  },
+  'db-ceftriaxone-1g': {
+    renal: () => ({ status: 'standard', guidance: 'دفع دوگانه کلیوی-صفراوی؛ در نارسایی کلیوی تنها نیاز به تعدیل ندارد (سقف ۲ g در نارسایی هم‌زمان کبد و کلیه).' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'caution', guidance: 'در نارسایی شدید کبدی همراه با نارسایی کلیه حداکثر ۲ g در روز.' },
+  },
+  'db-insulin-glargine-100': {
+    renal: (c) =>
+      c >= 50
+        ? { status: 'standard', guidance: 'دوز بر اساس قند خون؛ کاهش نیاز به انسولین در CrCl پایین محتمل است.' }
+        : { status: 'caution', guidance: 'کاهش کلیرنس انسولین در CrCl<50؛ کاهش ۱۰–۲۵٪ دوز و پایش دقیق افت قند.' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'تیتر بر اساس قند خون.' }
+        : { status: 'caution', guidance: 'در سیروز پیشرفته کاهش نیاز به انسولین و خطر هیپوگلیسمی.' },
+  },
+  'db-insulin-aspart-100': {
+    renal: (c) =>
+      c >= 50
+        ? { status: 'standard', guidance: 'تیتر بر اساس قند خون و کربوهیدرات وعده.' }
+        : { status: 'caution', guidance: 'افزایش نیمه‌عمر و خطر هیپوگلیسمی در CrCl<50؛ پایش مکرر قند خون.' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'caution', guidance: 'کاهش گلوکونئوژنز کبدی؛ خطر افت قند و نیاز به تعدیل دوز.' },
+  },
+  'db-insulin-nph': {
+    renal: (c) =>
+      c >= 50
+        ? { status: 'standard', guidance: 'تیتر بر اساس قند خون.' }
+        : { status: 'caution', guidance: 'خطر بالای هیپوگلیسمی شبانه در CrCl<50؛ کاهش تدریجی دوز.' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'caution', guidance: 'پایش دقیق قند خون و احتمال نیاز به دوز کمتر.' },
+  },
+  'db-insulin-regular': {
+    renal: (c) =>
+      c >= 50
+        ? { status: 'standard', guidance: 'دوز بر اساس قند خون.' }
+        : { status: 'caution', guidance: 'در نارسایی کلیه اثر طولانی‌تر می‌شود؛ پایش دقیق قند خون.' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'caution', guidance: 'پایش قند خون و احتمال کاهش نیاز به انسولین.' },
+  },
+  'db-methimazole-5': {
+    renal: () => ({ status: 'standard', guidance: 'تعدیل دوز کلیوی استاندارد ندارد.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول با پایش ALT/AST.' }
+        : { status: 'caution', guidance: 'افزایش نیمه‌عمر در بیماری کبدی؛ دوز پایین‌تر و پایش دقیق آنزیم کبدی.' },
+  },
+  'db-propylthiouracil-50': {
+    renal: () => ({ status: 'standard', guidance: 'تعدیل دوز کلیوی نیاز نیست.' }),
+    hepatic: (cp) =>
+      cp === 'none'
+        ? { status: 'standard', guidance: 'با پایش علائم سمیت کبدی (هشدار جعبه سیاه FDA).' }
+        : { status: 'avoid', guidance: 'در بیماری یا نارسایی کبدی از مصرف PTU پرهیز شود (خطر نارسایی فولمینانت کبدی).' },
+  },
+  'db-alendronate-70': {
+    renal: (c) =>
+      c >= 35
+        ? { status: 'standard', guidance: 'دوز معمول ۷۰ mg هفتگی.' }
+        : { status: 'avoid', guidance: 'در CrCl<35 توصیه نمی‌شود (تجمع دارو و داده ناکافی).' },
+  },
+  'db-alprazolam-05': {
+    renal: () => ({ status: 'caution', guidance: 'شروع با دوز پایین در سالمندان و نارسایی شدید کلیه.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'adjust', guidance: 'در نارسایی متوسط/شدید کبدی کاهش ۵۰٪ دوز شروع (خطر آنسفالوپاتی و تجمع).' },
+  },
+  'db-clonazepam-1': {
+    renal: (c) =>
+      c >= 30
+        ? { status: 'standard', guidance: 'دوز معمول با احتیاط در سالمندان.' }
+        : { status: 'caution', guidance: 'تجمع متابولیت‌ها محتمل است؛ شروع با دوز پایین‌تر.' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'avoid', guidance: 'در بیماری شدید کبدی منع مصرف یا پرهیز توصیه می‌شود (خطر انسفالوپاتی کبدی).' },
+  },
+  'db-zolpidem-10': {
+    renal: () => ({ status: 'standard', guidance: 'تعدیل دوز کلیوی ندارد؛ در سالمندان حداکثر ۵ mg.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول (۵–۱۰ mg).' }
+        : cp === 'B'
+          ? { status: 'adjust', guidance: 'حداکثر ۵ mg شبانه (تجمع و آرام‌بخشی طولانی).' }
+          : { status: 'avoid', guidance: 'در Child-Pugh C پرهیز شود (خطر آنسفالوپاتی کبدی).' },
+  },
+  'db-sildenafil-50': {
+    renal: (c) =>
+      c >= 30
+        ? { status: 'standard', guidance: 'دوز معمول ۵۰ mg در صورت نیاز.' }
+        : { status: 'adjust', guidance: 'در CrCl<30 شروع با ۲۵ mg (افزایش سطح خونی).' },
+    hepatic: (cp) =>
+      cp === 'none'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'adjust', guidance: 'در سیروز/نارسایی کبدی شروع با ۲۵ mg با احتیاط.' },
+  },
+  'db-tadalafil-20': {
+    renal: (c) =>
+      c >= 51
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : c >= 30
+          ? { status: 'adjust', guidance: 'در CrCl 30–50 حداکثر ۱۰ mg هر ۴۸ ساعت (یا ۲.۵ mg روزانه).' }
+          : { status: 'adjust', guidance: 'در CrCl<30 حداکثر ۵ mg هر ۷۲ ساعت؛ فرم روزانه توصیه نمی‌شود.' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A' || cp === 'B'
+        ? { status: 'adjust', guidance: 'در Child-Pugh A/B حداکثر ۱۰ mg در روز.' }
+        : { status: 'avoid', guidance: 'در Child-Pugh C توصیه نمی‌شود.' },
+  },
+  'db-isotretinoin-20': {
+    renal: () => ({ status: 'caution', guidance: 'تعدیل دقیق ندارد؛ در نارسایی شدید کلیه با دوز پایین شروع و پایش شود.' }),
+    hepatic: (cp) =>
+      cp === 'none'
+        ? { status: 'standard', guidance: 'پایش ALT/AST و تری‌گلیسیرید پایه و طی درمان.' }
+        : { status: 'avoid', guidance: 'در بیماری/نارسایی کبدی منع مصرف یا پرهیز توصیه می‌شود.' },
+  },
+  'db-verapamil-80': {
+    renal: () => ({ status: 'caution', guidance: 'پایش ECG و فشار خون؛ در نارسایی شدید کلیه شروع با دوز پایین‌تر.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'adjust', guidance: 'کاهش ۷۰٪ دوز در سیروز شدید (متابولیسم گذر اول کبدی بالا).' },
+  },
+  'db-itraconazole-100': {
+    renal: (c) =>
+      c >= 30
+        ? { status: 'standard', guidance: 'فرم خوراکی دوز معمول.' }
+        : { status: 'caution', guidance: 'در CrCl<30 فرم تزریقی منع مصرف دارد (تجمع سیکلودکسترین)؛ خوراکی با پایش.' },
+    hepatic: (cp) =>
+      cp === 'none'
+        ? { status: 'standard', guidance: 'پایش ALT/AST در درمان >۱ ماه.' }
+        : { status: 'caution', guidance: 'افزایش نیمه‌عمر و خطر سمیت کبدی؛ بازنگری ضرورت مصرف.' },
+  },
+  'db-rifampin-300': {
+    renal: () => ({ status: 'standard', guidance: 'تعدیل دوز کلیوی نیاز نیست.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'پایش ALT/AST و بیلی‌روبین دوره‌ای.' }
+        : { status: 'caution', guidance: 'تجمع دارو و تشدید خطر هپاتوتوکسیسیتی؛ تعدیل دوز و پایش نزدیک.' },
+  },
+  'db-lamotrigine-50': {
+    renal: (c) =>
+      c >= 30
+        ? { status: 'standard', guidance: 'تیتر آهسته استاندارد.' }
+        : { status: 'caution', guidance: 'در نارسایی شدید کلیه ممکن است دوز نگهدارنده کمتر لازم شود.' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'تیتر استاندارد.' }
+        : cp === 'B'
+          ? { status: 'adjust', guidance: 'کاهش دوز شروع، تیتر و نگهدارنده حدود ۲۵٪.' }
+          : { status: 'adjust', guidance: 'کاهش دوز حدود ۵۰٪ در Child-Pugh C.' },
+  },
+  'db-phenytoin-100': {
+    renal: () => ({ status: 'caution', guidance: 'در اورمی/آلبومین پایین بخش آزاد افزایش می‌یابد؛ سطح آزاد پایش شود.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول با پایش سطح سرمی.' }
+        : { status: 'adjust', guidance: 'کاهش متابولیسم کبدی؛ کاهش دوز و پایش سطح آزاد فنی‌توئین.' },
+  },
+  'db-diazepam-5': {
+    renal: () => ({ status: 'caution', guidance: 'تجمع متابولیت‌های فعال؛ دوز پایین‌تر در نارسایی شدید کلیه.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'avoid', guidance: 'در Child-Pugh B/C پرهیز شود (تجمع شدید و خطر آنسفالوپاتی کبدی).' },
+  },
+  'db-lorazepam-1': {
+    renal: () => ({ status: 'standard', guidance: 'تعدیل دوز کلیوی استاندارد ندارد؛ در سالمندان دوز پایین.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A' || cp === 'B'
+        ? { status: 'standard', guidance: 'متابولیسم گلوکورونیداسیون (امن‌تر در کبد).' }
+        : { status: 'caution', guidance: 'در Child-Pugh C با دوز پایین و پایش هوشیاری.' },
+  },
+  'db-oxazepam-10': {
+    renal: () => ({ status: 'standard', guidance: 'تعدیل کلیوی ندارد.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A' || cp === 'B'
+        ? { status: 'standard', guidance: 'گزینه ترجیحی در بیماری کبدی.' }
+        : { status: 'caution', guidance: 'در Child-Pugh C با دوز حداقل.' },
+  },
+  'db-morphine-10': {
+    renal: (c) =>
+      c >= 50
+        ? { status: 'standard', guidance: 'دوز معمول با پایش تنفس.' }
+        : c >= 15
+          ? { status: 'adjust', guidance: 'تجمع متابولیت M6G؛ کاهش ۲۵–۵۰٪ دوز و افزایش فاصله.' }
+          : { status: 'avoid', guidance: 'در CrCl<15 پرهیز شود (خطر سمیت عصبی و تضعیف تنفسی).' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'adjust', guidance: 'کاهش ۵۰٪ دوز شروع و افزایش فاصله در سیروز.' },
+  },
+  'db-levodopa-carbidopa-250': {
+    renal: () => ({ status: 'caution', guidance: 'داده محدود؛ تیتر بر اساس پاسخ حرکتی و فشار خون.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'caution', guidance: 'پایش دقیق عوارض عصبی و افت فشار وضعیتی.' },
+  },
+  'db-theophylline-200': {
+    renal: () => ({ status: 'standard', guidance: 'دفع عمدتاً کبدی؛ در نارسایی قلبی/سالمندان پایش سطح.' }),
+    hepatic: (cp) =>
+      cp === 'none'
+        ? { status: 'standard', guidance: 'پایش سطح سرمی.' }
+        : { status: 'adjust', guidance: 'کاهش شدید دوز (تا ۵۰٪) و پایش مکرر سطح سرمی.' },
+  },
+  'db-potassium-chloride-600': {
+    renal: (c) =>
+      c >= 50
+        ? { status: 'standard', guidance: 'دوز بر اساس پتاسیم سرم.' }
+        : { status: 'avoid', guidance: 'در CrCl<50 و به‌ویژه <30 خطر هایپرکالمی کشنده؛ تنها با پایش دقیق و اندیکاسیون قطعی.' },
+  },
+  'db-ivabradine-5': {
+    renal: (c) =>
+      c >= 15
+        ? { status: 'standard', guidance: 'تعدیل نیاز نیست.' }
+        : { status: 'caution', guidance: 'داده ناکافی در CrCl<15.' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A' || cp === 'B'
+        ? { status: 'standard', guidance: 'دوز معمول با پایش ضربان قلب.' }
+        : { status: 'avoid', guidance: 'در Child-Pugh C منع مصرف دارد.' },
+  },
+  'db-piperacillin-tazobactam-4.5': {
+    renal: (c) =>
+      c >= 40
+        ? { status: 'standard', guidance: 'دوز معمول ۴.۵ g هر ۶–۸ ساعت.' }
+        : c >= 20
+          ? { status: 'adjust', guidance: 'کاهش به ۲.۲۵ g هر ۶ ساعت (یا ۳.۳۷۵ g در پنومونی بیمارستانی).' }
+          : { status: 'adjust', guidance: 'کاهش به ۲.۲۵ g هر ۸ ساعت در CrCl<20.' },
+  },
+  'db-topiramate-50': {
+    renal: (c) =>
+      c >= 70
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'adjust', guidance: 'در CrCl<70 کاهش ۵۰٪ دوز شروع و نگهدارنده.' },
+  },
+  'db-olanzapine-5': {
+    renal: () => ({ status: 'standard', guidance: 'نیاز به تعدیل کلیوی ندارد.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'adjust', guidance: 'شروع با ۵ mg روزانه و تیتر محتاطانه.' },
+  },
+  'db-risperidone-1': {
+    renal: (c) =>
+      c >= 30
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'adjust', guidance: 'شروع با ۰.۵ mg دوبار در روز و افزایش آهسته.' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'adjust', guidance: 'شروع با ۰.۵ mg دوبار در روز در نارسایی شدید کبدی.' },
+  },
+  'db-haloperidol-5': {
+    renal: () => ({ status: 'caution', guidance: 'تعدیل دقیق ندارد؛ در سالمندان و نارسایی کلیه دوز پایین.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'adjust', guidance: 'کاهش دوز شروع در نارسایی کبدی و پایش QTc.' },
+  },
+  'db-bupropion-150': {
+    renal: (c) =>
+      c >= 90
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'adjust', guidance: 'کاهش دوز/تکرار در CrCl پایین (تجمع متابولیت و ریسک تشنج).' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : cp === 'B'
+          ? { status: 'adjust', guidance: 'احتیاط در کاهش دوز/دفعات.' }
+          : { status: 'adjust', guidance: 'در Child-Pugh C حداکثر ۱۵۰ mg یک روز در میان (XL) یا ۷۵ mg روزانه.' },
+  },
+  'db-ergotamine-caffeine': {
+    renal: (c) =>
+      c >= 30
+        ? { status: 'standard', guidance: 'رعایت سقف هفتگی.' }
+        : { status: 'avoid', guidance: 'در نارسایی شدید کلیه منع مصرف دارد (تشدید وازواسپاسم).' },
+    hepatic: (cp) =>
+      cp === 'none'
+        ? { status: 'standard', guidance: 'رعایت سقف مصرف.' }
+        : { status: 'avoid', guidance: 'در بیماری کبدی منع مصرف دارد (سمیت ارگوتیسم).' },
+  },
+  'db-heparin-5000': {
+    renal: () => ({ status: 'standard', guidance: 'ارجح بر LMWH در CrCl<30؛ پایش aPTT و پلاکت.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'پایش aPTT.' }
+        : { status: 'caution', guidance: 'خطر بالای خونریزی در کوآگولوپاتی کبدی؛ پایش نزدیک.' },
+  },
+  'db-eplerenone-25': {
+    renal: (c) =>
+      c >= 50
+        ? { status: 'standard', guidance: 'پایش پتاسیم سرم.' }
+        : c >= 30
+          ? { status: 'caution', guidance: 'کاهش دوز و پایش نزدیک پتاسیم/کراتینین.' }
+          : { status: 'avoid', guidance: 'در CrCl<30 منع مصرف یا پرهیز (هایپرکالمی شدید).' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A' || cp === 'B'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'avoid', guidance: 'داده ناکافی در Child-Pugh C.' },
+  },
+  'db-liraglutide-6': {
+    renal: () => ({ status: 'caution', guidance: 'نیاز به تعدیل دوز ندارد؛ پیشگیری از کم‌آبی در استفراغ/اسهال.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'caution', guidance: 'تجربه محدود در نارسایی متوسط/شدید کبدی.' },
+  },
+  'db-azathioprine-50': {
+    renal: (c) =>
+      c >= 50
+        ? { status: 'standard', guidance: 'پایش منظم CBC.' }
+        : c >= 10
+          ? { status: 'adjust', guidance: 'کاهش ۲۵٪ دوز (۷۵٪ دوز معمول).' }
+          : { status: 'adjust', guidance: 'کاهش ۵۰٪ دوز در CrCl<10.' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'پایش ALT/AST و CBC.' }
+        : { status: 'caution', guidance: 'کاهش دوز و پایش دقیق سمیت کبدی.' },
+  },
+  'db-cyclosporine-100': {
+    renal: () => ({ status: 'caution', guidance: 'نفروتوکسیک؛ کاهش دوز در افزایش کراتینین >۲۵٪ پایه و پایش سطح سرمی.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'پایش سطح سرمی.' }
+        : { status: 'adjust', guidance: 'کاهش متابولیسم کبدی؛ کاهش دوز و پایش نزدیک سطح خونی.' },
+  },
+  'db-tacrolimus-1': {
+    renal: () => ({ status: 'caution', guidance: 'نفروتوکسیک؛ تیتر بر اساس سطح Trough و کراتینین سرم.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'پایش سطح سرمی.' }
+        : { status: 'adjust', guidance: 'در Child-Pugh C کاهش دوز شروع و پایش نزدیک سطح خونی.' },
+  },
+  'db-tamoxifen-20': {
+    renal: () => ({ status: 'standard', guidance: 'تعدیل دوز کلیوی نیاز نیست.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'caution', guidance: 'پایش ALT/AST و علائم کبد چرب/کلستاز.' },
+  },
+  'db-nortriptyline-25': {
+    renal: () => ({ status: 'caution', guidance: 'تجمع متابولیت در نارسایی شدید کلیه محتمل است؛ شروع با دوز پایین.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'adjust', guidance: 'شروع با دوز پایین و افزایش بسیار آهسته.' },
+  },
+  'db-methylphenidate-10': {
+    renal: () => ({ status: 'standard', guidance: 'تعدیل کلیوی ندارد.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'caution', guidance: 'داده محدود؛ پایش فشار خون و نبض.' },
+  },
+  'db-desmopressin-01': {
+    renal: (c) =>
+      c >= 50
+        ? { status: 'standard', guidance: 'دوز معمول با پایش سدیم.' }
+        : { status: 'avoid', guidance: 'در CrCl<50 منع مصرف دارد (تجمع و خطر هیپوناترمی شدید).' },
+  },
+  'db-repaglinide-1': {
+    renal: (c) =>
+      c >= 40
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'adjust', guidance: 'شروع با ۰.۵ mg قبل از وعده غذایی (افزایش نیمه‌عمر).' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'adjust', guidance: 'تیتر آهسته با فواصل طولانی‌تر.' },
+  },
+  'db-interferon-beta-1a-30': {
+    renal: () => ({ status: 'caution', guidance: 'داده محدود در نارسایی شدید کلیه.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'پایش ALT/AST.' }
+        : { status: 'caution', guidance: 'قطع موقت یا کاهش دوز در افزایش شدید آنزیم‌های کبدی.' },
+  },
+  'db-erythropoietin-4000': {
+    renal: () => ({ status: 'standard', guidance: 'کاربرد اصلی در نارسایی کلیه؛ تیتر بر اساس هموگلوبین (<۱۱ g/dL).' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'caution', guidance: 'پایش دقیق هموگلوبین و فشار خون.' },
+  },
+  'db-pramipexole-018': {
+    renal: (c) =>
+      c >= 50
+        ? { status: 'standard', guidance: 'دوز معمول (۰.۱۲۵ mg نمک ۳ بار در روز).' }
+        : c >= 30
+          ? { status: 'adjust', guidance: 'شروع با ۰.۱۲۵ mg دوبار در روز.' }
+          : { status: 'adjust', guidance: 'در CrCl<30 فقط یک‌بار در روز با دوز پایین.' },
+  },
+  'db-amlodipine-valsartan-hctz-5-160-12.5': {
+    renal: (c) =>
+      c >= 30
+        ? { status: 'standard', guidance: 'دوز معمول با پایش پتاسیم/کراتینین.' }
+        : { status: 'avoid', guidance: 'در CrCl<30 توصیه نمی‌شود (بخش تیازید).' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'caution', guidance: 'احتیاط در نارسایی شدید کبدی.' },
+  },
+  'db-metformin-glibenclamide-500-2.5': {
+    renal: (c) =>
+      c >= 45
+        ? { status: 'standard', guidance: 'دوز معمول با پایش قند.' }
+        : c >= 30
+          ? { status: 'adjust', guidance: 'شروع جدید ممنوع؛ حداکثر ۱۰۰۰ mg متفورمین و پایش شدید هیپوگلیسمی.' }
+          : { status: 'avoid', guidance: 'در eGFR<30 منع مصرف مطلق دارد!' },
+    hepatic: (cp) =>
+      cp === 'none'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'avoid', guidance: 'در بیماری کبدی خطر اسیدوز لاکتیک و هیپوگلیسمی شدید.' },
+  },
+  'db-naloxone-04': {
+    renal: () => ({ status: 'standard', guidance: 'تعدیل دوز کلیوی استاندارد ندارد؛ تیتر بر اساس تنفس.' }),
+    hepatic: () => ({ status: 'standard', guidance: 'تعدیل دوز کبدی ندارد؛ پایش دقیق بازگشت خواب‌آلودگی.' }),
+  },
+  'db-mycophenolate-500': {
+    renal: (c) =>
+      c >= 25
+        ? { status: 'standard', guidance: 'دوز معمول پیوند.' }
+        : { status: 'adjust', guidance: 'در GFR<25 حداکثر ۱ g دوبار در روز.' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'caution', guidance: 'پایش دقیق CBC و عوارض گوارشی.' },
+  },
+  'db-capecitabine-500': {
+    renal: (c) =>
+      c >= 51
+        ? { status: 'standard', guidance: 'دوز استاندارد انکولوژی.' }
+        : c >= 30
+          ? { status: 'adjust', guidance: 'کاهش ۲۵٪ دوز شروع الزامی است!' }
+          : { status: 'avoid', guidance: 'در CrCl<30 منع مصرف مطلق دارد.' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'پایش بیلی‌روبین پیش از هر سیکل.' }
+        : { status: 'caution', guidance: 'در افزایش بیلی‌روبین پایش شدید و تعدیل دوز توسط انکولوژیست.' },
+  },
+  'db-deferasirox-500': {
+    renal: (c) =>
+      c >= 60
+        ? { status: 'standard', guidance: 'پایش ماهانه کراتینین.' }
+        : c >= 40
+          ? { status: 'adjust', guidance: 'کاهش دوز در صورت افت کلیوی (۵۰٪ در بزرگسالان).' }
+          : { status: 'avoid', guidance: 'در eGFR<40 منع مصرف دارد.' },
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'پایش ماهانه ALT/AST.' }
+        : cp === 'B'
+          ? { status: 'adjust', guidance: 'کاهش ۵۰٪ دوز در Child-Pugh B.' }
+          : { status: 'avoid', guidance: 'در Child-Pugh C منع مصرف دارد.' },
+  },
+  'db-pyridostigmine-60': {
+    renal: (c) =>
+      c >= 50
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'adjust', guidance: 'دفع کلیوی؛ کاهش دوز و افزایش فاصله جهت پیشگیری از بحران کولینرژیک.' },
+  },
+  'db-misoprostol-200': {
+    renal: (c) =>
+      c >= 30
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'caution', guidance: 'در عدم تحمل کاهش دوز به ۱۰۰ mcg.' },
+  },
+  'db-dimethyl-fumarate-240': {
+    renal: () => ({ status: 'standard', guidance: 'تعدیل دوز کلیوی ندارد.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'پایش ALT/AST.' }
+        : { status: 'caution', guidance: 'داده محدود در نارسایی کبدی؛ پایش دقیق آنزیم کبدی.' },
+  },
+  'db-follitropin-alfa-75': {
+    renal: () => ({ status: 'caution', guidance: 'پایش اختصاصی در مرکز ناباروری.' }),
+    hepatic: () => ({ status: 'caution', guidance: 'پایش اختصاصی در مرکز ناباروری.' }),
+  },
+  'db-lidocaine-2': {
+    renal: () => ({ status: 'standard', guidance: 'در نارسایی شدید کلیه پایش تجمع متابولیت در انفوزیون طولانی.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'adjust', guidance: 'کاهش ۵۰٪ دوز انفوزیون ضدآریتمی (متابولیسم کبدی بالا).' },
+  },
+  'db-propofol-10': {
+    renal: () => ({ status: 'standard', guidance: 'تعدیل دوز کلیوی ندارد؛ تیتر بر اساس پاسخ.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول بیمارستانی.' }
+        : { status: 'caution', guidance: 'حساسیت بیشتر به افت فشار خون و آرام‌بخشی طولانی.' },
+  },
+  'db-albumin-20': {
+    renal: () => ({ status: 'caution', guidance: 'در الیگوری/نارسایی کلیه پایش دقیق اضافه‌بار حجم.' }),
+    hepatic: () => ({ status: 'standard', guidance: 'کاربرد اصلی در سیروز و پاراسنتز حجیم.' }),
+  },
+  'db-ivig-5g': {
+    renal: (c) =>
+      c >= 50
+        ? { status: 'standard', guidance: 'هیدراتاسیون کافی پیش و پس از تزریق.' }
+        : { status: 'caution', guidance: 'افزایش ریسک AKI؛ کاهش سرعت تزریق و انتخاب فرآورده بدون ساکارز.' },
+  },
+  'db-neostigmine-05': {
+    renal: (c) =>
+      c >= 50
+        ? { status: 'standard', guidance: 'دوز معمول بیمارستانی.' }
+        : { status: 'caution', guidance: 'طولانی‌شدن اثر دارو در نارسایی کلیه.' },
+  },
+  'db-rocuronium-10': {
+    renal: () => ({ status: 'caution', guidance: 'داده محدود؛ ممکن است اثر کمی طولانی‌تر شود.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'caution', guidance: 'طولانی‌شدن محسوس بلوک عصبی-عضلانی (پایش TOF).' },
+  },
+  'db-atomoxetine-40': {
+    renal: () => ({ status: 'standard', guidance: 'تعدیل کلیوی ندارد.' }),
+    hepatic: (cp) =>
+      cp === 'none' || cp === 'A'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : cp === 'B'
+          ? { status: 'adjust', guidance: 'کاهش ۵۰٪ دوز.' }
+          : { status: 'adjust', guidance: 'کاهش ۷۵٪ دوز در Child-Pugh C.' },
+  },
+  'db-liothyronine-25': {
+    renal: () => ({ status: 'standard', guidance: 'تعدیل کلیوی ندارد.' }),
+    hepatic: () => ({ status: 'caution', guidance: 'شروع با دوز پایین در بیماری‌های قلبی یا کبدی شدید.' }),
+  },
+  'db-tetrabenazine-25': {
+    renal: () => ({ status: 'caution', guidance: 'داده محدود؛ پایش عوارض عصبی.' }),
+    hepatic: (cp) =>
+      cp === 'none'
+        ? { status: 'standard', guidance: 'دوز معمول.' }
+        : { status: 'avoid', guidance: 'در هر درجه از نارسایی کبدی منع مصرف مطلق دارد!' },
+  },
+  'db-buserelin-05': {
+    renal: () => ({ status: 'standard', guidance: 'تنظیم دوز استاندارد ندارد.' }),
+    hepatic: () => ({ status: 'standard', guidance: 'تنظیم دوز استاندارد ندارد.' }),
+  },
 };
 
 const GENERIC_TO_RULE_ID: Readonly<Record<string, string>> = {
@@ -585,6 +1246,90 @@ const GENERIC_TO_RULE_ID: Readonly<Record<string, string>> = {
   famotidine: 'db-famotidine-40',
   methotrexate: 'db-methotrexate-2.5',
   tramadol: 'db-tramadol-50',
+  warfarin: 'db-warfarin-5',
+  'warfarin sodium': 'db-warfarin-5',
+  clopidogrel: 'db-clopidogrel-75',
+  amiodarone: 'db-amiodarone-200',
+  ketorolac: 'db-ketorolac-10',
+  'sodium valproate': 'db-valproate-500',
+  'sodium valproate / valproic acid': 'db-valproate-500',
+  carbamazepine: 'db-carbamazepine-200',
+  'sacubitril / valsartan': 'db-sacubitril-valsartan-97',
+  glimepiride: 'db-glimepiride-2',
+  febuxostat: 'db-febuxostat-40',
+  memantine: 'db-memantine-10',
+  tolterodine: 'db-tolterodine-2',
+  risedronate: 'db-risedronate-35',
+  'risedronate sodium': 'db-risedronate-35',
+  nitroglycerin: 'db-nitroglycerin-04',
+  ticagrelor: 'db-ticagrelor-90',
+  ceftriaxone: 'db-ceftriaxone-1g',
+  'insulin glargine': 'db-insulin-glargine-100',
+  'insulin aspart': 'db-insulin-aspart-100',
+  'insulin nph': 'db-insulin-nph',
+  'insulin regular': 'db-insulin-regular',
+  methimazole: 'db-methimazole-5',
+  propylthiouracil: 'db-propylthiouracil-50',
+  alendronate: 'db-alendronate-70',
+  alprazolam: 'db-alprazolam-05',
+  clonazepam: 'db-clonazepam-1',
+  zolpidem: 'db-zolpidem-10',
+  sildenafil: 'db-sildenafil-50',
+  tadalafil: 'db-tadalafil-20',
+  isotretinoin: 'db-isotretinoin-20',
+  verapamil: 'db-verapamil-80',
+  itraconazole: 'db-itraconazole-100',
+  rifampin: 'db-rifampin-300',
+  lamotrigine: 'db-lamotrigine-50',
+  phenytoin: 'db-phenytoin-100',
+  diazepam: 'db-diazepam-5',
+  lorazepam: 'db-lorazepam-1',
+  oxazepam: 'db-oxazepam-10',
+  'morphine sulfate': 'db-morphine-10',
+  morphine: 'db-morphine-10',
+  'levodopa / carbidopa': 'db-levodopa-carbidopa-250',
+  theophylline: 'db-theophylline-200',
+  'potassium chloride': 'db-potassium-chloride-600',
+  ivabradine: 'db-ivabradine-5',
+  'piperacillin / tazobactam': 'db-piperacillin-tazobactam-4.5',
+  topiramate: 'db-topiramate-50',
+  olanzapine: 'db-olanzapine-5',
+  risperidone: 'db-risperidone-1',
+  haloperidol: 'db-haloperidol-5',
+  bupropion: 'db-bupropion-150',
+  'ergotamine / caffeine': 'db-ergotamine-caffeine',
+  'heparin sodium (unfractionated)': 'db-heparin-5000',
+  heparin: 'db-heparin-5000',
+  eplerenone: 'db-eplerenone-25',
+  liraglutide: 'db-liraglutide-6',
+  azathioprine: 'db-azathioprine-50',
+  cyclosporine: 'db-cyclosporine-100',
+  tacrolimus: 'db-tacrolimus-1',
+  tamoxifen: 'db-tamoxifen-20',
+  nortriptyline: 'db-nortriptyline-25',
+  methylphenidate: 'db-methylphenidate-10',
+  desmopressin: 'db-desmopressin-01',
+  repaglinide: 'db-repaglinide-1',
+  'interferon beta-1a': 'db-interferon-beta-1a-30',
+  'epoetin alfa (erythropoietin)': 'db-erythropoietin-4000',
+  pramipexole: 'db-pramipexole-018',
+  naloxone: 'db-naloxone-04',
+  'mycophenolate mofetil': 'db-mycophenolate-500',
+  capecitabine: 'db-capecitabine-500',
+  deferasirox: 'db-deferasirox-500',
+  pyridostigmine: 'db-pyridostigmine-60',
+  misoprostol: 'db-misoprostol-200',
+  'dimethyl fumarate': 'db-dimethyl-fumarate-240',
+  'follitropin alfa': 'db-follitropin-alfa-75',
+  lidocaine: 'db-lidocaine-2',
+  propofol: 'db-propofol-10',
+  'human albumin': 'db-albumin-20',
+  neostigmine: 'db-neostigmine-05',
+  'rocuronium bromide': 'db-rocuronium-10',
+  atomoxetine: 'db-atomoxetine-40',
+  'liothyronine sodium': 'db-liothyronine-25',
+  tetrabenazine: 'db-tetrabenazine-25',
+  'buserelin acetate': 'db-buserelin-05',
 };
 
 export function getOrganAdjustmentGuidance(

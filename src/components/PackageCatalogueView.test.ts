@@ -8,6 +8,15 @@ import { filterPackages, isVerifiedPackage, verifiedPackageCount } from './Packa
 import { TopBar } from './TopBar';
 import { LOCAL_DRUG_FORMULARY } from '../data/localDrugFormulary';
 import { formatPersianDigits as fa } from '../utils/pharmacyLogic';
+import { normalizeSearchText } from '../utils/localDrugSearch';
+import {
+  buildCompanyOptions,
+  buildPackageIndexForFormulary,
+  findMatchingFormularyDrug,
+  getClinicalFormGroup,
+  sortFormularyDrugs,
+  sortPackages,
+} from '../utils/libraryEnhancements';
 
 const rows = OBSERVED_CATALOG_ADDITIONS;
 test('package bank displays the verified-package count separately from clinical monographs', () => {
@@ -39,4 +48,50 @@ test('catalogue search uses exact package GTIN, source and category; only verifi
   assert.equal(all.length, rows.length);
   assert.equal(verifiedPackageCount(filterPackages(rows, '', 'all', 'all', true)), verifiedPackageCount(rows));
   assert.equal(filterPackages(rows, '99999999999999', 'all', 'all', true).length, 0);
+
+  const html = renderToStaticMarkup(createElement(LocalFormularyView, {
+    catalog: LOCAL_DRUG_FORMULARY, storageEngine:'memory', activeMedications:[],
+    onAddDrugToPrescription:()=>{}, onInspectDrugMonograph:()=>{},
+  }));
+  assert.ok(html.includes('data-testid="library-sub-nav"'));
+});
+
+test('library enhancements: company filter, sorting, bookmarks, Arabic search normalization, and safe monograph linking', () => {
+  // Arabic normalization
+  assert.equal(normalizeSearchText('أيبوبروفين يي ك ؤ ة ٥٠٠'), 'ایبوبروفین یی ک و ه 500');
+
+  // Company options & filter
+  const companies = buildCompanyOptions(rows);
+  assert.ok(companies.length > 50);
+  const topCompany = companies[0];
+  const byCompany = filterPackages(rows, '', 'all', 'all', false, { company: topCompany.id });
+  assert.equal(byCompany.length, topCompany.count);
+  assert.ok(byCompany.every((r) => r.labelCompany?.trim() === topCompany.id));
+
+  // Bookmarks filter
+  const savedSet = new Set([rows[0].id, rows[1].id]);
+  const savedOnly = filterPackages(rows, '', 'all', 'all', false, { savedIds: savedSet, savedOnly: true });
+  assert.equal(savedOnly.length, 2);
+
+  // Sorting
+  const sortedEn = sortPackages(rows.slice(0, 40), 'en-asc');
+  assert.ok(sortedEn[0].brand.localeCompare(sortedEn[sortedEn.length - 1].brand, 'en', { sensitivity: 'base' }) <= 0);
+  const sortedHighAlert = sortFormularyDrugs(LOCAL_DRUG_FORMULARY.slice(0, 40), 'high-alert-first');
+  assert.equal(sortedHighAlert[0].safety.highAlert, true);
+
+  // Clinical dosage-form grouping
+  assert.equal(getClinicalFormGroup('قرص روکش‌دار'), 'tablet');
+  assert.equal(getClinicalFormGroup('کپسول نرم'), 'capsule');
+  assert.equal(getClinicalFormGroup('آمپول تزریقی'), 'injectable');
+  assert.equal(getClinicalFormGroup('ژل موضعی'), 'topical');
+  assert.equal(getClinicalFormGroup('اسپری استنشاقی'), 'inhaler_spray');
+
+  // Safe package <-> clinical monograph linking (never links cosmetics/devices)
+  const cosmetic = rows.find((r) => r.productType === 'بهداشتی');
+  if (cosmetic) {
+    assert.equal(findMatchingFormularyDrug(cosmetic, LOCAL_DRUG_FORMULARY), null);
+  }
+  const pkgIndex = buildPackageIndexForFormulary(LOCAL_DRUG_FORMULARY, rows);
+  const linkedDrugCount = Object.keys(pkgIndex.countByDrugId).length;
+  assert.ok(linkedDrugCount >= 40, `Expected >= 40 formulary drugs linked to Iran packages, got ${linkedDrugCount}`);
 });

@@ -10,6 +10,10 @@ import { ESSENTIAL_EXPANSION_A } from './formulary/essentialExpansionA';
 import { ESSENTIAL_EXPANSION_B } from './formulary/essentialExpansionB';
 import { ESSENTIAL_EXPANSION_C } from './formulary/essentialExpansionC';
 import { ESSENTIAL_EXPANSION_D } from './formulary/essentialExpansionD';
+import { IRAN_MARKET_EXPANSION_A } from './formulary/iranMarketExpansionA';
+import { IRAN_MARKET_EXPANSION_B } from './formulary/iranMarketExpansionB';
+import { IRAN_MARKET_EXPANSION_C } from './formulary/iranMarketExpansionC';
+import { IRAN_MARKET_EXPANSION_D } from './formulary/iranMarketExpansionD';
 import { applyMonographEnrichments } from './formulary/monographEnrichments';
 
 export { FORMULARY_CATEGORIES, type FormularyCategory, type FormularyDrugRecord } from './formulary/types';
@@ -1269,4 +1273,8 @@ export const LOCAL_DRUG_FORMULARY: FormularyDrugRecord[] = applyMonographEnrichm
   ...ESSENTIAL_EXPANSION_B,
   ...ESSENTIAL_EXPANSION_C,
   ...ESSENTIAL_EXPANSION_D,
+  ...IRAN_MARKET_EXPANSION_A,
+  ...IRAN_MARKET_EXPANSION_B,
+  ...IRAN_MARKET_EXPANSION_C,
+  ...IRAN_MARKET_EXPANSION_D,
 ]);

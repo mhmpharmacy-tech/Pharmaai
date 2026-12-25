@@ -39,11 +39,17 @@ import {
   type ReceiptNameResolution,
 } from './receiptDrugNames';
 import {
+  evaluateDuplicateTherapies,
   evaluateLocalInteractions,
+  evaluateMultiDrugAlerts,
+  getKnownRuleInteractionsForMedication,
   summarizePrescriptionRisk,
+  type DuplicateTherapyAlert,
+  type MultiDrugAlert,
 } from './pharmacyLogic';
 import type {
   DrugInteraction,
+  InteractionSeverity,
   MedicationItem,
   PrescriptionRiskSummary,
 } from '../types/pharmacy';
@@ -99,6 +105,8 @@ export interface IdentificationCandidate {
   clinicalDoseVerified: false;
 }
 
+export type BarcodeExpiryStatus = 'expired' | 'expiring-soon' | 'valid' | 'invalid';
+
 export interface ParsedBarcodeInfo {
   raw: string;
   normalized: string;
@@ -106,6 +114,9 @@ export interface ParsedBarcodeInfo {
   gtin: string | null;
   irc: string | null;
   expiryDate: string | null;
+  expiryStatus?: BarcodeExpiryStatus;
+  daysUntilExpiry?: number | null;
+  expiryMessageFa?: string;
   batchNumber: string | null;
   serialNumber: string | null;
   checkDigitValid: boolean | null;
@@ -131,6 +142,10 @@ export interface IdentificationResult {
   barcodeInfo?: ParsedBarcodeInfo;
   exemplarResolution?: PackagingResolution;
   receiptLines?: ReceiptLineIdentification[];
+  crossInteractions?: DrugInteraction[];
+  duplicateAlerts?: DuplicateTherapyAlert[];
+  multiDrugAlerts?: MultiDrugAlert[];
+  linkedFormularyDrugs?: FormularyDrugRecord[];
   extractedTokens?: {
     drugTokens: string[];
     strength: string | null;
@@ -158,10 +173,21 @@ export interface BatchIdentificationResult {
   notFoundCount: number;
   items: BatchItemResult[];
   interactions: DrugInteraction[];
+  duplicateAlerts: DuplicateTherapyAlert[];
+  multiDrugAlerts: MultiDrugAlert[];
   riskSummary: PrescriptionRiskSummary;
   screeningLimited: true;
   regulatoryVerified: false;
   clinicalDoseVerified: false;
+}
+
+export interface CandidateActiveRxCheck {
+  interactions: DrugInteraction[];
+  duplicateAlerts: DuplicateTherapyAlert[];
+  multiDrugAlerts: MultiDrugAlert[];
+  knownRuleCount: number;
+  isHighAlert: boolean;
+  maxSeverity: InteractionSeverity | null;
 }
 
 export interface EngineCoverageStats {
@@ -214,6 +240,203 @@ const SOURCE_LABELS: Record<IdentificationSourceKind, string> = {
   exemplar: 'کاتالوگ تولیدکننده',
   'darooyab-fact': 'برگه عمومی دارویاب',
 };
+
+/**
+ * Curated high-frequency Iranian market brand aliases so box scans and queries
+ * like "نوافن", "ژلوفن", "پلاویکس", "گلوکوفاژ", "زارلتو" resolve cleanly
+ * without guessing doses or hiding multi-ingredient contents.
+ */
+const IRAN_BRAND_ALIASES: Array<{
+  id: string;
+  titleFa: string;
+  titleEn: string;
+  genericName: string;
+  strength: string;
+  dosageForm: string;
+  aliases: string[];
+  preferredFormularyId: string | null;
+}> = [
+  {
+    id: 'alias:novafen',
+    titleFa: 'نوافن (ترکیبی: استامینوفن + ایبوپروفن + کافئین)',
+    titleEn: 'Novafen',
+    genericName: 'Acetaminophen / Ibuprofen / Caffeine',
+    strength: '325 mg / 200 mg / 40 mg',
+    dosageForm: 'کپسول',
+    aliases: ['نوافن', 'novafen'],
+    preferredFormularyId: 'db-ibuprofen-400',
+  },
+  {
+    id: 'alias:gelofen',
+    titleFa: 'ژلوفن (ایبوپروفن ژله‌ای)',
+    titleEn: 'Gelofen',
+    genericName: 'Ibuprofen',
+    strength: '400 mg',
+    dosageForm: 'کپسول نرم',
+    aliases: ['ژلوفن', 'gelofen', 'advil', 'ادویل'],
+    preferredFormularyId: 'db-ibuprofen-400',
+  },
+  {
+    id: 'alias:plavix',
+    titleFa: 'پلاویکس (کلوپیدوگرل)',
+    titleEn: 'Plavix',
+    genericName: 'Clopidogrel',
+    strength: '75 mg',
+    dosageForm: 'قرص',
+    aliases: ['پلاویکس', 'plavix', 'زیلت', 'zylt'],
+    preferredFormularyId: 'db-clopidogrel-75',
+  },
+  {
+    id: 'alias:glucophage',
+    titleFa: 'گلوکوفاژ (متفورمین)',
+    titleEn: 'Glucophage',
+    genericName: 'Metformin',
+    strength: '500 mg',
+    dosageForm: 'قرص',
+    aliases: ['گلوکوفاژ', 'glucophage'],
+    preferredFormularyId: 'db-metformin-500er',
+  },
+  {
+    id: 'alias:lipitor',
+    titleFa: 'لیپیتور (آتورواستاتین)',
+    titleEn: 'Lipitor',
+    genericName: 'Atorvastatin',
+    strength: '20 mg',
+    dosageForm: 'قرص',
+    aliases: ['لیپیتور', 'lipitor'],
+    preferredFormularyId: 'db-atorvastatin-20',
+  },
+  {
+    id: 'alias:crestor',
+    titleFa: 'کرستور (روزوواستاتین)',
+    titleEn: 'Crestor',
+    genericName: 'Rosuvastatin',
+    strength: '10 mg',
+    dosageForm: 'قرص',
+    aliases: ['کرستور', 'crestor'],
+    preferredFormularyId: 'db-rosuvastatin-10',
+  },
+  {
+    id: 'alias:nexium',
+    titleFa: 'نکسیوم (اس‌امپرازول)',
+    titleEn: 'Nexium',
+    genericName: 'Esomeprazole',
+    strength: '40 mg',
+    dosageForm: 'قرص / کپسول',
+    aliases: ['نکسیوم', 'nexium'],
+    preferredFormularyId: null,
+  },
+  {
+    id: 'alias:concor',
+    titleFa: 'کونکور (بیسوپرولول)',
+    titleEn: 'Concor',
+    genericName: 'Bisoprolol',
+    strength: '5 mg',
+    dosageForm: 'قرص',
+    aliases: ['کونکور', 'concor'],
+    preferredFormularyId: null,
+  },
+  {
+    id: 'alias:augmentin',
+    titleFa: 'آگمنتین / کوآموکسی‌کلاو',
+    titleEn: 'Augmentin / Co-Amoxiclav',
+    genericName: 'Amoxicillin / Clavulanate',
+    strength: '625 mg',
+    dosageForm: 'قرص / سوسپانسیون',
+    aliases: ['آگمنتین', 'augmentin', 'کوآموکسی کلاو', 'آموکسیکلاو', 'farmentin', 'فارمنتین'],
+    preferredFormularyId: null,
+  },
+  {
+    id: 'alias:xarelto',
+    titleFa: 'زارلتو (ریواروکسابان)',
+    titleEn: 'Xarelto',
+    genericName: 'Rivaroxaban',
+    strength: '15 mg',
+    dosageForm: 'قرص',
+    aliases: ['زارلتو', 'xarelto'],
+    preferredFormularyId: null,
+  },
+  {
+    id: 'alias:eliquis',
+    titleFa: 'الیکوییس (آپیکسابان)',
+    titleEn: 'Eliquis',
+    genericName: 'Apixaban',
+    strength: '5 mg',
+    dosageForm: 'قرص',
+    aliases: ['الیکوییس', 'الیکوئیس', 'eliquis'],
+    preferredFormularyId: null,
+  },
+  {
+    id: 'alias:lasix',
+    titleFa: 'لازیکس (فروزماید)',
+    titleEn: 'Lasix',
+    genericName: 'Furosemide',
+    strength: '40 mg',
+    dosageForm: 'قرص / آمپول',
+    aliases: ['لازیکس', 'lasix'],
+    preferredFormularyId: null,
+  },
+  {
+    id: 'alias:inderal',
+    titleFa: 'ایندرال (پروپرانولول)',
+    titleEn: 'Inderal',
+    genericName: 'Propranolol',
+    strength: '10 mg',
+    dosageForm: 'قرص',
+    aliases: ['ایندرال', 'inderal'],
+    preferredFormularyId: null,
+  },
+  {
+    id: 'alias:tegretol',
+    titleFa: 'تگرتول (کاربامازپین)',
+    titleEn: 'Tegretol',
+    genericName: 'Carbamazepine',
+    strength: '200 mg',
+    dosageForm: 'قرص',
+    aliases: ['تگرتول', 'tegretol'],
+    preferredFormularyId: null,
+  },
+  {
+    id: 'alias:lyrica',
+    titleFa: 'لیریکا (پرگابالین)',
+    titleEn: 'Lyrica',
+    genericName: 'Pregabalin',
+    strength: '75 mg',
+    dosageForm: 'کپسول',
+    aliases: ['لیریکا', 'lyrica'],
+    preferredFormularyId: null,
+  },
+  {
+    id: 'alias:toradol',
+    titleFa: 'تورادول (کتورولاک)',
+    titleEn: 'Toradol',
+    genericName: 'Ketorolac',
+    strength: '10 mg',
+    dosageForm: 'قرص / آمپول تزریقی',
+    aliases: ['تورادول', 'toradol', 'کتورولاک', 'کتوورولاک'],
+    preferredFormularyId: 'db-ketorolac-10',
+  },
+  {
+    id: 'alias:tylenol',
+    titleFa: 'تایلنول (استامینوفن)',
+    titleEn: 'Tylenol',
+    genericName: 'Acetaminophen',
+    strength: '500 mg',
+    dosageForm: 'قرص',
+    aliases: ['تایلنول', 'tylenol', 'پانادول', 'panadol'],
+    preferredFormularyId: 'db-acetaminophen-500',
+  },
+  {
+    id: 'alias:adultcold',
+    titleFa: 'ادالت کلد / کلدآکس (ترکیبی استامینوفن)',
+    titleEn: 'Adult Cold / Coldax',
+    genericName: 'Acetaminophen / Chlorpheniramine / Phenylephrine',
+    strength: '325 mg / 2 mg / 5 mg',
+    dosageForm: 'قرص',
+    aliases: ['ادالت کلد', 'کلداکس', 'کلدآکس', 'adult cold', 'coldax'],
+    preferredFormularyId: 'db-acetaminophen-500',
+  },
+];
 
 const DOSAGE_FORM_KEYWORDS: Array<{ canonical: string; aliases: string[] }> = [
   { canonical: 'سوسپانسیون', aliases: ['سوسپانسیون', 'پودر برای سوسپانسیون', 'پودر سوسپانسیون', 'suspension', 'susp'] },
@@ -585,6 +808,50 @@ function buildIndex(): {
     });
   }
 
+  // Index curated Iranian brand aliases for instant OTC/box lookup
+  for (const alias of IRAN_BRAND_ALIASES) {
+    const normTitleFa = normalizeIdText(alias.titleFa);
+    const normTitleEn = normalizeIdText(alias.titleEn);
+    const normGeneric = normalizeIdText(alias.genericName);
+    const normAliases = alias.aliases.map(normalizeIdText).filter(Boolean);
+    const linkedFormularyId =
+      (alias.preferredFormularyId && formularyById.has(alias.preferredFormularyId)
+        ? alias.preferredFormularyId
+        : findLinkedFormularyId(alias.genericName, alias.titleFa));
+    const searchTokens = Array.from(
+      new Set(
+        `${normTitleFa} ${normTitleEn} ${normGeneric} ${normAliases.join(' ')}`
+          .split(' ')
+          .filter((t) => t.length >= 2)
+      )
+    );
+    records.push({
+      id: alias.id,
+      source: 'formulary',
+      sourceLabelFa: 'برند رایج بازار ایران',
+      productType: 'دارو',
+      titleFa: alias.titleFa,
+      titleEn: alias.titleEn,
+      genericName: alias.genericName,
+      strength: alias.strength,
+      dosageForm: alias.dosageForm,
+      manufacturer: null,
+      gtinOnLabel: null,
+      photoUrl: null,
+      sourceUrl: null,
+      linkedFormularyId,
+      normTitleFa,
+      normTitleEn,
+      normGeneric,
+      normManufacturer: '',
+      normForm: normalizeIdText(detectCanonicalForm(alias.dosageForm) ?? alias.dosageForm),
+      normStrengthCompact: normalizeStrengthCompact(alias.strength),
+      normGtin: null,
+      keywords: normAliases,
+      searchTokens,
+    });
+  }
+
   return {
     records,
     formularyById,
@@ -615,10 +882,85 @@ export function getLinkedFormularyDrug(id: string | null): FormularyDrugRecord |
 }
 
 /**
+ * Evaluates a GS1 AI (17) YYMMDD expiry date against a reference date (UTC midnight).
+ * Per GS1 spec, day "00" means the last calendar day of that month.
+ */
+export function evaluateGs1Expiry(
+  yymmdd: string,
+  referenceDate: Date = new Date()
+): {
+  isoDate: string | null;
+  status: BarcodeExpiryStatus;
+  daysUntilExpiry: number | null;
+  messageFa: string;
+} {
+  if (!/^\d{6}$/.test(yymmdd)) {
+    return {
+      isoDate: null,
+      status: 'invalid',
+      daysUntilExpiry: null,
+      messageFa: 'قالب تاریخ انقضای GS1 (AI 17) نامعتبر است.',
+    };
+  }
+  const year = 2000 + Number(yymmdd.slice(0, 2));
+  const month = Number(yymmdd.slice(2, 4));
+  const rawDay = Number(yymmdd.slice(4, 6));
+  if (month < 1 || month > 12) {
+    return {
+      isoDate: null,
+      status: 'invalid',
+      daysUntilExpiry: null,
+      messageFa: 'ماه تاریخ انقضای GS1 خارج از محدوده ۱ تا ۱۲ است.',
+    };
+  }
+  const maxDayInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const day = rawDay === 0 ? maxDayInMonth : rawDay;
+  if (day < 1 || day > maxDayInMonth) {
+    return {
+      isoDate: null,
+      status: 'invalid',
+      daysUntilExpiry: null,
+      messageFa: 'روز تاریخ انقضای GS1 نامعتبر است.',
+    };
+  }
+  const expUtc = Date.UTC(year, month - 1, day);
+  const refUtc = Date.UTC(
+    referenceDate.getUTCFullYear(),
+    referenceDate.getUTCMonth(),
+    referenceDate.getUTCDate()
+  );
+  const days = Math.round((expUtc - refUtc) / 86_400_000);
+  const isoDate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+  if (days < 0) {
+    return {
+      isoDate,
+      status: 'expired',
+      daysUntilExpiry: days,
+      messageFa: `هشدار جدی: این فرآورده ${Math.abs(days)} روز پیش منقضی شده است (${isoDate}) — از تحویل آن خودداری کنید.`,
+    };
+  }
+  if (days <= 90) {
+    return {
+      isoDate,
+      status: 'expiring-soon',
+      daysUntilExpiry: days,
+      messageFa: `توجه: تاریخ انقضا نزدیک است (${days} روز باقی‌مانده تا ${isoDate}).`,
+    };
+  }
+  return {
+    isoDate,
+    status: 'valid',
+    daysUntilExpiry: days,
+    messageFa: `تاریخ انقضا معتبر است (${days} روز باقی‌مانده تا ${isoDate}).`,
+  };
+}
+
+/**
  * Parses plain GTIN (8/12/13/14 digits), 16-digit Iranian IRC, or GS1 DataMatrix
  * strings (with parenthesized or raw FNC1 AI tags like (01), (17), (10), (21)).
  */
-export function parseBarcodeInput(rawInput: string): ParsedBarcodeInfo {
+export function parseBarcodeInput(rawInput: string, referenceDate: Date = new Date()): ParsedBarcodeInfo {
   const raw = (rawInput ?? '').trim();
   const ascii = raw.replace(/[۰-۹٠-٩]/g, (ch) => PERSIAN_DIGITS[ch] ?? ch);
 
@@ -645,16 +987,17 @@ export function parseBarcodeInput(rawInput: string): ParsedBarcodeInfo {
     const lotMatch = ascii.match(/\(10\)\s*([^()]+)/);
     const serialMatch = ascii.match(/\(21\)\s*([^()]+)/);
     const checkDigitValid = validGtinCheckDigit(gtin);
-    const expiryDate = expMatch
-      ? `20${expMatch[1].slice(0, 2)}-${expMatch[1].slice(2, 4)}-${expMatch[1].slice(4, 6)}`
-      : null;
+    const expEval = expMatch ? evaluateGs1Expiry(expMatch[1], referenceDate) : null;
     return {
       raw,
       normalized: gtin,
       kind: 'gs1-datamatrix',
       gtin,
       irc: null,
-      expiryDate,
+      expiryDate: expEval?.isoDate ?? null,
+      expiryStatus: expEval?.status,
+      daysUntilExpiry: expEval?.daysUntilExpiry ?? null,
+      expiryMessageFa: expEval?.messageFa,
       batchNumber: lotMatch ? lotMatch[1].trim() : null,
       serialNumber: serialMatch ? serialMatch[1].trim() : null,
       checkDigitValid,
@@ -669,16 +1012,17 @@ export function parseBarcodeInput(rawInput: string): ParsedBarcodeInfo {
   if (rawGs1 && ascii.replace(/\s/g, '').length > 16) {
     const gtin = rawGs1[1];
     const checkDigitValid = validGtinCheckDigit(gtin);
-    const expiryDate = rawGs1[2]
-      ? `20${rawGs1[2].slice(0, 2)}-${rawGs1[2].slice(2, 4)}-${rawGs1[2].slice(4, 6)}`
-      : null;
+    const expEval = rawGs1[2] ? evaluateGs1Expiry(rawGs1[2], referenceDate) : null;
     return {
       raw,
       normalized: gtin,
       kind: 'gs1-datamatrix',
       gtin,
       irc: null,
-      expiryDate,
+      expiryDate: expEval?.isoDate ?? null,
+      expiryStatus: expEval?.status,
+      daysUntilExpiry: expEval?.daysUntilExpiry ?? null,
+      expiryMessageFa: expEval?.messageFa,
       batchNumber: null,
       serialNumber: null,
       checkDigitValid,
@@ -1146,20 +1490,95 @@ export function identifyByPackageFields(
   const strength = (observed.strength ?? '').trim();
   const dosageForm = (observed.dosageForm ?? '').trim();
   const manufacturer = (observed.manufacturer ?? '').trim();
+  const rawCode = (observed.gtin || observed.irc || '').trim();
 
   const exemplarResolution = matchIranianPackage(observed);
+  const parsedBoxCode = rawCode ? parseBarcodeInput(rawCode) : null;
 
-  if (!brand && !generic) {
+  if (!brand && !generic && !rawCode) {
     return {
       mode: 'package',
       status: 'insufficient-evidence',
-      headlineFa: 'برای شناسایی بسته حداقل نام برند یا ماده مؤثره لازم است',
-      reasonsFa: ['قدرت، شکل دارویی و نام شرکت سازنده نیز دقت تطبیق و تشخیص مغایرت را بالا می‌برند.'],
+      headlineFa: 'برای شناسایی بسته حداقل نام برند، ماده مؤثره یا بارکد GTIN/IRC لازم است',
+      reasonsFa: ['قدرت، شکل دارویی، تولیدکننده و بارکد دقت تطبیق و تشخیص مغایرت جعبه را بالا می‌برند.'],
       candidates: [],
       exemplarResolution,
       regulatoryVerified: false,
       clinicalDoseVerified: false,
     };
+  }
+
+  // Pure barcode lookup when only GTIN/IRC was entered
+  if (!brand && !generic && rawCode) {
+    const barcodeRes = identifyByBarcode(rawCode);
+    return {
+      ...barcodeRes,
+      mode: 'package',
+      exemplarResolution,
+    };
+  }
+
+  // Check if a provided GTIN conflicts with the observed brand/generic name (swap/counterfeit safeguard)
+  const observedGtin = parsedBoxCode?.gtin ?? null;
+  if (parsedBoxCode && parsedBoxCode.kind === 'gtin' && parsedBoxCode.checkDigitValid === false) {
+    return {
+      mode: 'package',
+      status: 'conflict',
+      headlineFa: 'هشدار جعبه: رقم کنترلی GTIN واردشده نامعتبر است',
+      reasonsFa: [
+        parsedBoxCode.validationMessageFa,
+        'احتمال خطای اسکن/تایپ یا برچسب معیوب وجود دارد؛ کد را دوباره بررسی و در سامانه TTAC استعلام کنید.',
+      ],
+      candidates: [],
+      barcodeInfo: parsedBoxCode,
+      exemplarResolution,
+      regulatoryVerified: false,
+      clinicalDoseVerified: false,
+    };
+  }
+
+  if (observedGtin && (brand || generic)) {
+    const { records: allRecs } = getIndex();
+    const gtinMatches = allRecs.filter((r) => r.normGtin && gtinsMatch(r.normGtin, observedGtin));
+    if (gtinMatches.length > 0) {
+      const nb = normalizePackageText(brand);
+      const ng = normalizePackageText(generic);
+      const consistentWithBox = gtinMatches.some((rec) => {
+        const bOk =
+          !nb ||
+          rec.normTitleFa.includes(nb) ||
+          rec.normTitleEn.includes(nb) ||
+          nb.includes(rec.normTitleFa) ||
+          nb.includes(rec.normTitleEn);
+        const gOk =
+          !ng ||
+          rec.normGeneric.includes(ng) ||
+          ng.includes(rec.normGeneric);
+        return bOk && gOk;
+      });
+      if (!consistentWithBox) {
+        const conflictCandidates = gtinMatches.slice(0, 4).map((rec) =>
+          toCandidate(rec, 95, 'exact', [
+            { field: 'gtin', labelFa: 'GTIN روی بسته', status: 'matched', detailFa: rec.gtinOnLabel ?? observedGtin },
+            { field: 'brand', labelFa: 'مغایرت نام برند / ژنریک', status: 'conflict', detailFa: `${brand || generic} ≠ ${rec.titleFa}` },
+          ])
+        );
+        return {
+          mode: 'package',
+          status: 'conflict',
+          headlineFa: 'هشدار بحرانی مغایرت جعبه: بارکد GTIN به فرآورده دیگری تعلق دارد!',
+          reasonsFa: [
+            `کد GTIN (${observedGtin}) در کاتالوگ متعلق به «${gtinMatches[0].titleFa}» است، اما نام واردشده «${brand || generic}» می‌باشد.`,
+            'هرگز دارو را پیش از بررسی فیزیکی بلیستر، سری ساخت و استعلام رسمی TTAC تحویل ندهید.',
+          ],
+          candidates: conflictCandidates,
+          barcodeInfo: parsedBoxCode ?? undefined,
+          exemplarResolution,
+          regulatoryVerified: false,
+          clinicalDoseVerified: false,
+        };
+      }
+    }
   }
 
   const normBrand = normalizePackageText(brand);
@@ -1283,6 +1702,25 @@ export function identifyByPackageFields(
       else if (mState === 'conflict') {
         hasFieldConflict = true;
         score -= 14;
+      }
+    }
+
+    if (observedGtin) {
+      const gtinState: FieldMatchState = !rec.normGtin
+        ? 'missing'
+        : gtinsMatch(rec.normGtin, observedGtin)
+          ? 'matched'
+          : 'conflict';
+      evidence.push({
+        field: 'gtin',
+        labelFa: 'GTIN روی بسته',
+        status: gtinState,
+        detailFa: rec.gtinOnLabel ?? 'ثبت نشده',
+      });
+      if (gtinState === 'matched') score += 35;
+      else if (gtinState === 'conflict') {
+        hasFieldConflict = true;
+        score -= 30;
       }
     }
 
@@ -1449,6 +1887,19 @@ export function identifyReceiptLines(rawText: string): IdentificationResult {
         ? 'ambiguous'
         : 'not-found';
 
+  // Screen cross-interactions & duplicate therapies across unambiguously linked receipt drugs
+  const uniqueFormularyMap = new Map<string, FormularyDrugRecord>();
+  for (const rl of receiptLines) {
+    if (rl.resolution.status !== 'name-candidate') continue;
+    const firstLinked = rl.candidates.find((c) => c.linkedFormularyId);
+    const linked = firstLinked ? getLinkedFormularyDrug(firstLinked.linkedFormularyId) : null;
+    if (linked && !uniqueFormularyMap.has(linked.id)) {
+      uniqueFormularyMap.set(linked.id, linked);
+    }
+  }
+  const linkedFormularyDrugs = Array.from(uniqueFormularyMap.values());
+  const receiptScreening = screenSelectedBatchCandidates(linkedFormularyDrugs);
+
   return {
     mode: 'receipt',
     status,
@@ -1459,6 +1910,10 @@ export function identifyReceiptLines(rawText: string): IdentificationResult {
     ],
     candidates: combinedCandidates.slice(0, 12),
     receiptLines,
+    crossInteractions: receiptScreening.interactions,
+    duplicateAlerts: receiptScreening.duplicateAlerts,
+    multiDrugAlerts: receiptScreening.multiDrugAlerts,
+    linkedFormularyDrugs,
     regulatoryVerified: false,
     clinicalDoseVerified: false,
   };
@@ -1485,13 +1940,15 @@ export function splitBatchDrugEntries(rawInput: string): string[] {
 }
 
 /**
- * Evaluates deterministic local drug-drug interactions across a pharmacist-selected
- * set of formulary records from a simultaneous batch lookup.
+ * Evaluates deterministic local drug-drug interactions, duplicate therapies, and
+ * multi-drug syndromes across a pharmacist-selected set of formulary records.
  */
 export function screenSelectedBatchCandidates(
   drugs: readonly FormularyDrugRecord[]
 ): {
   interactions: DrugInteraction[];
+  duplicateAlerts: DuplicateTherapyAlert[];
+  multiDrugAlerts: MultiDrugAlert[];
   riskSummary: PrescriptionRiskSummary;
 } {
   const uniqueMap = new Map<string, MedicationItem>();
@@ -1506,8 +1963,138 @@ export function screenSelectedBatchCandidates(
   }
   const meds = Array.from(uniqueMap.values());
   const interactions = meds.length >= 2 ? evaluateLocalInteractions(meds) : [];
+  const duplicateAlerts = meds.length >= 2 ? evaluateDuplicateTherapies(meds) : [];
+  const multiDrugAlerts = meds.length >= 3 ? evaluateMultiDrugAlerts(meds) : [];
   const riskSummary = summarizePrescriptionRisk(meds, interactions);
-  return { interactions, riskSummary };
+  return { interactions, duplicateAlerts, multiDrugAlerts, riskSummary };
+}
+
+/**
+ * Checks a single identified drug or box candidate directly against the pharmacist's
+ * currently active prescription basket, surfacing pairwise DDIs, duplicate therapies,
+ * multi-drug syndromes, high-alert flag, and total known clinical rules.
+ */
+export function checkCandidateAgainstActivePrescription(
+  candidate: IdentificationCandidate,
+  activeMedications: readonly MedicationItem[]
+): CandidateActiveRxCheck {
+  const linked = getLinkedFormularyDrug(candidate.linkedFormularyId);
+  const preserveCombo =
+    Boolean(linked && candidate.genericName && candidate.genericName.includes('/'));
+  const candidateMed: MedicationItem = linked
+    ? {
+        ...linked,
+        ...(preserveCombo
+          ? {
+              persianName: candidate.titleFa,
+              genericName: candidate.genericName!,
+              brandName: candidate.titleEn,
+            }
+          : {}),
+        sourceType: 'box',
+        verificationStatus: 'unverified-legacy',
+      }
+    : {
+        id: candidate.id,
+        persianName: candidate.titleFa,
+        genericName: candidate.genericName ?? candidate.titleEn,
+        brandName: candidate.titleEn,
+        strength: candidate.strength ?? '',
+        dosageForm: candidate.dosageForm ?? '',
+        therapeuticClass: candidate.productType,
+        sourceType: 'box',
+        verificationStatus: 'unverified-legacy',
+        dosing: {
+          adultDose: '',
+          pediatricDose: '',
+          maxDailyDose: '',
+          renalHepaticAdjustment: '',
+        },
+        safety: {
+          criticalWarnings: [],
+          pregnancyLactation: '',
+          commonSideEffects: [],
+          monitoring: [],
+          highAlert: false,
+        },
+        usage: {
+          withFood: '',
+          timing: '',
+          dosageFormsAndVariations: [],
+          patientCounseling: [],
+          missedDose: '',
+        },
+      };
+
+  const knownRuleCount = getKnownRuleInteractionsForMedication(candidateMed).length;
+  const isHighAlert = Boolean(linked?.safety.highAlert);
+
+  if (activeMedications.length === 0) {
+    return {
+      interactions: [],
+      duplicateAlerts: [],
+      multiDrugAlerts: [],
+      knownRuleCount,
+      isHighAlert,
+      maxSeverity: null,
+    };
+  }
+
+  // Only compare against active medications that are not the exact same formulary item
+  const others = activeMedications.filter(
+    (m) =>
+      !(
+        normalizeIdText(m.genericName) === normalizeIdText(candidateMed.genericName) &&
+        normalizeStrengthCompact(m.strength) === normalizeStrengthCompact(candidateMed.strength)
+      )
+  );
+  if (others.length === 0) {
+    return {
+      interactions: [],
+      duplicateAlerts: [],
+      multiDrugAlerts: [],
+      knownRuleCount,
+      isHighAlert,
+      maxSeverity: null,
+    };
+  }
+
+  const combined = [candidateMed, ...others];
+  const candidateKeyNorm = normalizeIdText(candidateMed.genericName);
+  const candidateTitleNorm = normalizeIdText(candidateMed.persianName);
+
+  const interactions = evaluateLocalInteractions(combined).filter((inter) => {
+    const a = normalizeIdText(inter.drugA);
+    const b = normalizeIdText(inter.drugB);
+    return (
+      (candidateKeyNorm.length >= 3 && (a.includes(candidateKeyNorm) || b.includes(candidateKeyNorm))) ||
+      (candidateTitleNorm.length >= 3 && (a.includes(candidateTitleNorm) || b.includes(candidateTitleNorm)))
+    );
+  });
+  const duplicateAlerts = evaluateDuplicateTherapies(combined);
+  const multiDrugAlerts = evaluateMultiDrugAlerts(combined);
+
+  const allSevs: InteractionSeverity[] = [
+    ...interactions.map((i) => i.severity),
+    ...duplicateAlerts.map((d) => d.severity),
+    ...multiDrugAlerts.map((m) => m.severity),
+  ];
+  const maxSeverity: InteractionSeverity | null = allSevs.includes('major')
+    ? 'major'
+    : allSevs.includes('moderate')
+      ? 'moderate'
+      : allSevs.includes('minor')
+        ? 'minor'
+        : null;
+
+  return {
+    interactions,
+    duplicateAlerts,
+    multiDrugAlerts,
+    knownRuleCount,
+    isHighAlert,
+    maxSeverity,
+  };
 }
 
 /**
@@ -1527,6 +2114,8 @@ export function identifySimultaneousItems(rawInput: string): BatchIdentification
       notFoundCount: 0,
       items: [],
       interactions: [],
+      duplicateAlerts: [],
+      multiDrugAlerts: [],
       riskSummary: {
         totalMedications: 0,
         majorCount: 0,
@@ -1575,7 +2164,8 @@ export function identifySimultaneousItems(rawInput: string): BatchIdentification
     .filter((item) => item.autoSelected && item.linkedFormularyDrug)
     .map((item) => item.linkedFormularyDrug!);
 
-  const { interactions, riskSummary } = screenSelectedBatchCandidates(autoSelectedDrugs);
+  const { interactions, duplicateAlerts, multiDrugAlerts, riskSummary } =
+    screenSelectedBatchCandidates(autoSelectedDrugs);
 
   return {
     totalCount: items.length,
@@ -1584,6 +2174,8 @@ export function identifySimultaneousItems(rawInput: string): BatchIdentification
     notFoundCount,
     items,
     interactions,
+    duplicateAlerts,
+    multiDrugAlerts,
     riskSummary,
     screeningLimited: true,
     regulatoryVerified: false,

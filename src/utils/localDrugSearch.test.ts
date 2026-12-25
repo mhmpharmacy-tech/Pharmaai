@@ -9,6 +9,16 @@ import {
   normalizeSearchText,
   searchLocalFormulary,
 } from './localDrugSearch';
+import {
+  evaluateDuplicateTherapies,
+  evaluateLocalInteractions,
+  evaluateMultiDrugAlerts,
+  getInteractionRuleCount,
+} from './pharmacyLogic';
+import { getCuratedAdrDrugIds } from '../data/formulary/adverseReactions';
+import { getCuratedOrganRuleIds } from './renalHepaticDosing';
+import { findMatchingFormularyDrug } from './libraryEnhancements';
+import { OBSERVED_CATALOG_ADDITIONS } from '../data/observedCatalogAdditions';
 
 test('LOCAL_DRUG_FORMULARY contains a comprehensive catalog (220+ unique clinical drugs) across all 8 categories', () => {
   assert.ok(
@@ -118,4 +128,211 @@ test('unreviewed AI data cannot enter the pharmacist formulary through legacy ca
   const result = await cacheMedicationsInLocalDb([fictional], oldCatalog);
   assert.equal(result, oldCatalog);
   assert.equal(result.some((x) => x.genericName === 'NotARealMedication'), false);
+});
+
+test('expanded Iran market drug bank reaches 254+ monographs, 172+ rules, 64+ ADR, 52+ organ rules, and Valaciclovir link', () => {
+  assert.ok(LOCAL_DRUG_FORMULARY.length >= 254);
+  assert.ok(getInteractionRuleCount() >= 172);
+  assert.ok(getCuratedAdrDrugIds().length >= 64);
+  assert.ok(getCuratedOrganRuleIds().length >= 52);
+
+  for (const term of [
+    'تلمیزارتان', 'فبوکسوستات', 'مینیرین', 'سینووکس', 'پی دی پوئتین',
+    'دتروسیتول', 'سیفورام', 'اکسلون', 'ابیکسا', 'والزومیکس',
+    'جانومت', 'سینوگلو', 'نوونورم', 'آلفاگان',
+  ]) {
+    assert.ok(
+      searchLocalFormulary(LOCAL_DRUG_FORMULARY, term).length >= 1,
+      `Expected searchable drug for ${term}`
+    );
+  }
+
+  const byId = (id: string) => {
+    const found = LOCAL_DRUG_FORMULARY.find((d) => d.id === id);
+    assert.ok(found, `Missing drug id ${id}`);
+    return found;
+  };
+
+  // Contraindicated / Major rules for newly added drugs
+  const febuAza = evaluateLocalInteractions([byId('db-febuxostat-40'), byId('db-azathioprine-50')]);
+  assert.ok(febuAza.some((r) => r.actionLevel === 'contraindicated'));
+
+  const repaGem = evaluateLocalInteractions([byId('db-repaglinide-1'), byId('db-gemfibrozil-300')]);
+  assert.ok(repaGem.some((r) => r.actionLevel === 'contraindicated'));
+
+  const desmoFuro = evaluateLocalInteractions([byId('db-desmopressin-01'), byId('db-furosemide-40')]);
+  assert.ok(desmoFuro.some((r) => r.severity === 'major'));
+
+  const pramMeto = evaluateLocalInteractions([byId('db-pramipexole-018'), byId('db-metoclopramide-10')]);
+  assert.ok(pramMeto.some((r) => r.severity === 'major'));
+
+  const tiniWarf = evaluateLocalInteractions([byId('db-tinidazole-500'), byId('db-warfarin-5')]);
+  assert.ok(tiniWarf.some((r) => r.severity === 'major'));
+
+  const mebMetro = evaluateLocalInteractions([byId('db-mebendazole-100'), byId('db-metronidazole-250')]);
+  assert.ok(mebMetro.some((r) => r.severity === 'major'));
+
+  // Telmisartan detected in Dual RAAS and Triple Whammy
+  assert.ok(evaluateDuplicateTherapies([byId('db-telmisartan-40'), byId('db-enalapril-10')]).length >= 1);
+  assert.ok(
+    evaluateMultiDrugAlerts([
+      byId('db-telmisartan-40'),
+      byId('db-furosemide-40'),
+      byId('db-ibuprofen-400'),
+    ]).some((a) => a.id.includes('triple-whammy'))
+  );
+
+  // British spelling Valaciclovir links cleanly to db-valacyclovir-500
+  const valaPkg = OBSERVED_CATALOG_ADDITIONS.find(
+    (r) => r.productType === 'دارو' && r.ingredient?.toLowerCase() === 'valaciclovir'
+  );
+  assert.ok(valaPkg, 'Expected Valaciclovir package in catalog');
+  assert.equal(findMatchingFormularyDrug(valaPkg, LOCAL_DRUG_FORMULARY)?.id, 'db-valacyclovir-500');
+});
+
+test('Drug Bank Wave 2 adds 30 Iran-market combos and specialty drugs, 14 DDI rules, and 20 high-alert ADR/organ profiles', () => {
+  assert.ok(LOCAL_DRUG_FORMULARY.length >= 284, `Expected >=284 formulary drugs, got ${LOCAL_DRUG_FORMULARY.length}`);
+  assert.ok(getInteractionRuleCount() >= 186, `Expected >=186 interaction rules, got ${getInteractionRuleCount()}`);
+  assert.ok(getCuratedAdrDrugIds().length >= 84, `Expected >=84 curated ADR profiles, got ${getCuratedAdrDrugIds().length}`);
+  assert.ok(getCuratedOrganRuleIds().length >= 72, `Expected >=72 curated organ rules, got ${getCuratedOrganRuleIds().length}`);
+
+  for (const term of [
+    'کاپسیتابین', 'زلودا', 'سل سپت', 'اکسجید', 'مستینون', 'سایتوتک',
+    'آتاراکس', 'نالوکسان', 'کوزوپت', 'میکاردیس پلاس', 'اکسفورج اچ',
+    'گلوکووانس', 'لینامت', 'گلیگزامبی', 'سینال اف', 'دیپریوان', 'سلسیوم',
+  ]) {
+    assert.ok(
+      searchLocalFormulary(LOCAL_DRUG_FORMULARY, term).length >= 1,
+      `Expected searchable drug for ${term}`
+    );
+  }
+
+  const byId = (id: string) => {
+    const found = LOCAL_DRUG_FORMULARY.find((d) => d.id === id);
+    assert.ok(found, `Missing drug id ${id}`);
+    return found;
+  };
+
+  assert.ok(
+    evaluateLocalInteractions([byId('db-capecitabine-500'), byId('db-warfarin-5')]).some((r) => r.severity === 'major')
+  );
+  assert.ok(
+    evaluateLocalInteractions([byId('db-mycophenolate-500'), byId('db-pantoprazole-40')]).some((r) => r.severity === 'major')
+  );
+  assert.ok(
+    evaluateLocalInteractions([byId('db-hydroxyzine-25'), byId('db-amiodarone-200')]).some((r) => r.severity === 'major')
+  );
+  assert.ok(
+    evaluateLocalInteractions([byId('db-deferasirox-500'), byId('db-ibuprofen-400')]).some((r) => r.severity === 'major')
+  );
+  assert.ok(
+    evaluateLocalInteractions([byId('db-dorzolamide-timolol'), byId('db-verapamil-80')]).some((r) => r.severity === 'major')
+  );
+  assert.ok(
+    evaluateLocalInteractions([byId('db-lidocaine-2'), byId('db-amiodarone-200')]).some((r) => r.severity === 'major')
+  );
+  assert.ok(
+    evaluateLocalInteractions([byId('db-naloxone-04'), byId('db-morphine-10')]).some((r) => r.severity === 'major')
+  );
+
+  // Fixed-dose combos trigger duplicate therapy & Triple Whammy alerts
+  assert.ok(
+    evaluateDuplicateTherapies([byId('db-metformin-glibenclamide-500-2.5'), byId('db-glimepiride-2')]).some(
+      (a) => a.classKey === 'sulfonylurea'
+    )
+  );
+  assert.ok(
+    evaluateMultiDrugAlerts([
+      byId('db-losartan-hctz-50-12.5'),
+      byId('db-amlodipine-5'),
+      byId('db-ibuprofen-400'),
+    ]).some((a) => a.id.includes('triple-whammy'))
+  );
+
+  // Verified Iranian package linkages
+  const expectPackLink = (ingredient: string, expectedId: string) => {
+    const pkg = OBSERVED_CATALOG_ADDITIONS.find(
+      (r) => r.productType === 'دارو' && r.ingredient?.toLowerCase() === ingredient.toLowerCase()
+    );
+    assert.ok(pkg, `Expected package for ${ingredient}`);
+    assert.equal(findMatchingFormularyDrug(pkg, LOCAL_DRUG_FORMULARY)?.id, expectedId);
+  };
+  expectPackLink('Levodopa-C', 'db-levodopa-carbidopa-250');
+  expectPackLink('Latanoprost', 'db-latanoprost-eye');
+  expectPackLink('Timolol', 'db-timolol-eye-0.5');
+  expectPackLink('Chlorhexidine', 'db-chlorhexidine-012');
+  expectPackLink('Selenium sulfide', 'db-selenium-sulfide-25');
+
+  // Newly added high-alert ADR & organ ids exist cleanly
+  const adrIds = new Set(getCuratedAdrDrugIds());
+  const orgIds = new Set(getCuratedOrganRuleIds());
+  for (const id of ['db-ceftriaxone-1g', 'db-methimazole-5', 'db-propylthiouracil-50', 'db-clonazepam-1', 'db-lamotrigine-50']) {
+    assert.ok(adrIds.has(id), `Expected curated ADR for ${id}`);
+    assert.ok(orgIds.has(id), `Expected curated organ rule for ${id}`);
+  }
+});
+
+test('Drug Bank Wave 3 reaches 300 monographs, 200 interaction rules, and 100% high-alert ADR/organ coverage', () => {
+  assert.ok(LOCAL_DRUG_FORMULARY.length >= 300, `Expected >=300 formulary drugs, got ${LOCAL_DRUG_FORMULARY.length}`);
+  assert.ok(getInteractionRuleCount() >= 200, `Expected >=200 interaction rules, got ${getInteractionRuleCount()}`);
+  assert.ok(getCuratedAdrDrugIds().length >= 129, `Expected >=129 curated ADR profiles, got ${getCuratedAdrDrugIds().length}`);
+  assert.ok(getCuratedOrganRuleIds().length >= 122, `Expected >=122 curated organ rules, got ${getCuratedOrganRuleIds().length}`);
+
+  // 100% of high-alert drugs must have BOTH curated CIOMS ADR and curated Renal/Hepatic guidance
+  const adrIds = new Set(getCuratedAdrDrugIds());
+  const orgIds = new Set(getCuratedOrganRuleIds());
+  for (const drug of LOCAL_DRUG_FORMULARY) {
+    if (!drug.safety.highAlert) continue;
+    assert.ok(adrIds.has(drug.id), `High-alert drug missing curated ADR: ${drug.id}`);
+    assert.ok(orgIds.has(drug.id), `High-alert drug missing curated renal/hepatic rule: ${drug.id}`);
+  }
+
+  for (const term of [
+    'بودکورت', 'ماینوکسیدیل', 'بتادین', 'نرمال سالین', 'آلبومین',
+    'اینتراتکت', 'دیاموکس', 'تروسوپت', 'لووستیریزین', 'پیومت',
+    'نئوستیگمین', 'اسمرون', 'اتوموکستین', 'لیوتیرونین', 'تترابنازین', 'سینافکت',
+  ]) {
+    assert.ok(
+      searchLocalFormulary(LOCAL_DRUG_FORMULARY, term).length >= 1,
+      `Expected searchable drug for ${term}`
+    );
+  }
+
+  const byId = (id: string) => {
+    const found = LOCAL_DRUG_FORMULARY.find((d) => d.id === id);
+    assert.ok(found, `Missing drug id ${id}`);
+    return found;
+  };
+
+  assert.ok(
+    evaluateLocalInteractions([byId('db-acetazolamide-250'), byId('db-aspirin-80')]).some((r) => r.severity === 'major')
+  );
+  assert.ok(
+    evaluateLocalInteractions([byId('db-rocuronium-10'), byId('db-gentamicin-80')]).some((r) => r.severity === 'major')
+  );
+  assert.ok(
+    evaluateLocalInteractions([byId('db-atomoxetine-40'), byId('db-fluoxetine-20')]).some((r) => r.severity === 'major')
+  );
+  assert.ok(
+    evaluateLocalInteractions([byId('db-tetrabenazine-25'), byId('db-paroxetine-20')]).some((r) => r.severity === 'major')
+  );
+  assert.ok(
+    evaluateLocalInteractions([byId('db-propofol-10'), byId('db-morphine-10')]).some((r) => r.severity === 'major')
+  );
+
+  // Newly linked Iranian packages
+  const expectPackLink = (ingredient: string, expectedId: string) => {
+    const pkg = OBSERVED_CATALOG_ADDITIONS.find(
+      (r) => r.productType === 'دارو' && r.ingredient?.toLowerCase() === ingredient.toLowerCase()
+    );
+    assert.ok(pkg, `Expected package for ${ingredient}`);
+    assert.equal(findMatchingFormularyDrug(pkg, LOCAL_DRUG_FORMULARY)?.id, expectedId);
+  };
+  expectPackLink('Budesonide', 'db-budesonide-inhaler');
+  expectPackLink('Mometasone', 'db-mometasone-nasal');
+  expectPackLink('Hyoscine', 'db-hyoscine-10');
+  expectPackLink('Contraceptive LD', 'db-coc-ld');
+  expectPackLink('Albumin', 'db-albumin-20');
+  expectPackLink('Povidone Iodine', 'db-povidone-iodine-10');
+  expectPackLink('Sodium Chloride Inf', 'db-normal-saline-09');
 });

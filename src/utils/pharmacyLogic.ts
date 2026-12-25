@@ -129,10 +129,24 @@ export function formatPersianDigits(value: number | string): string {
   return String(value).replace(/\d/g, (digit) => PERSIAN_DIGITS[Number(digit)] ?? digit);
 }
 
+const ARABIC_PERSIAN_DIGIT_MAP: Record<string, string> = {
+  '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
+  '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
+  '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+  '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+};
+
 export function normalizeDrugName(name: string): string {
   return name
+    .normalize('NFKC')
     .toLowerCase()
-    .replace(/[\u200c\u064b-\u065f]/g, ' ')
+    .replace(/[۰-۹٠-٩]/g, (ch) => ARABIC_PERSIAN_DIGIT_MAP[ch] ?? ch)
+    .replace(/[يى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/[أإ]/g, 'ا')
+    .replace(/ؤ/g, 'و')
+    .replace(/ة/g, 'ه')
+    .replace(/[\u200c\u200d\u064b-\u065f\u0640]/g, ' ')
     .replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -449,3 +463,244 @@ export function parseScanHistory(raw: string | null): ScanSession[] {
 export function serializeScanHistory(sessions: ScanSession[], maxItems = 15): string {
   return JSON.stringify(sessions.slice(0, maxItems));
 }
+
+export interface DuplicateTherapyAlert {
+  id: string;
+  classKey: string;
+  classLabelFa: string;
+  classLabelEn: string;
+  severity: InteractionSeverity;
+  medications: string[];
+  riskFa: string;
+  managementFa: string;
+}
+
+export interface MultiDrugAlert {
+  id: string;
+  titleFa: string;
+  titleEn: string;
+  severity: InteractionSeverity;
+  involvedMedications: string[];
+  clinicalEffectFa: string;
+  managementFa: string;
+}
+
+const DUPLICATE_THERAPY_CLASSES: Array<{
+  key: string;
+  labelFa: string;
+  labelEn: string;
+  severity: InteractionSeverity;
+  keywords: string[];
+  riskFa: string;
+  managementFa: string;
+}> = [
+  {
+    key: 'acetaminophen',
+    labelFa: 'هم‌پوشانی استامینوفن / پاراستامول',
+    labelEn: 'Duplicate Acetaminophen',
+    severity: 'major',
+    keywords: ['acetaminophen', 'paracetamol', 'استامینوفن', 'نوافن', 'novafen', 'کلدآکس', 'adult cold', 'coldax', 'tylenol'],
+    riskFa: 'خطر جدی سمیت کبدی ناشی از عبور دوز تجمعی استامینوفن از سقف ۴ گرم در روز (یا ۲ گرم در بیماران کبدی/کم‌وزن).',
+    managementFa: 'مجموع دوز ۲۴ ساعته تمام اقلام حاوی استامینوفن را جمع بزنید و یکی از فرآورده‌ها را با نظر پزشک حذف یا تعدیل کنید.',
+  },
+  {
+    key: 'nsaid',
+    labelFa: 'تکرار درمانی ضدالتهاب غیراستروئیدی (NSAID)',
+    labelEn: 'Duplicate NSAID Therapy',
+    severity: 'major',
+    keywords: ['ibuprofen', 'ایبوپروفن', 'naproxen', 'ناپروکسن', 'diclofenac', 'دیکلوفناک', 'mefenamic', 'مفنامیک', 'celecoxib', 'سلکوکسیب', 'indomethacin', 'ایندومتاسین', 'meloxicam', 'ملوکسیکام', 'piroxicam', 'پیروکسیکام', 'ketorolac', 'کتورولاک', 'کتوورولاک', 'novafen', 'نوافن', 'gelofen', 'ژلوفن'],
+    riskFa: 'افزایش شدید خطر زخم، خونریزی گوارشی و آسیب حاد کلیوی (AKI) بدون افزایش متناسب در اثر ضددرد.',
+    managementFa: 'از تجویز هم‌زمان دو NSAID پرهیز شود؛ در نیاز به مسکن بیشتر، استامینوفن جایگزین یا همراهی ایمن‌تری است.',
+  },
+  {
+    key: 'anticoagulant',
+    labelFa: 'تکرار درمانی ضدانعقاد خوراکی / تزریقی',
+    labelEn: 'Duplicate Anticoagulant Therapy',
+    severity: 'major',
+    keywords: ['warfarin', 'وارفارین', 'rivaroxaban', 'ریواروکسابان', 'apixaban', 'آپیکسابان', 'dabigatran', 'دابیگاتران', 'enoxaparin', 'انوگزاپارین', 'heparin', 'هپارین'],
+    riskFa: 'خطر بسیار شدید خونریزی داخلی، گوارشی و مغزی تهدیدکننده حیات.',
+    managementFa: 'مگر در فاز هم‌پوشانی بیمارستانی (Bridging)، تکرار ضدانعقاد خطای پرخطر است؛ فوراً با پزشک تماس بگیرید.',
+  },
+  {
+    key: 'ssri-snri',
+    labelFa: 'هم‌زمانی دو ضدافسردگی سروتونرژیک (SSRI / SNRI)',
+    labelEn: 'Duplicate SSRI/SNRI Therapy',
+    severity: 'major',
+    keywords: ['fluoxetine', 'فلوکستین', 'sertraline', 'سرترالین', 'citalopram', 'سیتالوپرام', 'escitalopram', 'اس‌سیتالوپرام', 'paroxetine', 'پاروکستین', 'fluvoxamine', 'فلووکسامین', 'venlafaxine', 'ونلافاکسین', 'duloxetine', 'دولوکستین'],
+    riskFa: 'افزایش خطر سندرم سروتونین، آریتمی QT، خونریزی گوارشی و هیپوناترمی.',
+    managementFa: 'مگر در دوره تغییر تدریجی (Cross-taper)، از هم‌زمانی دو دارو خودداری و برنامه پزشک تأیید شود.',
+  },
+  {
+    key: 'raas',
+    labelFa: 'مهار دوگانه محور RAAS (ACEi / ARB / ARNI)',
+    labelEn: 'Dual RAAS Blockade',
+    severity: 'major',
+    keywords: ['losartan', 'لوزارتان', 'valsartan', 'والزارتان', 'enalapril', 'انالاپریل', 'captopril', 'کاپتوپریل', 'lisinopril', 'لیزینوپریل', 'telmisartan', 'تلمیزارتان', 'تلمیسارتان', 'candesartan', 'کاندسارتان', 'sacubitril', 'ساکوبیتریل'],
+    riskFa: 'افزایش شدید خطر هایپرکالمی، افت فشار خون و آسیب حاد کلیوی بدون منفعت قلبی اضافه.',
+    managementFa: 'مگر در موارد نادر فوق‌تخصصی، با پزشک جهت انتخاب فقط یک مهارکننده RAAS هماهنگ شود.',
+  },
+  {
+    key: 'benzodiazepine',
+    labelFa: 'تکرار بنزودیازپین / خواب‌آور Z-drug',
+    labelEn: 'Duplicate Benzodiazepine / Z-drug',
+    severity: 'major',
+    keywords: ['alprazolam', 'آلپرازولام', 'clonazepam', 'کلونازپام', 'diazepam', 'دیازپام', 'lorazepam', 'لورازپام', 'oxazepam', 'اکسازپام', 'chlordiazepoxide', 'کلردیازپوکساید', 'zolpidem', 'زولپیدم'],
+    riskFa: 'تشدید خواب‌آلودگی، گیجی، سقوط در سالمندان، وابستگی و خطر تضعیف تنفسی.',
+    managementFa: 'بررسی ضرورت هر دو دارو با پزشک و پرهیز از ترکیب به‌ویژه در سالمندان.',
+  },
+  {
+    key: 'beta-blocker',
+    labelFa: 'تکرار درمانی بتابلوکر',
+    labelEn: 'Duplicate Beta-Blocker Therapy',
+    severity: 'major',
+    keywords: ['metoprolol', 'متوپرولول', 'propranolol', 'پروپرانولول', 'bisoprolol', 'بیسوپرولول', 'carvedilol', 'کارودیلول', 'atenolol', 'آتنولول', 'nebivolol', 'نبیوولول'],
+    riskFa: 'افزایش خطر برادی‌کاردی شدید، بلوک قلبی، افت فشار خون و خستگی مفرط.',
+    managementFa: 'نبض و فشار خون بیمار بررسی و درباره تجمیع در یک بتابلوکر با پزشک هماهنگ شود.',
+  },
+  {
+    key: 'statin',
+    labelFa: 'تکرار درمانی استاتین',
+    labelEn: 'Duplicate Statin Therapy',
+    severity: 'moderate',
+    keywords: ['atorvastatin', 'آتورواستاتین', 'rosuvastatin', 'روزوواستاتین', 'simvastatin', 'سیمواستاتین', 'lovastatin', 'لواستاتین', 'pravastatin', 'پراواستاتین'],
+    riskFa: 'افزایش ریسک میوپاتی، افزایش آنزیم‌های کبدی و رابدومیولیز بدون منفعت درمانی.',
+    managementFa: 'احتمال تداخل نسخه قدیمی و جدید وجود دارد؛ فقط یک استاتین با تأیید پزشک ادامه یابد.',
+  },
+  {
+    key: 'ppi',
+    labelFa: 'تکرار درمانی مهارکننده پمپ پروتون (PPI)',
+    labelEn: 'Duplicate PPI Therapy',
+    severity: 'moderate',
+    keywords: ['omeprazole', 'امپرازول', 'pantoprazole', 'پنتوپرازول', 'esomeprazole', 'اس‌امپرازول', 'lansoprazole', 'لانسوپرازول', 'rabeprazole', 'رابپرازول'],
+    riskFa: 'هزینه و عوارض غیرضروری (کاهش منیزیم، B12، ریسک عفونت روده‌ای) بدون اثربخشی بیشتر.',
+    managementFa: 'احتمالاً یک دارو جایگزین دیگری شده است؛ با پزشک یا بیمار برای حذف مورد تکراری تأیید بگیرید.',
+  },
+  {
+    key: 'sulfonylurea',
+    labelFa: 'تکرار درمانی سولفونیل‌اوره',
+    labelEn: 'Duplicate Sulfonylurea Therapy',
+    severity: 'major',
+    keywords: ['glibenclamide', 'glyburide', 'گلی‌بن‌کلامید', 'gliclazide', 'گلیکلازید', 'glimepiride', 'گلیمپراید'],
+    riskFa: 'خطر بسیار بالای هیپوگلیسمی شدید و طولانی‌مدت به‌ویژه در سالمندان.',
+    managementFa: 'فوراً با پزشک تماس گرفته شود و فقط یک سولفونیل‌اوره در نسخه باقی بماند.',
+  },
+  {
+    key: 'macrolide',
+    labelFa: 'تکرار آنتی‌بیوتیک ماکرولید / کلیندامایسین',
+    labelEn: 'Duplicate Macrolide Therapy',
+    severity: 'moderate',
+    keywords: ['azithromycin', 'آزیترومایسین', 'clarithromycin', 'کلاریترومایسین', 'erythromycin', 'اریترومایسین'],
+    riskFa: 'افزایش عوارض گوارشی و خطر طولانی‌شدن فاصله QT قلبی.',
+    managementFa: 'نسخه بررسی شود تا آنتی‌بیوتیک هم‌خانواده به‌اشتباه تکرار نشده باشد.',
+  },
+  {
+    key: 'triptan',
+    labelFa: 'تکرار داروی میگرن (تریپتان)',
+    labelEn: 'Duplicate Triptan Therapy',
+    severity: 'major',
+    keywords: ['sumatriptan', 'سوماتریپتان', 'rizatriptan', 'ریزاتریپتان', 'zolmitriptan', 'زولمیتریپتان', 'eletriptan', 'التریپتان'],
+    riskFa: 'خطر وازواسپاسم عروقی و سندرم سروتونین در مصرف هم‌زمان یا با فاصله <۲۴ ساعت.',
+    managementFa: 'بین دو تریپتان حداقل ۲۴ ساعت فاصله زمانی الزامی است و نباید هم‌زمان مصرف شوند.',
+  },
+];
+
+function isTopicalOnlyMedication(med: MedicationItem): boolean {
+  const form = normalizeDrugName(med.dosageForm || '');
+  const isTopical = /(?:^|\s)(?:کرم|پماد|ژل|قطره چشمی|لوسیون|شامپو|cream|ointment|gel|eye drop|shampoo)(?:\s|$)/.test(form);
+  const isSystemic = /(?:^|\s)(?:خوراکی|قرص|کپسول|آمپول|تزریقی|tablet|capsule|oral|injection)(?:\s|$)/.test(form);
+  return isTopical && !isSystemic;
+}
+
+/**
+ * Deterministic duplicate-therapy and active-ingredient overlap detector.
+ * Flags two or more systemic medications sharing the same high-risk class
+ * (skipping topical-only NSAID gels unless systemic items are compared).
+ */
+export function evaluateDuplicateTherapies(
+  medications: MedicationItem[]
+): DuplicateTherapyAlert[] {
+  if (medications.length < 2) return [];
+  const alerts: DuplicateTherapyAlert[] = [];
+
+  for (const cls of DUPLICATE_THERAPY_CLASSES) {
+    const matched = medications.filter((med) => {
+      if (cls.key === 'nsaid' && isTopicalOnlyMedication(med)) return false;
+      return medicationMatchesKeywords(med, cls.keywords);
+    });
+    // Distinct medication entries (avoid duplicate warning for exact same id)
+    const uniqueByKey = new Map<string, MedicationItem>();
+    for (const m of matched) {
+      uniqueByKey.set(`${normalizeDrugName(m.genericName)}::${normalizeDrugName(m.strength)}`, m);
+    }
+    if (uniqueByKey.size >= 2) {
+      const items = Array.from(uniqueByKey.values());
+      alerts.push({
+        id: `dup-${cls.key}`,
+        classKey: cls.key,
+        classLabelFa: cls.labelFa,
+        classLabelEn: cls.labelEn,
+        severity: cls.severity,
+        medications: items.map((m) => `${m.persianName} (${m.genericName} ${m.strength})`.trim()),
+        riskFa: cls.riskFa,
+        managementFa: cls.managementFa,
+      });
+    }
+  }
+
+  return alerts.sort((a, b) => SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity]);
+}
+
+const RAAS_TERMS = ['losartan', 'لوزارتان', 'valsartan', 'والزارتان', 'enalapril', 'انالاپریل', 'captopril', 'کاپتوپریل', 'lisinopril', 'لیزینوپریل', 'telmisartan', 'تلمیزارتان', 'تلمیسارتان', 'candesartan', 'کاندسارتان', 'sacubitril', 'ساکوبیتریل'];
+const DIURETIC_TERMS = ['furosemide', 'فروزماید', 'hydrochlorothiazide', 'هیدروکلروتیازید', 'indapamide', 'اینداپامید', 'spironolactone', 'اسپیرونولاکتون', 'chlorthalidone', 'کلرتالیدون'];
+const SYSTEMIC_NSAID_TERMS = ['ibuprofen', 'ایبوپروفن', 'naproxen', 'ناپروکسن', 'diclofenac', 'دیکلوفناک', 'mefenamic', 'مفنامیک', 'celecoxib', 'سلکوکسیب', 'indomethacin', 'ایندومتاسین', 'meloxicam', 'ملوکسیکام', 'piroxicam', 'پیروکسیکام', 'ketorolac', 'کتورولاک', 'کتوورولاک'];
+const CNS_DEPRESSANT_TERMS = ['alprazolam', 'آلپرازولام', 'clonazepam', 'کلونازپام', 'diazepam', 'دیازپام', 'lorazepam', 'لورازپام', 'oxazepam', 'اکسازپام', 'zolpidem', 'زولپیدم', 'tramadol', 'ترامادول', 'morphine', 'مورفین', 'codeine', 'کدئین', 'gabapentin', 'گاباپنتین', 'pregabalin', 'پرگابالین', 'baclofen', 'باکلوفن', 'quetiapine', 'کوئتیاپین', 'hydroxyzine', 'هیدروکسی‌زین', 'هیدروکسی زین'];
+
+/**
+ * Evaluates clinically critical multi-drug combinations (3+ medications)
+ * that pairwise rules alone cannot highlight as a syndrome.
+ */
+export function evaluateMultiDrugAlerts(
+  medications: MedicationItem[]
+): MultiDrugAlert[] {
+  if (medications.length < 3) return [];
+  const alerts: MultiDrugAlert[] = [];
+
+  // 1. Classic Triple Whammy: ACEi/ARB + Diuretic + Systemic NSAID
+  const raasMeds = medications.filter((m) => medicationMatchesKeywords(m, RAAS_TERMS));
+  const diureticMeds = medications.filter((m) => medicationMatchesKeywords(m, DIURETIC_TERMS));
+  const nsaidMeds = medications.filter(
+    (m) => !isTopicalOnlyMedication(m) && medicationMatchesKeywords(m, SYSTEMIC_NSAID_TERMS)
+  );
+  if (raasMeds.length > 0 && diureticMeds.length > 0 && nsaidMeds.length > 0) {
+    const involved = Array.from(new Set([...raasMeds, ...diureticMeds, ...nsaidMeds].map((m) => m.persianName)));
+    alerts.push({
+      id: 'multi-triple-whammy-aki',
+      titleFa: 'هشدار سه‌گانه کلیوی (Triple Whammy): ACEi/ARB + دیورتیک + NSAID',
+      titleEn: 'Triple Whammy AKI Alert (ACEi/ARB + Diuretic + NSAID)',
+      severity: 'major',
+      involvedMedications: involved,
+      clinicalEffectFa: 'انقباض آرتریول آوران (NSAID)، گشادی آرتریول وابران (ACEi/ARB) و کاهش حجم (دیورتیک) به‌طور هم‌زمان خطر آسیب حاد کلیوی (AKI) را تا چند برابر افزایش می‌دهند.',
+      managementFa: 'در صورت امکان NSAID حذف و استامینوفن جایگزین شود؛ در مصرف ضروری، پایش فوری کراتینین سرم و فشار خون الزامی است.',
+    });
+  }
+
+  // 2. Cumulative CNS / Respiratory Depressant Load (≥3 distinct agents)
+  const cnsMeds = medications.filter((m) => medicationMatchesKeywords(m, CNS_DEPRESSANT_TERMS));
+  const uniqueCns = Array.from(
+    new Map(cnsMeds.map((m) => [normalizeDrugName(m.genericName), m])).values()
+  );
+  if (uniqueCns.length >= 3) {
+    alerts.push({
+      id: 'multi-cns-depressant-triad',
+      titleFa: `بار تجمعی تضعیف‌کننده سیستم عصبی مرکزی (${formatPersianDigits(uniqueCns.length)} دارو)`,
+      titleEn: `Cumulative CNS Depressant Load (${uniqueCns.length} drugs)`,
+      severity: 'major',
+      involvedMedications: uniqueCns.map((m) => m.persianName),
+      clinicalEffectFa: 'مصرف هم‌زمان سه داروی مضعف CNS یا بیشتر، خطر افت هوشیاری، سقوط در سالمندان، دلیریوم و تضعیف تنفسی کشنده را به‌شدت بالا می‌برد.',
+      managementFa: 'رژیم دارویی با پزشک بازنگری، دوزها به حداقل کاهش داده شده و به بیمار درباره عدم رانندگی و علائم هشدار تنفسی آموزش داده شود.',
+    });
+  }
+
+  return alerts;
+}
+

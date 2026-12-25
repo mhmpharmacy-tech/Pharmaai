@@ -14,9 +14,13 @@ import {
   ScanSearch,
   Search,
   ShieldAlert,
+  X,
+  ZoomIn,
 } from 'lucide-react';
 import type { FormularyDrugRecord } from '../data/localDrugFormulary';
+import type { MedicationItem } from '../types/pharmacy';
 import {
+  checkCandidateAgainstActivePrescription,
   getEngineCoverageStats,
   getLinkedFormularyDrug,
   identifyByBarcode,
@@ -34,6 +38,7 @@ import {
 import { formatPersianDigits } from '../utils/pharmacyLogic';
 
 interface DrugIdentificationViewProps {
+  activeMedications?: MedicationItem[];
   onAddFormularyDrug: (drug: FormularyDrugRecord) => void;
   onAddMultipleFormularyDrugs?: (drugs: FormularyDrugRecord[]) => void;
   onInspectFormularyDrug: (drug: FormularyDrugRecord) => void;
@@ -89,7 +94,15 @@ const SAMPLE_BATCH = `وارفارین ۵
 امپرازول ۲۰
 Tamavir 60`;
 
-function CandidatePhoto({ url, alt }: { url: string | null; alt: string }) {
+function CandidatePhoto({
+  url,
+  alt,
+  onZoom,
+}: {
+  url: string | null;
+  alt: string;
+  onZoom?: () => void;
+}) {
   const [failed, setFailed] = useState(false);
 
   if (!url || failed) {
@@ -97,6 +110,32 @@ function CandidatePhoto({ url, alt }: { url: string | null; alt: string }) {
       <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-400">
         <Pill className="h-7 w-7" aria-hidden="true" />
       </div>
+    );
+  }
+
+  if (onZoom) {
+    return (
+      <button
+        type="button"
+        onClick={onZoom}
+        aria-label={`بزرگ‌نمایی تصویر جعبه ${alt}`}
+        className="group relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-1 transition-colors hover:border-teal-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+      >
+        <img
+          src={url}
+          alt={alt}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+          className="h-full w-full object-contain"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-md bg-slate-900/75 text-white opacity-0 transition-opacity group-hover:opacity-100"
+        >
+          <ZoomIn className="h-3 w-3" />
+        </span>
+      </button>
     );
   }
 
@@ -115,6 +154,7 @@ function CandidatePhoto({ url, alt }: { url: string | null; alt: string }) {
 }
 
 export function DrugIdentificationView({
+  activeMedications = [],
   onAddFormularyDrug,
   onAddMultipleFormularyDrugs,
   onInspectFormularyDrug,
@@ -130,13 +170,24 @@ export function DrugIdentificationView({
   const [pkgStrength, setPkgStrength] = useState('');
   const [pkgForm, setPkgForm] = useState('');
   const [pkgManufacturer, setPkgManufacturer] = useState('');
+  const [pkgCode, setPkgCode] = useState('');
   const [receiptText, setReceiptText] = useState('');
+  const [inspectedCandidate, setInspectedCandidate] = useState<IdentificationCandidate | null>(null);
 
   const [result, setResult] = useState<IdentificationResult | null>(null);
   const [batchResult, setBatchResult] = useState<BatchIdentificationResult | null>(null);
   const [selectedBatchCandidateIds, setSelectedBatchCandidateIds] = useState<Record<string, string>>({});
   const [checkedBatchItemIds, setCheckedBatchItemIds] = useState<Record<string, boolean>>({});
   const [batchAddedCount, setBatchAddedCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!inspectedCandidate) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setInspectedCandidate(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [inspectedCandidate]);
 
   const applyBatchResult = (res: BatchIdentificationResult) => {
     setBatchResult(res);
@@ -212,6 +263,7 @@ export function DrugIdentificationView({
   };
 
   const runPackage = () => {
+    const trimmedCode = pkgCode.trim();
     setResult(
       identifyByPackageFields({
         brand: pkgBrand,
@@ -219,6 +271,8 @@ export function DrugIdentificationView({
         strength: pkgStrength,
         dosageForm: pkgForm,
         manufacturer: pkgManufacturer,
+        gtin: trimmedCode || undefined,
+        irc: trimmedCode || undefined,
       })
     );
   };
@@ -292,6 +346,11 @@ export function DrugIdentificationView({
   const renderCandidateCard = (candidate: IdentificationCandidate) => {
     const levelMeta = MATCH_LEVEL_META[candidate.matchLevel];
     const linkedDrug = getLinkedFormularyDrug(candidate.linkedFormularyId);
+    const activeCheck = checkCandidateAgainstActivePrescription(candidate, activeMedications);
+    const totalActiveAlerts =
+      activeCheck.interactions.length +
+      activeCheck.duplicateAlerts.length +
+      activeCheck.multiDrugAlerts.length;
 
     return (
       <article
@@ -299,7 +358,11 @@ export function DrugIdentificationView({
         data-testid="identification-candidate"
         className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-teal-600/40 sm:flex-row sm:items-start"
       >
-        <CandidatePhoto url={candidate.photoUrl} alt={candidate.titleFa} />
+        <CandidatePhoto
+          url={candidate.photoUrl}
+          alt={candidate.titleFa}
+          onZoom={candidate.photoUrl ? () => setInspectedCandidate(candidate) : undefined}
+        />
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -320,6 +383,12 @@ export function DrugIdentificationView({
             </div>
 
             <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+              {activeCheck.isHighAlert && (
+                <span className="inline-flex items-center gap-1 rounded-md border border-red-300 bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-800">
+                  <AlertOctagon className="h-3 w-3" aria-hidden="true" />
+                  High-Alert
+                </span>
+              )}
               <span
                 className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${levelMeta.className}`}
               >
@@ -345,6 +414,11 @@ export function DrugIdentificationView({
                 · GTIN: {candidate.gtinOnLabel}
               </span>
             )}
+            {activeCheck.knownRuleCount > 0 && (
+              <span className="text-[11px] font-semibold text-slate-700 tabular-nums">
+                · {formatPersianDigits(activeCheck.knownRuleCount)} قاعده تداخل شناخته‌شده
+              </span>
+            )}
           </div>
 
           {/* Transparent field-by-field evidence */}
@@ -359,6 +433,35 @@ export function DrugIdentificationView({
                   {ev.detailFa ? `: ${ev.detailFa}` : ''}
                 </span>
               ))}
+            </div>
+          )}
+
+          {/* Live Active-Prescription Interaction & Duplicate Warning */}
+          {totalActiveAlerts > 0 && (
+            <div
+              data-testid="candidate-active-rx-warning"
+              className={`mt-2.5 rounded-lg border px-3 py-2 text-xs leading-5 ${
+                activeCheck.maxSeverity === 'major'
+                  ? 'border-red-300 bg-red-50/90 text-red-950'
+                  : 'border-amber-300 bg-amber-50/90 text-amber-950'
+              }`}
+            >
+              <p className="font-bold">
+                هشدار هم‌زمانی با نسخه فعال ({formatPersianDigits(totalActiveAlerts)} مورد):
+              </p>
+              <ul className="mt-1 space-y-0.5">
+                {activeCheck.multiDrugAlerts.map((m) => (
+                  <li key={m.id}>• {m.titleFa}</li>
+                ))}
+                {activeCheck.duplicateAlerts.map((d) => (
+                  <li key={d.id}>• {d.classLabelFa}: {d.medications.join(' + ')}</li>
+                ))}
+                {activeCheck.interactions.slice(0, 3).map((inter) => (
+                  <li key={inter.id}>
+                    • <strong>{inter.drugA} + {inter.drugB}</strong> — {inter.clinicalEffect}
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 
@@ -692,13 +795,27 @@ export function DrugIdentificationView({
                   className="mt-1 min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
                 />
               </div>
-              <div className="flex items-end">
+              <div>
+                <label htmlFor="id-pkg-code" className="block text-xs font-bold text-slate-700">
+                  بارکد روی جعبه (GTIN / IRC — اختیاری)
+                </label>
+                <input
+                  id="id-pkg-code"
+                  type="text"
+                  dir="ltr"
+                  value={pkgCode}
+                  onChange={(e) => setPkgCode(e.target.value)}
+                  placeholder="مثال: 06260646701097"
+                  className="font-clinical-mono mt-1 min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+                />
+              </div>
+              <div className="sm:col-span-2 lg:col-span-3 flex justify-end">
                 <button
                   type="submit"
-                  className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-teal-700 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
                 >
                   <Box className="h-4 w-4" aria-hidden="true" />
-                  <span>تطبیق مشخصات بسته</span>
+                  <span>تطبیق مشخصات و بارکد جعبه</span>
                 </button>
               </div>
             </div>
@@ -839,16 +956,44 @@ export function DrugIdentificationView({
                     : 'border-slate-300 bg-slate-50 text-slate-900'
               }`}
             >
-              {liveBatchScreening.interactions.length === 0 ? (
+              {liveBatchScreening.interactions.length === 0 &&
+              liveBatchScreening.duplicateAlerts.length === 0 &&
+              liveBatchScreening.multiDrugAlerts.length === 0 ? (
                 <p>
                   <strong>غربالگری محدود همزمان:</strong> بین اقلام انتخاب‌شده تداخلی در قواعد محلی گزارش نشد. نبود هشدار به معنی تأیید ایمنی ترکیب نیست و بررسی داروساز ضروری است.
                 </p>
               ) : (
                 <div className="space-y-2">
                   <p className="text-sm font-bold">
-                    هشدار تداخل همزمان بین اقلام انتخاب‌شده ({formatPersianDigits(liveBatchScreening.interactions.length)} مورد)
+                    هشدار تداخل / تکرار همزمان بین اقلام انتخاب‌شده (
+                    {formatPersianDigits(
+                      liveBatchScreening.interactions.length +
+                        liveBatchScreening.duplicateAlerts.length +
+                        liveBatchScreening.multiDrugAlerts.length
+                    )}{' '}
+                    مورد)
                   </p>
                   <ul className="space-y-1.5">
+                    {liveBatchScreening.multiDrugAlerts.map((alert) => (
+                      <li
+                        key={alert.id}
+                        className="rounded-lg border border-red-300 bg-red-50/90 px-3 py-2 text-red-950"
+                      >
+                        <strong className="block">{alert.titleFa}</strong>
+                        <p className="mt-0.5">{alert.clinicalEffectFa}</p>
+                        <p className="mt-0.5 font-medium text-slate-900">{alert.managementFa}</p>
+                      </li>
+                    ))}
+                    {liveBatchScreening.duplicateAlerts.map((dup) => (
+                      <li
+                        key={dup.id}
+                        className="rounded-lg border border-amber-300 bg-amber-50/90 px-3 py-2 text-amber-950"
+                      >
+                        <strong className="block">{dup.classLabelFa} ({dup.medications.join(' · ')})</strong>
+                        <p className="mt-0.5">{dup.riskFa}</p>
+                        <p className="mt-0.5 font-medium text-slate-900">{dup.managementFa}</p>
+                      </li>
+                    ))}
                     {liveBatchScreening.interactions.map((inter) => (
                       <li
                         key={inter.id}
@@ -1045,14 +1190,68 @@ export function DrugIdentificationView({
                   </div>
                 )}
               </dl>
+              {result.barcodeInfo.expiryMessageFa && (
+                <p
+                  role="alert"
+                  className={`mt-3 rounded-lg border px-3 py-2 text-xs font-semibold ${
+                    result.barcodeInfo.expiryStatus === 'expired'
+                      ? 'border-red-300 bg-red-50 text-red-900'
+                      : result.barcodeInfo.expiryStatus === 'expiring-soon'
+                        ? 'border-amber-300 bg-amber-50 text-amber-900'
+                        : 'border-teal-200 bg-teal-50 text-teal-900'
+                  }`}
+                >
+                  {result.barcodeInfo.expiryMessageFa}
+                </p>
+              )}
             </div>
           )}
 
           {/* Receipt Line-by-Line Results */}
           {result.receiptLines && result.receiptLines.length > 0 && (
-            <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <h2 className="text-sm font-bold text-slate-900">نتیجه تفکیک سطرهای فیش</h2>
-              <div className="mt-3 divide-y divide-slate-100">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-bold text-slate-900">نتیجه تفکیک سطرهای فیش</h2>
+                {result.linkedFormularyDrugs && result.linkedFormularyDrugs.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onAddMultipleFormularyDrugs) {
+                        onAddMultipleFormularyDrugs(result.linkedFormularyDrugs!);
+                      } else {
+                        result.linkedFormularyDrugs!.forEach((d) => onAddFormularyDrug(d));
+                      }
+                    }}
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1 text-xs font-semibold text-white hover:bg-teal-800"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>افزودن اقلام فیش به نسخه ({formatPersianDigits(result.linkedFormularyDrugs.length)})</span>
+                  </button>
+                )}
+              </div>
+
+              {((result.crossInteractions?.length ?? 0) > 0 ||
+                (result.duplicateAlerts?.length ?? 0) > 0 ||
+                (result.multiDrugAlerts?.length ?? 0) > 0) && (
+                <div className="rounded-xl border border-red-200 bg-red-50/75 p-3 text-xs leading-6 text-red-950">
+                  <p className="font-bold">هشدار تداخل / تکرار بین داروهای این فیش:</p>
+                  <ul className="mt-1 space-y-1">
+                    {result.multiDrugAlerts?.map((m) => (
+                      <li key={m.id}>• <strong>{m.titleFa}</strong></li>
+                    ))}
+                    {result.duplicateAlerts?.map((d) => (
+                      <li key={d.id}>• <strong>{d.classLabelFa}</strong>: {d.medications.join(' · ')}</li>
+                    ))}
+                    {result.crossInteractions?.map((inter) => (
+                      <li key={inter.id}>
+                        • <strong>{inter.drugA} + {inter.drugB}</strong> — {inter.clinicalEffect}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="divide-y divide-slate-100">
                 {result.receiptLines.map((line) => {
                   const meta = RECEIPT_STATUS_LABEL[line.resolution.status];
                   return (
@@ -1093,6 +1292,87 @@ export function DrugIdentificationView({
             </div>
           )}
         </section>
+      )}
+
+      {/* Box Photo Lightbox Inspection Modal */}
+      {inspectedCandidate && inspectedCandidate.photoUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`بازبینی تصویر جعبه ${inspectedCandidate.titleFa}`}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 p-4 backdrop-blur-xs"
+          onClick={() => setInspectedCandidate(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900">
+                  {inspectedCandidate.titleFa}
+                </h2>
+                {inspectedCandidate.genericName && (
+                  <p className="font-latin mt-0.5 text-xs font-semibold text-teal-800">
+                    {inspectedCandidate.genericName}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setInspectedCandidate(null)}
+                aria-label="بستن پنجره تصویر جعبه"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-4 flex max-h-[380px] items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <img
+                src={inspectedCandidate.photoUrl}
+                alt={inspectedCandidate.titleFa}
+                referrerPolicy="no-referrer"
+                className="max-h-[350px] w-auto object-contain"
+              />
+            </div>
+
+            <dl className="mt-4 grid grid-cols-2 gap-2 text-xs">
+              {inspectedCandidate.strength && (
+                <div className="rounded-lg bg-slate-50 p-2">
+                  <dt className="text-slate-500">قدرت</dt>
+                  <dd className="font-clinical-mono mt-0.5 font-bold text-slate-900">
+                    {inspectedCandidate.strength}
+                  </dd>
+                </div>
+              )}
+              {inspectedCandidate.dosageForm && (
+                <div className="rounded-lg bg-slate-50 p-2">
+                  <dt className="text-slate-500">شکل دارویی</dt>
+                  <dd className="mt-0.5 font-bold text-slate-900">{inspectedCandidate.dosageForm}</dd>
+                </div>
+              )}
+              {inspectedCandidate.manufacturer && (
+                <div className="rounded-lg bg-slate-50 p-2">
+                  <dt className="text-slate-500">تولیدکننده</dt>
+                  <dd className="mt-0.5 font-bold text-slate-900">{inspectedCandidate.manufacturer}</dd>
+                </div>
+              )}
+              {inspectedCandidate.gtinOnLabel && (
+                <div className="rounded-lg bg-slate-50 p-2">
+                  <dt className="text-slate-500">GTIN روی برچسب</dt>
+                  <dd className="font-clinical-mono mt-0.5 font-bold text-slate-900">
+                    {inspectedCandidate.gtinOnLabel}
+                  </dd>
+                </div>
+              )}
+            </dl>
+
+            <p className="mt-3 text-[11px] leading-5 text-amber-900">
+              تصویر مرجع صرفاً برای مقایسه ظاهری بسته است و اثبات اصالت، مجوز یا سری ساخت محسوب نمی‌شود. سامانه TTAC مرجع نهایی اصالت است.
+            </p>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -67,9 +67,31 @@ function add(key:string|undefined,generic:string|undefined,id:string,priority:nu
     list.push({generic,id,priority});
   known.set(normalized,list);
 }
+const SALT_SUFFIXES = [
+  'سدیم', 'پتاسیم', 'کلسیم', 'هیدروکلراید', 'کلراید', 'مالئات', 'تارتارات',
+  'سولفات', 'فومارات', 'مسیلات', 'بسیلات', 'سوکسینات', 'فسفات', 'استات',
+  'sodium', 'potassium', 'calcium', 'hydrochloride', 'hcl', 'sulfate',
+  'maleate', 'tartrate', 'fumarate', 'mesylate', 'besylate', 'succinate',
+  'phosphate', 'acetate', 'besilate', 'disodium', 'axetil', 'medoxomil',
+].map(normalizeReceiptName).sort((a, b) => b.length - a.length);
+
+function stripTrailingSalt(value: string): string {
+  const n = stripDosageWords(value);
+  for (const salt of SALT_SUFFIXES) {
+    if (n.endsWith(salt) && n.length > salt.length + 3) {
+      return n.slice(0, -salt.length);
+    }
+  }
+  return n;
+}
+
 for(const p of LOCAL_DRUG_FORMULARY){
   add(p.persianName,p.genericName,p.id,3);
   add(p.genericName,p.genericName,p.id,3);
+  const faBase = stripTrailingSalt(p.persianName);
+  if (faBase !== stripDosageWords(p.persianName)) add(faBase, p.genericName, p.id, 1);
+  const enBase = stripTrailingSalt(p.genericName);
+  if (enBase !== stripDosageWords(p.genericName)) add(enBase, p.genericName, p.id, 1);
   // A slash-delimited display field often contains descriptions, so only
   // the first brand section can be used if it is an unambiguous short label.
   const brand=p.brandName?.split('/')[0]?.trim()??'';

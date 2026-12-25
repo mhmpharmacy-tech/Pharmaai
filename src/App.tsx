@@ -40,9 +40,12 @@ import {
   updateMedicationDosingSchedule,
 } from './utils/pharmacyLogic';
 
+import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
+
 const HISTORY_STORAGE_KEY = 'daruyar_scan_history_v1';
 
-export default function App() {
+function AppShell() {
+  const { dir, t } = useLanguage();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('scanner');
   const [scanMode, setScanMode] = useState<ScanMode>('prescription');
   const [printMode, setPrintMode] = useState<PrintReportMode>('full');
@@ -545,7 +548,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20 text-slate-900 print:bg-white print:pb-0 md:pb-10">
+    <div dir={dir} className="min-h-screen bg-slate-50 pb-20 text-slate-900 print:bg-white print:pb-0 md:pb-10">
       <TopBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -625,6 +628,7 @@ export default function App() {
 
         {activeTab === 'identify' && (
           <DrugIdentificationView
+            activeMedications={medications}
             onAddFormularyDrug={(drug) => handleSelectLocalDrug(drug)}
             onAddMultipleFormularyDrugs={handleAddMultipleLocalDrugs}
             onInspectFormularyDrug={(drug) =>
@@ -714,10 +718,16 @@ export default function App() {
       />
 
       <footer className="no-print mx-auto mt-10 max-w-[1380px] border-t border-slate-200/70 px-4 py-5 text-xs text-slate-500 sm:px-6 lg:px-8">
-        <p>
-          دارویار ابزار کمک‌تصمیم بالینی برای داروسازان است و جایگزین قضاوت حرفه‌ای داروساز، بررسی نهایی نسخه و رفرنس‌های رسمی دارویی نمی‌باشد.
-        </p>
+        <p>{t.footer}</p>
       </footer>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <AppShell />
+    </LanguageProvider>
   );
 }

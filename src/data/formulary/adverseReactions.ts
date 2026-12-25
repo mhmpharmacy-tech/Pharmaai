@@ -421,6 +421,327 @@ const CURATED_RAW: Record<string, readonly RawAdr[]> = {
     { r: 'سندرم حساسیت شدید (DRESS / SJS / TEN)', sev: 'serious', band: 'uncommon', pct: '۰.۱–۰.۴٪', pctVal: 0.2, sys: 'پوستی و ایمنی', act: 'قطع فوری و دائمی با راش، تب یا زخم مخاطی.' },
     { r: 'سرکوب مغز استخوان (تداخل مرگبار با آزاتیوپرین)', sev: 'serious', band: 'rare', pct: '<۰.۱٪', pctVal: 0.05, sys: 'خونی و انعقادی', act: 'پرهیز از هم‌زمانی بدون کاهش شدید دوز آزاتیوپرین.' },
   ],
+  'db-nitroglycerin-04': [
+    { r: 'سردرد ضربان‌دار و گرگرفتگی صورت', sev: 'common', band: 'very_common', pct: '۳۰–۶۰٪', pctVal: 45, sys: 'عصبی و روانی', act: 'مصرف در حالت نشسته؛ در درد پایدار استامینوفن قابل بررسی است.' },
+    { r: 'سرگیجه و افت فشار وضعیتی', sev: 'common', band: 'common', pct: '۵–۱۵٪', pctVal: 10, sys: 'قلبی-عروقی', act: 'پرهیز از تغییر وضعیت ناگهانی پس از مصرف زیرزبانی.' },
+    { r: 'سنکوپ و افت فشار خون شدید (مخصوصاً با PDE5i)', sev: 'serious', band: 'uncommon', pct: '۰.۱–۱٪', pctVal: 0.5, sys: 'قلبی-عروقی', act: 'منع مصرف مطلق با سیلدنافیل (۲۴ ساعت) و تادالافیل (۴۸ ساعت).' },
+  ],
+  'db-ticagrelor-90': [
+    { r: 'تنگی نفس گذرا بدون شواهد قلبی/ریوی', sev: 'common', band: 'very_common', pct: '۱۳–۱۴٪', pctVal: 13.5, sys: 'تنفسی', act: 'معمولاً خفیف است؛ افتراق از نارسایی قلبی یا ادم ریه ضروری است.' },
+    { r: 'کبودی و خونریزی خفیف', sev: 'common', band: 'common', pct: '۵–۱۰٪', pctVal: 7.5, sys: 'خونی و انعقادی', act: 'عدم قطع خودسرانه دارو پس از استنت؛ گزارش خونریزی غیرعادی.' },
+    { r: 'خونریزی ماژور گوارشی یا داخل جمجمه‌ای', sev: 'serious', band: 'common', pct: '۱–۴٪', pctVal: 2.5, sys: 'خونی و انعقادی', act: 'پرهیز از دوز بالای آسپرین (>۱۰۰ میلی‌گرم روزانه) و مراجعه اورژانسی با ملنا.' },
+  ],
+  'db-levofloxacin-500': [
+    { r: 'تهوع، اسهال و سردرد', sev: 'common', band: 'common', pct: '۳–۱۰٪', pctVal: 6, sys: 'گوارشی', act: 'رعایت فاصله ۲ تا ۴ ساعته با کلسیم، آهن و آنتی‌اسیدها.' },
+    { r: 'التهاب یا پارگی تاندون آشیل (به‌ویژه با کورتون و سالمندان)', sev: 'serious', band: 'uncommon', pct: '۰.۱–۱٪', pctVal: 0.4, sys: 'عضلانی-اسکلتی', act: 'قطع فوری دارو و استراحت اندام با درد یا تورم تاندون.' },
+    { r: 'طولانی‌شدن فاصله QT و نوسان قند خون', sev: 'serious', band: 'rare', pct: '<۰.۱٪', pctVal: 0.08, sys: 'قلبی-عروقی', act: 'پایش دقیق قند خون در بیماران دیابتی و پرهیز از ترکیب داروهای QT.' },
+  ],
+  'db-ketorolac-10': [
+    { r: 'سوءهاضمه، درد معده و تهوع', sev: 'common', band: 'very_common', pct: '۱۰–۲۰٪', pctVal: 15, sys: 'گوارشی', act: 'محدودیت مصرف حداکثر ۵ روز و ترجیحاً همراه غذا یا محافظ معده.' },
+    { r: 'سردرد و خواب‌آلودگی', sev: 'common', band: 'common', pct: '۵–۱۲٪', pctVal: 8, sys: 'عصبی و روانی', act: 'احتیاط در رانندگی و پرهیز از ترکیب با سایر NSAIDها.' },
+    { r: 'خونریزی یا پرفوراسیون گوارشی و آسیب حاد کلیوی', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'گوارشی', act: 'منع مصرف در زخم فعال، خونریزی، نارسایی کلیه یا بیش از ۵ روز.' },
+  ],
+  'db-colchicine-1': [
+    { r: 'اسهال، تهوع و دل‌پیچه (وابسته به دوز)', sev: 'common', band: 'very_common', pct: '۲۰–۷۵٪', pctVal: 35, sys: 'گوارشی', act: 'نخستین نشانه سمیت است؛ کاهش یا توقف دوز طبق نظر پزشک.' },
+    { r: 'میوپاتی، ضعف عضلانی و سرکوب مغز استخوان', sev: 'serious', band: 'uncommon', pct: '۰.۱–۱٪', pctVal: 0.4, sys: 'عضلانی-اسکلتی', act: 'پرهیز از ترکیب با کلاریترومایسین/سیکلوسپورین در نارسایی کلیوی.' },
+  ],
+  'db-alprazolam-05': [
+    { r: 'خواب‌آلودگی، خستگی و اختلال تمرکز', sev: 'common', band: 'very_common', pct: '۳۰–۷۰٪', pctVal: 45, sys: 'عصبی و روانی', act: 'پرهیز از رانندگی و الکل؛ استفاده در کوتاه‌ترین دوره ممکن.' },
+    { r: 'سقوط در سالمندان، وابستگی و تضعیف تنفسی با اپیوئید', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'عصبی و روانی', act: 'هرگز ناگهانی قطع نشود (خطر تشنج ترک)؛ پرهیز از هم‌زمانی با ترامادول/مورفین.' },
+  ],
+  'db-zolpidem-10': [
+    { r: 'خواب‌آلودگی صبحگاهی، سرگیجه و سردرد', sev: 'common', band: 'common', pct: '۵–۱۲٪', pctVal: 8, sys: 'عصبی و روانی', act: 'مصرف فقط هنگام داشتن ۷ تا ۸ ساعت زمان خواب کامل.' },
+    { r: 'رفتارهای پیچیده حین خواب (راه‌رفتن/رانندگی در خواب)', sev: 'serious', band: 'uncommon', pct: '۰.۱–۱٪', pctVal: 0.4, sys: 'عصبی و روانی', act: 'قطع فوری دارو در صورت بروز رفتارهای ناآگاهانه شبانه.' },
+  ],
+  'db-sildenafil-50': [
+    { r: 'سردرد، گرگرفتگی و احتقان بینی', sev: 'common', band: 'very_common', pct: '۱۰–۳۰٪', pctVal: 18, sys: 'قلبی-عروقی', act: 'معمولاً گذرا است؛ پرهیز از وعده بسیار پرچرب که جذب را به تأخیر می‌اندازد.' },
+    { r: 'افت فشار خون مرگبار با نیترات‌ها', sev: 'serious', band: 'rare', pct: '<۰.۱٪', pctVal: 0.08, sys: 'قلبی-عروقی', act: 'منع مصرف مطلق تا ۲۴ ساعت پس از مصرف نیتروگلیسیرین یا ایزوسورباید.' },
+    { r: 'پریاپیسم (نعوظ بیش از ۴ ساعت) یا افت ناگهانی دید (NAION)', sev: 'serious', band: 'rare', pct: '<۰.۱٪', pctVal: 0.04, sys: 'ادراری-تناسلی', act: 'مراجعه فوری به اورژانس.' },
+  ],
+  'db-dabigatran-110': [
+    { r: 'سوءهاضمه، سوزش معده و درد شکم', sev: 'common', band: 'very_common', pct: '۱۰–۱۵٪', pctVal: 12, sys: 'گوارشی', act: 'مصرف با یک لیوان آب کامل و ایستاده ماندن به مدت ۳۰ دقیقه؛ کپسول باز نشود.' },
+    { r: 'خونریزی ماژور گوارشی یا سیستمیک', sev: 'serious', band: 'common', pct: '۱.۵–۳.۵٪', pctVal: 2.5, sys: 'خونی و انعقادی', act: 'تعدیل دوز در نارسایی کلیه؛ پرهیز از NSAID و آسپرین اضافه.' },
+  ],
+  'db-sacubitril-valsartan-97': [
+    { r: 'افت فشار خون علامت‌دار و سرگیجه', sev: 'common', band: 'very_common', pct: '۱۵–۲۰٪', pctVal: 17, sys: 'قلبی-عروقی', act: 'پایش دقیق فشار خون هنگام شروع و افزایش دوز.' },
+    { r: 'افزایش پتاسیم سرم و افزایش کراتینین', sev: 'common', band: 'common', pct: '۵–۱۲٪', pctVal: 8, sys: 'متابولیک و غدد', act: 'چک پتاسیم و عملکرد کلیه ۱ تا ۲ هفته بعد از شروع.' },
+    { r: 'آنژیوادم (تورم لب، زبان یا راه هوایی)', sev: 'serious', band: 'uncommon', pct: '۰.۱–۰.۵٪', pctVal: 0.3, sys: 'پوستی و ایمنی', act: 'فاصله اجباری ۳۶ ساعته با ACEi و مراجعه فوری اورژانسی در صورت تورم.' },
+  ],
+  'db-febuxostat-40': [
+    { r: 'شعله‌ورشدن اولیه حمله نقرس و افزایش آنزیم‌های کبدی', sev: 'common', band: 'common', pct: '۳–۸٪', pctVal: 5.5, sys: 'عضلانی-اسکلتی', act: 'قطع‌نکردن دارو در حمله حاد؛ پایش ALT/AST.' },
+    { r: 'سرکوب مرگبار مغز استخوان (تداخل با آزاتیوپرین)', sev: 'serious', band: 'rare', pct: '<۰.۱٪', pctVal: 0.05, sys: 'خونی و انعقادی', act: 'منع مصرف مطلق هم‌زمان با آزاتیوپرین یا مرکاپتوپورین.' },
+    { r: 'رویدادهای قلبی‌عروقی (هشدار جعبه سیاه FDA)', sev: 'serious', band: 'uncommon', pct: '۰.۵–۱٪', pctVal: 0.7, sys: 'قلبی-عروقی', act: 'گزارش فوری درد قفسه سینه، تنگی نفس یا علائم سکته.' },
+  ],
+  'db-desmopressin-01': [
+    { r: 'سردرد، تهوع و احتقان بینی (در فرم اسپری)', sev: 'common', band: 'common', pct: '۳–۱۰٪', pctVal: 6, sys: 'عصبی و روانی', act: 'پایش شدت سردرد که می‌تواند نشانه اولیه افت سدیم باشد.' },
+    { r: 'هیپوناترمی شدید و مسمومیت با آب (تشنج)', sev: 'serious', band: 'uncommon', pct: '۰.۵–۲٪', pctVal: 1.0, sys: 'متابولیک و غدد', act: 'محدودیت مایعات ۱ ساعت قبل تا ۸ ساعت بعد و پایش سدیم سرم.' },
+  ],
+  'db-ceftriaxone-1g': [
+    { r: 'درد محل تزریق، اسهال و راش پوستی خفیف', sev: 'common', band: 'common', pct: '۲–۷٪', pctVal: 4, sys: 'گوارشی', act: 'تزریق آهسته وریدی یا عمیق عضلانی با رعایت فاصله با کلسیم.' },
+    { r: 'واکنش آنافیلاکتیک یا رسوب کلسیم-سفتریاکسون در نوزادان', sev: 'serious', band: 'rare', pct: '<۰.۱٪', pctVal: 0.06, sys: 'پوستی و ایمنی', act: 'منع مصرف هم‌زمان با محلول‌های حاوی کلسیم در نوزادان؛ بررسی سابقه آلرژی.' },
+    { r: 'اسهال شدید ناشی از کلستریدیوم دیفیسیل (CDAD) و لجن صفراوی', sev: 'serious', band: 'uncommon', pct: '۰.۱–۱٪', pctVal: 0.5, sys: 'گوارشی', act: 'گزارش فوری اسهال خونی یا درد شدید شکم.' },
+  ],
+  'db-insulin-aspart-100': [
+    { r: 'هیپوگلیسمی (لرزش، تعریق سرد، تپش قلب)', sev: 'common', band: 'very_common', pct: '۱۰–۳۰٪', pctVal: 20, sys: 'متابولیک و غدد', act: 'تزریق بلافاصله قبل از غذا و همراه داشتن قند سریع‌الجذب.' },
+    { r: 'هیپوگلیسمی شدید همراه با افت هوشیاری یا تشنج', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'متابولیک و غدد', act: 'تنظیم دوز بر اساس قند خون، کربوهیدرات وعده و فعالیت بدنی.' },
+    { r: 'هیپوکالمی و لیپودیستروفی محل تزریق', sev: 'common', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'متابولیک و غدد', act: 'چرخش منظم محل تزریق و پایش پتاسیم در دوزهای بالا.' },
+  ],
+  'db-insulin-nph': [
+    { r: 'هیپوگلیسمی به‌ویژه شبانه و افزایش وزن', sev: 'common', band: 'very_common', pct: '۱۰–۳۰٪', pctVal: 18, sys: 'متابولیک و غدد', act: 'مخلوط‌کردن ملایم پیش از تزریق (غلتاندن، بدون تکان دادن شدید).' },
+    { r: 'هیپوگلیسمی شدید و افت هوشیاری', sev: 'serious', band: 'common', pct: '۱–۶٪', pctVal: 3, sys: 'متابولیک و غدد', act: 'آموزش علائم افت قند به بیمار و خانواده و نگهداری گلوکاگون.' },
+  ],
+  'db-insulin-regular': [
+    { r: 'هیپوگلیسمی (به‌ویژه در صورت تأخیر در وعده غذایی)', sev: 'common', band: 'very_common', pct: '۱۰–۳۰٪', pctVal: 20, sys: 'متابولیک و غدد', act: 'تزریق زیرجلدی معمولاً ۳۰ دقیقه قبل از غذا.' },
+    { r: 'هیپوگلیسمی شدید و هیپوکالمی در تزریق وریدی', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'متابولیک و غدد', act: 'پایش مکرر قند خون و پتاسیم سرم در پروتکل بیمارستانی.' },
+  ],
+  'db-methimazole-5': [
+    { r: 'خارش، راش پوستی، تهوع و سردرد', sev: 'common', band: 'common', pct: '۳–۱۰٪', pctVal: 6, sys: 'پوستی و ایمنی', act: 'در راش خفیف با پزشک مشورت شود.' },
+    { r: 'آگرانولوسیتوز (تب، گلودرد و افت شدید گلبول سفید)', sev: 'serious', band: 'rare', pct: '۰.۱–۰.۵٪', pctVal: 0.25, sys: 'خونی و انعقادی', act: 'در صورت تب یا گلودرد فوراً دارو قطع و آزمایش CBC اورژانسی انجام شود.' },
+    { r: 'آسیب کبدی کلستاتیک و ناهنجاری جنینی سه‌ماهه اول', sev: 'serious', band: 'rare', pct: '<۰.۱٪', pctVal: 0.08, sys: 'کبدی', act: 'در بارداری سه‌ماهه اول پروپیل‌تیواوراسیل (PTU) جایگزین می‌شود.' },
+  ],
+  'db-propylthiouracil-50': [
+    { r: 'راش پوستی، تهوع، طعم فلزی و درد مفاصل', sev: 'common', band: 'common', pct: '۲–۸٪', pctVal: 5, sys: 'پوستی و ایمنی', act: 'مصرف همراه غذا و گزارش علائم مفصلی یا پوستی.' },
+    { r: 'نارسایی حاد کبدی و هپاتیت فولمینانت (هشدار جعبه سیاه FDA)', sev: 'serious', band: 'rare', pct: '<۰.۱٪', pctVal: 0.08, sys: 'کبدی', act: 'قطع فوری دارو در صورت زردی، ادرار تیره، تهوع شدید یا درد شکم.' },
+    { r: 'آگرانولوسیتوز و واسکولیت ANCA-مثبت', sev: 'serious', band: 'uncommon', pct: '۰.۱–۰.۵٪', pctVal: 0.25, sys: 'خونی و انعقادی', act: 'انجام فوری CBC در صورت تب یا گلودرد.' },
+  ],
+  'db-alendronate-70': [
+    { r: 'سوزش معده، سوءهاضمه و درد عضلانی-اسکلتی', sev: 'common', band: 'common', pct: '۴–۱۰٪', pctVal: 7, sys: 'گوارشی', act: 'مصرف کاملاً ناشتا با آب ساده و صاف نشستن/ایستادن حداقل ۳۰ دقیقه.' },
+    { r: 'ازوفاژیت شدید، زخم مری و خونریزی گوارشی', sev: 'serious', band: 'uncommon', pct: '۰.۱–۱٪', pctVal: 0.5, sys: 'گوارشی', act: 'قطع دارو و مراجعه فوری در صورت بلع دردناک یا درد قفسه سینه.' },
+    { r: 'استئونکروز فک (ONJ) و شکستگی غیرتیپیک فمور', sev: 'serious', band: 'rare', pct: '<۰.۱٪', pctVal: 0.05, sys: 'عضلانی-اسکلتی', act: 'بررسی سلامت دندان پیش از شروع درمان و گزارش درد جدید ران/کشاله ران.' },
+  ],
+  'db-clonazepam-1': [
+    { r: 'خواب‌آلودگی، آتاکسی، سرگیجه و ضعف تمرکز', sev: 'common', band: 'very_common', pct: '۱۰–۳۵٪', pctVal: 20, sys: 'عصبی و روانی', act: 'پرهیز از رانندگی و کاهش دوز شروع در سالمندان.' },
+    { r: 'وابستگی، سقوط در سالمندان و تضعیف تنفسی با اپیوئیدها', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'عصبی و روانی', act: 'هرگز ناگهانی قطع نشود (خطر تشنج ترک)؛ پرهیز از ترکیب با مخدر.' },
+  ],
+  'db-diazepam-5': [
+    { r: 'خواب‌آلودگی، گیجی و کاهش هماهنگی حرکتی', sev: 'common', band: 'very_common', pct: '۱۰–۳۰٪', pctVal: 18, sys: 'عصبی و روانی', act: 'نیمه‌عمر بسیار طولانی و تجمع در سالمندان (فهرست Beers).' },
+    { r: 'تضعیف تنفسی کشنده (همراه اپیوئید/الکل) و وابستگی', sev: 'serious', band: 'common', pct: '۱–۴٪', pctVal: 2.5, sys: 'عصبی و روانی', act: 'قطع تدریجی تحت نظر پزشک؛ پرهیز از ترکیب با اپیوئیدها.' },
+  ],
+  'db-lorazepam-1': [
+    { r: 'آرام‌بخشی، سرگیجه و عدم تعادل', sev: 'common', band: 'very_common', pct: '۱۰–۲۵٪', pctVal: 16, sys: 'عصبی و روانی', act: 'مناسب‌تر در نارسایی کبدی نسبت به دیازپام ولی با خطر سقوط در سالمندان.' },
+    { r: 'تضعیف تنفسی، دلیریوم و سندرم ترک در قطع ناگهانی', sev: 'serious', band: 'common', pct: '۱–۴٪', pctVal: 2.2, sys: 'عصبی و روانی', act: 'پرهیز از ترکیب با اپیوئید و عدم قطع ناگهانی.' },
+  ],
+  'db-tadalafil-20': [
+    { r: 'سردرد، کمردرد، درد عضلانی و سوءهاضمه', sev: 'common', band: 'very_common', pct: '۱۰–۲۰٪', pctVal: 14, sys: 'قلبی-عروقی', act: 'کمردرد معمولاً ظرف ۱۲–۲۴ ساعت ظاهر و طی ۲ روز برطرف می‌شود.' },
+    { r: 'افت فشار خون مرگبار با نیترات‌ها', sev: 'serious', band: 'rare', pct: '<۰.۱٪', pctVal: 0.08, sys: 'قلبی-عروقی', act: 'منع مصرف مطلق نیترات تا ۴۸ ساعت پس از تادالافیل!' },
+    { r: 'پریاپیسم (نعوظ >۴ ساعت) یا کاهش ناگهانی دید/شنوایی', sev: 'serious', band: 'rare', pct: '<۰.۱٪', pctVal: 0.04, sys: 'ادراری-تناسلی', act: 'مراجعه فوری به اورژانس.' },
+  ],
+  'db-verapamil-80': [
+    { r: 'یبوست، سرگیجه، سردرد و ادم محیطی', sev: 'common', band: 'very_common', pct: '۱۰–۲۰٪', pctVal: 14, sys: 'گوارشی', act: 'مصرف مایعات و فیبر کافی جهت پیشگیری از یبوست.' },
+    { r: 'برادی‌کاردی شدید، بلوک AV و تشدید نارسایی قلبی (HFrEF)', sev: 'serious', band: 'common', pct: '۱–۳٪', pctVal: 2, sys: 'قلبی-عروقی', act: 'پرهیز از مصرف هم‌زمان با بتابلوکرها و منع مصرف در نارسایی سیستولیک قلب.' },
+  ],
+  'db-glimepiride-2': [
+    { r: 'هیپوگلیسمی، سرگیجه و افزایش وزن خفیف', sev: 'common', band: 'very_common', pct: '۱۰–۱۸٪', pctVal: 13, sys: 'متابولیک و غدد', act: 'همراه با اولین وعده غذایی اصلی (صبحانه) مصرف شود.' },
+    { r: 'هیپوگلیسمی شدید و طولانی‌مدت به‌ویژه در سالمندان/نارسایی کلیه', sev: 'serious', band: 'common', pct: '۱–۳٪', pctVal: 2, sys: 'متابولیک و غدد', act: 'پایش دقیق قند خون و پرهیز از حذف وعده‌های غذایی.' },
+  ],
+  'db-meropenem-1000': [
+    { r: 'تهوع، اسهال، سردرد و التهاب محل تزریق', sev: 'common', band: 'common', pct: '۲–۶٪', pctVal: 4, sys: 'گوارشی', act: 'پایش علائم گوارشی و تزریق آهسته وریدی.' },
+    { r: 'تشنج (به‌ویژه در نارسایی کلیه یا بیماری CNS) و آنافیلاکسی', sev: 'serious', band: 'uncommon', pct: '۰.۱–۰.۸٪', pctVal: 0.4, sys: 'عصبی و روانی', act: 'تعدیل دقیق دوز بر اساس CrCl و منع هم‌زمانی با والپروات (افت شدید سطح والپروات).' },
+  ],
+  'db-gentamicin-80': [
+    { r: 'افزایش گذرای کراتینین سرم و واکنش محل تزریق', sev: 'common', band: 'common', pct: '۵–۱۰٪', pctVal: 7, sys: 'کلیوی', act: 'پایش سریال کراتینین، eGFR و هیدراتاسیون کافی.' },
+    { r: 'نفروتوکسیسیتی و اتوتوکسیسیتی برگشت‌ناپذیر (کاهش شنوایی/سرگیجه)', sev: 'serious', band: 'common', pct: '۱–۱۰٪', pctVal: 5, sys: 'چشمی و گوشی', act: 'گزارش فوری وزوز گوش، کاهش شنوایی یا افت حجم ادرار؛ پایش سطح خونی دارو.' },
+  ],
+  'db-itraconazole-100': [
+    { r: 'تهوع، درد شکم، سردرد و راش پوستی', sev: 'common', band: 'common', pct: '۵–۱۲٪', pctVal: 8, sys: 'گوارشی', act: 'کپسول با غذا و پرهیز از PPI (کاهش جذب)؛ محلول ناشتا.' },
+    { r: 'نارسایی قلبی (هشدار جعبه سیاه FDA) و آسیب کبدی', sev: 'serious', band: 'uncommon', pct: '۰.۱–۱٪', pctVal: 0.5, sys: 'قلبی-عروقی', act: 'در نارسایی بطنی چپ منع مصرف دارد؛ پایش آنزیم کبدی و تداخلات CYP3A4.' },
+  ],
+  'db-rifampin-300': [
+    { r: 'تغییر رنگ نارنجی-قرمز ادرار، اشک و عرق (بی‌خطر)، تهوع', sev: 'common', band: 'very_common', pct: '۲۰–۵۰٪', pctVal: 30, sys: 'عمومی', act: 'اطلاع‌رسانی به بیمار درباره تغییر رنگ طبیعی مایعات بدن و لنز تماسی.' },
+    { r: 'هپاتیت دارویی، ترومبوسیتوپنی و سندرم شبه‌آنفلوانزا', sev: 'serious', band: 'common', pct: '۱–۴٪', pctVal: 2, sys: 'کبدی', act: 'پایش ALT/AST و بیلی‌روبین؛ بررسی تداخل شدید با وارفارین، قرص ضدبارداری و DOAC.' },
+  ],
+  'db-lamotrigine-50': [
+    { r: 'سردرد، سرگیجه، دوبینی، خواب‌آلودگی و راش خوش‌خیم', sev: 'common', band: 'very_common', pct: '۱۰–۲۵٪', pctVal: 16, sys: 'عصبی و روانی', act: 'تیتر بسیار آهسته دوز (به‌ویژه در همراهی با والپروات).' },
+    { r: 'سندرم استیونز-جانسون (SJS/TEN) و DRESS (هشدار جعبه سیاه FDA)', sev: 'serious', band: 'uncommon', pct: '۰.۳–۱٪', pctVal: 0.5, sys: 'پوستی و ایمنی', act: 'هرگونه راش پوستی جدید، تاول یا تب نیازمند قطع فوری و ارزیابی اورژانسی است.' },
+  ],
+  'db-phenytoin-100': [
+    { r: 'هیپرپلازی لثه، پرمویی، سرگیجه و نیستاگموس', sev: 'common', band: 'very_common', pct: '۱۰–۳۰٪', pctVal: 20, sys: 'عصبی و روانی', act: 'رعایت دقیق بهداشت دهان و دندان و پایش سطح سرمی فنی‌توئین.' },
+    { r: 'آتاکسی و سمیت عصبی شدید، آریتمی در تزریق سریع و SJS/TEN', sev: 'serious', band: 'uncommon', pct: '۰.۵–۲٪', pctVal: 1.0, sys: 'پوستی و ایمنی', act: 'پایش ECG حین تزریق وریدی و بررسی تداخلات گسترده CYP/پروتئین سرم.' },
+  ],
+  'db-morphine-10': [
+    { r: 'یبوست شدید، تهوع، خواب‌آلودگی و تعریق', sev: 'common', band: 'very_common', pct: '۲۰–۵۰٪', pctVal: 32, sys: 'گوارشی', act: 'تجویز پیشگیرانه ملین در مصرف طولانی و پرهیز از رانندگی.' },
+    { r: 'تضعیف تنفسی کشنده و اوردوز (هشدار جعبه سیاه FDA)', sev: 'serious', band: 'common', pct: '۱–۴٪', pctVal: 2.5, sys: 'تنفسی', act: 'پرهیز از هم‌زمانی با بنزودیازپین/الکل؛ دسترسی به نالوکسان در موارد پرخطر.' },
+  ],
+  'db-levodopa-carbidopa-250': [
+    { r: 'تهوع، دیسکینزی و افت فشار خون وضعیتی', sev: 'common', band: 'very_common', pct: '۱۵–۴۰٪', pctVal: 25, sys: 'عصبی و روانی', act: 'مصرف با فاصله از غذای پرپروتئین؛ برخاستن آهسته.' },
+    { r: 'توهم، حملات خواب ناگهانی و سندرم شبه‌نورولپتیک بدخیم در قطع ناگهانی', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'عصبی و روانی', act: 'هرگز یک‌باره قطع نشود؛ پایش رفتار و تکانشگری.' },
+  ],
+  'db-theophylline-200': [
+    { r: 'تهوع، بی‌خوابی، لرزش دست و تپش قلب', sev: 'common', band: 'very_common', pct: '۱۰–۲۵٪', pctVal: 16, sys: 'قلبی-عروقی', act: 'پایش پنجره درمانی باریک (سطح سرمی ۱۰–۲۰ یا ۵–۱۵ mcg/mL).' },
+    { r: 'آریتمی بطنی و تشنج (سمیت تئوفیلین)', sev: 'serious', band: 'common', pct: '۱–۳٪', pctVal: 2, sys: 'عصبی و روانی', act: 'تداخل شدید با سیپروفلوکساسین و کلاریترومایسین؛ قطع و بررسی فوری سطح سرمی در استفراغ مکرر.' },
+  ],
+  'db-potassium-chloride-600': [
+    { r: 'تهوع، درد معده، نفخ و اسهال', sev: 'common', band: 'common', pct: '۳–۱۰٪', pctVal: 6, sys: 'گوارشی', act: 'حتماً همراه غذا و یک لیوان آب کامل؛ قرص آهسته‌رهش جویده نشود.' },
+    { r: 'هایپرکالمی کشنده و زخم یا خونریزی گوارشی', sev: 'serious', band: 'uncommon', pct: '۰.۵–۲٪', pctVal: 1, sys: 'متابولیک و غدد', act: 'پایش پتاسیم سرم به‌ویژه با ACEi/ARB/اسپیرونولاکتون و نارسایی کلیه.' },
+  ],
+  'db-oxazepam-10': [
+    { r: 'خواب‌آلودگی، سرگیجه و عدم تعادل', sev: 'common', band: 'very_common', pct: '۱۰–۲۵٪', pctVal: 16, sys: 'عصبی و روانی', act: 'گزینه ایمن‌تر در سالمندان/نارسایی کبدی نسبت به بنزودیازپین‌های طولانی‌اثر.' },
+    { r: 'سقوط، وابستگی و تضعیف تنفسی با اپیوئیدها', sev: 'serious', band: 'common', pct: '۱–۴٪', pctVal: 2, sys: 'عصبی و روانی', act: 'عدم قطع ناگهانی و پرهیز از ترکیب با مخدر یا الکل.' },
+  ],
+  'db-ivabradine-5': [
+    { r: 'فوسفن (درخشش نوری موقت دید) و برادی‌کاردی خفیف', sev: 'common', band: 'very_common', pct: '۱۰–۱۵٪', pctVal: 12, sys: 'چشمی و گوشی', act: 'معمولاً طی ۲ ماه اول برطرف می‌شود؛ احتیاط در رانندگی شبانه.' },
+    { r: 'برادی‌کاردی شدید، فیبریلاسیون دهلیزی (AF) و افت هدایت قلبی', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'قلبی-عروقی', act: 'پایش ضربان قلب و منع مصرف در هم‌زمانی با مهارکننده‌های قوی CYP3A4.' },
+  ],
+  'db-piperacillin-tazobactam-4.5': [
+    { r: 'اسهال، تهوع، راش پوستی و التهاب محل تزریق', sev: 'common', band: 'common', pct: '۴–۱۱٪', pctVal: 7, sys: 'گوارشی', act: 'پایش علائم گوارشی و عملکرد کلیه.' },
+    { r: 'آنافیلاکسی، CDAD و آسیب حاد کلیوی (به‌ویژه با وانکومایسین)', sev: 'serious', band: 'uncommon', pct: '۰.۵–۲٪', pctVal: 1, sys: 'کلیوی', act: 'بررسی سابقه آلرژی پنی‌سیلین و پایش روزانه کراتینین در ترکیب با وانکومایسین.' },
+  ],
+  'db-amikacin-500': [
+    { r: 'افزایش گذرای کراتینین سرم و واکنش محل تزریق', sev: 'common', band: 'common', pct: '۵–۱۰٪', pctVal: 7, sys: 'کلیوی', act: 'تعدیل دوز بر اساس CrCl و پایش سطح خونی (Peak/Trough).' },
+    { r: 'نفروتوکسیسیتی و اتوتوکسیسیتی برگشت‌ناپذیر', sev: 'serious', band: 'common', pct: '۱–۱۰٪', pctVal: 5, sys: 'چشمی و گوشی', act: 'گزارش فوری وزوز گوش، کاهش شنوایی یا کاهش ادرار.' },
+  ],
+  'db-topiramate-50': [
+    { r: 'گزگز دست و پا، کاهش وزن، کندی شناختی و بی‌اشتهایی', sev: 'common', band: 'very_common', pct: '۱۵–۳۵٪', pctVal: 22, sys: 'عصبی و روانی', act: 'نوشیدن آب کافی جهت پیشگیری از سنگ کلیه.' },
+    { r: 'اسیدوز متابولیک، گلوکوم زاویه بسته حاد و ناهنجاری جنینی (شکاف کام)', sev: 'serious', band: 'uncommon', pct: '۰.۵–۲٪', pctVal: 1, sys: 'چشمی و گوشی', act: 'پیشگیری مطمئن از بارداری؛ مراجعه فوری در صورت درد/تاری دید حاد چشم.' },
+  ],
+  'db-olanzapine-5': [
+    { r: 'افزایش وزن، خواب‌آلودگی، یبوست و افزایش اشتها', sev: 'common', band: 'very_common', pct: '۱۵–۴۰٪', pctVal: 26, sys: 'متابولیک و غدد', act: 'پایش وزن، قند خون ناشتا و پروفایل لیپیدی.' },
+    { r: 'سندرم متابولیک، دیابت، NMS و افزایش مرگ‌ومیر در دمانس سالمندان', sev: 'serious', band: 'common', pct: '۱–۴٪', pctVal: 2, sys: 'عصبی و روانی', act: 'هشدار جعبه سیاه FDA در سالمندان مبتلا به دمانس؛ عدم ترکیب با بنزودیازپین تزریقی.' },
+  ],
+  'db-risperidone-1': [
+    { r: 'خواب‌آلودگی، افزایش وزن، پرولاکتین بالا و لرزش/اکستراپیرامیدال', sev: 'common', band: 'very_common', pct: '۱۰–۳۰٪', pctVal: 18, sys: 'عصبی و روانی', act: 'پایش علائم حرکتی (EPS) و قند/لیپید سرم.' },
+    { r: 'افزایش مرگ‌ومیر در دمانس سالمندان، دیسکینزی تاخیری و NMS', sev: 'serious', band: 'uncommon', pct: '۰.۵–۲٪', pctVal: 1, sys: 'عصبی و روانی', act: 'استفاده از حداقل دوز مؤثر و بررسی ECG در خطر QT.' },
+  ],
+  'db-haloperidol-5': [
+    { r: 'علائم اکستراپیرامیدال (دیستونی، آکاتزی، پارکینسونیسم)', sev: 'common', band: 'very_common', pct: '۱۵–۴۰٪', pctVal: 25, sys: 'عصبی و روانی', act: 'آمادگی برای درمان EPS و پرهیز از دوز بالا در سالمندان.' },
+    { r: 'طولانی‌شدن QTc/تورساد، NMS و مرگ‌ومیر در دمانس سالمندان', sev: 'serious', band: 'uncommon', pct: '۰.۵–۲٪', pctVal: 1, sys: 'قلبی-عروقی', act: 'پایش ECG و الکترولیت‌ها به‌ویژه در تزریق وریدی.' },
+  ],
+  'db-bupropion-150': [
+    { r: 'بی‌خوابی، خشکی دهان، اضطراب، سردرد و کاهش وزن', sev: 'common', band: 'very_common', pct: '۱۰–۲۵٪', pctVal: 17, sys: 'عصبی و روانی', act: 'مصرف صبح‌ها جهت کاهش بی‌خوابی؛ قرص SR/XL خرد نشود.' },
+    { r: 'تشنج وابسته به دوز و تغییرات خلقی/خودکشی', sev: 'serious', band: 'uncommon', pct: '۰.۱–۰.۴٪', pctVal: 0.25, sys: 'عصبی و روانی', act: 'منع مصرف در سابقه صرع، بی‌اشتهایی عصبی یا پرخوری عصبی.' },
+  ],
+  'db-ergotamine-caffeine': [
+    { r: 'تهوع، استفراغ، سرگیجه و درد عضلانی', sev: 'common', band: 'common', pct: '۵–۱۲٪', pctVal: 8, sys: 'گوارشی', act: 'رعایت دقیق سقف هفتگی مصرف (حداکثر ۶ mg/روز یا ۱۰ mg/هفته).' },
+    { r: 'ایسکمی شدید محیطی/قلبی (ارگوتیسم) با مهارکننده‌های CYP3A4', sev: 'serious', band: 'rare', pct: '<۰.۱٪', pctVal: 0.08, sys: 'قلبی-عروقی', act: 'منع مصرف مطلق با کلاریترومایسین، تریپتان‌ها (<۲۴ ساعت) و بارداری.' },
+  ],
+  'db-eplerenone-25': [
+    { r: 'سرگیجه، خستگی و افزایش پتاسیم سرم', sev: 'common', band: 'common', pct: '۳–۸٪', pctVal: 5.5, sys: 'متابولیک و غدد', act: 'عوارض هورمونی (ژنیکوماستی) کمتر از اسپیرونولاکتون.' },
+    { r: 'هایپرکالمی شدید و تشدید نارسایی کلیه', sev: 'serious', band: 'common', pct: '۱–۴٪', pctVal: 2.5, sys: 'کلیوی', act: 'پایش پتاسیم و کراتینین سرم؛ منع مصرف با مهارکننده قوی CYP3A4.' },
+  ],
+  'db-liraglutide-6': [
+    { r: 'تهوع، استفراغ، اسهال و کاهش اشتها (به‌ویژه در هفته‌های اول)', sev: 'common', band: 'very_common', pct: '۱۵–۴۰٪', pctVal: 26, sys: 'گوارشی', act: 'افزایش تدریجی هفتگی دوز جهت افزایش تحمل گوارشی.' },
+    { r: 'پانکراتیت حاد و هشدار تومور مدولاری تیروئید (MTC)', sev: 'serious', band: 'uncommon', pct: '۰.۱–۰.۵٪', pctVal: 0.25, sys: 'گوارشی', act: 'منع مصرف در سابقه شخصی/خانوادگی MTC یا MEN2؛ قطع فوری در درد شدید شکم.' },
+  ],
+  'db-azathioprine-50': [
+    { r: 'تهوع، بی‌اشتهایی، افزایش خفیف آنزیم کبدی و ریزش مو', sev: 'common', band: 'very_common', pct: '۱۰–۲۰٪', pctVal: 14, sys: 'گوارشی', act: 'مصرف همراه غذا؛ بررسی فعالیت TPMT/NUDT15 پیش از شروع.' },
+    { r: 'سرکوب شدید مغز استخوان (به‌ویژه با آلوپورینول/فبوکسوستات) و لنفوم', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'خونی و انعقادی', act: 'منع مصرف با فبوکسوستات و کاهش ۷۵٪ دوز با آلوپورینول؛ CBC منظم.' },
+  ],
+  'db-cyclosporine-100': [
+    { r: 'لرزش، هیپرپلازی لثه، پرمویی و فشار خون بالا', sev: 'common', band: 'very_common', pct: '۲۰–۵۰٪', pctVal: 32, sys: 'کلیوی', act: 'پایش سطح سرمی (C0/C2) و پرهیز از تعویض بی‌هماهنگی برندها.' },
+    { r: 'نفروتوکسیسیتی، هایپرکالمی، عفونت فرصت‌طلب و بدخیمی', sev: 'serious', band: 'common', pct: '۱۰–۲۵٪', pctVal: 15, sys: 'کلیوی', act: 'تداخلات گسترده CYP3A4؛ پایش سریال کراتینین و پتاسیم.' },
+  ],
+  'db-tacrolimus-1': [
+    { r: 'لرزش، سردرد، بی‌خوابی، اسهال و افزایش قند خون', sev: 'common', band: 'very_common', pct: '۲۰–۵۰٪', pctVal: 30, sys: 'عصبی و روانی', act: 'پایش سطح دره سرمی (Trough) و مصرف منظم در زمان ثابت نسبت به غذا.' },
+    { r: 'نفروتوکسیسیتی، دیابت پس از پیوند، هایپرکالمی و عفونت‌های شدید', sev: 'serious', band: 'common', pct: '۱۰–۲۰٪', pctVal: 14, sys: 'کلیوی', act: 'تداخلات شدید CYP3A4 (کلاریترومایسین، آزول‌ها، گریپ‌فروت).' },
+  ],
+  'db-tamoxifen-20': [
+    { r: 'گرگرفتگی، ترشحات واژینال، تهوع و نامنظمی قاعدگی', sev: 'common', band: 'very_common', pct: '۲۰–۶۰٪', pctVal: 38, sys: 'ادراری-تناسلی', act: 'معاینه سالانه زنان و گزارش خونریزی غیرعادی واژینال.' },
+    { r: 'ترومبوآمبولی وریدی (DVT/PE)، سرطان اندومتر و سکته مغزی', sev: 'serious', band: 'common', pct: '۱–۳٪', pctVal: 1.8, sys: 'خونی و انعقادی', act: 'هشدار جعبه سیاه FDA؛ پرهیز از مهارکننده‌های قوی CYP2D6 (فلوکستین/پاروکستین).' },
+  ],
+  'db-nortriptyline-25': [
+    { r: 'خشکی دهان، یبوست، خواب‌آلودگی و تاری دید', sev: 'common', band: 'very_common', pct: '۲۰–۴۰٪', pctVal: 28, sys: 'عصبی و روانی', act: 'مصرف شبانه؛ احتیاط در سالمندان (فهرست Beers).' },
+    { r: 'آریتمی قلبی (QRS/QT)، افت فشار وضعیتی و سمیت مرگبار در اوردوز', sev: 'serious', band: 'uncommon', pct: '۰.۵–۲٪', pctVal: 1, sys: 'قلبی-عروقی', act: 'انجام ECG در سالمندان/بیماران قلبی و بررسی افکار خودکشی.' },
+  ],
+  'db-methylphenidate-10': [
+    { r: 'کاهش اشتها، بی‌خوابی، سردرد و تپش قلب', sev: 'common', band: 'very_common', pct: '۱۵–۳۵٪', pctVal: 22, sys: 'عصبی و روانی', act: 'مصرف صبح/ظهر؛ پایش قد و وزن در کودکان.' },
+    { r: 'سوءمصرف/وابستگی، عوارض قلبی‌عروقی جدی و تشدید روان‌پریشی یا تیک', sev: 'serious', band: 'uncommon', pct: '۰.۵–۲٪', pctVal: 1, sys: 'قلبی-عروقی', act: 'ارزیابی قلبی پیش از شروع؛ منع مصرف با MAOI.' },
+  ],
+  'db-repaglinide-1': [
+    { r: 'هیپوگلیسمی، سردرد و عفونت دستگاه تنفسی فوقانی', sev: 'common', band: 'very_common', pct: '۱۰–۳۰٪', pctVal: 16, sys: 'متابولیک و غدد', act: 'مصرف ۱۵–۳۰ دقیقه قبل غذا؛ حذف نوبت در صورت حذف وعده غذایی.' },
+    { r: 'هیپوگلیسمی شدید (به‌ویژه در همراهی با جم‌فیبروزیل)', sev: 'serious', band: 'uncommon', pct: '۰.۵–۲٪', pctVal: 1, sys: 'متابولیک و غدد', act: 'منع مصرف مطلق با جم‌فیبروزیل.' },
+  ],
+  'db-interferon-beta-1a-30': [
+    { r: 'علائم شبه‌آنفلوانزا (تب، لرز، بدن‌درد) و واکنش محل تزریق', sev: 'common', band: 'very_common', pct: '۳۰–۶۰٪', pctVal: 45, sys: 'عمومی', act: 'تزریق عصر/شب و مصرف استامینوفن یا ایبوپروفن با نظر پزشک.' },
+    { r: 'افسردگی شدید، آسیب کبدی و افت گلبول‌های خون', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'کبدی', act: 'پایش دوره‌ای CBC، ALT/AST، TSH و خلق بیمار.' },
+  ],
+  'db-erythropoietin-4000': [
+    { r: 'افزایش فشار خون، سردرد و درد مفاصل', sev: 'common', band: 'very_common', pct: '۱۰–۲۵٪', pctVal: 18, sys: 'قلبی-عروقی', act: 'کنترل فشار خون پیش از شروع و طی درمان.' },
+    { r: 'ترومبوز، سکته و مرگ‌ومیر در هدف هموگلوبین بالا (>۱۱ g/dL)', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'خونی و انعقادی', act: 'هشدار جعبه سیاه FDA: پایش دقیق هموگلوبین و ذخیره آهن.' },
+  ],
+  'db-pramipexole-018': [
+    { r: 'تهوع، سرگیجه، ادم مچ پا و خواب‌آلودگی', sev: 'common', band: 'very_common', pct: '۱۵–۳۰٪', pctVal: 22, sys: 'عصبی و روانی', act: 'مصرف همراه غذا؛ تطبیق دقیق دوز پایه و نمک.' },
+    { r: 'حملات ناگهانی خواب، توهم، DAWS و اختلال کنترل تکانه', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'عصبی و روانی', act: 'هرگز یک‌باره قطع نشود؛ پرهیز از رانندگی در خواب‌آلودگی.' },
+  ],
+  'db-amlodipine-valsartan-hctz-5-160-12.5': [
+    { r: 'سرگیجه، ادم محیطی، سردرد و تکرر ادرار', sev: 'common', band: 'common', pct: '۴–۱۰٪', pctVal: 7, sys: 'قلبی-عروقی', act: 'مصرف صبح‌ها و برخاستن آهسته.' },
+    { r: 'افت فشار شدید، آسیب حاد کلیوی (Triple Whammy) و سمیت جنینی', sev: 'serious', band: 'uncommon', pct: '۰.۵–۲٪', pctVal: 1, sys: 'کلیوی', act: 'منع مصرف مطلق در بارداری؛ پایش پتاسیم، سدیم و کراتینین.' },
+  ],
+  'db-metformin-glibenclamide-500-2.5': [
+    { r: 'تهوع، اسهال، طعم فلزی و افزایش وزن خفیف', sev: 'common', band: 'very_common', pct: '۱۵–۳۰٪', pctVal: 22, sys: 'گوارشی', act: 'مصرف حتماً همراه وعده غذایی.' },
+    { r: 'هیپوگلیسمی شدید/طولانی و اسیدوز لاکتیک (eGFR<30)', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'متابولیک و غدد', act: 'منع مصرف در eGFR<30 و همراه داشتن قند سریع‌الجذب.' },
+  ],
+  'db-naloxone-04': [
+    { r: 'علائم ترک حاد اپیوئیدی (تهوع، تعریق، بی‌قراری)', sev: 'common', band: 'very_common', pct: '۱۰–۳۰٪', pctVal: 18, sys: 'عصبی و روانی', act: 'تیتر آهسته دوز برای بازگشت تنفس.' },
+    { r: 'بازگشت تضعیف تنفسی (Renarcotization) و ادم ریوی حاد', sev: 'serious', band: 'common', pct: '۱–۴٪', pctVal: 2, sys: 'تنفسی', act: 'پایش بیمارستانی حداقل ۲–۴ ساعت (طولانی‌تر در متادون).' },
+  ],
+  'db-mycophenolate-500': [
+    { r: 'اسهال، تهوع، لرزش و سردرد', sev: 'common', band: 'very_common', pct: '۲۰–۴۵٪', pctVal: 30, sys: 'گوارشی', act: 'فاصله با آنتی‌اسیدها؛ بررسی اثر PPI.' },
+    { r: 'تراتوژن بسیار شدید، سرکوب مغز استخوان و عفونت‌های فرصت‌طلب (PML)', sev: 'serious', band: 'common', pct: '۵–۱۵٪', pctVal: 8, sys: 'خونی و انعقادی', act: 'پیشگیری مطمئن از بارداری و انجام دوره‌ای CBC.' },
+  ],
+  'db-capecitabine-500': [
+    { r: 'سندرم دست‌وپا، اسهال، استوماتیت و تهوع', sev: 'common', band: 'very_common', pct: '۳۰–۶۰٪', pctVal: 45, sys: 'پوستی و ایمنی', act: 'مرطوب‌کننده دست و پا و گزارش فوری تاول یا اسهال مکرر.' },
+    { r: 'خونریزی مرگبار با وارفارین و سمیت شدید در کمبود DPD', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'خونی و انعقادی', act: 'هشدار جعبه سیاه FDA؛ پایش مکرر INR و CBC.' },
+  ],
+  'db-deferasirox-500': [
+    { r: 'اسهال، تهوع، درد شکم و راش پوستی', sev: 'common', band: 'very_common', pct: '۱۵–۳۵٪', pctVal: 24, sys: 'گوارشی', act: 'تطبیق دقیق تفاوت دوز فرم حل‌شونده و روکش‌دار.' },
+    { r: 'نارسایی کلیه، نارسایی کبدی و خونریزی گوارشی', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'کلیوی', act: 'پایش ماهانه کراتینین، پروتئین ادرار و ALT/AST.' },
+  ],
+  'db-pyridostigmine-60': [
+    { r: 'کرامپ شکمی، اسهال، افزایش بزاق و تعریق', sev: 'common', band: 'very_common', pct: '۱۵–۳۵٪', pctVal: 24, sys: 'گوارشی', act: 'مصرف همراه غذا و حفظ دقیق زمان‌بندی.' },
+    { r: 'بحران کولینرژیک (ضعف تنفسی و برادی‌کاردی شدید)', sev: 'serious', band: 'uncommon', pct: '۰.۵–۲٪', pctVal: 1, sys: 'تنفسی', act: 'مراجعه فوری در افزایش ناگهانی ضعف عضلانی یا تنگی نفس.' },
+  ],
+  'db-misoprostol-200': [
+    { r: 'اسهال شدید، کرامپ شکمی و تهوع', sev: 'common', band: 'very_common', pct: '۱۳–۴۰٪', pctVal: 25, sys: 'گوارشی', act: 'پرهیز از آنتی‌اسید حاوی منیزیم.' },
+    { r: 'پارگی رحم، خونریزی شدید و سقط در بارداری', sev: 'serious', band: 'common', pct: '۱–۳٪', pctVal: 2, sys: 'ادراری-تناسلی', act: 'هشدار جعبه سیاه FDA؛ منع مصرف مطلق در بارداری خارج از پروتکل بیمارستانی.' },
+  ],
+  'db-dimethyl-fumarate-240': [
+    { r: 'گرگرفتگی پوستی، تهوع، اسهال و درد شکم', sev: 'common', band: 'very_common', pct: '۲۰–۴۰٪', pctVal: 30, sys: 'پوستی و ایمنی', act: 'مصرف همراه غذا گرگرفتگی را کاهش می‌دهد.' },
+    { r: 'لنفوپنی شدید، PML و آسیب کبدی', sev: 'serious', band: 'uncommon', pct: '۰.۱–۱٪', pctVal: 0.5, sys: 'خونی و انعقادی', act: 'پایش CBC هر ۶ ماه و بررسی ALT/AST.' },
+  ],
+  'db-follitropin-alfa-75': [
+    { r: 'درد محل تزریق، نفخ لگن و سردرد', sev: 'common', band: 'very_common', pct: '۱۰–۲۵٪', pctVal: 16, sys: 'ادراری-تناسلی', act: 'پایش سونوگرافیک سریال در مرکز ناباروری.' },
+    { r: 'سندرم تحریک بیش‌ازحد تخمدان (OHSS) و پیچ‌خوردگی تخمدان', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'ادراری-تناسلی', act: 'مراجعه فوری در افزایش ناگهانی وزن، تنگی نفس یا درد شدید شکم.' },
+  ],
+  'db-lidocaine-2': [
+    { r: 'بی‌حسی موضعی و سرگیجه خفیف', sev: 'common', band: 'common', pct: '۲–۸٪', pctVal: 5, sys: 'عصبی و روانی', act: 'عدم استفاده از فرم اپی‌نفرین‌دار در انتهاها.' },
+    { r: 'سمیت سیستمیک بی‌حس‌کننده موضعی (LAST): تشنج و ایست قلبی', sev: 'serious', band: 'rare', pct: '<۰.۱٪', pctVal: 0.08, sys: 'قلبی-عروقی', act: 'پایش ECG و علائم اولیه (وزوز گوش، طعم فلزی).' },
+  ],
+  'db-propofol-10': [
+    { r: 'درد محل تزریق، افت فشار خون و آپنه گذرا', sev: 'common', band: 'very_common', pct: '۱۰–۴۰٪', pctVal: 24, sys: 'قلبی-عروقی', act: 'فقط با تجهیزات کامل احیا و مانیتورینگ تنفس.' },
+    { r: 'سندرم تزریق پروپوفول (PRIS): اسیدوز، رابدومیولیز و نارسایی قلبی', sev: 'serious', band: 'rare', pct: '<۰.۱٪', pctVal: 0.08, sys: 'متابولیک و غدد', act: 'پایش تری‌گلیسیرید، CK و اسید-باز در انفوزیون طولانی ICU.' },
+  ],
+  'db-albumin-20': [
+    { r: 'تب خفیف، گرگرفتگی، تهوع و کهیر', sev: 'common', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'پوستی و ایمنی', act: 'کاهش سرعت تزریق و پایش علائم آلرژیک.' },
+    { r: 'اضافه‌بار حجم، ادم ریوی حاد و آنافیلاکسی نادر', sev: 'serious', band: 'uncommon', pct: '۰.۱–۱٪', pctVal: 0.5, sys: 'قلبی-عروقی', act: 'عدم رقیق‌سازی با آب مقطر و پایش صداهای ریوی.' },
+  ],
+  'db-ivig-5g': [
+    { r: 'سردرد، تب و لرز، درد عضلانی و تهوع', sev: 'common', band: 'very_common', pct: '۲۰–۵۰٪', pctVal: 32, sys: 'عمومی', act: 'شروع آهسته تزریق و هیدراتاسیون کافی.' },
+    { r: 'ترومبوآمبولی (DVT/سکته)، آسیب حاد کلیوی و مننژیت آسپتیک', sev: 'serious', band: 'uncommon', pct: '۰.۵–۲٪', pctVal: 1, sys: 'خونی و انعقادی', act: 'هشدار جعبه سیاه FDA؛ پایش کراتینین و علائم ترومبوز.' },
+  ],
+  'db-neostigmine-05': [
+    { r: 'تهوع، کرامپ شکمی و افزایش بزاق/ترشحات', sev: 'common', band: 'very_common', pct: '۱۰–۳۰٪', pctVal: 18, sys: 'گوارشی', act: 'همراهی با آنتی‌کولینرژیک (آتروپین/گلیکوپیرولات).' },
+    { r: 'برادی‌کاردی شدید، برونکواسپاسم و بحران کولینرژیک', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'قلبی-عروقی', act: 'پایش ECG و SpO2 در اتاق عمل.' },
+  ],
+  'db-rocuronium-10': [
+    { r: 'تغییرات گذرای فشار خون و تاکی‌کاردی خفیف', sev: 'common', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'قلبی-عروقی', act: 'پایش همودینامیک حین القای بیهوشی.' },
+    { r: 'فلج کامل تنفسی و آنافیلاکسی حین بیهوشی', sev: 'serious', band: 'uncommon', pct: '۰.۱–۰.۵٪', pctVal: 0.25, sys: 'تنفسی', act: 'داروی فوق‌پرخطر؛ تنها با تهویه مکانیکی و آرام‌بخشی هم‌زمان.' },
+  ],
+  'db-atomoxetine-40': [
+    { r: 'کاهش اشتها، تهوع، بی‌خوابی و خشکی دهان', sev: 'common', band: 'very_common', pct: '۱۵–۳۰٪', pctVal: 20, sys: 'گوارشی', act: 'مصرف صبح همراه غذا.' },
+    { r: 'افکار خودکشی در نوجوانان، آسیب کبدی و افزایش فشار/نبض', sev: 'serious', band: 'uncommon', pct: '۰.۳–۱٪', pctVal: 0.5, sys: 'عصبی و روانی', act: 'هشدار جعبه سیاه FDA؛ پایش خلق و فشار خون.' },
+  ],
+  'db-liothyronine-25': [
+    { r: 'تپش قلب، لرزش دست، بی‌خوابی و تعریق', sev: 'common', band: 'common', pct: '۵–۱۵٪', pctVal: 9, sys: 'متابولیک و غدد', act: 'تیتر آهسته بر اساس TSH و علائم قلبی.' },
+    { r: 'آریتمی قلبی، آنژین و مرگ ناگهانی در سوءمصرف برای لاغری', sev: 'serious', band: 'uncommon', pct: '۰.۱–۱٪', pctVal: 0.4, sys: 'قلبی-عروقی', act: 'هشدار جعبه سیاه FDA؛ ممنوعیت مصرف جهت کاهش وزن.' },
+  ],
+  'db-tetrabenazine-25': [
+    { r: 'خواب‌آلودگی، بی‌قراری (آکاتزی) و پارکینسونیسم', sev: 'common', band: 'very_common', pct: '۱۵–۳۵٪', pctVal: 24, sys: 'عصبی و روانی', act: 'تنظیم دوز در مصرف مهارکننده‌های CYP2D6.' },
+    { r: 'افسردگی شدید و افکار خودکشی (هشدار جعبه سیاه FDA)', sev: 'serious', band: 'common', pct: '۲–۱۵٪', pctVal: 6, sys: 'عصبی و روانی', act: 'منع مصرف در افسردگی درمان‌نشده؛ پایش نزدیک خلق.' },
+  ],
+  'db-buserelin-05': [
+    { r: 'گرگرفتگی، تعریق شبانه، سردرد و خشکی واژن', sev: 'common', band: 'very_common', pct: '۲۰–۶۰٪', pctVal: 35, sys: 'متابولیک و غدد', act: 'معمولاً ناشی از سرکوب هورمونی است.' },
+    { r: 'تشدید موقت علائم اولیه (Flare) و کاهش تراکم استخوان', sev: 'serious', band: 'common', pct: '۱–۵٪', pctVal: 2.5, sys: 'عضلانی-اسکلتی', act: 'پایش تراکم استخوان در درمان طولانی.' },
+  ],
 };
 
 const SERIOUS_KEYWORDS =
@@ -575,6 +896,81 @@ const GENERIC_TO_ADR_ID: Readonly<Record<string, string>> = {
   'ferrous sulfate': 'db-ferrous-sulfate',
   isotretinoin: 'db-isotretinoin-20',
   allopurinol: 'db-allopurinol-100',
+  nitroglycerin: 'db-nitroglycerin-04',
+  ticagrelor: 'db-ticagrelor-90',
+  levofloxacin: 'db-levofloxacin-500',
+  ketorolac: 'db-ketorolac-10',
+  colchicine: 'db-colchicine-1',
+  alprazolam: 'db-alprazolam-05',
+  zolpidem: 'db-zolpidem-10',
+  sildenafil: 'db-sildenafil-50',
+  dabigatran: 'db-dabigatran-110',
+  'sacubitril / valsartan': 'db-sacubitril-valsartan-97',
+  febuxostat: 'db-febuxostat-40',
+  desmopressin: 'db-desmopressin-01',
+  ceftriaxone: 'db-ceftriaxone-1g',
+  'insulin aspart': 'db-insulin-aspart-100',
+  'insulin nph': 'db-insulin-nph',
+  'insulin regular': 'db-insulin-regular',
+  methimazole: 'db-methimazole-5',
+  propylthiouracil: 'db-propylthiouracil-50',
+  alendronate: 'db-alendronate-70',
+  'alendronate sodium': 'db-alendronate-70',
+  clonazepam: 'db-clonazepam-1',
+  diazepam: 'db-diazepam-5',
+  lorazepam: 'db-lorazepam-1',
+  tadalafil: 'db-tadalafil-20',
+  verapamil: 'db-verapamil-80',
+  glimepiride: 'db-glimepiride-2',
+  meropenem: 'db-meropenem-1000',
+  gentamicin: 'db-gentamicin-80',
+  itraconazole: 'db-itraconazole-100',
+  rifampin: 'db-rifampin-300',
+  lamotrigine: 'db-lamotrigine-50',
+  phenytoin: 'db-phenytoin-100',
+  morphine: 'db-morphine-10',
+  'levodopa / carbidopa': 'db-levodopa-carbidopa-250',
+  theophylline: 'db-theophylline-200',
+  'potassium chloride': 'db-potassium-chloride-600',
+  oxazepam: 'db-oxazepam-10',
+  ivabradine: 'db-ivabradine-5',
+  'piperacillin / tazobactam': 'db-piperacillin-tazobactam-4.5',
+  amikacin: 'db-amikacin-500',
+  topiramate: 'db-topiramate-50',
+  olanzapine: 'db-olanzapine-5',
+  risperidone: 'db-risperidone-1',
+  haloperidol: 'db-haloperidol-5',
+  bupropion: 'db-bupropion-150',
+  'ergotamine / caffeine': 'db-ergotamine-caffeine',
+  eplerenone: 'db-eplerenone-25',
+  liraglutide: 'db-liraglutide-6',
+  azathioprine: 'db-azathioprine-50',
+  cyclosporine: 'db-cyclosporine-100',
+  tacrolimus: 'db-tacrolimus-1',
+  tamoxifen: 'db-tamoxifen-20',
+  nortriptyline: 'db-nortriptyline-25',
+  methylphenidate: 'db-methylphenidate-10',
+  repaglinide: 'db-repaglinide-1',
+  'interferon beta-1a': 'db-interferon-beta-1a-30',
+  'epoetin alfa (erythropoietin)': 'db-erythropoietin-4000',
+  pramipexole: 'db-pramipexole-018',
+  naloxone: 'db-naloxone-04',
+  'mycophenolate mofetil': 'db-mycophenolate-500',
+  capecitabine: 'db-capecitabine-500',
+  deferasirox: 'db-deferasirox-500',
+  pyridostigmine: 'db-pyridostigmine-60',
+  misoprostol: 'db-misoprostol-200',
+  'dimethyl fumarate': 'db-dimethyl-fumarate-240',
+  'follitropin alfa': 'db-follitropin-alfa-75',
+  lidocaine: 'db-lidocaine-2',
+  propofol: 'db-propofol-10',
+  'human albumin': 'db-albumin-20',
+  neostigmine: 'db-neostigmine-05',
+  'rocuronium bromide': 'db-rocuronium-10',
+  atomoxetine: 'db-atomoxetine-40',
+  'liothyronine sodium': 'db-liothyronine-25',
+  tetrabenazine: 'db-tetrabenazine-25',
+  'buserelin acetate': 'db-buserelin-05',
 };
 
 function normalizeGenericKey(value: string): string {

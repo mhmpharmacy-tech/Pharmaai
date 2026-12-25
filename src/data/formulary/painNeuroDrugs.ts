@@ -144,15 +144,15 @@ export const EXTRA_PAIN_NEURO_DRUGS: FormularyDrugRecord[] = [
   },
   {
     id: 'db-ketorolac-10',
-    persianName: 'کتوورولاک',
+    persianName: 'کتورولاک',
     genericName: 'Ketorolac',
-    brandName: 'Toradol / قرص ۱۰ و آمپول ۳۰ کتوورولاک',
+    brandName: 'Toradol / قرص ۱۰ و آمپول ۳۰ کتورولاک',
     strength: '10 mg',
     dosageForm: 'قرص / آمپول تزریقی',
     therapeuticClass: 'مسکن ضدالتهاب بسیار قوی کوتاه‌مدت (NSAID)',
     sourceType: 'manual',
     category: 'pain',
-    keywords: ['toradol', 'سنگ کلیه', 'درد شدید', 'آمپول مسکن', 'nsaid'],
+    keywords: ['toradol', 'سنگ کلیه', 'درد شدید', 'آمپول مسکن', 'nsaid', 'کتوورولاک'],
     dosing: {
       adultDose: 'خوراکی: ۱۰ میلی‌گرم هر ۴ تا ۶ ساعت (حداکثر ۴۰ میلی‌گرم روزانه)؛ تزریقی: ۳۰ میلی‌گرم IM/IV هر ۶ ساعت (در سالمندان ≥۶۵ سال یا وزن <۵۰ کیلو: ۱۵ میلی‌گرم)',
       pediatricDose: 'کاربرد سرپایی کودکان ندارد',

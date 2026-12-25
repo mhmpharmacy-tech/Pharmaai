@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { DrugIdentificationView } from '../components/DrugIdentificationView';
 import {
   boundedLevenshtein,
+  checkCandidateAgainstActivePrescription,
+  evaluateGs1Expiry,
   extractQuerySignals,
   getEngineCoverageStats,
   identifyByBarcode,
@@ -16,6 +18,7 @@ import {
   screenSelectedBatchCandidates,
   splitBatchDrugEntries,
 } from './drugIdentificationEngine';
+import type { MedicationItem } from '../types/pharmacy';
 
 test('getEngineCoverageStats indexes formulary, observed catalog, photos, and exemplars', () => {
   const stats = getEngineCoverageStats();
@@ -188,4 +191,143 @@ test('identifySimultaneousItems resolves multiple drugs and detects major/modera
   assert.equal(rescreenedOmeprazole.interactions.length, 0);
   assert.equal(rescreenedOmeprazole.riskSummary.highAlertCount, 0);
   assert.equal(rescreenedOmeprazole.riskSummary.overallLevel, 'unverified');
+});
+
+test('identifySmartQuery resolves high-frequency Iranian brand aliases accurately', () => {
+  const novafen = identifySmartQuery('نوافن');
+  assert.equal(novafen.status, 'candidate-found');
+  assert.ok(
+    novafen.candidates.some(
+      (c) => (c.genericName ?? '').toLowerCase().includes('acetaminophen') &&
+        (c.genericName ?? '').toLowerCase().includes('ibuprofen') &&
+        (c.genericName ?? '').toLowerCase().includes('caffeine')
+    )
+  );
+
+  for (const query of ['ژلوفن', 'پلاویکس', 'کتورولاک']) {
+    const res = identifySmartQuery(query);
+    assert.ok(res.candidates.length > 0, `Expected candidates for alias ${query}`);
+  }
+});
+
+test('evaluateGs1Expiry and parseBarcodeInput classify expired, expiring-soon, valid, and day-00 dates', () => {
+  const ref = new Date('2026-06-15T00:00:00Z');
+
+  const expired = evaluateGs1Expiry('240101', ref);
+  assert.equal(expired.status, 'expired');
+
+  const expiringSoon = evaluateGs1Expiry('260801', ref);
+  assert.equal(expiringSoon.status, 'expiring-soon');
+
+  const valid = evaluateGs1Expiry('271231', ref);
+  assert.equal(valid.status, 'valid');
+
+  const endOfFeb = evaluateGs1Expiry('270200', ref);
+  assert.equal(endOfFeb.isoDate, '2027-02-28');
+  assert.equal(endOfFeb.status, 'valid');
+
+  const parsedExpired = parseBarcodeInput('(01)04006381333931(17)240101(10)B1', ref);
+  assert.equal(parsedExpired.expiryStatus, 'expired');
+  assert.equal(parsedExpired.expiryDate, '2024-01-01');
+});
+
+test('identifyByPackageFields flags GTIN-vs-brand conflict and invalid GTIN check digits', () => {
+  // Real indexed GTIN for Bonferol Vitamin D3 paired with mismatched brand Demitron
+  const conflict = identifyByPackageFields({
+    gtin: '06260646701097',
+    brand: 'Demitron',
+  });
+  assert.equal(conflict.status, 'conflict');
+
+  // Invalid check digit on GTIN
+  const badCheck = identifyByPackageFields({
+    gtin: '06260646701098',
+    brand: 'Bonferol',
+  });
+  assert.equal(badCheck.status, 'conflict');
+});
+
+test('identifyReceiptLines computes crossInteractions and linkedFormularyDrugs', () => {
+  const receipt = identifyReceiptLines(`قرص وارفارین ۵ میلی گرم\nقرص آسپرین ۸۰ میلی گرم`);
+  assert.ok((receipt.linkedFormularyDrugs?.length ?? 0) >= 2);
+  assert.ok((receipt.crossInteractions?.length ?? 0) >= 1);
+  assert.ok(receipt.crossInteractions!.some((i) => i.severity === 'major'));
+});
+
+test('checkCandidateAgainstActivePrescription surfaces both major interaction and duplicate therapy for Novafen', () => {
+  const novafen = identifySmartQuery('نوافن');
+  const candidate = novafen.candidates[0];
+  assert.ok(candidate, 'Expected Novafen candidate');
+
+  const activeMeds: MedicationItem[] = [
+    {
+      id: 'active-w',
+      persianName: 'وارفارین',
+      genericName: 'Warfarin',
+      strength: '5 mg',
+      dosageForm: 'قرص',
+      therapeuticClass: 'ضدانعقاد',
+      sourceType: 'prescription',
+      dosing: {
+        adultDose: '',
+        pediatricDose: '',
+        maxDailyDose: '',
+        renalHepaticAdjustment: '',
+      },
+      safety: {
+        criticalWarnings: [],
+        pregnancyLactation: '',
+        commonSideEffects: [],
+        monitoring: ['INR'],
+        highAlert: true,
+      },
+      usage: {
+        withFood: '',
+        timing: '',
+        dosageFormsAndVariations: [],
+        patientCounseling: [],
+        missedDose: '',
+      },
+    },
+    {
+      id: 'active-apap',
+      persianName: 'استامینوفن',
+      genericName: 'Acetaminophen',
+      strength: '500 mg',
+      dosageForm: 'قرص',
+      therapeuticClass: 'ضددرد',
+      sourceType: 'prescription',
+      dosing: {
+        adultDose: '',
+        pediatricDose: '',
+        maxDailyDose: '',
+        renalHepaticAdjustment: '',
+      },
+      safety: {
+        criticalWarnings: [],
+        pregnancyLactation: '',
+        commonSideEffects: [],
+        monitoring: [],
+        highAlert: false,
+      },
+      usage: {
+        withFood: '',
+        timing: '',
+        dosageFormsAndVariations: [],
+        patientCounseling: [],
+        missedDose: '',
+      },
+    },
+  ];
+
+  const check = checkCandidateAgainstActivePrescription(candidate, activeMeds);
+  assert.ok(
+    check.interactions.some((i) => i.severity === 'major'),
+    'Expected major Warfarin + Ibuprofen interaction for Novafen'
+  );
+  assert.ok(
+    check.duplicateAlerts.some((d) => d.id.includes('acetaminophen')),
+    'Expected duplicate Acetaminophen alert for Novafen'
+  );
+  assert.equal(check.maxSeverity, 'major');
 });

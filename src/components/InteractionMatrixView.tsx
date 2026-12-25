@@ -16,13 +16,15 @@ import type {
 } from '../types/pharmacy';
 import type { InteractionActionLevel } from '../utils/interactionRules';
 import {
+  evaluateDuplicateTherapies,
+  evaluateMultiDrugAlerts,
   filterInteractionsBySeverity,
-  formatPersianDigits,
   getActionLevelLabelFa,
   getInteractionRuleActionCounts,
   getInteractionRuleCount,
   searchInteractionRules,
 } from '../utils/pharmacyLogic';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface InteractionMatrixViewProps {
   medications: MedicationItem[];
@@ -70,12 +72,15 @@ export function InteractionMatrixView({
   onRecheckWithAi,
   onPrintFullReport,
 }: InteractionMatrixViewProps) {
+  const { locale, fmtDigits } = useLanguage();
   const [viewMode, setViewMode] = useState<'prescription' | 'library'>('prescription');
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>('all');
   const [actionFilter, setActionFilter] = useState<InteractionActionLevel | 'all'>('all');
   const [ruleQuery, setRuleQuery] = useState('');
 
   const filtered = filterInteractionsBySeverity(interactions, severityFilter);
+  const duplicateAlerts = useMemo(() => evaluateDuplicateTherapies(medications), [medications]);
+  const multiDrugAlerts = useMemo(() => evaluateMultiDrugAlerts(medications), [medications]);
   const totalRuleCount = getInteractionRuleCount();
   const actionCounts = useMemo(() => getInteractionRuleActionCounts(), []);
   const libraryRules = useMemo(
@@ -85,23 +90,26 @@ export function InteractionMatrixView({
   const majorCount = interactions.filter((i) => i.severity === 'major').length;
   const moderateCount = interactions.filter((i) => i.severity === 'moderate').length;
   const minorCount = interactions.filter((i) => i.severity === 'minor').length;
+  const totalOverlapAlerts = duplicateAlerts.length + multiDrugAlerts.length;
 
   return (
     <section
-      aria-label="ماتریس بررسی تداخل‌های دارویی"
+      aria-label={locale === 'en' ? 'Drug interaction matrix' : 'ماتریس بررسی تداخل‌های دارویی'}
       className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-7"
     >
       <div className="flex flex-col gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-extrabold text-slate-900">
-            بررسی جامع تداخل‌های دارویی نسخه
+            {locale === 'en' ? 'Drug Interactions & Overlap Review' : 'بررسی جامع تداخل‌های دارویی نسخه'}
           </h1>
           <p className="mt-1 text-sm text-slate-500 tabular-nums">
             {medications.length > 0
-              ? `${formatPersianDigits(medications.length)} قلم دارو در نسخه فعال · ${formatPersianDigits(
-                  majorCount
-                )} شدید · ${formatPersianDigits(moderateCount)} متوسط · ${formatPersianDigits(minorCount)} خفیف · بانک آفلاین: ${formatPersianDigits(totalRuleCount)} قاعده`
-              : `بانک آفلاین شامل ${formatPersianDigits(totalRuleCount)} قاعده بالینی تداخل دارویی — حداقل ۲ دارو اضافه کنید یا بانک قواعد را مرور کنید.`}
+              ? locale === 'en'
+                ? `${fmtDigits(medications.length)} active drugs · ${fmtDigits(majorCount)} major · ${fmtDigits(moderateCount)} moderate · ${fmtDigits(totalOverlapAlerts)} overlap/syndrome · ${fmtDigits(totalRuleCount)} offline rules`
+                : `${fmtDigits(medications.length)} قلم دارو در نسخه فعال · ${fmtDigits(majorCount)} شدید · ${fmtDigits(moderateCount)} متوسط · ${fmtDigits(minorCount)} خفیف${totalOverlapAlerts > 0 ? ` · ${fmtDigits(totalOverlapAlerts)} هشدار تکرار/سه‌گانه` : ''} · بانک آفلاین: ${fmtDigits(totalRuleCount)} قاعده`
+              : locale === 'en'
+                ? `Offline engine with ${fmtDigits(totalRuleCount)} deterministic rules — add at least 2 drugs or browse the rule library.`
+                : `بانک آفلاین شامل ${fmtDigits(totalRuleCount)} قاعده بالینی تداخل دارویی — حداقل ۲ دارو اضافه کنید یا بانک قواعد را مرور کنید.`}
           </p>
         </div>
 
@@ -145,7 +153,7 @@ export function InteractionMatrixView({
               viewMode === 'prescription' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            تداخل‌های نسخه فعال ({formatPersianDigits(interactions.length)})
+            {locale === 'en' ? 'Active Rx' : 'تداخل‌های نسخه فعال'} ({fmtDigits(interactions.length + totalOverlapAlerts)})
           </button>
           <button
             type="button"
@@ -157,7 +165,7 @@ export function InteractionMatrixView({
             }`}
           >
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>بانک قواعد آفلاین ({formatPersianDigits(totalRuleCount)})</span>
+            <span>{locale === 'en' ? 'Offline Rules' : 'بانک قواعد آفلاین'} ({fmtDigits(totalRuleCount)})</span>
           </button>
         </div>
 
@@ -205,8 +213,12 @@ export function InteractionMatrixView({
 
         <span className="text-xs text-slate-500 tabular-nums">
           {viewMode === 'prescription'
-            ? `نمایش ${formatPersianDigits(filtered.length)} مورد از ${formatPersianDigits(interactions.length)} تداخل`
-            : `نمایش ${formatPersianDigits(libraryRules.length)} قاعده از ${formatPersianDigits(totalRuleCount)}`}
+            ? locale === 'en'
+              ? `Showing ${fmtDigits(filtered.length)} of ${fmtDigits(interactions.length)} pairwise`
+              : `نمایش ${fmtDigits(filtered.length)} مورد از ${fmtDigits(interactions.length)} تداخل`
+            : locale === 'en'
+              ? `Showing ${fmtDigits(libraryRules.length)} of ${fmtDigits(totalRuleCount)} rules`
+              : `نمایش ${fmtDigits(libraryRules.length)} قاعده از ${fmtDigits(totalRuleCount)}`}
         </span>
       </div>
 
@@ -231,7 +243,7 @@ export function InteractionMatrixView({
                     : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                {opt.label} ({formatPersianDigits(count)})
+                {opt.label} ({fmtDigits(count)})
               </button>
             );
           })}
@@ -301,20 +313,77 @@ export function InteractionMatrixView({
             به بخش «اسکنر سریع» بروید و فیش نسخه را اسکن کنید یا داروی دوم را به نسخه فعال اضافه نمایید.
           </p>
         </div>
-      ) : filtered.length === 0 ? (
-        <div className="mt-6 flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50/70 px-6 py-10 text-center">
-          <AlertTriangle className="h-9 w-9 text-slate-600" aria-hidden="true" />
-          <p className="mt-3 text-sm font-bold text-slate-900">
-            {severityFilter === 'all'
-              ? 'در بررسی محدود فعلی تداخلی گزارش نشد؛ ایمنی ترکیب تأیید نشده است'
-              : 'موردی با این درجه شدت در نسخه فعلی وجود ندارد'}
-          </p>
-          <p className="mt-1 text-xs text-slate-700">
-            نتیجهٔ خالی به معنی عدم وجود تداخل نیست؛ بازبینی بالینی داروساز و مرجع جامع ضروری است. تحلیل هوش مصنوعی نیز جایگزین آن نیست.
-          </p>
-        </div>
       ) : (
-        <div className="mt-6 space-y-4" data-testid="interaction-list">
+        <div className="mt-6 space-y-5">
+          {(multiDrugAlerts.length > 0 || duplicateAlerts.length > 0) && (
+            <div className="space-y-3" data-testid="overlap-syndrome-alerts">
+              <h2 className="text-sm font-extrabold text-red-900">
+                {locale === 'en'
+                  ? 'Duplicate Therapy & Multi-Drug Syndrome Alerts'
+                  : 'هشدارهای تکرار درمانی و تداخل‌های چنددارویی'}
+              </h2>
+              {multiDrugAlerts.map((alert) => (
+                <article
+                  key={alert.id}
+                  className="rounded-xl border border-red-300 bg-red-50/80 p-4 text-xs leading-6 text-red-950"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="flex items-center gap-1.5 text-sm font-bold text-red-900">
+                      <AlertOctagon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{locale === 'en' ? alert.titleEn : alert.titleFa}</span>
+                    </h3>
+                    <span className="rounded-md border border-red-700 bg-red-700 px-2 py-0.5 text-[11px] font-bold text-white">
+                      {locale === 'en' ? 'Multi-drug' : 'هشدار چنددارویی'}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 font-semibold text-red-900">
+                    {alert.involvedMedications.join(' + ')}
+                  </p>
+                  <p className="mt-1 text-red-950">{alert.clinicalEffectFa}</p>
+                  <p className="mt-1 font-medium text-slate-900">{alert.managementFa}</p>
+                </article>
+              ))}
+              {duplicateAlerts.map((dup) => (
+                <article
+                  key={dup.id}
+                  className={`rounded-xl border p-4 text-xs leading-6 ${
+                    dup.severity === 'major'
+                      ? 'border-red-200 bg-red-50/65 text-red-950'
+                      : 'border-amber-200 bg-amber-50/65 text-amber-950'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="flex items-center gap-1.5 text-sm font-bold">
+                      <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{locale === 'en' ? dup.classLabelEn : dup.classLabelFa}</span>
+                    </h3>
+                    <span className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-800">
+                      {locale === 'en' ? 'Duplicate Class' : 'تکرار هم‌خانواده'}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 font-semibold">{dup.medications.join(' · ')}</p>
+                  <p className="mt-1">{dup.riskFa}</p>
+                  <p className="mt-1 font-medium text-slate-900">{dup.managementFa}</p>
+                </article>
+              ))}
+            </div>
+          )}
+
+          {filtered.length === 0 && (totalOverlapAlerts === 0 || severityFilter !== 'all') ? (
+            <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50/70 px-6 py-10 text-center">
+              <AlertTriangle className="h-9 w-9 text-slate-600" aria-hidden="true" />
+              <p className="mt-3 text-sm font-bold text-slate-900">
+                {severityFilter === 'all'
+                  ? 'در بررسی محدود فعلی تداخلی گزارش نشد؛ ایمنی ترکیب تأیید نشده است'
+                  : 'موردی با این درجه شدت در نسخه فعلی وجود ندارد'}
+              </p>
+              <p className="mt-1 text-xs text-slate-700">
+                نتیجهٔ خالی به معنی عدم وجود تداخل نیست؛ بازبینی بالینی داروساز و مرجع جامع ضروری است. تحلیل هوش مصنوعی نیز جایگزین آن نیست.
+              </p>
+            </div>
+          ) : null}
+          {filtered.length > 0 && (
+          <div className="space-y-4" data-testid="interaction-list">
           {filtered.map((item) => {
             const isMajor = item.severity === 'major';
             const isModerate = item.severity === 'moderate';
@@ -389,6 +458,8 @@ export function InteractionMatrixView({
               </article>
             );
           })}
+          </div>
+          )}
         </div>
       )}
     </section>

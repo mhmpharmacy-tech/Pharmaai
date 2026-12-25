@@ -13,7 +13,6 @@ import {
 import type { DrugInteraction, MedicationItem } from '../types/pharmacy';
 import { EVIDENCE_REFERENCES, EXTERNAL_REFERENCE_PORTALS, getClinicalEvidenceForDrug } from '../data/clinicalEvidence';
 import {
-  formatPersianDigits,
   getActionLevelLabelFa,
   getInteractionsForMedication,
   getKnownRuleInteractionsForMedication,
@@ -24,6 +23,7 @@ import { PediatricDosingCalculator } from './PediatricDosingCalculator';
 import { AdverseReactionsTable } from './AdverseReactionsTable';
 import { MissedDoseGuideCard } from './MissedDoseGuideCard';
 import { RenalHepaticCalculator } from './RenalHepaticCalculator';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface ClinicalMonographViewProps {
   medication: MedicationItem | null;
@@ -36,13 +36,7 @@ interface ClinicalMonographViewProps {
 
 type DetailSection = 'all' | 'dosing' | 'interactions' | 'safety' | 'usage';
 
-const SECTION_TABS: { id: DetailSection; label: string }[] = [
-  { id: 'all', label: 'نمای کامل' },
-  { id: 'dosing', label: 'دوزینگ' },
-  { id: 'interactions', label: 'تداخل‌ها' },
-  { id: 'safety', label: 'ایمنی و هشدارها' },
-  { id: 'usage', label: 'تنوع و نحوه مصرف' },
-];
+const SECTION_TAB_IDS: DetailSection[] = ['all', 'dosing', 'interactions', 'safety', 'usage'];
 
 export function ClinicalMonographView({
   medication,
@@ -52,6 +46,7 @@ export function ClinicalMonographView({
   onPrintMonograph,
   onPrintFullReport,
 }: ClinicalMonographViewProps) {
+  const { locale, t, fmtDigits } = useLanguage();
   const [section, setSection] = useState<DetailSection>('all');
   const [scheduleDraft, setScheduleDraft] = useState(medication?.customDosingSchedule ?? '');
   const [scheduleError, setScheduleError] = useState<string | null>(null);
@@ -87,10 +82,10 @@ export function ClinicalMonographView({
           <Pill className="h-7 w-7" aria-hidden="true" />
         </div>
         <h2 className="mt-4 text-lg font-bold text-slate-900">
-          مونوگراف بالینی و راهنمای داروساز
+          {t.monograph.emptyTitle}
         </h2>
         <p className="mt-2 max-w-md text-sm leading-7 text-slate-500">
-          پس از اسکن نسخه یا جلد دارو، یکی از اقلام دارویی را انتخاب کنید تا دوزینگ بزرگسالان و کودکان، تداخل‌های دارویی، هشدارهای ایمنی و تنوع اشکال مصرفی آن نمایش داده شود.
+          {t.monograph.emptyBody}
         </p>
       </section>
     );
@@ -106,7 +101,7 @@ export function ClinicalMonographView({
 
   return (
     <article
-      aria-label={`جزئیات بالینی ${medication.persianName}`}
+      aria-label={`${t.monograph.ariaPrefix} ${locale === 'en' ? medication.genericName : medication.persianName}`}
       className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-7"
     >
       {/* Header */}
@@ -115,10 +110,10 @@ export function ClinicalMonographView({
           <div>
             <div className="flex flex-wrap items-baseline gap-2.5">
               <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
-                {medication.persianName}
+                {locale === 'en' ? medication.genericName : medication.persianName}
               </h2>
-              <span className="font-latin text-sm font-semibold text-slate-500">
-                {medication.genericName}
+              <span className="text-sm font-semibold text-slate-500">
+                {locale === 'en' ? medication.persianName : medication.genericName}
               </span>
             </div>
 
@@ -133,7 +128,7 @@ export function ClinicalMonographView({
               {medication.brandName && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span>برند رایج: {medication.brandName}</span>
+                  <span>{t.monograph.brandLabel} {medication.brandName}</span>
                 </>
               )}
             </div>
@@ -143,7 +138,7 @@ export function ClinicalMonographView({
             {medication.safety.highAlert && (
               <div className="inline-flex items-center gap-1.5 text-xs font-bold text-red-700">
                 <AlertOctagon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>داروی پرخطر (High-Alert)</span>
+                <span>{t.monograph.highAlertLabel}</span>
               </div>
             )}
 
@@ -151,21 +146,21 @@ export function ClinicalMonographView({
               <button
                 type="button"
                 onClick={() => (onPrintMonograph ? onPrintMonograph() : window.print())}
-                aria-label={`چاپ مونوگراف بالینی ${medication.persianName}`}
+                aria-label={`${t.monograph.printMonograph} ${locale === 'en' ? medication.genericName : medication.persianName}`}
                 className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-teal-700/30 bg-teal-50/70 px-3 py-1.5 text-xs font-semibold text-teal-900 transition-colors hover:bg-teal-100"
               >
                 <Printer className="h-3.5 w-3.5 text-teal-800" aria-hidden="true" />
-                <span>چاپ مونوگراف</span>
+                <span>{t.monograph.printMonograph}</span>
               </button>
               {onPrintFullReport && (
                 <button
                   type="button"
                   onClick={onPrintFullReport}
-                  aria-label="چاپ گزارش کامل نسخه و تداخل‌ها"
+                  aria-label={t.monograph.printFullReport}
                   className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
                 >
                   <Printer className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                  <span>چاپ نسخه و تداخل‌ها</span>
+                  <span>{t.monograph.printFullReport}</span>
                 </button>
               )}
             </div>
@@ -173,12 +168,22 @@ export function ClinicalMonographView({
         </div>
 
         <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-6 text-amber-950" role="note">
-          اطلاعات درمانی و دوزهای این رکورد هنوز به‌طور مستقل توسط داروساز تأیید نشده‌اند.
-          {medication.verificationStatus === 'unverified-ai'
-            ? ' بخشی از محتوا توسط مدل هوش مصنوعی تولید شده است.'
-            : ' متن قدیمی کتابخانه نیز نیاز به تطبیق با برچسب روز و اندیکاسیون دارد.'}
-          <strong className="mr-1">صرف مشاهده یادداشت‌های منبع‌دار به معنی تأیید دوز نیست.</strong>
+          {t.monograph.unverifiedNoteTitle}
+          {locale === 'fa' && (
+            <>
+              {medication.verificationStatus === 'unverified-ai'
+                ? ' بخشی از محتوا توسط مدل هوش مصنوعی تولید شده است.'
+                : ' متن قدیمی کتابخانه نیز نیاز به تطبیق با برچسب روز و اندیکاسیون دارد.'}
+              <strong className="mr-1">صرف مشاهده یادداشت‌های منبع‌دار به معنی تأیید دوز نیست.</strong>
+            </>
+          )}
         </div>
+
+        {locale === 'en' && t.monograph.bilingualNotice && (
+          <p className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] leading-5 text-slate-600">
+            {t.monograph.bilingualNotice}
+          </p>
+        )}
 
         {medication.sourceType === 'box' && medication.packagingResolution && (
           <div role="note" className="mt-4 rounded-xl border border-slate-300 bg-slate-50 p-4 text-sm leading-7">
@@ -230,27 +235,27 @@ export function ClinicalMonographView({
         {/* Section Filter Bar */}
         <div
           role="tablist"
-          aria-label="بخش‌های اطلاعات بالینی دارو"
+          aria-label={locale === 'en' ? 'Monograph sections' : 'بخش‌های اطلاعات بالینی دارو'}
           className="no-print mt-4 flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1"
         >
-          {SECTION_TABS.map((tab) => {
-            const active = section === tab.id;
+          {SECTION_TAB_IDS.map((tabId) => {
+            const active = section === tabId;
             return (
               <button
-                key={tab.id}
+                key={tabId}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setSection(tab.id)}
+                onClick={() => setSection(tabId)}
                 className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors duration-150 ${
                   active
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {tab.label}
-                {tab.id === 'interactions' && (relatedInteractions.length > 0 || knownRules.length > 0)
-                  ? ` (${formatPersianDigits(relatedInteractions.length || knownRules.length)})`
+                {t.monograph.tabs[tabId]}
+                {tabId === 'interactions' && (relatedInteractions.length > 0 || knownRules.length > 0)
+                  ? ` (${fmtDigits(relatedInteractions.length || knownRules.length)})`
                   : ''}
               </button>
             );
@@ -265,13 +270,13 @@ export function ClinicalMonographView({
             <div className="flex items-center gap-2">
               <Pill className="h-4 w-4 text-teal-700" aria-hidden="true" />
               <h3 id="heading-dosing" className="text-base font-bold text-slate-900">
-                دوزینگ و رژیم درمانی
+                {t.monograph.dosingHeading}
               </h3>
             </div>
 
             {medication.dosing.prescribedRegimen && (
               <div className="mt-3 rounded-xl border border-teal-200 bg-teal-50/60 px-4 py-3 text-sm text-teal-950">
-                <span className="font-bold">دستور ثبت‌شده در نسخه / جلد: </span>
+                <span className="font-bold">{t.monograph.prescribedRegimen} </span>
                 <span>{medication.dosing.prescribedRegimen}</span>
               </div>
             )}
@@ -290,11 +295,11 @@ export function ClinicalMonographView({
                   className="flex items-center gap-1.5 text-xs font-bold text-slate-800"
                 >
                   <Clock className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                  <span>برنامه مصرف روزانه اختصاصی داروساز</span>
+                  <span>{t.monograph.scheduleLabel}</span>
                 </label>
                 {scheduleSaved && (
                   <span className="text-xs font-semibold text-teal-700">
-                    در سبد نسخه ذخیره شد
+                    {t.monograph.scheduleSaved}
                   </span>
                 )}
               </div>
@@ -308,14 +313,14 @@ export function ClinicalMonographView({
                     setScheduleDraft(e.target.value);
                     if (scheduleError) setScheduleError(null);
                   }}
-                  placeholder="مثلاً: هر ۸ ساعت ۱ عدد یا روزی ۲ بار همراه غذا"
+                  placeholder={t.monograph.schedulePlaceholder}
                   className="min-h-[40px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
                 />
                 <button
                   type="submit"
                   className="inline-flex min-h-[40px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-teal-700 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-teal-800"
                 >
-                  ثبت برنامه مصرف
+                  {t.monograph.scheduleSave}
                 </button>
               </div>
 
@@ -346,25 +351,25 @@ export function ClinicalMonographView({
 
             <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4">
-                <dt className="text-xs font-semibold text-slate-500">دوز معمول بزرگسالان</dt>
+                <dt className="text-xs font-semibold text-slate-500">{t.monograph.adultDose}</dt>
                 <dd className="mt-1.5 text-sm leading-7 text-slate-800">
                   {medication.dosing.adultDose}
                 </dd>
               </div>
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4">
-                <dt className="text-xs font-semibold text-slate-500">دوز کودکان</dt>
+                <dt className="text-xs font-semibold text-slate-500">{t.monograph.pediatricDose}</dt>
                 <dd className="mt-1.5 text-sm leading-7 text-slate-800">
                   {medication.dosing.pediatricDose}
                 </dd>
               </div>
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4">
-                <dt className="text-xs font-semibold text-slate-500">حداکثر دوز مجاز روزانه</dt>
+                <dt className="text-xs font-semibold text-slate-500">{t.monograph.maxDailyDose}</dt>
                 <dd className="mt-1.5 text-sm font-semibold leading-7 text-slate-900">
                   {medication.dosing.maxDailyDose}
                 </dd>
               </div>
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4">
-                <dt className="text-xs font-semibold text-slate-500">تنظیم دوز کلیوی و کبدی</dt>
+                <dt className="text-xs font-semibold text-slate-500">{t.monograph.renalHepatic}</dt>
                 <dd className="mt-1.5 text-sm leading-7 text-slate-800">
                   {medication.dosing.renalHepaticAdjustment}
                 </dd>
@@ -381,10 +386,10 @@ export function ClinicalMonographView({
           <section aria-labelledby="heading-evidence" className="border-t border-slate-100 pt-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 id="heading-evidence" className="text-base font-bold text-slate-900">
-                نکات مرجع و بررسی علمی
+                {t.monograph.evidenceHeading}
               </h3>
               <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
-                در انتظار تأیید داروساز
+                {t.monograph.evidencePending}
               </span>
             </div>
             <p className="mt-2 text-xs leading-6 text-slate-600">
@@ -451,7 +456,7 @@ export function ClinicalMonographView({
               <div className="flex items-center gap-2">
                 <ShieldAlert className="h-4 w-4 text-teal-700" aria-hidden="true" />
                 <h3 id="heading-interactions" className="text-base font-bold text-slate-900">
-                  تداخل‌های این دارو در نسخه فعال
+                  {t.monograph.interactionsHeading}
                 </h3>
               </div>
               {allInteractions.length > 0 && (
@@ -460,14 +465,14 @@ export function ClinicalMonographView({
                   onClick={onOpenInteractionsTab}
                   className="no-print text-xs font-semibold text-teal-700 hover:text-teal-800 hover:underline"
                 >
-                  مشاهده کل ماتریس تداخل‌ها
+                  {t.monograph.viewFullMatrix}
                 </button>
               )}
             </div>
 
             {relatedInteractions.length === 0 ? (
               <p className="mt-3 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-sm text-slate-700">
-                در بررسی محدود فعلی، تداخلی برای {medication.persianName} با سایر اقلام نسخه فعال گزارش نشد. نبود گزارش به معنی ایمن بودن ترکیب نیست؛ بازبینی داروساز الزامی است.
+                {t.monograph.noInteractions}
               </p>
             ) : (
               <div className="mt-3 space-y-3">
@@ -532,7 +537,7 @@ export function ClinicalMonographView({
                     پروفایل تداخل‌های شناخته‌شده {medication.persianName} در بانک قواعد
                   </h4>
                   <span className="text-xs font-semibold text-slate-500 tabular-nums">
-                    {formatPersianDigits(knownRules.length)} قاعده بالینی
+                    {fmtDigits(knownRules.length)} {locale === 'en' ? 'clinical rules' : 'قاعده بالینی'}
                   </span>
                 </div>
                 <div className="mt-3 space-y-2.5">
@@ -596,14 +601,14 @@ export function ClinicalMonographView({
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-amber-700" aria-hidden="true" />
               <h3 id="heading-safety" className="text-base font-bold text-slate-900">
-                نکات ایمنی و هشدارهای مهم
+                {t.monograph.safetyHeading}
               </h3>
             </div>
 
             {medication.safety.criticalWarnings.length > 0 && (
               <div className="mt-3 rounded-xl border border-red-200 bg-red-50/60 p-4">
-                <p className="text-xs font-bold text-red-900">هشدارهای بحرانی و موارد منع مصرف</p>
-                <ul className="mt-2 list-disc space-y-1.5 pr-5 text-sm leading-7 text-red-950">
+                <p className="text-xs font-bold text-red-900">{t.monograph.criticalWarnings}</p>
+                <ul className="mt-2 list-disc space-y-1.5 ps-5 text-sm leading-7 text-red-950">
                   {medication.safety.criticalWarnings.map((warning, i) => (
                     <li key={i}>{warning}</li>
                   ))}
@@ -613,15 +618,15 @@ export function ClinicalMonographView({
 
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4">
-                <p className="text-xs font-semibold text-slate-500">بارداری و شیردهی</p>
+                <p className="text-xs font-semibold text-slate-500">{t.monograph.pregnancyLactation}</p>
                 <p className="mt-1.5 text-sm leading-7 text-slate-800">
                   {medication.safety.pregnancyLactation}
                 </p>
               </div>
 
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4">
-                <p className="text-xs font-semibold text-slate-500">پایش‌های آزمایشگاهی و بالینی</p>
-                <ul className="mt-1.5 list-disc space-y-1 pr-4 text-sm leading-6 text-slate-800">
+                <p className="text-xs font-semibold text-slate-500">{t.monograph.monitoring}</p>
+                <ul className="mt-1.5 list-disc space-y-1 ps-4 text-sm leading-6 text-slate-800">
                   {medication.safety.monitoring.map((item, i) => (
                     <li key={i}>{item}</li>
                   ))}
@@ -639,7 +644,7 @@ export function ClinicalMonographView({
             <div className="flex items-center gap-2">
               <Layers className="h-4 w-4 text-teal-700" aria-hidden="true" />
               <h3 id="heading-usage" className="text-base font-bold text-slate-900">
-                تنوع مصرف، اشکال دارویی و مشاوره بیمار
+                {t.monograph.usageHeading}
               </h3>
             </div>
 
@@ -647,7 +652,7 @@ export function ClinicalMonographView({
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                   <Utensils className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                  <span>نسبت به وعده غذایی</span>
+                  <span>{t.monograph.withFood}</span>
                 </div>
                 <p className="mt-1.5 text-sm leading-7 text-slate-800">
                   {medication.usage.withFood}
@@ -657,7 +662,7 @@ export function ClinicalMonographView({
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                   <Clock className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                  <span>بهترین زمان مصرف</span>
+                  <span>{t.monograph.timing}</span>
                 </div>
                 <p className="mt-1.5 text-sm leading-7 text-slate-800">
                   {medication.usage.timing}
@@ -667,9 +672,9 @@ export function ClinicalMonographView({
 
             <div className="mt-4 rounded-xl border border-slate-200/80 bg-white p-4">
               <p className="text-xs font-bold text-slate-700">
-                تنوع مصرف و اشکال دارویی جایگزین
+                {t.monograph.variations}
               </p>
-              <ul className="mt-2 list-disc space-y-1.5 pr-5 text-sm leading-7 text-slate-800">
+              <ul className="mt-2 list-disc space-y-1.5 ps-5 text-sm leading-7 text-slate-800">
                 {medication.usage.dosageFormsAndVariations.map((form, i) => (
                   <li key={i}>{form}</li>
                 ))}
@@ -678,15 +683,15 @@ export function ClinicalMonographView({
 
             <div className="mt-4 rounded-xl border border-teal-200/80 bg-teal-50/40 p-4">
               <p className="text-xs font-bold text-teal-900">
-                نکات کلیدی مشاوره به بیمار هنگام تحویل دارو
+                {t.monograph.counseling}
               </p>
-              <ul className="mt-2 list-disc space-y-1.5 pr-5 text-sm leading-7 text-slate-800">
+              <ul className="mt-2 list-disc space-y-1.5 ps-5 text-sm leading-7 text-slate-800">
                 {medication.usage.patientCounseling.map((tip, i) => (
                   <li key={i}>{tip}</li>
                 ))}
               </ul>
               <p className="mt-3 border-t border-teal-200/60 pt-2.5 text-xs leading-6 text-slate-700">
-                <strong className="text-slate-900">در صورت فراموشی دوز: </strong>
+                <strong className="text-slate-900">{t.monograph.missedDoseLabel} </strong>
                 {medication.usage.missedDose}
               </p>
             </div>

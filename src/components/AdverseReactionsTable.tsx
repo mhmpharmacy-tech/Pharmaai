@@ -2,13 +2,12 @@ import { useMemo, useState } from 'react';
 import { AlertOctagon, ArrowUpDown, Info } from 'lucide-react';
 import type { MedicationItem } from '../types/pharmacy';
 import {
-  CIOMS_BAND_LABELS_FA,
   getAdrSummary,
   getAdverseDrugReactions,
   type AdrSeverity,
   type AdverseDrugReaction,
 } from '../data/formulary/adverseReactions';
-import { formatPersianDigits } from '../utils/pharmacyLogic';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface AdverseReactionsTableProps {
   medication: MedicationItem;
@@ -19,7 +18,6 @@ type AdrSort = 'severity' | 'incidence';
 
 function barWidthPercent(item: AdverseDrugReaction): number {
   if (item.incidenceSortValue <= 0) return 0;
-  // Logarithmic-friendly scale so rare (<0.1%) vs very common (>10%) both remain readable without distorting truth.
   if (item.incidenceSortValue >= 25) return 100;
   if (item.incidenceSortValue >= 10) return Math.min(95, 58 + (item.incidenceSortValue - 10) * 2.2);
   if (item.incidenceSortValue >= 1) return 30 + item.incidenceSortValue * 2.8;
@@ -28,6 +26,7 @@ function barWidthPercent(item: AdverseDrugReaction): number {
 }
 
 export function AdverseReactionsTable({ medication }: AdverseReactionsTableProps) {
+  const { locale, t, fmtDigits } = useLanguage();
   const [filter, setFilter] = useState<AdrFilter>('all');
   const [sortBy, setSortBy] = useState<AdrSort>('severity');
 
@@ -53,16 +52,14 @@ export function AdverseReactionsTable({ medication }: AdverseReactionsTableProps
     <div className="mt-5" data-testid="adr-breakdown-section">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200/80 pb-3">
         <div>
-          <h4 className="text-sm font-bold text-slate-900">
-            جدول تفکیکی عوارض جانبی رایج و خطرناک (ADR)
-          </h4>
+          <h4 className="text-sm font-bold text-slate-900">{t.adr.title}</h4>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600 tabular-nums">
-            <span>مجموع: {formatPersianDigits(summary.total)} مورد</span>
+            <span>{t.adr.total}: {fmtDigits(summary.total)}</span>
             <span aria-hidden="true">·</span>
-            <span>رایج: {formatPersianDigits(summary.commonCount)}</span>
+            <span>{t.adr.common}: {fmtDigits(summary.commonCount)}</span>
             <span aria-hidden="true">·</span>
             <span className="font-semibold text-red-800">
-              خطرناک / جدی: {formatPersianDigits(summary.seriousCount)}
+              {t.adr.serious}: {fmtDigits(summary.seriousCount)}
             </span>
           </p>
         </div>
@@ -70,14 +67,14 @@ export function AdverseReactionsTable({ medication }: AdverseReactionsTableProps
         <div className="no-print flex flex-wrap items-center gap-2">
           <div
             role="group"
-            aria-label="فیلتر نوع عارضه جانبی"
+            aria-label={t.adr.title}
             className="flex items-center gap-1 rounded-lg bg-slate-100 p-1"
           >
             {(
               [
-                { id: 'all', label: 'همه' },
-                { id: 'common', label: 'رایج' },
-                { id: 'serious', label: 'خطرناک' },
+                { id: 'all', label: t.adr.filterAll },
+                { id: 'common', label: t.adr.filterCommon },
+                { id: 'serious', label: t.adr.filterSerious },
               ] as const
             ).map((tab) => {
               const active = filter === tab.id;
@@ -106,7 +103,7 @@ export function AdverseReactionsTable({ medication }: AdverseReactionsTableProps
               className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
             >
               <ArrowUpDown className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-              <span>{sortBy === 'incidence' ? 'ترتیب: درصد بروز' : 'ترتیب: شدت عارضه'}</span>
+              <span>{sortBy === 'incidence' ? t.adr.sortIncidence : t.adr.sortSeverity}</span>
             </button>
           )}
         </div>
@@ -114,32 +111,32 @@ export function AdverseReactionsTable({ medication }: AdverseReactionsTableProps
 
       <p className="mt-2.5 flex items-start gap-1.5 text-[11px] leading-5 text-slate-600">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-        <span>{profile.referenceNote}</span>
+        <span>{profile.hasCuratedIncidence ? t.adr.curatedNote : t.adr.unknownNote}</span>
       </p>
 
       {rows.length === 0 ? (
         <p className="mt-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-4 text-xs text-slate-600">
-          در این فیلتر موردی برای {medication.persianName} ثبت نشده است.
+          {t.adr.emptyFilter}
         </p>
       ) : (
         <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200/90 bg-white">
-          <table className="w-full min-w-[680px] border-collapse text-right text-xs">
+          <table className="w-full min-w-[680px] border-collapse text-start text-xs">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/90 text-[11px] font-bold text-slate-600">
                 <th scope="col" className="px-3.5 py-2.5 font-bold">
-                  عارضه جانبی
+                  {t.adr.colReaction}
                 </th>
                 <th scope="col" className="px-3 py-2.5 font-bold whitespace-nowrap">
-                  دستگاه درگیر
+                  {t.adr.colSystem}
                 </th>
                 <th scope="col" className="px-3 py-2.5 font-bold whitespace-nowrap">
-                  سطح خطر
+                  {t.adr.colSeverity}
                 </th>
                 <th scope="col" className="px-3 py-2.5 font-bold whitespace-nowrap">
-                  درصد / فراوانی بروز (CIOMS)
+                  {t.adr.colIncidence}
                 </th>
                 <th scope="col" className="px-3.5 py-2.5 font-bold">
-                  اقدام بالینی
+                  {t.adr.colAction}
                 </th>
               </tr>
             </thead>
@@ -147,6 +144,7 @@ export function AdverseReactionsTable({ medication }: AdverseReactionsTableProps
               {rows.map((item) => {
                 const isSerious = item.severity === 'serious';
                 const widthPct = barWidthPercent(item);
+                const label = locale === 'en' && item.frequencyBand === 'unknown' ? 'Unknown' : item.incidenceLabel;
                 return (
                   <tr
                     key={item.id}
@@ -162,29 +160,27 @@ export function AdverseReactionsTable({ medication }: AdverseReactionsTableProps
                       {isSerious ? (
                         <span className="inline-flex items-center gap-1 font-bold text-red-800">
                           <AlertOctagon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          <span>خطرناک / جدی</span>
+                          <span>{t.adr.badgeSerious}</span>
                         </span>
                       ) : (
-                        <span className="font-semibold text-slate-700">رایج</span>
+                        <span className="font-semibold text-slate-700">{t.adr.badgeCommon}</span>
                       )}
                     </td>
                     <td className="px-3 py-3 align-top whitespace-nowrap tabular-nums">
                       <div className="min-w-[138px]">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span
-                            className={`font-bold ${
-                              item.frequencyBand === 'unknown'
-                                ? 'text-slate-500'
-                                : isSerious
-                                  ? 'text-red-900'
-                                  : 'text-teal-900'
-                            }`}
-                          >
-                            {item.incidenceLabel}
-                          </span>
-                        </div>
+                        <span
+                          className={`font-bold ${
+                            item.frequencyBand === 'unknown'
+                              ? 'text-slate-500'
+                              : isSerious
+                                ? 'text-red-900'
+                                : 'text-teal-900'
+                          }`}
+                        >
+                          {label}
+                        </span>
                         <p className="mt-0.5 text-[10px] text-slate-500">
-                          {CIOMS_BAND_LABELS_FA[item.frequencyBand]}
+                          {t.adr.cioms[item.frequencyBand]}
                         </p>
                         {widthPct > 0 && (
                           <svg
