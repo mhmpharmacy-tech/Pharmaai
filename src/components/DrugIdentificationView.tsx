@@ -176,6 +176,45 @@ export function DrugIdentificationView({
   const [pkgManufacturer, setPkgManufacturer] = useState('');
   const [pkgCode, setPkgCode] = useState('');
   const [receiptText, setReceiptText] = useState('');
+  const [ocrBusy, setOcrBusy] = useState(false);
+  const [ocrNotice, setOcrNotice] = useState('');
+  const importLocalReceipt = async (file: File) => {
+    if (!['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)) {
+      setOcrNotice('OCR فقط در نصب محلی قابل استفاده است.');
+      return;
+    }
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+      setOcrNotice('تصویر معتبر PNG، JPEG یا WebP حداکثر ۱۰ مگابایت انتخاب کنید.');
+      return;
+    }
+    setOcrBusy(true);
+    setOcrNotice('');
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      const response = await fetch('/api/ocr-local', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({imageBase64: dataUrl, mimeType: file.type}),
+        redirect: 'error',
+        cache: 'no-store',
+      });
+      if (!response.ok) throw new Error('OCR محلی در دسترس نیست.');
+      const data = await response.json();
+      if (typeof data.text !== 'string' || !data.text.trim()) throw new Error('متن خوانا یافت نشد.');
+      setReceiptText(data.text);
+      setResult(null);
+      setOcrNotice('متن استخراج‌شده را با تصویر اصلی تطبیق دهید و سپس تحلیل را اجرا کنید.');
+    } catch (error) {
+      setOcrNotice(error instanceof Error ? error.message : 'خواندن تصویر ناموفق بود.');
+    } finally {
+      setOcrBusy(false);
+    }
+  };
   const [inspectedCandidate, setInspectedCandidate] = useState<IdentificationCandidate | null>(null);
 
   const [result, setResult] = useState<IdentificationResult | null>(() => initialBarcode ? identifyByBarcode(initialBarcode) : null);
@@ -847,6 +886,15 @@ export function DrugIdentificationView({
                 درج نمونه فیش داروخانه
               </button>
             </div>
+            {typeof window !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname) && (
+              <div className="space-y-2">
+                <label className="block text-xs font-semibold">استخراج متن تصویر روی سرور محلی (اختیاری)</label>
+                <input type="file" accept="image/png,image/jpeg,image/webp" disabled={ocrBusy}
+                  onChange={e => { const file = e.target.files?.[0]; if (file) void importLocalReceipt(file); e.target.value = ''; }} />
+                {ocrBusy && <p role="status">در حال استخراج متن محلی…</p>}
+                {ocrNotice && <p role="status" className="text-xs">{ocrNotice}</p>}
+              </div>
+            )}
             <textarea
               id="id-receipt-input"
               rows={4}
