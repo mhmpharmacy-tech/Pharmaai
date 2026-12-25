@@ -39,6 +39,7 @@ import { formatPersianDigits } from '../utils/pharmacyLogic';
 
 interface DrugIdentificationViewProps {
   initialQuery?: string;
+  initialBarcode?: string;
   activeMedications?: MedicationItem[];
   onAddFormularyDrug: (drug: FormularyDrugRecord) => void;
   onAddMultipleFormularyDrugs?: (drugs: FormularyDrugRecord[]) => void;
@@ -156,6 +157,7 @@ function CandidatePhoto({
 
 export function DrugIdentificationView({
   initialQuery = '',
+  initialBarcode = '',
   activeMedications = [],
   onAddFormularyDrug,
   onAddMultipleFormularyDrugs,
@@ -163,10 +165,10 @@ export function DrugIdentificationView({
 }: DrugIdentificationViewProps) {
   const stats = useMemo(() => getEngineCoverageStats(), []);
 
-  const [mode, setMode] = useState<IdentificationMode>(initialQuery ? 'smart' : 'batch');
+  const [mode, setMode] = useState<IdentificationMode>(initialBarcode ? 'barcode' : initialQuery ? 'smart' : 'batch');
   const [smartQuery, setSmartQuery] = useState(initialQuery);
   const [batchInput, setBatchInput] = useState('');
-  const [barcodeInput, setBarcodeInput] = useState('');
+  const [barcodeInput, setBarcodeInput] = useState(initialBarcode);
   const [pkgBrand, setPkgBrand] = useState('');
   const [pkgGeneric, setPkgGeneric] = useState('');
   const [pkgStrength, setPkgStrength] = useState('');
@@ -176,7 +178,7 @@ export function DrugIdentificationView({
   const [receiptText, setReceiptText] = useState('');
   const [inspectedCandidate, setInspectedCandidate] = useState<IdentificationCandidate | null>(null);
 
-  const [result, setResult] = useState<IdentificationResult | null>(null);
+  const [result, setResult] = useState<IdentificationResult | null>(() => initialBarcode ? identifyByBarcode(initialBarcode) : null);
   const [batchResult, setBatchResult] = useState<BatchIdentificationResult | null>(null);
   const [selectedBatchCandidateIds, setSelectedBatchCandidateIds] = useState<Record<string, string>>({});
   const [checkedBatchItemIds, setCheckedBatchItemIds] = useState<Record<string, boolean>>({});
