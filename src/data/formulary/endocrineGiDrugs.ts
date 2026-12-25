@@ -649,7 +649,7 @@ export const EXTRA_ENDOCRINE_GI_DRUGS: FormularyDrugRecord[] = [
   {
     id: 'db-hyoscine-10',
     persianName: 'هیوسین بوتیل‌برماید',
-    genericName: 'Hyoscine Butylbromide (Scopolamine)',
+    genericName: 'Hyoscine Butylbromide',
     brandName: 'Buscopan / بوسکوپان ۱۰',
     strength: '10 mg',
     dosageForm: 'قرص روکش‌دار',
