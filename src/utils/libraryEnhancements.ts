@@ -294,6 +294,12 @@ function matchFormularyDrugByScope(
   }
 
   if (!candidates || candidates.length === 0) return null;
+  if (scope === 'presentation') {
+    // Preserve salts and release modifiers in strict matching.
+    const strictName = (value: string) => value.normalize('NFKC').toLowerCase().trim().replace(/\s+/g, ' ');
+    candidates = candidates.filter(c => strictName(c.genericName) === strictName(rawIng));
+    if (candidates.length === 0) return null;
+  }
   if (candidates.length === 1) {
     if (scope === 'ingredient') return candidates[0];
     const observed = pkg.strength ?? '';
