@@ -21,6 +21,8 @@ import {
   validateCustomDosingSchedule,
 } from '../utils/pharmacyLogic';
 import { PediatricDosingCalculator } from './PediatricDosingCalculator';
+import { AdverseReactionsTable } from './AdverseReactionsTable';
+import { MissedDoseGuideCard } from './MissedDoseGuideCard';
 
 interface ClinicalMonographViewProps {
   medication: MedicationItem | null;
@@ -336,6 +338,11 @@ export function ClinicalMonographView({
               </div>
             </form>
 
+            <MissedDoseGuideCard
+              medication={medication}
+              activeSchedule={medication.customDosingSchedule}
+            />
+
             <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4">
                 <dt className="text-xs font-semibold text-slate-500">دوز معمول بزرگسالان</dt>
@@ -620,12 +627,7 @@ export function ClinicalMonographView({
               </div>
             </div>
 
-            <div className="mt-4">
-              <p className="text-xs font-semibold text-slate-500">عوارض شایع و قابل‌توجه</p>
-              <p className="mt-1.5 text-sm leading-7 text-slate-700">
-                {medication.safety.commonSideEffects.join('  ·  ')}
-              </p>
-            </div>
+            <AdverseReactionsTable medication={medication} />
           </section>
         )}
 
