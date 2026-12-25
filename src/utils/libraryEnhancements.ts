@@ -1,5 +1,6 @@
 import type { FormularyDrugRecord } from '../data/localDrugFormulary';
 import type { ObservedCatalogAddition } from '../data/observedCatalogAdditions';
+import { equivalentStrength } from './strictStrength';
 import { normalizeSearchText } from './localDrugSearch';
 
 export type PackageSortMode = 'default' | 'fa-asc' | 'en-asc' | 'company-asc' | 'pack-desc';
@@ -293,17 +294,17 @@ export function findMatchingFormularyDrug(
 
   if (!candidates || candidates.length === 0) return null;
   if (candidates.length === 1) {
-    const observed = normalizeSearchText(pkg.strength ?? '');
-    const expected = normalizeSearchText(candidates[0].strength ?? '');
-    if (!observed || !expected || observed !== expected) return null;
+    const observed = pkg.strength ?? '';
+    const expected = candidates[0].strength ?? '';
+    if (!equivalentStrength(observed, expected)) return null;
     return candidates[0];
   }
 
   // If multiple strengths exist, prefer exact strength match
-  const pkgStrength = normalizeSearchText(pkg.strength ?? '');
+  const pkgStrength = pkg.strength ?? '';
   if (pkgStrength) {
     const exactStrength = candidates.filter(
-      (c) => normalizeSearchText(c.strength) === pkgStrength
+      (c) => equivalentStrength(c.strength, pkgStrength)
     );
     if (exactStrength.length === 1) return exactStrength[0];
   }
