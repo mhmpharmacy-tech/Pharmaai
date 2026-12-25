@@ -29,6 +29,13 @@ export function equivalentStrength(a: string, b: string): boolean {
   const x = parseMass(a), y = parseMass(b);
   if (x !== null || y !== null) return x !== null && y !== null && x === y;
   if (/^\s*0+(?:[.٫]0+)?\s*(?:mg|g|mcg)\s*$/i.test(a)) return false;
-  const normalize = (s:string) => s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,'');
-  return !!normalize(a) && normalize(a) === normalize(b);
+  // Unsupported syntax is not evidence of equivalent strength.
+  const normalize = (s:string) => s.normalize('NFKC').trim().toLowerCase()
+    .replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776))
+    .replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632))
+    .replace(/٫/g,'.').replace(/٪/g,'%').replace(/\s+/g,'');
+  const na = normalize(a), nb = normalize(b);
+  const scalar = /^(\d{1,9}(?:\.\d{1,6})?)(%|iu)$/;
+  const ma = scalar.exec(na), mb = scalar.exec(nb);
+  return !!ma && !!mb && Number(ma[1]) > 0 && ma[2] === mb[2] && Number(ma[1]) === Number(mb[1]);
 }
