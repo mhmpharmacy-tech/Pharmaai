@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { readLocalImageBarcodes } from './utils/localImageBarcode';
 import { flushSync } from 'react-dom';
 import { CameraScannerPanel } from './components/CameraScannerPanel';
 import { ClinicalMonographView } from './components/ClinicalMonographView';
@@ -46,6 +47,7 @@ const HISTORY_STORAGE_KEY = 'daruyar_scan_history_v1';
 function AppShell() {
   const { dir, t } = useLanguage();
   const [identificationQuery, setIdentificationQuery] = useState('');
+  const [identificationBarcode, setIdentificationBarcode] = useState('');
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('scanner');
   const [scanMode, setScanMode] = useState<ScanMode>('prescription');
   const [printMode, setPrintMode] = useState<PrintReportMode>('full');
@@ -258,116 +260,35 @@ function AppShell() {
     setInfoNotice(null);
     setPreviewImageUrl(previewUrl);
     setIsAnalyzing(true);
-    setBatchProgress(null);
-
     try {
-      const response = await fetch('/api/analyze-image', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          imageBase64,
-          mimeType,
-          scanMode,
-          existingDrugNames: medications.map((m) => `${m.genericName} ${m.strength}`),
-        }),
-      });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'خطا در تحلیل تصویر نسخه یا جلد دارو.');
+      const dataUrl = imageBase64.startsWith('data:') ? imageBase64 : 'data:' + mimeType + ';base64,' + imageBase64;
+      const codes = await readLocalImageBarcodes(dataUrl);
+      if (codes.length !== 1) {
+        setErrorMessage(codes.length ? 'چند بارکد یافت شد؛ هر بسته را جداگانه اسکن کنید.' : 'بارکد خوانا یافت نشد؛ مشخصات بسته یا متن فیش را دستی وارد کنید.');
+        return;
       }
-
-      const shouldMerge = scanMode === 'box' && medications.length > 0;
-      applyAnalyzedResult(data as AnalyzeResponsePayload, shouldMerge, previewUrl);
-    } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : 'ارتباط با سرور تحلیل تصویر برقرار نشد.'
-      );
+      setIdentificationQuery('');
+      setIdentificationBarcode(codes[0]);
+      setActiveTab('identify');
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'خواندن محلی تصویر ناموفق بود.');
     } finally {
       setIsAnalyzing(false);
     }
   };
 
-  const handleAnalyzeMultipleImages = async (
-    files: Array<{ dataUrl: string; mimeType: string }>
-  ) => {
-    if (files.length === 0) return;
-    setErrorMessage(null);
-    setInfoNotice(null);
-    setIsAnalyzing(true);
-    setBatchProgress({ current: 1, total: files.length });
-
-    let runningMeds = [...medications];
-    let runningAiInteractions = [...aiInteractions];
-    let successImages = 0;
-    let failedImages = 0;
-    let lastPreview = files[0].dataUrl;
-    let lastSource: SourceType = scanMode === 'box' ? 'box' : 'prescription';
-
-    try {
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        lastPreview = file.dataUrl;
-        setPreviewImageUrl(file.dataUrl);
-        setBatchProgress({ current: i + 1, total: files.length });
-
-        try {
-          const response = await fetch('/api/analyze-image', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              imageBase64: file.dataUrl,
-              mimeType: file.mimeType,
-              scanMode,
-              existingDrugNames: runningMeds.map((m) => `${m.genericName} ${m.strength}`),
-            }),
-          });
-          const data = (await response.json()) as AnalyzeResponsePayload & { error?: string };
-          if (!response.ok) {
-            failedImages++;
-            continue;
-          }
-          const incomingMeds = data.medications ?? [];
-          if (incomingMeds.length === 0) {
-            failedImages++;
-            continue;
-          }
-          runningMeds = mergeScannedMedications(runningMeds, incomingMeds);
-          runningAiInteractions = mergeInteractions(
-            data.interactions ?? [],
-            runningAiInteractions
-          );
-          lastSource = data.detectedSourceType ?? lastSource;
-          successImages++;
-        } catch {
-          failedImages++;
-        }
-      }
-
-      if (successImages > 0) {
-        const combined = mergeInteractions(
-          runningAiInteractions,
-          evaluateLocalInteractions(runningMeds)
-        );
-        const summary = `تشخیص همزمان ${successImages} تصویر تکمیل شد (${runningMeds.length} قلم در نسخه فعال).${failedImages > 0 ? ` ${failedImages} تصویر قابل‌خوانش نبود.` : ''}`;
-        setMedications(runningMeds);
-        setAiInteractions(runningAiInteractions);
-        setSelectedMedicationId(runningMeds[0]?.id ?? null);
-        setClinicalSummary(summary);
-        setInfoNotice(summary);
-        saveSessionToHistory(runningMeds, combined, lastSource, summary, lastPreview);
-      } else {
-        setErrorMessage('هیچ داروی قابل‌خوانشی در تصاویر انتخاب‌شده شناسایی نشد.');
-      }
-    } finally {
-      setBatchProgress(null);
-      setIsAnalyzing(false);
+  const handleAnalyzeMultipleImages = async (files: Array<{ dataUrl: string; mimeType: string }>) => {
+    if (files.length === 1) {
+      await handleAnalyzeImageFile(files[0].dataUrl, files[0].mimeType, files[0].dataUrl);
+      return;
     }
+    setErrorMessage('در حالت محلی فعلاً هر تصویر را جداگانه بررسی کنید؛ هیچ تصویری به سرور ارسال نمی‌شود.');
   };
 
   const handleAddManualDrug = async (query: string) => {
     setErrorMessage(null);
     setInfoNotice(null);
+    setIdentificationBarcode('');
     setIdentificationQuery(query.trim());
     setActiveTab('identify');
   };
@@ -546,7 +467,7 @@ function AppShell() {
                 onAddManualDrug={handleAddManualDrug}
                 onSelectLocalDrug={(drug) => handleSelectLocalDrug(drug)}
                 onOpenFormulary={() => setActiveTab('formulary')}
-                onOpenIdentify={() => { setIdentificationQuery(''); setActiveTab('identify'); }}
+                onOpenIdentify={() => { setIdentificationQuery(''); setIdentificationBarcode(''); setActiveTab('identify'); }}
                 onLoadSampleCase={handleLoadSampleCase}
                 hasActiveMedications={medications.length > 0}
               />
@@ -583,6 +504,7 @@ function AppShell() {
         {activeTab === 'identify' && (
           <DrugIdentificationView
             initialQuery={identificationQuery}
+            initialBarcode={identificationBarcode}
             activeMedications={medications}
             onAddFormularyDrug={(drug) => handleSelectLocalDrug(drug)}
             onAddMultipleFormularyDrugs={handleAddMultipleLocalDrugs}
