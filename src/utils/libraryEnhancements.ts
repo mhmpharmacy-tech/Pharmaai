@@ -356,13 +356,15 @@ export function buildPackageIndexForFormulary(
   const firstQueryByDrugId: Record<string, string> = {};
 
   for (const pkg of packages) {
-    const matched = findMatchingFormularyDrug(pkg, catalog, index);
+    // Browse counts may include ingredient references; verified counts require strict presentation agreement.
+    const strict = findMatchingFormularyDrug(pkg, catalog, index);
+    const matched = strict ?? findIngredientReference(pkg, catalog, index)?.record;
     if (!matched) continue;
     countByDrugId[matched.id] = (countByDrugId[matched.id] ?? 0) + 1;
     if (pkg.packagePhotoUrl) {
       photoCountByDrugId[matched.id] = (photoCountByDrugId[matched.id] ?? 0) + 1;
     }
-    if (isGtinVerifiedPackage(pkg)) {
+    if (strict && isGtinVerifiedPackage(pkg)) {
       verifiedCountByDrugId[matched.id] = (verifiedCountByDrugId[matched.id] ?? 0) + 1;
     }
     if (!firstQueryByDrugId[matched.id] && pkg.ingredient) {
