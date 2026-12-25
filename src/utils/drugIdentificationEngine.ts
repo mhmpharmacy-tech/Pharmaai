@@ -38,8 +38,17 @@ import {
   reconcileReceiptDrugText,
   type ReceiptNameResolution,
 } from './receiptDrugNames';
+import {
+  evaluateLocalInteractions,
+  summarizePrescriptionRisk,
+} from './pharmacyLogic';
+import type {
+  DrugInteraction,
+  MedicationItem,
+  PrescriptionRiskSummary,
+} from '../types/pharmacy';
 
-export type IdentificationMode = 'smart' | 'barcode' | 'package' | 'receipt';
+export type IdentificationMode = 'smart' | 'batch' | 'barcode' | 'package' | 'receipt';
 
 export type IdentificationStatus =
   | 'candidate-found'
@@ -127,6 +136,30 @@ export interface IdentificationResult {
     strength: string | null;
     dosageForm: string | null;
   };
+  regulatoryVerified: false;
+  clinicalDoseVerified: false;
+}
+
+export interface BatchItemResult {
+  id: string;
+  index: number;
+  rawText: string;
+  result: IdentificationResult;
+  bestCandidate: IdentificationCandidate | null;
+  selectedCandidateId: string | null;
+  linkedFormularyDrug: FormularyDrugRecord | null;
+  autoSelected: boolean;
+}
+
+export interface BatchIdentificationResult {
+  totalCount: number;
+  identifiedCount: number;
+  ambiguousCount: number;
+  notFoundCount: number;
+  items: BatchItemResult[];
+  interactions: DrugInteraction[];
+  riskSummary: PrescriptionRiskSummary;
+  screeningLimited: true;
   regulatoryVerified: false;
   clinicalDoseVerified: false;
 }
@@ -952,17 +985,26 @@ export function identifySmartQuery(rawQuery: string, limit = 12): Identification
       if (matchedCount / extracted.drugTokens.length < 0.5) continue;
     }
 
-    // Exact phrase bonus
+    // Exact phrase bonus (check both full query and drug-only phrase without strength/form)
+    const drugPhrase = extracted.drugTokens.join(' ');
     if (
       rec.normTitleFa === normFull ||
       rec.normTitleEn === normFull ||
-      rec.normGeneric === normFull
+      rec.normGeneric === normFull ||
+      (drugPhrase.length >= 3 &&
+        (rec.normTitleFa === drugPhrase ||
+          rec.normTitleEn === drugPhrase ||
+          rec.normGeneric === drugPhrase))
     ) {
       score += 45;
     } else if (
       rec.normTitleFa.startsWith(normFull) ||
       rec.normTitleEn.startsWith(normFull) ||
-      rec.normGeneric.startsWith(normFull)
+      rec.normGeneric.startsWith(normFull) ||
+      (drugPhrase.length >= 3 &&
+        (rec.normTitleFa.startsWith(drugPhrase) ||
+          rec.normTitleEn.startsWith(drugPhrase) ||
+          rec.normGeneric.startsWith(drugPhrase)))
     ) {
       score += 20;
     }
@@ -1421,3 +1463,131 @@ export function identifyReceiptLines(rawText: string): IdentificationResult {
     clinicalDoseVerified: false,
   };
 }
+
+/**
+ * Splits a multi-drug free-text list entered by newline, Persian/Latin comma,
+ * semicolon, or " + ", stripping leading bullet or numbering markers.
+ */
+export function splitBatchDrugEntries(rawInput: string): string[] {
+  if (!rawInput) return [];
+  const rawParts = rawInput.split(/\r?\n|[,،;؛]+|\s+\+\s+/);
+  const cleaned: string[] = [];
+  for (const part of rawParts) {
+    const stripped = part
+      .trim()
+      .replace(/^(?:[•\-*]+|\d+[.)\-–]|[۰-۹]+[.)\-–])\s*/u, '')
+      .trim();
+    if (stripped.length >= 2) {
+      cleaned.push(stripped);
+    }
+  }
+  return cleaned;
+}
+
+/**
+ * Evaluates deterministic local drug-drug interactions across a pharmacist-selected
+ * set of formulary records from a simultaneous batch lookup.
+ */
+export function screenSelectedBatchCandidates(
+  drugs: readonly FormularyDrugRecord[]
+): {
+  interactions: DrugInteraction[];
+  riskSummary: PrescriptionRiskSummary;
+} {
+  const uniqueMap = new Map<string, MedicationItem>();
+  for (const drug of drugs) {
+    if (!uniqueMap.has(drug.id)) {
+      uniqueMap.set(drug.id, {
+        ...drug,
+        sourceType: 'manual',
+        verificationStatus: 'unverified-legacy',
+      });
+    }
+  }
+  const meds = Array.from(uniqueMap.values());
+  const interactions = meds.length >= 2 ? evaluateLocalInteractions(meds) : [];
+  const riskSummary = summarizePrescriptionRisk(meds, interactions);
+  return { interactions, riskSummary };
+}
+
+/**
+ * Mode 5: Simultaneous Multi-Drug Identification & Live Interaction Screening.
+ * Resolves every drug name, strength, or barcode in the input simultaneously against
+ * the full offline index and screens cross-interactions across unambiguously resolved
+ * formulary items without auto-selecting ambiguous or missing items.
+ */
+export function identifySimultaneousItems(rawInput: string): BatchIdentificationResult {
+  const entries = splitBatchDrugEntries(rawInput);
+
+  if (entries.length === 0) {
+    return {
+      totalCount: 0,
+      identifiedCount: 0,
+      ambiguousCount: 0,
+      notFoundCount: 0,
+      items: [],
+      interactions: [],
+      riskSummary: {
+        totalMedications: 0,
+        majorCount: 0,
+        moderateCount: 0,
+        minorCount: 0,
+        highAlertCount: 0,
+        overallLevel: 'empty',
+      },
+      screeningLimited: true,
+      regulatoryVerified: false,
+      clinicalDoseVerified: false,
+    };
+  }
+
+  let identifiedCount = 0;
+  let ambiguousCount = 0;
+  let notFoundCount = 0;
+
+  const items: BatchItemResult[] = entries.map((rawText, idx) => {
+    const result = identifySmartQuery(rawText, 6);
+    const bestCandidate = result.candidates[0] ?? null;
+    const linkedFormularyDrug = bestCandidate
+      ? getLinkedFormularyDrug(bestCandidate.linkedFormularyId)
+      : null;
+
+    const autoSelected =
+      result.status === 'candidate-found' && linkedFormularyDrug !== null;
+
+    if (result.status === 'candidate-found') identifiedCount++;
+    else if (result.status === 'ambiguous' || result.status === 'conflict') ambiguousCount++;
+    else notFoundCount++;
+
+    return {
+      id: `batch-item-${idx}-${rawText.slice(0, 12)}`,
+      index: idx + 1,
+      rawText,
+      result,
+      bestCandidate,
+      selectedCandidateId: bestCandidate?.id ?? null,
+      linkedFormularyDrug,
+      autoSelected,
+    };
+  });
+
+  const autoSelectedDrugs = items
+    .filter((item) => item.autoSelected && item.linkedFormularyDrug)
+    .map((item) => item.linkedFormularyDrug!);
+
+  const { interactions, riskSummary } = screenSelectedBatchCandidates(autoSelectedDrugs);
+
+  return {
+    totalCount: items.length,
+    identifiedCount,
+    ambiguousCount,
+    notFoundCount,
+    items,
+    interactions,
+    riskSummary,
+    screeningLimited: true,
+    regulatoryVerified: false,
+    clinicalDoseVerified: false,
+  };
+}
+

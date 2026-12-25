@@ -10,8 +10,11 @@ import {
   identifyByBarcode,
   identifyByPackageFields,
   identifyReceiptLines,
+  identifySimultaneousItems,
   identifySmartQuery,
   parseBarcodeInput,
+  screenSelectedBatchCandidates,
+  splitBatchDrugEntries,
 } from './drugIdentificationEngine';
 
 test('getEngineCoverageStats indexes formulary, observed catalog, photos, and exemplars', () => {
@@ -131,9 +134,58 @@ test('DrugIdentificationView renders cleanly in SSR with coverage stats and mode
     })
   );
   assert.match(html, /موتور شناسایی دارو/);
+  assert.match(html, /تشخیص همزمان/);
   assert.match(html, /جستجوی هوشمند/);
   assert.match(html, /بارکد \/ GTIN \/ IRC/);
   assert.match(html, /مشخصات بسته/);
   assert.match(html, /متن فیش \/ نسخه/);
   assert.match(html, /عکس مرجع بسته/);
+  assert.match(html, /data-testid="simultaneous-batch-form"/);
+});
+
+test('splitBatchDrugEntries handles newlines, Persian commas, semicolons, plus signs, and numbering', () => {
+  const entries = splitBatchDrugEntries(
+    `1. وارفارین ۵\n۲) آسپرین ۸۰، امپرازول ۲۰; متفورمین ۵۰۰ + لوزارتان ۵۰`
+  );
+  assert.deepEqual(entries, [
+    'وارفارین ۵',
+    'آسپرین ۸۰',
+    'امپرازول ۲۰',
+    'متفورمین ۵۰۰',
+    'لوزارتان ۵۰',
+  ]);
+});
+
+test('identifySimultaneousItems resolves multiple drugs and detects major/moderate cross-interactions live', () => {
+  const batch = identifySimultaneousItems(`وارفارین ۵\nآسپرین ۸۰\nامپرازول ۲۰\nناموجودفرضی۱۲۳`);
+  assert.equal(batch.totalCount, 4);
+  assert.ok(batch.identifiedCount >= 3);
+  assert.equal(batch.notFoundCount, 1);
+  assert.equal(batch.screeningLimited, true);
+  assert.equal(batch.regulatoryVerified, false);
+
+  const missingItem = batch.items.find((i) => i.rawText === 'ناموجودفرضی۱۲۳');
+  assert.equal(missingItem?.autoSelected, false);
+
+  assert.ok(batch.interactions.some((i) => i.severity === 'major'));
+  assert.ok(batch.interactions.some((i) => i.severity === 'moderate'));
+  assert.equal(batch.riskSummary.overallLevel, 'critical');
+
+  // Warfarin alone is high-alert, so riskSummary stays 'caution' even with zero interactions
+  const warfarinOnly = batch.items
+    .filter((i) => i.linkedFormularyDrug?.genericName.toLowerCase().includes('warfarin'))
+    .map((i) => i.linkedFormularyDrug!);
+  const rescreenedWarfarin = screenSelectedBatchCandidates(warfarinOnly);
+  assert.equal(rescreenedWarfarin.interactions.length, 0);
+  assert.equal(rescreenedWarfarin.riskSummary.highAlertCount, 1);
+  assert.equal(rescreenedWarfarin.riskSummary.overallLevel, 'caution');
+
+  // Omeprazole alone is not high-alert and still yields 'unverified' (never safe)
+  const omeprazoleOnly = batch.items
+    .filter((i) => i.linkedFormularyDrug?.genericName.toLowerCase().includes('omeprazole'))
+    .map((i) => i.linkedFormularyDrug!);
+  const rescreenedOmeprazole = screenSelectedBatchCandidates(omeprazoleOnly);
+  assert.equal(rescreenedOmeprazole.interactions.length, 0);
+  assert.equal(rescreenedOmeprazole.riskSummary.highAlertCount, 0);
+  assert.equal(rescreenedOmeprazole.riskSummary.overallLevel, 'unverified');
 });

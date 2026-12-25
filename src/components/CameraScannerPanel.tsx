@@ -20,11 +20,15 @@ interface CameraScannerPanelProps {
   scanMode: ScanMode;
   onScanModeChange: (mode: ScanMode) => void;
   isAnalyzing: boolean;
+  batchProgress?: { current: number; total: number } | null;
   previewImageUrl: string | null;
   errorMessage: string | null;
   infoNotice?: string | null;
   localCatalog: FormularyDrugRecord[];
   onAnalyzeImageFile: (imageBase64: string, mimeType: string, previewUrl: string) => Promise<void>;
+  onAnalyzeMultipleImages?: (
+    files: Array<{ dataUrl: string; mimeType: string }>
+  ) => Promise<void>;
   onAddManualDrug: (query: string) => Promise<void>;
   onSelectLocalDrug: (drug: FormularyDrugRecord) => void;
   onOpenFormulary: () => void;
@@ -43,11 +47,13 @@ export function CameraScannerPanel({
   scanMode,
   onScanModeChange,
   isAnalyzing,
+  batchProgress,
   previewImageUrl,
   errorMessage,
   infoNotice,
   localCatalog,
   onAnalyzeImageFile,
+  onAnalyzeMultipleImages,
   onAddManualDrug,
   onSelectLocalDrug,
   onOpenFormulary,
@@ -154,20 +160,37 @@ export function CameraScannerPanel({
     await onAnalyzeImageFile(dataUrl, 'image/jpeg', dataUrl);
   };
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const result = typeof reader.result === 'string' ? reader.result : '';
-      if (result) {
-        stopCamera();
-        await onAnalyzeImageFile(result, file.type || 'image/jpeg', result);
-      }
-    };
-    reader.readAsDataURL(file);
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const fileList = event.target.files ? Array.from(event.target.files) : [];
     event.target.value = '';
+    if (fileList.length === 0) return;
+
+    const readFile = (file: File) =>
+      new Promise<{ dataUrl: string; mimeType: string } | null>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = typeof reader.result === 'string' ? reader.result : '';
+          resolve(result ? { dataUrl: result, mimeType: file.type || 'image/jpeg' } : null);
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+
+    stopCamera();
+    if (fileList.length > 1 && onAnalyzeMultipleImages) {
+      const loaded = (await Promise.all(fileList.slice(0, 6).map(readFile))).filter(
+        (item): item is { dataUrl: string; mimeType: string } => item !== null
+      );
+      if (loaded.length > 0) {
+        await onAnalyzeMultipleImages(loaded);
+      }
+      return;
+    }
+
+    const single = await readFile(fileList[0]);
+    if (single) {
+      await onAnalyzeImageFile(single.dataUrl, single.mimeType, single.dataUrl);
+    }
   };
 
   const handleManualSubmit = async (e: React.FormEvent) => {
@@ -289,7 +312,11 @@ export function CameraScannerPanel({
             {isAnalyzing && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/65 text-white backdrop-blur-[2px]">
                 <Loader2 className="h-8 w-8 animate-spin text-teal-300" aria-hidden="true" />
-                <p className="text-sm font-semibold">در حال خوانش اقلام دارویی و تحلیل تداخل‌ها...</p>
+                <p className="text-sm font-semibold">
+                  {batchProgress && batchProgress.total > 1
+                    ? `در حال تشخیص همزمان تصویر ${formatPersianDigits(batchProgress.current)} از ${formatPersianDigits(batchProgress.total)}...`
+                    : 'در حال خوانش اقلام دارویی و تحلیل تداخل‌ها...'}
+                </p>
               </div>
             )}
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-end gap-2 bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-transparent p-3.5 pt-10">
@@ -342,7 +369,7 @@ export function CameraScannerPanel({
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 active:scale-[0.98] disabled:opacity-60"
               >
                 <ImagePlus className="h-4 w-4" aria-hidden="true" />
-                <span>انتخاب یا عکاسی تصویر</span>
+                <span>انتخاب یک یا چند تصویر</span>
               </button>
             </div>
           </div>
@@ -351,10 +378,10 @@ export function CameraScannerPanel({
         <input
           ref={fileInputRef}
           type="file"
+          multiple
           accept="image/jpeg,image/png,image/webp"
-          capture="environment"
           onChange={handleFileChange}
-          aria-label="انتخاب فایل تصویر نسخه یا جلد دارو"
+          aria-label="انتخاب یک یا چند تصویر نسخه یا جلد دارو"
           className="hidden"
         />
       </div>
