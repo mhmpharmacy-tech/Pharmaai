@@ -10,9 +10,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1001, darukade:2499, photo:43 });
+  ])), { darooyab:1001, darukade:2516, photo:43 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 3500);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 3517);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -2041,6 +2041,23 @@ test('GTIN package photos retain the exact pack count and original credited imag
     ['library-darukade-28979', undefined],
     ['library-darukade-29096', undefined],
     ['library-darukade-33197', 100],
+    ['library-darukade-12796', undefined],
+    ['library-darukade-19067', 50],
+    ['library-darukade-21735', undefined],
+    ['library-darukade-28980', undefined],
+    ['library-darukade-31681', undefined],
+    ['library-darukade-32524', 30],
+    ['library-darukade-32911', undefined],
+    ['library-darukade-12514', undefined],
+    ['library-darukade-22942', undefined],
+    ['library-darukade-30638', undefined],
+    ['library-darukade-10198', 10],
+    ['library-darukade-11213', 100],
+    ['library-darukade-23602', 50],
+    ['library-darukade-26722', undefined],
+    ['library-darukade-29681', undefined],
+    ['library-darukade-30605', undefined],
+    ['library-darukade-30809', undefined],
   ]);
   assert.deepEqual(actualCounts, expectedCounts);
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-26484')?.volumeMl, 150);
@@ -2774,6 +2791,12 @@ test('GTIN package photos retain the exact pack count and original credited imag
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-4748')?.volumeMl, 45);
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-5784')?.volumeMl, 15);
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-9844')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-26722')?.volumeMl, 175);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30809')?.volumeMl, 100);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-12514')?.volumeMl, 60);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-22942')?.volumeMl, 125);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-12796')?.volumeMl, 125);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31681')?.volumeMl, 20);
   assert.equal(new Set(withPhotos.map(r => r.gtinOnLabel)).size, withPhotos.length);
   for (const r of withPhotos) {
     const gtin = r.gtinOnLabel!;
