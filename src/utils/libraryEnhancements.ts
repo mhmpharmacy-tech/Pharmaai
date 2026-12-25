@@ -302,7 +302,12 @@ function matchFormularyDrugByScope(
       .replace(/\balbuterol\b/g, 'salbutamol')
       .replace(/\bglyburide\b/g, 'glibenclamide')
       .replace(/\s+/g, ' ');
-    candidates = candidates.filter(c => strictName(c.genericName) === strictName(rawIng));
+    const strictForm = (value: string) => value.normalize('NFKC').toLowerCase().trim().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]+/g,' ');
+    candidates = candidates.filter(c =>
+      strictName(c.genericName) === strictName(rawIng) &&
+      !!pkg.form.trim() && !!c.dosageForm.trim() &&
+      strictForm(pkg.form) === strictForm(c.dosageForm)
+    );
     if (candidates.length === 0) return null;
   }
   if (candidates.length === 1) {
