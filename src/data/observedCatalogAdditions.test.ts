@@ -10,9 +10,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1001, darukade:2105, photo:43 });
+  ])), { darooyab:1001, darukade:2499, photo:43 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 3106);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 3500);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -1645,6 +1645,402 @@ test('GTIN package photos retain the exact pack count and original credited imag
     ['library-darukade-10742', undefined],
     ['library-darukade-12326', undefined],
     ['library-darukade-12757', undefined],
+    ['library-darukade-30460', 70],
+    ['library-darukade-29017', undefined],
+    ['library-darukade-29021', undefined],
+    ['library-darukade-21407', undefined],
+    ['library-darukade-14895', undefined],
+    ['library-darukade-28264', 60],
+    ['library-darukade-17548', undefined],
+    ['library-darukade-19961', undefined],
+    ['library-darukade-16889', undefined],
+    ['library-darukade-30208', undefined],
+    ['library-darukade-28232', 10],
+    ['library-darukade-30298', 1],
+    ['library-darukade-29018', undefined],
+    ['library-darukade-21405', undefined],
+    ['library-darukade-29514', 10],
+    ['library-darukade-29515', 10],
+    ['library-darukade-30276', 200],
+    ['library-darukade-29024', undefined],
+    ['library-darukade-29964', undefined],
+    ['library-darukade-24953', 5],
+    ['library-darukade-29567', 325],
+    ['library-darukade-29566', undefined],
+    ['library-darukade-29568', undefined],
+    ['library-darukade-29561', 10],
+    ['library-darukade-29967', undefined],
+    ['library-darukade-29368', 150],
+    ['library-darukade-29333', undefined],
+    ['library-darukade-14514', undefined],
+    ['library-darukade-16357', undefined],
+    ['library-darukade-21261', 1],
+    ['library-darukade-29334', undefined],
+    ['library-darukade-29335', 150],
+    ['library-darukade-29953', undefined],
+    ['library-darukade-18593', 10],
+    ['library-darukade-14971', undefined],
+    ['library-darukade-14973', undefined],
+    ['library-darukade-14974', undefined],
+    ['library-darukade-29818', 70],
+    ['library-darukade-29819', 50],
+    ['library-darukade-29840', 20],
+    ['library-darukade-29820', undefined],
+    ['library-darukade-25134', undefined],
+    ['library-darukade-29327', undefined],
+    ['library-darukade-16355', undefined],
+    ['library-darukade-16360', undefined],
+    ['library-darukade-18027', 10],
+    ['library-darukade-18826', undefined],
+    ['library-darukade-29669', 1],
+    ['library-darukade-29670', 1],
+    ['library-darukade-29671', 1],
+    ['library-darukade-29685', 4],
+    ['library-darukade-29732', 10],
+    ['library-darukade-18654', undefined],
+    ['library-darukade-29686', 3],
+    ['library-darukade-31204', 1],
+    ['library-darukade-31220', 1],
+    ['library-darukade-31192', 1],
+    ['library-darukade-31194', 1],
+    ['library-darukade-31207', 60],
+    ['library-darukade-31225', 20],
+    ['library-darukade-31227', 20],
+    ['library-darukade-31229', 20],
+    ['library-darukade-18655', undefined],
+    ['library-darukade-31070', undefined],
+    ['library-darukade-31244', 1],
+    ['library-darukade-31245', 1],
+    ['library-darukade-31246', 1],
+    ['library-darukade-31248', 1],
+    ['library-darukade-31185', 1],
+    ['library-darukade-31062', undefined],
+    ['library-darukade-31203', 1],
+    ['library-darukade-31061', 20],
+    ['library-darukade-31060', 8],
+    ['library-darukade-22320', undefined],
+    ['library-darukade-31031', undefined],
+    ['library-darukade-31247', 1],
+    ['library-darukade-31250', 1],
+    ['library-darukade-31251', 1],
+    ['library-darukade-31058', 8],
+    ['library-darukade-31053', 10],
+    ['library-darukade-31054', 10],
+    ['library-darukade-31218', undefined],
+    ['library-darukade-31490', undefined],
+    ['library-darukade-31491', undefined],
+    ['library-darukade-13512', undefined],
+    ['library-darukade-31543', 200],
+    ['library-darukade-31252', 1],
+    ['library-darukade-31253', 1],
+    ['library-darukade-31255', 1],
+    ['library-darukade-31492', undefined],
+    ['library-darukade-31493', undefined],
+    ['library-darukade-31494', undefined],
+    ['library-darukade-31055', 8],
+    ['library-darukade-31056', 8],
+    ['library-darukade-31057', 8],
+    ['library-darukade-20545', 1],
+    ['library-darukade-31059', 8],
+    ['library-darukade-31193', 1],
+    ['library-darukade-31231', 7],
+    ['library-darukade-31249', 1],
+    ['library-darukade-31254', 1],
+    ['library-darukade-31338', 5],
+    ['library-darukade-31361', 5],
+    ['library-darukade-31495', undefined],
+    ['library-darukade-30625', 1],
+    ['library-darukade-30637', 1],
+    ['library-darukade-30639', 20],
+    ['library-darukade-30640', 20],
+    ['library-darukade-30660', 20],
+    ['library-darukade-30712', 70],
+    ['library-darukade-30713', 70],
+    ['library-darukade-9844', undefined],
+    ['library-darukade-30738', 150],
+    ['library-darukade-29675', 1],
+    ['library-darukade-29677', 1],
+    ['library-darukade-31147', 10],
+    ['library-darukade-31347', 2],
+    ['library-darukade-31362', 5],
+    ['library-darukade-30624', 1],
+    ['library-darukade-31078', 1],
+    ['library-darukade-30644', 30],
+    ['library-darukade-30645', 26],
+    ['library-darukade-30646', 22],
+    ['library-darukade-31042', 4],
+    ['library-darukade-31550', undefined],
+    ['library-darukade-30652', undefined],
+    ['library-darukade-30988', undefined],
+    ['library-darukade-30989', undefined],
+    ['library-darukade-30990', undefined],
+    ['library-darukade-31090', 1],
+    ['library-darukade-31092', 1],
+    ['library-darukade-30647', 20],
+    ['library-darukade-30999', undefined],
+    ['library-darukade-30880', 1],
+    ['library-darukade-30867', 1],
+    ['library-darukade-31079', 1],
+    ['library-darukade-31088', 1],
+    ['library-darukade-30991', undefined],
+    ['library-darukade-31098', 30],
+    ['library-darukade-31099', 30],
+    ['library-darukade-30986', undefined],
+    ['library-darukade-30987', undefined],
+    ['library-darukade-9597', undefined],
+    ['library-darukade-17797', undefined],
+    ['library-darukade-30985', undefined],
+    ['library-darukade-31188', undefined],
+    ['library-darukade-31195', undefined],
+    ['library-darukade-32334', undefined],
+    ['library-darukade-32336', undefined],
+    ['library-darukade-30673', undefined],
+    ['library-darukade-32378', 1],
+    ['library-darukade-32382', 1],
+    ['library-darukade-32383', 1],
+    ['library-darukade-32432', undefined],
+    ['library-darukade-31238', undefined],
+    ['library-darukade-31239', undefined],
+    ['library-darukade-31240', undefined],
+    ['library-darukade-32173', undefined],
+    ['library-darukade-25285', undefined],
+    ['library-darukade-32384', 1],
+    ['library-darukade-32385', 1],
+    ['library-darukade-32388', 1],
+    ['library-darukade-31241', undefined],
+    ['library-darukade-31242', undefined],
+    ['library-darukade-31243', undefined],
+    ['library-darukade-32287', 200],
+    ['library-darukade-32397', undefined],
+    ['library-darukade-30055', 30],
+    ['library-darukade-32389', 1],
+    ['library-darukade-32390', 1],
+    ['library-darukade-32391', 1],
+    ['library-darukade-32695', 10],
+    ['library-darukade-32696', 7],
+    ['library-darukade-32697', 8],
+    ['library-darukade-32689', undefined],
+    ['library-darukade-32386', 1],
+    ['library-darukade-32393', 1],
+    ['library-darukade-32394', 1],
+    ['library-darukade-32712', 7],
+    ['library-darukade-32713', 8],
+    ['library-darukade-32714', 10],
+    ['library-darukade-24957', undefined],
+    ['library-darukade-27945', undefined],
+    ['library-darukade-24197', 60],
+    ['library-darukade-5055', 1],
+    ['library-darukade-32387', 1],
+    ['library-darukade-32610', 1],
+    ['library-darukade-32611', 1],
+    ['library-darukade-31728', 5],
+    ['library-darukade-32715', 8],
+    ['library-darukade-32716', 8],
+    ['library-darukade-31780', undefined],
+    ['library-darukade-32180', 16],
+    ['library-darukade-30226', undefined],
+    ['library-darukade-5457', 1],
+    ['library-darukade-31833', undefined],
+    ['library-darukade-31719', 1],
+    ['library-darukade-31656', 48],
+    ['library-darukade-31627', undefined],
+    ['library-darukade-31628', undefined],
+    ['library-darukade-31652', 15],
+    ['library-darukade-32285', 58],
+    ['library-darukade-32286', 16],
+    ['library-darukade-31832', undefined],
+    ['library-darukade-31701', 1],
+    ['library-darukade-32068', undefined],
+    ['library-darukade-31658', 70],
+    ['library-darukade-30229', undefined],
+    ['library-darukade-32647', 13],
+    ['library-darukade-32045', 60],
+    ['library-darukade-32082', 1],
+    ['library-darukade-32083', 1],
+    ['library-darukade-32084', 1],
+    ['library-darukade-32097', 3],
+    ['library-darukade-32030', 70],
+    ['library-darukade-32648', 13],
+    ['library-darukade-32649', 13],
+    ['library-darukade-23748', undefined],
+    ['library-darukade-23746', undefined],
+    ['library-darukade-31960', undefined],
+    ['library-darukade-31955', 1],
+    ['library-darukade-31894', 4],
+    ['library-darukade-29646', undefined],
+    ['library-darukade-32425', 15],
+    ['library-darukade-30228', undefined],
+    ['library-darukade-29650', 10],
+    ['library-darukade-29647', 20],
+    ['library-darukade-4748', undefined],
+    ['library-darukade-33648', undefined],
+    ['library-darukade-33556', 10],
+    ['library-darukade-30130', undefined],
+    ['library-darukade-31308', undefined],
+    ['library-darukade-22914', undefined],
+    ['library-darukade-15902', undefined],
+    ['library-darukade-27947', undefined],
+    ['library-darukade-30225', undefined],
+    ['library-darukade-33378', 1],
+    ['library-darukade-33383', 4],
+    ['library-darukade-33382', 24],
+    ['library-darukade-33391', 22],
+    ['library-darukade-33356', 44],
+    ['library-darukade-33357', 12],
+    ['library-darukade-18488', undefined],
+    ['library-darukade-19509', undefined],
+    ['library-darukade-20060', undefined],
+    ['library-darukade-24922', undefined],
+    ['library-darukade-29550', undefined],
+    ['library-darukade-33358', 34],
+    ['library-darukade-33584', undefined],
+    ['library-darukade-33855', undefined],
+    ['library-darukade-19508', undefined],
+    ['library-darukade-27846', undefined],
+    ['library-darukade-32468', undefined],
+    ['library-darukade-33435', undefined],
+    ['library-darukade-33890', 10],
+    ['library-darukade-33899', 1],
+    ['library-darukade-33927', 20],
+    ['library-darukade-33928', 20],
+    ['library-darukade-27567', undefined],
+    ['library-darukade-33708', 20],
+    ['library-darukade-33738', 27],
+    ['library-darukade-33804', undefined],
+    ['library-darukade-33805', undefined],
+    ['library-darukade-33806', undefined],
+    ['library-darukade-24917', undefined],
+    ['library-darukade-32985', 25],
+    ['library-darukade-33776', 200],
+    ['library-darukade-32974', undefined],
+    ['library-darukade-33807', undefined],
+    ['library-darukade-33808', undefined],
+    ['library-darukade-33809', undefined],
+    ['library-darukade-33904', 1],
+    ['library-darukade-33905', 1],
+    ['library-darukade-24918', undefined],
+    ['library-darukade-25828', undefined],
+    ['library-darukade-25829', undefined],
+    ['library-darukade-32779', undefined],
+    ['library-darukade-32975', undefined],
+    ['library-darukade-33790', undefined],
+    ['library-darukade-33900', 1],
+    ['library-darukade-32741', undefined],
+    ['library-darukade-21029', 1],
+    ['library-darukade-32996', 1],
+    ['library-darukade-33255', 22],
+    ['library-darukade-33256', 22],
+    ['library-darukade-33262', 38],
+    ['library-darukade-33750', undefined],
+    ['library-darukade-18494', undefined],
+    ['library-darukade-18498', undefined],
+    ['library-darukade-19130', undefined],
+    ['library-darukade-21032', 1],
+    ['library-darukade-27946', undefined],
+    ['library-darukade-32858', undefined],
+    ['library-darukade-33039', undefined],
+    ['library-darukade-33679', undefined],
+    ['library-darukade-33680', undefined],
+    ['library-darukade-19122', undefined],
+    ['library-darukade-19123', undefined],
+    ['library-darukade-20670', undefined],
+    ['library-darukade-20672', undefined],
+    ['library-darukade-33001', undefined],
+    ['library-darukade-33029', 1],
+    ['library-darukade-33099', undefined],
+    ['library-darukade-33196', undefined],
+    ['library-darukade-33198', 2],
+    ['library-darukade-29645', undefined],
+    ['library-darukade-30903', undefined],
+    ['library-darukade-33443', undefined],
+    ['library-darukade-34723', undefined],
+    ['library-darukade-34712', undefined],
+    ['library-darukade-34713', undefined],
+    ['library-darukade-34768', undefined],
+    ['library-darukade-34769', undefined],
+    ['library-darukade-34775', undefined],
+    ['library-darukade-34784', undefined],
+    ['library-darukade-15014', undefined],
+    ['library-darukade-21184', 1],
+    ['library-darukade-27949', undefined],
+    ['library-darukade-27951', undefined],
+    ['library-darukade-34535', 1],
+    ['library-darukade-34585', 1],
+    ['library-darukade-34586', 1],
+    ['library-darukade-34587', undefined],
+    ['library-darukade-34588', 50],
+    ['library-darukade-19134', undefined],
+    ['library-darukade-27950', undefined],
+    ['library-darukade-28048', undefined],
+    ['library-darukade-34536', 1],
+    ['library-darukade-34537', 1],
+    ['library-darukade-34590', 50],
+    ['library-darukade-34646', 120],
+    ['library-darukade-34683', undefined],
+    ['library-darukade-27486', undefined],
+    ['library-darukade-33454', undefined],
+    ['library-darukade-34525', undefined],
+    ['library-darukade-34526', undefined],
+    ['library-darukade-35132', 1],
+    ['library-darukade-23723', undefined],
+    ['library-darukade-26164', undefined],
+    ['library-darukade-27562', undefined],
+    ['library-darukade-28487', 50],
+    ['library-darukade-30127', undefined],
+    ['library-darukade-30128', undefined],
+    ['library-darukade-32368', undefined],
+    ['library-darukade-34682', undefined],
+    ['library-darukade-19561', 50],
+    ['library-darukade-20344', undefined],
+    ['library-darukade-30129', undefined],
+    ['library-darukade-30132', undefined],
+    ['library-darukade-34201', 50],
+    ['library-darukade-34165', 10],
+    ['library-darukade-34166', 10],
+    ['library-darukade-34217', 10],
+    ['library-darukade-14316', 9],
+    ['library-darukade-20850', undefined],
+    ['library-darukade-24861', 50],
+    ['library-darukade-24956', undefined],
+    ['library-darukade-29954', undefined],
+    ['library-darukade-7532', 1],
+    ['library-darukade-34403', 20],
+    ['library-darukade-14317', 12],
+    ['library-darukade-29948', undefined],
+    ['library-darukade-34603', 1],
+    ['library-darukade-34604', 1],
+    ['library-darukade-12523', undefined],
+    ['library-darukade-32868', undefined],
+    ['library-darukade-33745', undefined],
+    ['library-darukade-34452', 10],
+    ['library-darukade-34467', undefined],
+    ['library-darukade-34757', 6],
+    ['library-darukade-5784', undefined],
+    ['library-darukade-31670', undefined],
+    ['library-darukade-32834', 10],
+    ['library-darukade-34311', undefined],
+    ['library-darukade-34317', 2],
+    ['library-darukade-34318', 2],
+    ['library-darukade-34328', undefined],
+    ['library-darukade-34330', undefined],
+    ['library-darukade-32704', undefined],
+    ['library-darukade-34266', 1],
+    ['library-darukade-34267', 1],
+    ['library-darukade-34329', undefined],
+    ['library-darukade-31732', undefined],
+    ['library-darukade-12128', undefined],
+    ['library-darukade-27149', undefined],
+    ['library-darukade-27159', 5],
+    ['library-darukade-27410', undefined],
+    ['library-darukade-4775', undefined],
+    ['library-darukade-12520', undefined],
+    ['library-darukade-12521', undefined],
+    ['library-darukade-20612', undefined],
+    ['library-darukade-28335', 60],
+    ['library-darukade-28978', undefined],
+    ['library-darukade-28979', undefined],
+    ['library-darukade-29096', undefined],
+    ['library-darukade-33197', 100],
   ]);
   assert.deepEqual(actualCounts, expectedCounts);
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-26484')?.volumeMl, 150);
@@ -2231,6 +2627,153 @@ test('GTIN package photos retain the exact pack count and original credited imag
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-15110')?.volumeMl, 30);
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-10742')?.volumeMl, 70);
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-12326')?.volumeMl, 200);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-12520')?.volumeMl, 200);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-12521')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-12523')?.volumeMl, 15);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-13512')?.volumeMl, 200);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-14895')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-14971')?.volumeMl, 250);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-14973')?.volumeMl, 100);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-14974')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-15902')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-16355')?.volumeMl, 250);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-16357')?.volumeMl, 250);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-16360')?.volumeMl, 200);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-16889')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-17548')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-17797')?.volumeMl, 250);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-18488')?.volumeMl, 15);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-18494')?.volumeMl, 15);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-18654')?.volumeMl, 20);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-18655')?.volumeMl, 20);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-18826')?.volumeMl, 10);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-19122')?.volumeMl, 75);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-19123')?.volumeMl, 75);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-19130')?.volumeMl, 75);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-19134')?.volumeMl, 75);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-19508')?.volumeMl, 40);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-19509')?.volumeMl, 50);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-19961')?.volumeMl, 140);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-20060')?.volumeMl, 15);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-20344')?.volumeMl, 10);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-20672')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-20850')?.volumeMl, 40);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-21405')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-21407')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-22320')?.volumeMl, 65);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-22914')?.volumeMl, 15);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-23723')?.volumeMl, 20);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-23746')?.volumeMl, 250);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-23748')?.volumeMl, 250);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-24917')?.volumeMl, 50);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-24918')?.volumeMl, 40);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-24922')?.volumeMl, 50);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-24956')?.volumeMl, 20);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-24957')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-25285')?.volumeMl, 200);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-26164')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-27149')?.volumeMl, 120);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-27410')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-27562')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-27567')?.volumeMl, 120);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-27846')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-27945')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-27946')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-27947')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-27949')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-27950')?.volumeMl, 100);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-27951')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-28048')?.volumeMl, 40);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-29017')?.volumeMl, 220);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-29018')?.volumeMl, 220);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-29021')?.volumeMl, 220);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-29024')?.volumeMl, 220);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-29096')?.volumeMl, 250);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-29550')?.volumeMl, 250);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-29645')?.volumeMl, 75);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-29646')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-29948')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-29953')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-29954')?.volumeMl, 20);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-29964')?.volumeMl, 250);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-29967')?.volumeMl, 50);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30127')?.volumeMl, 15);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30128')?.volumeMl, 15);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30129')?.volumeMl, 15);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30130')?.volumeMl, 15);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30132')?.volumeMl, 15);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30225')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30226')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30228')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30229')?.volumeMl, 200);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30652')?.volumeMl, 230);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30673')?.volumeMl, 200);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30903')?.volumeMl, 40);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30985')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30986')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30987')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30988')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30989')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30990')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30991')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30999')?.volumeMl, 200);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31062')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31188')?.volumeMl, 200);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31195')?.volumeMl, 200);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31218')?.volumeMl, 200);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31308')?.volumeMl, 20);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31490')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31491')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31492')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31493')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31494')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31495')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31550')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31627')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31628')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31670')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-31732')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-32068')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-32173')?.volumeMl, 50);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-32334')?.volumeMl, 212);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-32336')?.volumeMl, 125);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-32368')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-32397')?.volumeMl, 50);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-32689')?.volumeMl, 300);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-32704')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-32741')?.volumeMl, 212);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-32779')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-32868')?.volumeMl, 200);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-32974')?.volumeMl, 220);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-32975')?.volumeMl, 220);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-33001')?.volumeMl, 60);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-33039')?.volumeMl, 200);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-33099')?.volumeMl, 110);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-33196')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-33443')?.volumeMl, 200);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-33454')?.volumeMl, 20);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-33584')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-33679')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-33680')?.volumeMl, 100);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-33745')?.volumeMl, 75);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-34311')?.volumeMl, 250);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-34328')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-34329')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-34330')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-34467')?.volumeMl, 100);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-34525')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-34526')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-34682')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-34683')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-34712')?.volumeMl, 220);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-34713')?.volumeMl, 220);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-34768')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-34769')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-34775')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-34784')?.volumeMl, 50);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-4748')?.volumeMl, 45);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-5784')?.volumeMl, 15);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-9844')?.volumeMl, 150);
   assert.equal(new Set(withPhotos.map(r => r.gtinOnLabel)).size, withPhotos.length);
   for (const r of withPhotos) {
     const gtin = r.gtinOnLabel!;
