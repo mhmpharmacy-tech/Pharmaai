@@ -19,7 +19,6 @@ import {
 } from './data/localDrugFormulary';
 import type { SampleCase } from './data/sampleCases';
 import type {
-  AnalyzeResponsePayload,
   DrugInteraction,
   MedicationItem,
   ScanMode,
@@ -59,7 +58,7 @@ function AppShell() {
   const [clinicalSummary, setClinicalSummary] = useState<string>('');
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [batchProgress, setBatchProgress] = useState<{ current: number; total: number } | null>(null);
+  const [batchProgress] = useState<{ current: number; total: number } | null>(null);
   const [isCheckingInteractions, setIsCheckingInteractions] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [infoNotice, setInfoNotice] = useState<string | null>(null);
@@ -138,51 +137,6 @@ function AppShell() {
     setHistory((prev) => [newSession, ...prev].slice(0, 15));
   };
 
-  const applyAnalyzedResult = (
-    payload: AnalyzeResponsePayload,
-    mergeWithExisting: boolean,
-    previewUrl?: string | null
-  ) => {
-    const incomingMeds = payload.medications ?? [];
-    if (incomingMeds.length === 0) {
-      setErrorMessage(
-        payload.clinicalSummary ||
-          'هیچ داروی قابل‌خوانشی در تصویر یا ورودی شناسایی نشد. لطفاً با نور مناسب‌تر و تمرکز واضح‌تر مجدداً تلاش کنید.'
-      );
-      return;
-    }
-
-    const nextMeds = mergeWithExisting
-      ? mergeScannedMedications(medications, incomingMeds)
-      : incomingMeds;
-
-    const nextAiInteractions = mergeWithExisting
-      ? mergeInteractions(payload.interactions ?? [], aiInteractions)
-      : payload.interactions ?? [];
-
-    const combined = mergeInteractions(nextAiInteractions, evaluateLocalInteractions(nextMeds));
-
-    setMedications(nextMeds);
-    setAiInteractions(nextAiInteractions);
-    setClinicalSummary(payload.clinicalSummary || '');
-    setSelectedMedicationId(incomingMeds[0].id);
-    if (previewUrl !== undefined) {
-      setPreviewImageUrl(previewUrl);
-    }
-    setErrorMessage(null);
-    setInfoNotice(null);
-
-    // Never make unverified AI output part of the offline clinical formulary.
-    // Pending pharmacist review must be explicit and backed by provenance.
-
-    saveSessionToHistory(
-      nextMeds,
-      combined,
-      payload.detectedSourceType,
-      payload.clinicalSummary || '',
-      previewUrl
-    );
-  };
 
   const handleSelectLocalDrug = (
     drug: FormularyDrugRecord,
