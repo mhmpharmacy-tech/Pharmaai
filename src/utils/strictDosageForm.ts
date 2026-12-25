@@ -20,3 +20,15 @@ export function equivalentDosageForm(a:string,b:string):boolean {
  const x=vocabulary.get(normalize(a)), y=vocabulary.get(normalize(b));
  return x !== undefined && x === y;
 }
+
+/** Inventory only: unknown forms require review, never automatic equivalence. */
+export function auditDosageForms(values: readonly string[]): {known:number; unknown:number; unresolved: {form:string;count:number}[]} {
+ const missing = new Map<string,number>();
+ let known=0;
+ for(const value of values) {
+  const key=normalize(value);
+  if(vocabulary.has(key)) known++;
+  else missing.set(key,(missing.get(key)??0)+1);
+ }
+ return {known,unknown:values.length-known,unresolved:[...missing].map(([form,count])=>({form,count})).sort((a,b)=>b.count-a.count||a.form.localeCompare(b.form))};
+}
