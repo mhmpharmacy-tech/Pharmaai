@@ -1,5 +1,7 @@
 import type { FormularyDrugRecord } from '../data/localDrugFormulary';
 import type { ObservedCatalogAddition } from '../data/observedCatalogAdditions';
+import { equivalentDosageForm } from './strictDosageForm';
+import { equivalentStrength } from './strictStrength';
 import { normalizeSearchText } from './localDrugSearch';
 
 export type PackageSortMode = 'default' | 'fa-asc' | 'en-asc' | 'company-asc' | 'pack-desc';
@@ -268,10 +270,11 @@ function buildFormularyIngredientIndex(
  * Uses only exact salt-normalized active-ingredient matching; returns null when missing
  * or for cosmetics/devices/food so non-drugs are never linked to clinical monographs.
  */
-export function findMatchingFormularyDrug(
+function matchFormularyDrugByScope(
   pkg: ObservedCatalogAddition,
   catalog: readonly FormularyDrugRecord[],
-  cachedIndex?: Map<string, FormularyDrugRecord[]>
+  cachedIndex?: Map<string, FormularyDrugRecord[]>,
+  scope: 'ingredient' | 'presentation' = 'presentation'
 ): FormularyDrugRecord | null {
   if (NON_LINKABLE_PRODUCT_TYPES.has(pkg.productType)) return null;
   const rawIng = pkg.ingredient?.trim();
@@ -292,17 +295,49 @@ export function findMatchingFormularyDrug(
   }
 
   if (!candidates || candidates.length === 0) return null;
-  if (candidates.length === 1) return candidates[0];
+  if (scope === 'presentation') {
+    // Preserve salts and release modifiers in strict matching.
+    const strictName = (value: string) => value.normalize('NFKC').toLowerCase().trim()
+      .replace(/\bparacetamol\b/g, 'acetaminophen')
+      .replace(/\bvalaciclovir\b/g, 'valacyclovir')
+      .replace(/\balbuterol\b/g, 'salbutamol')
+      .replace(/\bglyburide\b/g, 'glibenclamide')
+      .replace(/\s+/g, ' ');
+    candidates = candidates.filter(c =>
+      strictName(c.genericName) === strictName(rawIng) &&
+      !!pkg.form.trim() && !!c.dosageForm.trim() &&
+      equivalentDosageForm(pkg.form,c.dosageForm)
+    );
+    if (candidates.length === 0) return null;
+  }
+  if (candidates.length === 1) {
+    if (scope === 'ingredient') return candidates[0];
+    const observed = pkg.strength ?? '';
+    const expected = candidates[0].strength ?? '';
+    if (!equivalentStrength(observed, expected)) return null;
+    return candidates[0];
+  }
 
   // If multiple strengths exist, prefer exact strength match
-  const pkgStrength = normalizeSearchText(pkg.strength ?? '');
+  const pkgStrength = pkg.strength ?? '';
   if (pkgStrength) {
-    const exactStrength = candidates.find(
-      (c) => normalizeSearchText(c.strength) === pkgStrength
+    const exactStrength = candidates.filter(
+      (c) => equivalentStrength(c.strength, pkgStrength)
     );
-    if (exactStrength) return exactStrength;
+    if (exactStrength.length === 1) return exactStrength[0];
   }
-  return candidates[0];
+  return null; // Ambiguous monograph: never choose by catalogue order.
+}
+
+/** Strict strength-level candidate; not a verified commercial package or dosing authority. */
+export function findMatchingFormularyDrug(pkg: ObservedCatalogAddition, catalog: readonly FormularyDrugRecord[], cachedIndex?: Map<string, FormularyDrugRecord[]>): FormularyDrugRecord | null {
+  return matchFormularyDrugByScope(pkg, catalog, cachedIndex, 'presentation');
+}
+
+/** Browse-only ingredient reference. Never use to infer dose, strength or package identity. */
+export function findIngredientReference(pkg: ObservedCatalogAddition, catalog: readonly FormularyDrugRecord[], cachedIndex?: Map<string, FormularyDrugRecord[]>): {record: FormularyDrugRecord; scope: 'ingredient'; clinicalDoseVerified: false; packageVerified: false} | null {
+  const record = matchFormularyDrugByScope(pkg, catalog, cachedIndex, 'ingredient');
+  return record ? {record, scope:'ingredient', clinicalDoseVerified:false, packageVerified:false} : null;
 }
 
 export function buildPackageIndexForFormulary(

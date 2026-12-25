@@ -136,7 +136,7 @@ export function InteractionMatrixView({
             ) : (
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
             )}
-            <span>تحلیل مجدد تداخل‌ها با هوش مصنوعی</span>
+            <span>غربالگری مجدد تداخل‌ها با قواعد محلی</span>
           </button>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import { readLocalImageBarcodes } from './utils/localImageBarcode';
 import { flushSync } from 'react-dom';
 import { CameraScannerPanel } from './components/CameraScannerPanel';
 import { ClinicalGuidesView } from './components/ClinicalGuidesView';
@@ -30,7 +31,6 @@ import type {
 import {
   initLocalDrugDb,
 } from './utils/localDrugDb';
-import { findBestLocalDrugMatch } from './utils/localDrugSearch';
 import {
   evaluateLocalInteractions,
   mergeInteractions,
@@ -45,9 +45,25 @@ import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 
 const HISTORY_STORAGE_KEY = 'daruyar_scan_history_v1';
 const HISTORY_CONSENT_KEY = 'pharmaai_history_optin_v1';
+// Experimental image runtime and legacy upload are separately opt-in. Never silently send a patient image.
+const LOCAL_ENGINE_V2 = import.meta.env.VITE_PHARMAAI_ENABLE_LOCAL_ENGINE_V2 === 'true';
+const CLOUD_AI_ENABLED = import.meta.env.VITE_PHARMAAI_ENABLE_CLOUD_AI === 'true';
+
+
 
 function AppShell() {
   const { dir, t } = useLanguage();
+  const [identificationQuery, setIdentificationQuery] = useState('');
+  const [identificationBarcode, setIdentificationBarcode] = useState('');
+  const [identificationBatch, setIdentificationBatch] = useState('');
+  const [identificationNotice, setIdentificationNotice] = useState('');
+  const resetIdentificationInput = () => {
+    setIdentificationQuery('');
+    setIdentificationBarcode('');
+    setIdentificationBatch('');
+    setIdentificationNotice('');
+  };
+
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('scanner');
   const [accessChecking, setAccessChecking] = useState(true);
   const [accessRequired, setAccessRequired] = useState(true);
@@ -323,11 +339,65 @@ function AppShell() {
     );
   };
 
+  // Local decoding yields candidates only. Multiple images/barcodes retain individual rows;
+  // no result is automatically added to a prescription and unsupported formats are reported.
+  const scanLocalImages = async (files: Array<{ dataUrl: string; mimeType: string }>) => {
+    if (files.length === 0) return;
+    setErrorMessage(null);
+    setInfoNotice(null);
+    setIsAnalyzing(true);
+    setBatchProgress({ current: 1, total: files.length });
+    let failed = 0;
+    let skippedCodes = 0;
+    const codes = new Set<string>();
+    try {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        setBatchProgress({ current: i + 1, total: files.length });
+        setPreviewImageUrl(file.dataUrl);
+        try {
+          const values = await readLocalImageBarcodes(file.dataUrl);
+          if (!values.length) failed++;
+          for (const value of values) {
+            // Batch parsing accepts isolated numeric GTIN candidates only; structured
+            // codes should be reviewed in the existing dedicated barcode input.
+            if (/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(value)) codes.add(value);
+            else skippedCodes++;
+          }
+        } catch { failed++; }
+      }
+      if (!codes.size) {
+        setErrorMessage('بارکد عددی قابل بررسی یافت نشد؛ کد یا مشخصات محصول را در بخش شناسایی دستی بررسی کنید.');
+        return;
+      }
+      resetIdentificationInput();
+      const values = Array.from(codes);
+      if (values.length === 1) setIdentificationBarcode(values[0]);
+      else setIdentificationBatch(values.join('\n'));
+      setIdentificationNotice('شناسایی آزمایشی محلی: ' + values.length + ' کد یکتا برای بازبینی؛ هیچ قلمی خودکار افزوده نشد.'
+        + (failed ? ' تصاویر بدون نتیجه: ' + failed + '.' : '')
+        + (skippedCodes ? ' کد ساختاریافته یا نامعتبر برای ورود دستی: ' + skippedCodes + '.' : ''));
+      setActiveTab('identify');
+    } finally {
+      setBatchProgress(null);
+      setIsAnalyzing(false);
+    }
+  };
+
   const handleAnalyzeImageFile = async (
     imageBase64: string,
     mimeType: string,
     previewUrl: string
   ) => {
+    if (LOCAL_ENGINE_V2) {
+      const dataUrl = imageBase64.startsWith('data:') ? imageBase64 : 'data:' + mimeType + ';base64,' + imageBase64;
+      await scanLocalImages([{dataUrl, mimeType}]);
+      return;
+    }
+    if (!CLOUD_AI_ENABLED) {
+      setErrorMessage('ارسال تصویر ابری و موتور آزمایشی محلی غیرفعال است؛ از شناسایی دستی استفاده کنید.');
+      return;
+    }
     if (!aiDisclosureAccepted) {
       setErrorMessage('پیش از ارسال نسخه یا تصویر به سرویس هوش مصنوعی، اطلاع‌رسانی پردازش ابری را تأیید کنید.');
       return;
@@ -370,6 +440,14 @@ function AppShell() {
     files: Array<{ dataUrl: string; mimeType: string }>
   ) => {
     if (files.length === 0) return;
+    if (LOCAL_ENGINE_V2) {
+      await scanLocalImages(files);
+      return;
+    }
+    if (!CLOUD_AI_ENABLED) {
+      setErrorMessage('ارسال تصاویر ابری و موتور آزمایشی محلی غیرفعال است؛ از شناسایی دستی همزمان استفاده کنید.');
+      return;
+    }
     if (!aiDisclosureAccepted) {
       setErrorMessage('پیش از ارسال تصاویر به سرویس هوش مصنوعی، اطلاع‌رسانی پردازش ابری را تأیید کنید.');
       return;
@@ -450,62 +528,9 @@ function AppShell() {
   const handleAddManualDrug = async (query: string) => {
     setErrorMessage(null);
     setInfoNotice(null);
-
-    const localMatch = findBestLocalDrugMatch(localCatalog, query);
-
-    // Offline-first resolution when browser has no network connection
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      if (localMatch) {
-        handleSelectLocalDrug(localMatch, {
-          noticeText: `حالت آفلاین: «${localMatch.persianName}» از دیتابیس محلی IndexedDB بازیابی شد.`,
-        });
-      } else {
-        setErrorMessage(
-          `اتصال اینترنت برقرار نیست و داروی «${query}» در بانک محلی آفلاین یافت نشد. می‌توانید فهرست بانک دارویی آفلاین را جستجو کنید.`
-        );
-      }
-      return;
-    }
-
-    if (!aiDisclosureAccepted) {
-      if (localMatch) {
-        handleSelectLocalDrug(localMatch, { noticeText: 'بدون ارسال به سرویس ابری؛ نمایش داده محلی و تأییدنشده.' });
-      } else {
-        setErrorMessage('برای استعلام از هوش مصنوعی، ابتدا اطلاع‌رسانی پردازش ابری را تأیید کنید.');
-      }
-      return;
-    }
-    setIsAnalyzing(true);
-
-    try {
-      const response = await fetch('/api/analyze-drugs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-pharmaai-access-token': accessToken },
-        body: JSON.stringify({
-          query,
-          existingDrugNames: medications.map((m) => `${m.genericName} ${m.strength}`),
-        }),
-      });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'خطا در دریافت اطلاعات دارو.');
-      }
-
-      applyAnalyzedResult(data as AnalyzeResponsePayload, medications.length > 0);
-    } catch (err) {
-      if (localMatch) {
-        handleSelectLocalDrug(localMatch, {
-          noticeText: `عدم دسترسی به سرویس آنلاین؛ اطلاعات «${localMatch.persianName}» از دیتابیس محلی آفلاین بارگذاری شد.`,
-        });
-      } else {
-        setErrorMessage(
-          err instanceof Error ? err.message : 'خطا در استعلام اطلاعات دارو از سرور.'
-        );
-      }
-    } finally {
-      setIsAnalyzing(false);
-    }
+    resetIdentificationInput();
+    setIdentificationQuery(query.trim());
+    setActiveTab('identify');
   };
 
   const handleLoadSampleCase = (sample: SampleCase, mergeWithActive: boolean) => {
@@ -570,6 +595,7 @@ function AppShell() {
   };
 
   const handleStartNewPrescription = () => {
+    resetIdentificationInput();
     setMedications([]);
     setAiInteractions([]);
     setSelectedMedicationId(null);
@@ -582,35 +608,12 @@ function AppShell() {
 
   const handleRecheckInteractionsWithAi = async () => {
     if (medications.length < 2) return;
-    if (!aiDisclosureAccepted) {
-      setErrorMessage('برای ارسال نام داروها به سرویس بررسی تداخلات ابری، ابتدا اطلاع‌رسانی را تأیید کنید.');
-      return;
-    }
     setErrorMessage(null);
     setIsCheckingInteractions(true);
-
     try {
-      const response = await fetch('/api/check-interactions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-pharmaai-access-token': accessToken },
-        body: JSON.stringify({
-          drugNames: medications.map((m) => `${m.genericName} ${m.strength} (${m.persianName})`),
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'خطا در تحلیل تداخل‌های دارویی.');
-      }
-      if (Array.isArray(data.interactions)) {
-        setAiInteractions(data.interactions);
-      }
-      if (typeof data.clinicalSummary === 'string' && data.clinicalSummary.trim()) {
-        setClinicalSummary(data.clinicalSummary);
-      }
-    } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : 'خطا در ارتباط با سرویس بررسی تداخل‌ها.'
-      );
+      const known = evaluateLocalInteractions(medications);
+      setAiInteractions([]);
+      setClinicalSummary('غربالگری قواعد محلی: ' + known.length + ' تداخل ثبت‌شده. نبود نتیجه به معنی نبود تداخل نیست؛ بررسی مرجع جامع ضروری است.');
     } finally {
       setIsCheckingInteractions(false);
     }
@@ -697,12 +700,14 @@ function AppShell() {
       <section dir="rtl" className="no-print mx-auto max-w-[1380px] px-4 pt-4 sm:px-6 lg:px-8">
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-slate-800">
           <label className="flex items-center gap-2 font-semibold">
-            <input type="checkbox" checked={aiDisclosureAccepted} disabled={isAnalyzing || isCheckingInteractions}
+            <input type="checkbox" checked={aiDisclosureAccepted} disabled={!CLOUD_AI_ENABLED || isAnalyzing || isCheckingInteractions}
               onChange={(event) => setAiDisclosureAccepted(event.target.checked)}
               className="h-4 w-4 accent-teal-700" />
             اطلاع‌رسانی پردازش ابری را خوانده‌ام
           </label>
           <p className="mt-1 text-xs leading-6">
+            {!CLOUD_AI_ENABLED && 'ارسال ابری در این نسخه غیرفعال است. '}
+            {LOCAL_ENGINE_V2 ? 'بارکدخوان آزمایشی محلی فعال است و داده را به سرویس ابری نمی‌فرستد. ' : 'بارکدخوان آزمایشی محلی غیرفعال است؛ شناسایی دستی در دسترس است. '}
             هنگام استفاده از تحلیل هوش مصنوعی، تصویر نسخه یا نام داروها به سرویس Gemini ارسال می‌شود.
             پیش از اسکن، نام، شماره تماس و سایر مشخصات هویتی بیمار را حذف کنید.
             این گزینه فقط برای نشست جاری است و تأیید رضایت بیمار یا مجوز حقوقی محسوب نمی‌شود.
@@ -742,7 +747,7 @@ function AppShell() {
                 onAddManualDrug={handleAddManualDrug}
                 onSelectLocalDrug={(drug) => handleSelectLocalDrug(drug)}
                 onOpenFormulary={() => setActiveTab('formulary')}
-                onOpenIdentify={() => setActiveTab('identify')}
+                onOpenIdentify={() => { resetIdentificationInput(); setActiveTab('identify'); }}
                 onLoadSampleCase={handleLoadSampleCase}
                 hasActiveMedications={medications.length > 0}
               />
@@ -778,6 +783,12 @@ function AppShell() {
 
         {activeTab === 'identify' && (
           <DrugIdentificationView
+            initialQuery={identificationQuery}
+            initialBarcode={identificationBarcode}
+            initialBatch={identificationBatch}
+            initialNotice={identificationNotice}
+            localOcrEnabled={LOCAL_ENGINE_V2}
+            accessToken={accessToken}
             activeMedications={medications}
             onAddFormularyDrug={(drug) => handleSelectLocalDrug(drug)}
             onAddMultipleFormularyDrugs={handleAddMultipleLocalDrugs}
