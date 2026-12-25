@@ -21,17 +21,76 @@ function decodeHtml(str: string): string {
     .trim();
 }
 
+const GENERIC_TOKENS = new Set([
+  'the', 'and', 'for', 'with', 'plus', 'tab', 'tablet', 'tablets', 'cap', 'capsule', 'capsules',
+  'ml', 'mg', 'mcg', 'iu', 'sol', 'solution', 'oral', 'topical', 'shelf', 'drop', 'drops',
+  'syrup', 'cream', 'gel', 'amp', 'inj', 'vial', 'susp', 'suspension', 'spray', 'shampoo',
+  'oint', 'ointment', 'supp', 'softgel', 'powder', 'liquid', 'lotion', 'serum', 'sachet',
+  'inf', 'bottle', 'plastic', 'glass', 'coated', 'film', 'delayed', 'extended', 'release',
+  'multi', 'purpose', 'extra', 'care', 'oil', 'extract',
+]);
+
 function normalizeTokens(s: string): string[] {
   return s
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .split(' ')
-    .filter((t) => t.length >= 2 && !['the', 'and', 'for', 'with', 'plus', 'tab', 'tablet', 'cap', 'capsule', 'ml', 'mg', 'mcg', 'iu', 'sol', 'solution', 'oral', 'topical', 'shelf', 'drop', 'drops', 'syrup', 'cream', 'gel', 'amp', 'inj', 'vial', 'susp', 'suspension', 'spray', 'shampoo', 'oint', 'ointment', 'supp'].includes(t));
+    .filter((t) => t.length >= 2 && !GENERIC_TOKENS.has(t));
 }
 
 function extractStrengthNumbers(s?: string): string[] {
   if (!s) return [];
   return [...s.toLowerCase().matchAll(/\d+(?:\.\d+)?/g)].map((m) => m[0]);
+}
+
+function extractVolumesMl(s: string): number[] {
+  const volumes: number[] = [];
+  const norm = s.toLowerCase().replace(/,/g, '');
+  for (const m of norm.matchAll(/(\d+(?:\.\d+)?)\s*(?:ml|cc|میلی\s*لیتر|ميلي\s*ليتر|سی\s*سی)/g)) {
+    volumes.push(Math.round(Number(m[1])));
+  }
+  for (const m of norm.matchAll(/(?:^|[^a-z0-9])(\d+(?:\.\d+)?)\s*(?:l|lit|liter|litre|لیتر)(?:$|[^a-z])/g)) {
+    volumes.push(Math.round(Number(m[1]) * 1000));
+  }
+  // Ignore common concentration denominators like "5 mL" when paired with "mg/5ml"
+  const filtered = volumes.filter((v) => v > 0);
+  return [...new Set(filtered)];
+}
+
+function extractExplicitPackVolumeMl(s: string): number[] {
+  // Remove strength denominators like "100mg/5ml", "250mg-5ml", "5 ml" immediately after "/"
+  const stripped = s
+    .toLowerCase()
+    .replace(/,/g, '')
+    .replace(/\d+(?:\.\d+)?\s*(?:mg|mcg|g|iu|meq)\s*(?:\/|-)\s*\d+(?:\.\d+)?\s*(?:ml|cc)/g, ' ')
+    .replace(/\/\s*\d+(?:\.\d+)?\s*(?:ml|cc)/g, ' ');
+  return extractVolumesMl(stripped);
+}
+
+const MAKER_STOPWORDS = new Set([
+  'داروسازی', 'دارو', 'پخش', 'کارخانه', 'شرکت', 'لابراتوار', 'لابراتوارهای', 'تولید', 'گروه',
+  'ایران', 'ایرانیان', 'صنایع', 'شیمیایی', 'دارویی', 'سهامی', 'عام', 'خاص', 'آرایشی', 'بهداشتی',
+  'فرآورده', 'های', 'تزریقی', 'بازرگانی', 'گسترش', 'سلامت', 'درمان', 'طبیعی', 'گیاهی', 'پزشکی',
+  'مکمل', 'غذایی', 'دانش', 'بنیان', 'توسعه', 'مجتمع', 'موسسه', 'مؤسسه', 'بین', 'المللی',
+  'طبق', 'فهرست', 'منبع', 'لیبل', 'دارنده', 'پروانه', 'و', 'در', 'با', 'از', 'به',
+]);
+
+function extractMakerCoreTokens(maker?: string): string[] {
+  if (!maker) return [];
+  return normFa(maker)
+    .replace(/[()\-–—/,.:;]+/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 2 && !MAKER_STOPWORDS.has(w));
+}
+
+function makersMatch(rowMaker?: string, candidateMaker?: string): boolean {
+  const rToks = extractMakerCoreTokens(rowMaker);
+  if (!rToks.length) return false;
+  const cNorm = normFa(candidateMaker ?? '');
+  const cToks = extractMakerCoreTokens(candidateMaker);
+  if (!cToks.length) return false;
+  // Require strict overlap on distinctive manufacturer tokens
+  return rToks.every((t) => cToks.includes(t) || (t.length >= 4 && cNorm.includes(t)));
 }
 
 function extractDarukadePhoto(html: string, pid: string): { url: string; name: string; brand: string } | null {
@@ -106,23 +165,83 @@ function normFa(s: string): string {
 function formKeywordMatch(rowForm: string, slugOrTitle: string): boolean {
   const f = normFa(rowForm);
   const t = normFa(slugOrTitle);
-  if (/شربت|مایع/.test(f)) return /syrup|liquid|oral|elixir|شربت|مایع|محلول/.test(t);
-  if (/قطره/.test(f)) return /drop|قطره/.test(t);
-  if (/قرص/.test(f)) return /tab|tablet|قرص/.test(t);
-  if (/کپسول/.test(f)) return /cap|capsule|softgel|کپسول/.test(t);
+  if (/قطره/.test(f)) return /drop|قطره/.test(t) && !/syrup|شربت|tablet|قرص|capsule|کپسول|shampoo|شامپو|cream|کرم/.test(t);
+  if (/شربت|مایع/.test(f)) return /syrup|liquid|elixir|suspension|شربت|مایع/.test(t) && !/drop|قطره|tablet|tab\b|قرص|capsule|cap\b|کپسول|spray|اسپری/.test(t);
+  if (/قرص/.test(f)) return /\btab\b|\btablet\b|\btablets\b|[-_]tab[-_]|[-_]tablet|قرص/.test(t) && !/capsule|کپسول|syrup|شربت|drop|قطره|amp|آمپول|vial|ویال/.test(t);
+  if (/کپسول/.test(f)) return /\bcap\b|\bcapsule\b|\bcapsules\b|softgel|[-_]cap[-_]|[-_]capsule|کپسول/.test(t) && !/tablet|قرص|syrup|شربت|drop|قطره|amp|آمپول/.test(t);
   if (/شامپو/.test(f)) return /shampoo|شامپو/.test(t);
-  if (/کرم/.test(f)) return /cream|کرم/.test(t);
-  if (/پماد/.test(f)) return /oint|پماد/.test(t);
-  if (/ژل/.test(f)) return /gel|ژل/.test(t);
+  if (/کرم/.test(f)) return /cream|کرم/.test(t) && !/shampoo|شامپو|gel\b|ژل|lotion|لوسیون|ointment|پماد/.test(t);
+  if (/پماد/.test(f)) return /oint|پماد/.test(t) && !/cream|کرم|gel\b|ژل|drop|قطره/.test(t);
+  if (/ژل/.test(f)) return /\bgel\b|[-_]gel[-_]|[-_]gel$|ژل/.test(t) && !/softgel|cream|کرم|shampoo|شامپو/.test(t);
   if (/اسپری/.test(f)) return /spray|inhaler|اسپری/.test(t);
-  if (/محلول/.test(f)) return /solution|sol|liquid|lotion|محلول/.test(t);
+  if (/محلول/.test(f)) return /solution|\bsol\b|[-_]sol[-_]|liquid|lotion|محلول/.test(t);
   if (/سرم/.test(f)) return /serum|سرم/.test(t);
-  if (/سوسپانسیون/.test(f)) return /susp|سوسپانسیون/.test(t);
+  if (/سوسپانسیون/.test(f)) return /susp|سوسپانسیون/.test(t) && !/tablet|قرص|capsule|کپسول/.test(t);
   if (/شیاف/.test(f)) return /supp|شیاف/.test(t);
-  if (/آمپول/.test(f)) return /amp|آمپول/.test(t);
+  if (/آمپول/.test(f)) return /\bamp\b|ampoul|[-_]amp[-_]|آمپول/.test(t);
   if (/ویال/.test(f)) return /vial|ویال/.test(t);
   if (/ساشه/.test(f)) return /sachet|ساشه/.test(t);
   return true;
+}
+
+const KEY_VARIANT_MODIFIERS: ReadonlyArray<[string, RegExp]> = [
+  ['forte', /\bforte?\b|فورته?|فورت/i],
+  ['plus', /\bplus\b|پلاس/i],
+  ['kids', /\b(kid|kids|child|children|pediatric|junior|baby|infant)\b|کودک|اطفال|نوزاد|بچه/i],
+  ['extra', /\bextra\b|اکسترا/i],
+  ['sr', /\b(sr|xr|er|mr|cr|dr|la|retard|sustained|extended|modified)\b|پیوسته|آهسته|تغییریافته/i],
+  ['hct', /\bhct\b|hydrochlorothiazide|هیدروکلروتیازید/i],
+  ['ultra', /\bultra\b|اولترا/i],
+  ['max', /\bmax\b|مکس/i],
+];
+
+function extractModifiers(text: string): Set<string> {
+  const normalized = normFa(text).replace(/[-_]+/g, ' ');
+  const found = new Set<string>();
+  for (const [key, re] of KEY_VARIANT_MODIFIERS) {
+    if (re.test(normalized)) found.add(key);
+  }
+  return found;
+}
+
+function modifiersCompatible(rowText: string, candidateText: string): boolean {
+  const a = extractModifiers(rowText);
+  const b = extractModifiers(candidateText);
+  for (const k of a) if (!b.has(k)) return false;
+  for (const k of b) if (!a.has(k)) return false;
+  return true;
+}
+
+function extractStrengthTokensWithUnits(s?: string): string[] {
+  if (!s) return [];
+  const norm = s.toLowerCase().replace(/,/g, '').replace(/\s+/g, ' ');
+  return [...norm.matchAll(/(\d+(?:\.\d+)?)\s*(mg|mcg|g|iu|ml|%|u|meq)(?:\s*\/\s*(\d+(?:\.\d+)?)\s*(ml|l|g))?/g)]
+    .map((m) => (m[3] && m[4] ? `${m[1]}${m[2]}/${m[3]}${m[4]}` : `${m[1]}${m[2]}`));
+}
+
+const EXTRA_MODIFIERS: ReadonlyArray<[string, RegExp]> = [
+  ['delay', /\bdelay\b|وقفه\s*دهنده|تاخیری|تأخیری/i],
+  ['vitA', /\bvitamin\s*a\b|ویتامین\s*آ\b|آ\s*و\s*د/i],
+  ['vitD', /\bvitamin\s*d\b|ویتامین\s*(?:د|دی|d3?|d)/i],
+  ['vitE', /\bvitamin\s*e\b|ویتامین\s*(?:ای|e)/i],
+  ['vitC', /\bvitamin\s*c\b|ویتامین\s*(?:ث|سی|c)/i],
+  ['vitB', /\bvitamin\s*b\b|ویتامین\s*(?:ب|بی|b\d+)/i],
+];
+
+function extraModifiersCompatible(rowText: string, candidateText: string): boolean {
+  const aText = normFa(rowText).replace(/[-_]+/g, ' ');
+  const bText = normFa(candidateText).replace(/[-_]+/g, ' ');
+  for (const [, re] of EXTRA_MODIFIERS) {
+    if (re.test(aText) !== re.test(bText)) return false;
+  }
+  return true;
+}
+
+function volumeCompatible(rowVolumeMl: number | undefined, candidateText: string): boolean {
+  if (!rowVolumeMl) return true;
+  const candVols = extractExplicitPackVolumeMl(candidateText);
+  if (!candVols.length) return true;
+  return candVols.includes(rowVolumeMl);
 }
 
 function scoreCandidateSlug(row: ObservedCatalogAddition, slug: string): number {
@@ -133,6 +252,14 @@ function scoreCandidateSlug(row: ObservedCatalogAddition, slug: string): number 
   // Reject if URL already looks like a totally different form
   if (!formKeywordMatch(row.form, s)) return -1;
 
+  // Reject mismatched variant modifiers (e.g., Forte vs regular, Kids vs adult, HCT vs plain, delay, vitamin letter)
+  const rowText = `${row.brand} ${row.brandFa} ${row.variant ?? ''} ${row.form}`;
+  if (!modifiersCompatible(rowText, s)) return -1;
+  if (!extraModifiersCompatible(rowText, s)) return -1;
+
+  // Reject explicit conflicting pack volume in slug (e.g. 250 mL vs 500 mL or 1 L)
+  if (!volumeCompatible(row.volumeMl, s)) return -1;
+
   // All primary brand tokens must appear in slug
   let matched = 0;
   for (const tok of brandTokens) {
@@ -141,6 +268,9 @@ function scoreCandidateSlug(row: ObservedCatalogAddition, slug: string): number 
   const required = brandTokens.filter((t) => t.length >= 3);
   if (!required.length) return -1;
   if (matched < required.length) return -1;
+
+  // Avoid matching solely on a single ultra-generic word like "vitamin"
+  if (required.length === 1 && required[0] === 'vitamin') return -1;
 
   let score = matched * 10;
 
@@ -151,19 +281,25 @@ function scoreCandidateSlug(row: ObservedCatalogAddition, slug: string): number 
     if (new RegExp(`(^|[^0-9])${n.replace('.', '\\.')}([^0-9]|$)`).test(s) || s.includes(`-${clean}-`)) {
       score += 8;
     } else {
-      // Penalize mismatched strength on exact drug items
-      if (row.productType === 'دارو') return -1;
+      // Reject mismatched strength on exact drug or photo items
+      if (row.productType === 'دارو' || row.source === 'photo') return -1;
       score -= 4;
     }
   }
 
   // Volume match bonus
   if (row.volumeMl) {
-    if (new RegExp(`(^|[^0-9])${row.volumeMl}([^0-9]|$)`).test(s)) {
-      score += 6;
+    const slugVols = extractExplicitPackVolumeMl(s);
+    if (slugVols.includes(row.volumeMl)) {
+      score += 10;
     } else if (row.source === 'photo') {
-      score -= 2;
+      return -1;
     }
+  }
+
+  // Bonus if manufacturer token appears in slug
+  for (const mt of extractMakerCoreTokens(row.labelCompany)) {
+    if (mt.length >= 4 && s.includes(mt)) score += 3;
   }
 
   // Prefer shorter, cleaner slugs (avoid combo/different variants)
@@ -175,21 +311,39 @@ async function main() {
   const missing = OBSERVED_CATALOG_ADDITIONS.filter((r) => !r.packagePhotoUrl);
   console.log(`Auditing ${missing.length} missing-photo entries...`);
 
-  console.log('Downloading darukade.com/sitemap.xml & darooyab.ir/sitemap1.xml...');
-  const [dkRes, dyRes] = await Promise.all([
-    fetch('https://darukade.com/sitemap.xml', { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(30000) }),
-    fetch('https://www.darooyab.ir/sitemap1.xml', { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(30000) }),
+  const dySitemaps = [
+    'https://www.darooyab.ir/sitemap1.xml',
+    'https://www.darooyab.ir/sitemap2.xml',
+    'https://www.darooyab.ir/sitemap3.xml',
+    'https://www.darooyab.ir/sitemap4.xml',
+  ];
+  console.log('Downloading darukade.com/sitemap.xml & darooyab.ir/sitemap1-4.xml...');
+  const [dkRes, ...dyResList] = await Promise.all([
+    fetch('https://darukade.com/sitemap.xml', { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(45000) }),
+    ...dySitemaps.map((url) =>
+      fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(60000) }).catch(() => null),
+    ),
   ]);
-  const [dkXml, dyXml] = await Promise.all([dkRes.text(), dyRes.text()]);
+  const dkXml = await dkRes.text();
+  const dyXmlParts = await Promise.all(dyResList.map((r) => (r && r.ok ? r.text() : Promise.resolve(''))));
 
   const dkProducts = [...dkXml.matchAll(/<loc>(https:\/\/darukade\.com\/products\/[^/]+\/([^<]+-(\d+)))<\/loc>/gi)]
     .map((m) => ({ url: decodeHtml(m[1]), slug: m[2], pid: m[3] }));
-  const dyProducts = [...dyXml.matchAll(/<loc>(https:\/\/www\.darooyab\.ir\/B-(\d+)\/([^<]+))<\/loc>/gi)]
-    .map((m) => ({ url: decodeHtml(m[1]), bid: m[2], slug: m[3] }));
 
-  console.log(`Indexed ${dkProducts.length} Darukade products & ${dyProducts.length} Darooyab products`);
+  const dySeen = new Set<string>();
+  const dyProducts: Array<{ url: string; bid: string; slug: string }> = [];
+  for (const xml of dyXmlParts) {
+    for (const m of xml.matchAll(/<loc>(https:\/\/www\.darooyab\.ir\/B-(\d+)\/([^<]+))<\/loc>/gi)) {
+      const url = decodeHtml(m[1]);
+      if (dySeen.has(url)) continue;
+      dySeen.add(url);
+      dyProducts.push({ url, bid: m[2], slug: m[3] });
+    }
+  }
 
-  // Fast pre-filter index by 3-letter prefix token to avoid O(N*M) slowdown
+  console.log(`Indexed ${dkProducts.length} Darukade products & ${dyProducts.length} unique Darooyab products`);
+
+  // Fast pre-filter index by 4-letter prefix token to avoid O(N*M) slowdown
   const dkByToken = new Map<string, typeof dkProducts>();
   const dyByToken = new Map<string, typeof dyProducts>();
   const addIdx = <T extends { slug: string }>(map: Map<string, T[]>, item: T) => {
@@ -221,8 +375,8 @@ async function main() {
     via: 'darukade' | 'darooyab';
   }> = [];
 
-  // Process `photo` (43) + `darooyab` (480) entries (24 darukade are already verified NOImage)
-  const targets = missing.filter((r) => r.source !== 'darukade');
+  // Process all missing entries (including checking if Darukade missing entries have exact Darooyab matches)
+  const targets = missing;
   let index = 0;
 
   async function worker() {
@@ -247,12 +401,13 @@ async function main() {
       for (const p of bestDkList ?? []) dkCandidates.add(p);
       for (const p of bestDyList ?? []) dyCandidates.add(p);
 
-      // Score Darukade candidates
+      // Score Darukade candidates (skip self URL)
       const rankedDk = [...dkCandidates]
+        .filter((c) => c.url !== row.sourceUrl)
         .map((c) => ({ c, score: scoreCandidateSlug(row, c.slug) }))
         .filter((x) => x.score >= 10)
         .sort((a, b) => b.score - a.score)
-        .slice(0, 4);
+        .slice(0, 5);
 
       // Score Darooyab candidates (skip self URL)
       const rankedDy = [...dyCandidates]
@@ -260,9 +415,12 @@ async function main() {
         .map((c) => ({ c, score: scoreCandidateSlug(row, c.slug) }))
         .filter((x) => x.score >= 16)
         .sort((a, b) => b.score - a.score)
-        .slice(0, 3);
+        .slice(0, 6);
 
       let found = false;
+
+      const rowText = `${row.brand} ${row.brandFa} ${row.variant ?? ''} ${row.form}`;
+      const rowStrengthUnits = extractStrengthTokensWithUnits(row.strength);
 
       // Try Darukade first for photo/supplement/OTC items
       for (const { c } of rankedDk) {
@@ -272,15 +430,27 @@ async function main() {
           const html = await res.text();
           const meta = extractDarukadePhoto(html, c.pid);
           if (!meta) continue;
-          // Double-check brand/name consistency on `photo` items
-          const hay = normFa(meta.name + ' ' + meta.brand + ' ' + c.slug);
+          const hay = normFa(`${meta.name} ${meta.brand} ${c.slug}`);
+          // Double-check brand/name consistency
           const rowTok = normFa(row.brandFa.split(' ')[0]);
           const enTok = normalizeTokens(row.brand)[0] ?? '';
           if (rowTok.length >= 3 && !hay.includes(rowTok) && enTok.length >= 4 && !hay.includes(enTok)) {
             continue;
           }
+          // Check form, variant modifiers, vitamin letters, and explicit pack volume against fetched page metadata
+          if (!formKeywordMatch(row.form, `${meta.name} ${c.slug}`)) continue;
+          if (!modifiersCompatible(rowText, `${meta.name} ${c.slug}`)) continue;
+          if (!extraModifiersCompatible(rowText, `${meta.name} ${c.slug}`)) continue;
+          if (!volumeCompatible(row.volumeMl, `${meta.name} ${c.slug}`)) continue;
+          // Reject mismatched strength on drug/photo items
+          if ((row.productType === 'دارو' || row.source === 'photo') && rowStrengthUnits.length) {
+            const metaStrengths = extractStrengthNumbers(meta.name);
+            const rowNums = extractStrengthNumbers(row.strength);
+            if (rowNums.some((n) => !metaStrengths.includes(n))) continue;
+          }
           const head = await fetch(meta.url, { method: 'HEAD', signal: AbortSignal.timeout(8000) });
-          if (!head.ok) continue;
+          const ct = head.headers.get('content-type') ?? '';
+          if (!head.ok || !ct.startsWith('image/')) continue;
           recovered[row.id] = meta.url;
           audit.push({
             id: row.id,
@@ -300,7 +470,7 @@ async function main() {
       }
 
       if (!found) {
-        // Try Darooyab exact sister listings (only if exact manufacturer or Persian name matches!)
+        // Try Darooyab exact sister listings (only if exact manufacturer, form, modifiers, volume, and strength match!)
         for (const { c } of rankedDy) {
           try {
             const res = await fetch(c.url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(10000) });
@@ -309,15 +479,23 @@ async function main() {
             const meta = extractDarooyabPhoto(html);
             if (!meta) continue;
 
-            // Strict manufacturer & strength check so we never attach another company's box
+            // Verify form, variant modifiers, vitamin letters, and explicit pack volume against page title/metadata
+            if (!formKeywordMatch(row.form, `${meta.en} ${meta.fa}`)) continue;
+            if (!modifiersCompatible(rowText, `${meta.en} ${meta.fa} ${c.slug}`)) continue;
+            if (!extraModifiersCompatible(rowText, `${meta.en} ${meta.fa} ${c.slug}`)) continue;
+            if (!volumeCompatible(row.volumeMl, `${meta.en} ${meta.fa} ${c.slug}`)) continue;
+
+            // Strict strength check so we never attach another strength's box
             const rowStrengths = extractStrengthNumbers(row.strength);
             const metaStrengths = extractStrengthNumbers(meta.en);
             if (rowStrengths.length && rowStrengths.some((n) => !metaStrengths.includes(n))) continue;
 
             if (row.labelCompany) {
-              const makerToks = normFa(row.labelCompany).replace(/داروسازی|شرکت|لابراتوار|تولید|گروه|ایران/g, '').trim().split(' ').filter((w) => w.length >= 3);
-              const metaMaker = normFa(meta.maker);
-              if (makerToks.length && !makerToks.some((t) => metaMaker.includes(t))) continue;
+              if (!makersMatch(row.labelCompany, meta.maker)) continue;
+            } else {
+              // Without manufacturer info on row, require Persian name stem match too
+              const rowFaStem = normFa(row.brandFa.split(' ')[0]);
+              if (rowFaStem.length >= 3 && !normFa(meta.fa).includes(rowFaStem)) continue;
             }
 
             const head = await fetch(meta.url, { method: 'HEAD', signal: AbortSignal.timeout(8000) });
