@@ -6,6 +6,13 @@ const groups = [
  ['nasal spray','اسپری بینی'], ['oral drops','قطره خوراکی'],
  ['extended release tablet','قرص آهسته رهش'], ['enteric coated tablet','قرص روکش روده ای'],
  ['metered dose inhaler','اسپری استنشاقی دوزسنج'], ['dry powder inhaler','استنشاقی پودر خشک']
+ ,['intravenous solution','محلول وریدی'], ['intramuscular injection','تزریق عضلانی'],
+ ['subcutaneous injection','تزریق زیرجلدی'], ['topical cream','کرم موضعی'],
+ ['topical ointment','پماد موضعی'], ['topical gel','ژل موضعی'],
+ ['ophthalmic ointment','پماد چشمی'], ['rectal suppository','شیاف مقعدی'],
+ ['vaginal suppository','شیاف واژینال'], ['transdermal patch','چسب ترانس درمال'],
+ ['chewable tablet','قرص جویدنی'], ['sublingual tablet','قرص زیرزبانی'],
+ ['effervescent tablet','قرص جوشان'], ['orodispersible tablet','قرص بازشونده در دهان']
 ] as const;
 const vocabulary = new Map<string,string>();
 for (const group of groups) for (const alias of group) vocabulary.set(normalize(alias),group[0]);
