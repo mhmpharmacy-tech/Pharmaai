@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { identifyLocally, LocalIdentificationInputError } from './src/utils/localIdentificationAdapter';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -349,6 +350,32 @@ async function startServer() {
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
+  });
+
+  // Cloud processing is explicitly disabled unless the operator enables it.
+  app.use(['/api/analyze-image', '/api/analyze-drugs', '/api/check-interactions'], (_req, res, next) => {
+    if (process.env.PHARMAAI_ENABLE_CLOUD_AI !== 'true') {
+      res.set('Cache-Control', 'no-store');
+      res.status(503).json({
+        error: 'پردازش ابری غیرفعال است. از موتور شناسایی محلی استفاده کنید.',
+        code: 'CLOUD_AI_DISABLED',
+      });
+      return;
+    }
+    next();
+  });
+
+  app.post('/api/identify-local', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      res.json(identifyLocally(req.body));
+    } catch (error) {
+      if (error instanceof LocalIdentificationInputError) {
+        res.status(400).json({ error: error.message });
+        return;
+      }
+      res.status(500).json({ error: 'Local identification failed' });
+    }
   });
 
   app.post('/api/analyze-image', async (req, res) => {
