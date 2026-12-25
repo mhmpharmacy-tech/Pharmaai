@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { identifyLocally, LocalIdentificationInputError } from './src/utils/localIdentificationAdapter';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -349,6 +350,19 @@ async function startServer() {
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
+  });
+
+  app.post('/api/identify-local', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      res.json(identifyLocally(req.body));
+    } catch (error) {
+      if (error instanceof LocalIdentificationInputError) {
+        res.status(400).json({ error: error.message });
+        return;
+      }
+      res.status(500).json({ error: 'Local identification failed' });
+    }
   });
 
   app.post('/api/analyze-image', async (req, res) => {
