@@ -269,10 +269,11 @@ function buildFormularyIngredientIndex(
  * Uses only exact salt-normalized active-ingredient matching; returns null when missing
  * or for cosmetics/devices/food so non-drugs are never linked to clinical monographs.
  */
-export function findMatchingFormularyDrug(
+function matchFormularyDrugByScope(
   pkg: ObservedCatalogAddition,
   catalog: readonly FormularyDrugRecord[],
-  cachedIndex?: Map<string, FormularyDrugRecord[]>
+  cachedIndex?: Map<string, FormularyDrugRecord[]>,
+  scope: 'ingredient' | 'presentation' = 'presentation'
 ): FormularyDrugRecord | null {
   if (NON_LINKABLE_PRODUCT_TYPES.has(pkg.productType)) return null;
   const rawIng = pkg.ingredient?.trim();
@@ -294,6 +295,7 @@ export function findMatchingFormularyDrug(
 
   if (!candidates || candidates.length === 0) return null;
   if (candidates.length === 1) {
+    if (scope === 'ingredient') return candidates[0];
     const observed = pkg.strength ?? '';
     const expected = candidates[0].strength ?? '';
     if (!equivalentStrength(observed, expected)) return null;
@@ -309,6 +311,17 @@ export function findMatchingFormularyDrug(
     if (exactStrength.length === 1) return exactStrength[0];
   }
   return null; // Ambiguous monograph: never choose by catalogue order.
+}
+
+/** Strict strength-level candidate; not a verified commercial package or dosing authority. */
+export function findMatchingFormularyDrug(pkg: ObservedCatalogAddition, catalog: readonly FormularyDrugRecord[], cachedIndex?: Map<string, FormularyDrugRecord[]>): FormularyDrugRecord | null {
+  return matchFormularyDrugByScope(pkg, catalog, cachedIndex, 'presentation');
+}
+
+/** Browse-only ingredient reference. Never use to infer dose, strength or package identity. */
+export function findIngredientReference(pkg: ObservedCatalogAddition, catalog: readonly FormularyDrugRecord[], cachedIndex?: Map<string, FormularyDrugRecord[]>): {record: FormularyDrugRecord; scope: 'ingredient'; clinicalDoseVerified: false; packageVerified: false} | null {
+  const record = matchFormularyDrugByScope(pkg, catalog, cachedIndex, 'ingredient');
+  return record ? {record, scope:'ingredient', clinicalDoseVerified:false, packageVerified:false} : null;
 }
 
 export function buildPackageIndexForFormulary(
