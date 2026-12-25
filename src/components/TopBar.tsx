@@ -1,4 +1,4 @@
-import { BookOpen, Camera, FileText, History, Plus, ShieldAlert } from 'lucide-react';
+import { BookOpen, Camera, FileText, History, Plus, ScanSearch, ShieldAlert } from 'lucide-react';
 import type { WorkspaceTab } from '../types/pharmacy';
 import { formatPersianDigits } from '../utils/pharmacyLogic';
 import { OBSERVED_CATALOG_ADDITIONS } from '../data/observedCatalogAdditions';
@@ -17,6 +17,7 @@ interface TopBarProps {
 
 const NAV_ITEMS: { id: WorkspaceTab; label: string; shortLabel: string }[] = [
   { id: 'scanner', label: 'اسکنر سریع', shortLabel: 'اسکنر' },
+  { id: 'identify', label: 'موتور شناسایی', shortLabel: 'شناسایی' },
   { id: 'formulary', label: 'بانک دارویی', shortLabel: 'دارونامه' },
   { id: 'monograph', label: 'مونوگراف دارو', shortLabel: 'جزئیات' },
   { id: 'interactions', label: 'تداخل‌ها', shortLabel: 'تداخل‌ها' },
@@ -65,7 +66,7 @@ export function TopBar({
 
           <nav
             aria-label="ناوبری اصلی"
-            className="hidden items-center gap-6 md:flex"
+            className="hidden items-center gap-5 md:flex"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeTab === item.id;
@@ -122,19 +123,21 @@ export function TopBar({
         aria-label="ناوبری پایین موبایل"
         className="no-print fixed inset-x-0 bottom-0 z-40 h-14 border-t border-slate-200 bg-white/95 backdrop-blur-md md:hidden"
       >
-        <div className="grid h-full grid-cols-5">
+        <div className="grid h-full grid-cols-6">
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
             const Icon =
               item.id === 'scanner'
                 ? Camera
-                : item.id === 'formulary'
-                  ? BookOpen
-                  : item.id === 'monograph'
-                    ? FileText
-                    : item.id === 'interactions'
-                      ? ShieldAlert
-                      : History;
+                : item.id === 'identify'
+                  ? ScanSearch
+                  : item.id === 'formulary'
+                    ? BookOpen
+                    : item.id === 'monograph'
+                      ? FileText
+                      : item.id === 'interactions'
+                        ? ShieldAlert
+                        : History;
             const countHint =
               getCountHint(item.id);
             return (

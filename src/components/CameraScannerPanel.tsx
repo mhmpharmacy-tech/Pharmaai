@@ -28,6 +28,7 @@ interface CameraScannerPanelProps {
   onAddManualDrug: (query: string) => Promise<void>;
   onSelectLocalDrug: (drug: FormularyDrugRecord) => void;
   onOpenFormulary: () => void;
+  onOpenIdentify?: () => void;
   onLoadSampleCase: (sample: SampleCase, mergeWithActive: boolean) => void;
   hasActiveMedications: boolean;
 }
@@ -50,6 +51,7 @@ export function CameraScannerPanel({
   onAddManualDrug,
   onSelectLocalDrug,
   onOpenFormulary,
+  onOpenIdentify,
   onLoadSampleCase,
   hasActiveMedications,
 }: CameraScannerPanelProps) {
@@ -394,13 +396,24 @@ export function CameraScannerPanel({
           >
             استعلام سریع دارو (آفلاین و آنلاین)
           </label>
-          <button
-            type="button"
-            onClick={onOpenFormulary}
-            className="text-xs font-semibold text-teal-700 hover:text-teal-800 hover:underline"
-          >
-            بانک آفلاین ({formatPersianDigits(localCatalog.length)} دارو)
-          </button>
+          <div className="flex items-center gap-3">
+            {onOpenIdentify && (
+              <button
+                type="button"
+                onClick={onOpenIdentify}
+                className="text-xs font-semibold text-teal-800 hover:text-teal-900 hover:underline"
+              >
+                موتور شناسایی پیشرفته
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onOpenFormulary}
+              className="text-xs font-semibold text-teal-700 hover:text-teal-800 hover:underline"
+            >
+              بانک آفلاین ({formatPersianDigits(localCatalog.length)} دارو)
+            </button>
+          </div>
         </div>
 
         <div className="mt-2 flex flex-col gap-2 sm:flex-row">

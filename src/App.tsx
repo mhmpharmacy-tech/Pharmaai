@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { CameraScannerPanel } from './components/CameraScannerPanel';
 import { ClinicalMonographView } from './components/ClinicalMonographView';
+import {
+  ClinicalPrintReport,
+  type PrintReportMode,
+} from './components/ClinicalPrintReport';
+import { DrugIdentificationView } from './components/DrugIdentificationView';
 import { HistoryView } from './components/HistoryView';
 import { InteractionMatrixView } from './components/InteractionMatrixView';
 import { LocalFormularyView } from './components/LocalFormularyView';
@@ -39,6 +45,7 @@ const HISTORY_STORAGE_KEY = 'daruyar_scan_history_v1';
 export default function App() {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('scanner');
   const [scanMode, setScanMode] = useState<ScanMode>('prescription');
+  const [printMode, setPrintMode] = useState<PrintReportMode>('full');
 
   const [medications, setMedications] = useState<MedicationItem[]>([]);
   const [aiInteractions, setAiInteractions] = useState<DrugInteraction[]>([]);
@@ -425,8 +432,15 @@ export default function App() {
     setHistory([]);
   };
 
+  const handlePrintReport = (mode: PrintReportMode) => {
+    flushSync(() => {
+      setPrintMode(mode);
+    });
+    window.print();
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50 pb-20 text-slate-900 md:pb-10">
+    <div className="min-h-screen bg-slate-50 pb-20 text-slate-900 print:bg-white print:pb-0 md:pb-10">
       <TopBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -437,7 +451,7 @@ export default function App() {
         formularyCount={localCatalog.length}
       />
 
-      <main className="mx-auto max-w-[1380px] px-4 pt-6 sm:px-6 lg:px-8">
+      <main className="no-print mx-auto max-w-[1380px] px-4 pt-6 sm:px-6 lg:px-8">
         {activeTab === 'scanner' && (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-5">
@@ -452,6 +466,7 @@ export default function App() {
                   onRemoveMedication={handleRemoveMedication}
                   onUpdateDosingSchedule={handleUpdateDosingSchedule}
                   onOpenInteractionsTab={() => setActiveTab('interactions')}
+                  onPrintFullReport={() => handlePrintReport('full')}
                 />
               )}
 
@@ -467,6 +482,7 @@ export default function App() {
                 onAddManualDrug={handleAddManualDrug}
                 onSelectLocalDrug={(drug) => handleSelectLocalDrug(drug)}
                 onOpenFormulary={() => setActiveTab('formulary')}
+                onOpenIdentify={() => setActiveTab('identify')}
                 onLoadSampleCase={handleLoadSampleCase}
                 hasActiveMedications={medications.length > 0}
               />
@@ -482,6 +498,7 @@ export default function App() {
                   onRemoveMedication={handleRemoveMedication}
                   onUpdateDosingSchedule={handleUpdateDosingSchedule}
                   onOpenInteractionsTab={() => setActiveTab('interactions')}
+                  onPrintFullReport={() => handlePrintReport('full')}
                 />
               )}
             </div>
@@ -492,9 +509,20 @@ export default function App() {
                 allInteractions={interactions}
                 onUpdateDosingSchedule={handleUpdateDosingSchedule}
                 onOpenInteractionsTab={() => setActiveTab('interactions')}
+                onPrintMonograph={() => handlePrintReport('monograph')}
+                onPrintFullReport={() => handlePrintReport('full')}
               />
             </div>
           </div>
+        )}
+
+        {activeTab === 'identify' && (
+          <DrugIdentificationView
+            onAddFormularyDrug={(drug) => handleSelectLocalDrug(drug)}
+            onInspectFormularyDrug={(drug) =>
+              handleSelectLocalDrug(drug, { openMonograph: true })
+            }
+          />
         )}
 
         {activeTab === 'formulary' && (
@@ -522,6 +550,7 @@ export default function App() {
                 onRemoveMedication={handleRemoveMedication}
                 onUpdateDosingSchedule={handleUpdateDosingSchedule}
                 onOpenInteractionsTab={() => setActiveTab('interactions')}
+                onPrintFullReport={() => handlePrintReport('full')}
               />
             </div>
             <div className="lg:col-span-8">
@@ -530,6 +559,8 @@ export default function App() {
                 allInteractions={interactions}
                 onUpdateDosingSchedule={handleUpdateDosingSchedule}
                 onOpenInteractionsTab={() => setActiveTab('interactions')}
+                onPrintMonograph={() => handlePrintReport('monograph')}
+                onPrintFullReport={() => handlePrintReport('full')}
               />
             </div>
           </div>
@@ -550,6 +581,7 @@ export default function App() {
               interactions={interactions}
               isChecking={isCheckingInteractions}
               onRecheckWithAi={handleRecheckInteractionsWithAi}
+              onPrintFullReport={() => handlePrintReport('full')}
             />
           </div>
         )}
@@ -563,6 +595,15 @@ export default function App() {
           />
         )}
       </main>
+
+      <ClinicalPrintReport
+        mode={printMode}
+        medications={medications}
+        selectedMedication={selectedMedication}
+        interactions={interactions}
+        riskSummary={riskSummary}
+        clinicalSummary={clinicalSummary}
+      />
 
       <footer className="no-print mx-auto mt-10 max-w-[1380px] border-t border-slate-200/70 px-4 py-5 text-xs text-slate-500 sm:px-6 lg:px-8">
         <p>

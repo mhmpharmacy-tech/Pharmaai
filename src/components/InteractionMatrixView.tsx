@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Info,
   Loader2,
+  Printer,
   RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ interface InteractionMatrixViewProps {
   interactions: DrugInteraction[];
   isChecking: boolean;
   onRecheckWithAi: () => Promise<void>;
+  onPrintFullReport?: () => void;
 }
 
 const FILTER_OPTIONS: { value: SeverityFilter; label: string }[] = [
@@ -36,6 +38,7 @@ export function InteractionMatrixView({
   interactions,
   isChecking,
   onRecheckWithAi,
+  onPrintFullReport,
 }: InteractionMatrixViewProps) {
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>('all');
 
@@ -63,19 +66,32 @@ export function InteractionMatrixView({
           </p>
         </div>
 
-        <button
-          type="button"
-          disabled={medications.length < 2 || isChecking}
-          onClick={onRecheckWithAi}
-          className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-50"
-        >
-          {isChecking ? (
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-          )}
-          <span>تحلیل مجدد تداخل‌ها با هوش مصنوعی</span>
-        </button>
+        <div className="no-print flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={medications.length === 0}
+            onClick={() => (onPrintFullReport ? onPrintFullReport() : window.print())}
+            aria-label="چاپ گزارش کامل تداخل‌ها و دستور مصرف"
+            className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-teal-700/30 bg-teal-50/70 px-4 py-2 text-sm font-semibold text-teal-900 transition-colors hover:bg-teal-100 disabled:opacity-50"
+          >
+            <Printer className="h-4 w-4 text-teal-800" aria-hidden="true" />
+            <span>چاپ گزارش تداخل‌ها</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={medications.length < 2 || isChecking}
+            onClick={onRecheckWithAi}
+            className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-50"
+          >
+            {isChecking ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            )}
+            <span>تحلیل مجدد تداخل‌ها با هوش مصنوعی</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter Bar */}
