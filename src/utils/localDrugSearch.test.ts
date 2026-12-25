@@ -10,10 +10,10 @@ import {
   searchLocalFormulary,
 } from './localDrugSearch';
 
-test('LOCAL_DRUG_FORMULARY contains a comprehensive catalog (200+ unique clinical drugs) across all 8 categories', () => {
+test('LOCAL_DRUG_FORMULARY contains a comprehensive catalog (220+ unique clinical drugs) across all 8 categories', () => {
   assert.ok(
-    LOCAL_DRUG_FORMULARY.length >= 200,
-    `Expected at least 200 seeded drugs, got ${LOCAL_DRUG_FORMULARY.length}`
+    LOCAL_DRUG_FORMULARY.length >= 220,
+    `Expected at least 220 seeded drugs, got ${LOCAL_DRUG_FORMULARY.length}`
   );
 
   const ids = new Set<string>();
@@ -23,8 +23,8 @@ test('LOCAL_DRUG_FORMULARY contains a comprehensive catalog (200+ unique clinica
   for (const cat of FORMULARY_CATEGORIES) {
     if (cat.id === 'all') continue;
     assert.ok(
-      counts[cat.id] >= 12,
-      `Expected at least 12 drugs in category ${cat.id}, got ${counts[cat.id]}`
+      counts[cat.id] >= 15,
+      `Expected at least 15 drugs in category ${cat.id}, got ${counts[cat.id]}`
     );
   }
 
@@ -36,7 +36,8 @@ test('LOCAL_DRUG_FORMULARY contains a comprehensive catalog (200+ unique clinica
     assert.ok(med.dosing.adultDose.trim().length > 0);
     assert.ok(med.safety.criticalWarnings.length >= 2, `Expected >=2 warnings for ${med.id}`);
     assert.ok(med.safety.commonSideEffects.length >= 3, `Expected >=3 side effects for ${med.id}`);
-    assert.ok(med.safety.monitoring.length >= 1, `Expected >=1 monitoring note for ${med.id}`);
+    assert.ok(med.safety.monitoring.length >= 2, `Expected >=2 monitoring notes for ${med.id}`);
+    assert.ok(med.usage.patientCounseling.length >= 2, `Expected >=2 counseling notes for ${med.id}`);
     assert.ok(med.usage.dosageFormsAndVariations.length > 0);
   }
 });

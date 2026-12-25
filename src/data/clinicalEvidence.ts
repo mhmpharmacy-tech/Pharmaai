@@ -842,6 +842,114 @@ export const CLINICAL_EVIDENCE_NOTES: ClinicalEvidenceNote[] = [
     references: ['dipiro2023-hypertension', 'ref-fda-labels-cardio'],
     reviewStatus: 'pending-pharmacist-review',
   },
+  {
+    id: 'cardio-heparin',
+    genericKey: 'heparin',
+    topic: 'هپارین تزریقی (UFH)؛ غلظت، پایش aPTT و ریسک HIT',
+    clinicalSummary: 'هپارین داروی پرخطر با غلظت‌های متفاوت ویال است؛ در مصرف درمانی پایش aPTT/anti-Xa و برای تمام بیماران پایش پلاکت جهت رد HIT الزامی است.',
+    boundaries: 'پروتکل دوز دهی باید وزن‌محور و بر اساس گایدلاین بیمارستان باشد.',
+    references: ['ref-fda-labels-anticoag'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'cardio-eplerenone',
+    genericKey: 'eplerenone',
+    topic: 'اپلرنون؛ هایپرکالمی و منع مصرف با مهارکننده‌های قوی CYP3A4',
+    clinicalSummary: 'اپلرنون در ترکیب با کلاریترومایسین یا ایتراکونازول منع مصرف مطلق دارد و در همراهی با ACEi/ARB نیازمند پایش نزدیک پتاسیم سرم است.',
+    boundaries: 'شروع در پتاسیم سرم بالا (>۵.۵ mEq/L) یا نارسایی شدید کلیه مجاز نیست.',
+    references: ['ref-fda-labels-cardio'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'cardio-clonidine',
+    genericKey: 'clonidine',
+    topic: 'کلونیدین؛ پرهیز از قطع ناگهانی و تداخل با بتابلوکر',
+    clinicalSummary: 'قطع ناگهانی کلونیدین خصوصاً در حضور بتابلوکر خطر بحران فشار خون بازگشتی شدید دارد.',
+    boundaries: 'کاهش دوز باید تدریجی باشد و در صورت مصرف هم‌زمان بتابلوکر، بتابلوکر زودتر قطع گردد.',
+    references: ['dipiro2023-hypertension', 'ref-fda-labels-cardio'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'cardio-indapamide',
+    genericKey: 'indapamide',
+    topic: 'اینداپامید؛ الکترولیت‌ها، لیتیوم و فاصله QT',
+    clinicalSummary: 'افت پتاسیم ناشی از اینداپامید حساسیت به آریتمی‌های QT و مسمومیت دیگوکسین را بالا می‌برد و سطح سرمی لیتیوم را افزایش می‌دهد.',
+    boundaries: 'پایش سدیم، پتاسیم و کراتینین به‌ویژه در سالمندان توصیه می‌شود.',
+    references: ['dipiro2023-hypertension'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'rheum-azathioprine',
+    genericKey: 'azathioprine',
+    topic: 'آزاتیوپرین؛ تداخل مرگبار با آلوپورینول و پایش CBC',
+    clinicalSummary: 'مهار گزانتین اکسیداز توسط آلوپورینول باعث تجمع شدید متابولیت‌های سمی آزاتیوپرین و پانسیتوپنی مرگبار می‌شود.',
+    boundaries: 'پایش منظم CBC و LFT و بررسی فعالیت TPMT/NUDT15 پیش از شروع در پروتکل‌های تخصصی الزامی است.',
+    references: ['ref-acr-dmard'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'immuno-cyclosporine',
+    genericKey: 'cyclosporine',
+    topic: 'سیکلوسپورین؛ پنجره درمانی باریک و تداخلات CYP3A4',
+    clinicalSummary: 'تغییر برند بدون پایش سطح خون، مصرف هم‌زمان کلاریترومایسین/آزول‌ها/ریفامپین یا مسکن‌های NSAID خطر رد پیوند یا آسیب شدید کلیوی دارد.',
+    boundaries: 'تنظیم دوز صرفاً توسط تیم فوق‌تخصصی پیوند بر اساس C0/C2 انجام شود.',
+    references: ['ref-acr-dmard'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'immuno-tacrolimus',
+    genericKey: 'tacrolimus',
+    topic: 'تاکرولیموس؛ سطح سرمی Trough، قند خون و تداخلات CYP3A4',
+    clinicalSummary: 'پنجره درمانی بسیار باریک دارد؛ مهارکننده‌ها و القاکننده‌های CYP3A4 و NSAIDها خطر سمیت کلیوی یا رد پیوند حاد را ایجاد می‌کنند.',
+    boundaries: 'ثبات برند و زمان دقیق مصرف نسبت به خون‌گیری سطح دارو حیاتی است.',
+    references: ['ref-acr-dmard'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'onc-tamoxifen',
+    genericKey: 'tamoxifen',
+    topic: 'تاموکسیفن؛ منع مصرف با مهارکننده‌های قوی CYP2D6',
+    clinicalSummary: 'فلوکستین، پاروکستین، بوپروپیون و تربینافین خوراکی فعال‌شدن تاموکسیفن را مهار می‌کنند و خطر عود سرطان سینه را افزایش می‌دهند.',
+    boundaries: 'پایش علائم لخته وریدی (VTE) و خونریزی غیرطبیعی واژینال الزامی است.',
+    references: ['ref-fda-labels-neuro-psych'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'abx-linezolid',
+    genericKey: 'linezolid',
+    topic: 'لاینزولید؛ سندرم سروتونین و ترومبوسیتوپنی',
+    clinicalSummary: 'به دلیل مهار برگشت‌پذیر MAO، هم‌زمانی با SSRI، SNRI، TCA و ترامادول خطر سندرم سروتونین تهدیدکننده حیات دارد.',
+    boundaries: 'در مصرف بیش از ۱۰ تا ۱۴ روز پایش هفتگی CBC جهت افت پلاکت الزامی است.',
+    references: ['ref-idsa-antimicrobial'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'neuro-fluvoxamine',
+    genericKey: 'fluvoxamine',
+    topic: 'فلووکسامین؛ قوی‌ترین مهارکننده CYP1A2',
+    clinicalSummary: 'هم‌زمانی با تیزانیدین منع مصرف مطلق دارد و سطح سرمی تئوفیلین، وارفارین و کافئین را به‌شدت افزایش می‌دهد.',
+    boundaries: 'مرور جامع تمام داروهای هم‌زمان پیش از شروع ضروری است.',
+    references: ['ref-fda-labels-neuro-psych'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'neuro-paroxetine',
+    genericKey: 'paroxetine',
+    topic: 'پاروکستین؛ مهار قوی CYP2D6 و علائم ترک',
+    clinicalSummary: 'نباید با تاموکسیفن ترکیب شود؛ نیمه‌عمر کوتاه آن باعث بروز سریع علائم ترک در قطع ناگهانی می‌شود.',
+    boundaries: 'در بارداری به دلیل ریسک قلبی جنین، گزینه‌های جایگزین با متخصص بررسی شود.',
+    references: ['ref-fda-labels-neuro-psych'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'neuro-methylphenidate',
+    genericKey: 'methylphenidate',
+    topic: 'متیل‌فنیدات؛ پایش قلبی‌عروقی، رشد و منع مصرف با MAOI',
+    clinicalSummary: 'داروی تحت کنترل است و نیازمند پایش فشار خون، نبض و قد/وزن کودکان است؛ هم‌زمانی با MAOI یا لاینزولید خطر بحران فشار خون دارد.',
+    boundaries: 'پرهیز از مصرف اواخر روز برای جلوگیری از بی‌خوابی.',
+    references: ['ref-fda-labels-neuro-psych'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
 ];
 
 export function normalizeEvidenceDrugKey(genericName: string): string | null {
@@ -914,6 +1022,18 @@ export function normalizeEvidenceDrugKey(genericName: string): string | null {
   if (name.startsWith('amlodipine')) return 'amlodipine';
   if (name.startsWith('valsartan')) return 'valsartan';
   if (name.startsWith('enalapril')) return 'enalapril';
+  if (name.startsWith('heparin')) return 'heparin';
+  if (name.startsWith('eplerenone')) return 'eplerenone';
+  if (name.startsWith('clonidine')) return 'clonidine';
+  if (name.startsWith('indapamide')) return 'indapamide';
+  if (name.startsWith('azathioprine')) return 'azathioprine';
+  if (name.startsWith('cyclosporine')) return 'cyclosporine';
+  if (name.startsWith('tacrolimus')) return 'tacrolimus';
+  if (name.startsWith('tamoxifen')) return 'tamoxifen';
+  if (name.startsWith('linezolid')) return 'linezolid';
+  if (name.startsWith('fluvoxamine')) return 'fluvoxamine';
+  if (name.startsWith('paroxetine')) return 'paroxetine';
+  if (name.startsWith('methylphenidate')) return 'methylphenidate';
   return null;
 }
 

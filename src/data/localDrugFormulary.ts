@@ -9,6 +9,7 @@ import { EXTRA_RESP_URO_DERM_DRUGS } from './formulary/respUroDermDrugs';
 import { ESSENTIAL_EXPANSION_A } from './formulary/essentialExpansionA';
 import { ESSENTIAL_EXPANSION_B } from './formulary/essentialExpansionB';
 import { ESSENTIAL_EXPANSION_C } from './formulary/essentialExpansionC';
+import { ESSENTIAL_EXPANSION_D } from './formulary/essentialExpansionD';
 import { applyMonographEnrichments } from './formulary/monographEnrichments';
 
 export { FORMULARY_CATEGORIES, type FormularyCategory, type FormularyDrugRecord } from './formulary/types';
@@ -1267,4 +1268,5 @@ export const LOCAL_DRUG_FORMULARY: FormularyDrugRecord[] = applyMonographEnrichm
   ...ESSENTIAL_EXPANSION_A,
   ...ESSENTIAL_EXPANSION_B,
   ...ESSENTIAL_EXPANSION_C,
+  ...ESSENTIAL_EXPANSION_D,
 ]);

@@ -321,7 +321,7 @@ test('routine aspirin plus atorvastatin does not generate a fabricated minor int
 });
 
 test('expanded interaction rules catch critical cross-class pairs and power rule browsing', () => {
-  assert.ok(getInteractionRuleCount() >= 125, `Expected >= 125 rules, got ${getInteractionRuleCount()}`);
+  assert.ok(getInteractionRuleCount() >= 140, `Expected >= 140 rules, got ${getInteractionRuleCount()}`);
 
   const pairs: Array<[string, string, string, string]> = [
     ['Sodium Valproate', 'والپروات', 'Meropenem', 'مروپنم'],
@@ -344,6 +344,13 @@ test('expanded interaction rules catch critical cross-class pairs and power rule
     ['Bupropion SR / XL', 'بوپروپیون آهسته‌رهش', 'Tramadol', 'ترامادول'],
     ['Levetiracetam', 'لوتیراستام', 'Methotrexate', 'متوترکسات'],
     ['Terbinafine', 'تربینافین', 'Metoprolol', 'متوپرولول'],
+    ['Linezolid', 'لاینزولید', 'Sertraline', 'سرترالین'],
+    ['Tamoxifen', 'تاموکسیفن', 'Paroxetine', 'پاروکستین'],
+    ['Azathioprine', 'آزاتیوپرین', 'Allopurinol', 'آلوپورینول'],
+    ['Fluvoxamine', 'فلووکسامین', 'Tizanidine', 'تیزانیدین'],
+    ['Tacrolimus', 'تاکرولیموس', 'Clarithromycin', 'کلاریترومایسین'],
+    ['Cyclosporine', 'سیکلوسپورین', 'Rifampin', 'ریفامپین'],
+    ['Eplerenone', 'اپلرنون', 'Itraconazole', 'ایتراکونازول'],
   ];
 
   for (const [gA, pA, gB, pB] of pairs) {

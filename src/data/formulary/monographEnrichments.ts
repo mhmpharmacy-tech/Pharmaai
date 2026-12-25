@@ -1,4 +1,5 @@
 import type { FormularyDrugRecord } from './types';
+import { MONOGRAPH_ENRICHMENTS_B } from './monographEnrichmentsB';
 
 export interface MonographPatch {
   addCriticalWarnings?: string[];
@@ -529,23 +530,34 @@ export function applyMonographEnrichments(
   records: FormularyDrugRecord[]
 ): FormularyDrugRecord[] {
   return records.map((record) => {
-    const patch = MONOGRAPH_ENRICHMENTS[record.id];
-    if (!patch) return record;
+    const patchA = MONOGRAPH_ENRICHMENTS[record.id];
+    const patchB = MONOGRAPH_ENRICHMENTS_B[record.id];
+    if (!patchA && !patchB) return record;
+    const patches = [patchA, patchB].filter(Boolean) as MonographPatch[];
+    let criticalWarnings = record.safety.criticalWarnings;
+    let commonSideEffects = record.safety.commonSideEffects;
+    let monitoring = record.safety.monitoring;
+    let dosageFormsAndVariations = record.usage.dosageFormsAndVariations;
+    let patientCounseling = record.usage.patientCounseling;
+    for (const patch of patches) {
+      criticalWarnings = mergeUnique(criticalWarnings, patch.addCriticalWarnings);
+      commonSideEffects = mergeUnique(commonSideEffects, patch.addCommonSideEffects);
+      monitoring = mergeUnique(monitoring, patch.addMonitoring);
+      dosageFormsAndVariations = mergeUnique(dosageFormsAndVariations, patch.addDosageForms);
+      patientCounseling = mergeUnique(patientCounseling, patch.addPatientCounseling);
+    }
     return {
       ...record,
       safety: {
         ...record.safety,
-        criticalWarnings: mergeUnique(record.safety.criticalWarnings, patch.addCriticalWarnings),
-        commonSideEffects: mergeUnique(record.safety.commonSideEffects, patch.addCommonSideEffects),
-        monitoring: mergeUnique(record.safety.monitoring, patch.addMonitoring),
+        criticalWarnings,
+        commonSideEffects,
+        monitoring,
       },
       usage: {
         ...record.usage,
-        dosageFormsAndVariations: mergeUnique(
-          record.usage.dosageFormsAndVariations,
-          patch.addDosageForms
-        ),
-        patientCounseling: mergeUnique(record.usage.patientCounseling, patch.addPatientCounseling),
+        dosageFormsAndVariations,
+        patientCounseling,
       },
     };
   });
