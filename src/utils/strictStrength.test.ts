@@ -7,3 +7,10 @@ test('exact equivalent mass and concentration',()=>{
 test('reject conflicting dimensions and strengths',()=>{
  for(const [a,b] of [['125 mg/5 ml','250 mg/5 ml'],['5 mg','5 IU'],['1%','10 mg'],['25 mg/ml','25 mg'],['',''],['0 mg','0 mg']]) assert.equal(equivalentStrength(a,b),false,a);
 });
+
+test('unsupported or unknown strengths never establish equivalence',()=>{
+ for(const s of ['unknown','نامشخص','N/A','0 IU','0%','0 mg/5 ml','125/31.25 mg','10 mg/dose']) assert.equal(equivalentStrength(s,s),false,s);
+ assert.equal(equivalentStrength('۵٪','5%'),true);
+ assert.equal(equivalentStrength('100 IU','100 iu'),true);
+ assert.equal(equivalentStrength('100 IU','100 mg'),false);
+});
