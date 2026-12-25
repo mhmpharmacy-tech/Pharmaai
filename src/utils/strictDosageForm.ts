@@ -4,7 +4,7 @@ const groups = [
  ['oral suspension','سوسپانسیون خوراکی'], ['oral solution','محلول خوراکی'],
  ['ophthalmic drops','eye drops','قطره چشمی'], ['otic drops','ear drops','قطره گوشی'],
  ['nasal spray','اسپری بینی'], ['oral drops','قطره خوراکی'],
- ['extended release tablet','قرص آهسته رهش'], ['enteric coated tablet','قرص روکش روده ای'],
+ ['extended release tablet','قرص آهسته رهش','قرص پیوسته رهش'], ['enteric coated tablet','قرص روکش روده ای'],
  ['metered dose inhaler','اسپری استنشاقی دوزسنج'], ['dry powder inhaler','استنشاقی پودر خشک']
  ,['intravenous solution','محلول وریدی'], ['intramuscular injection','تزریق عضلانی'],
  ['subcutaneous injection','تزریق زیرجلدی'], ['topical cream','کرم موضعی'],
@@ -12,7 +12,16 @@ const groups = [
  ['ophthalmic ointment','پماد چشمی'], ['rectal suppository','شیاف مقعدی'],
  ['vaginal suppository','شیاف واژینال'], ['transdermal patch','چسب ترانس درمال'],
  ['chewable tablet','قرص جویدنی'], ['sublingual tablet','قرص زیرزبانی'],
- ['effervescent tablet','قرص جوشان'], ['orodispersible tablet','قرص بازشونده در دهان']
+ ['effervescent tablet','قرص جوشان'], ['orodispersible tablet','قرص بازشونده در دهان','قرص دهان بازشو']
+ ,['extended release capsule','کپسول پیوسته رهش'], ['powder for oral suspension','برای تهیهٔ سوسپانسیون خوراکی','پودر برای سوسپانسیون خوراکی','پودر برای تهیه سوسپانسیون خوراکی'],
+ ['shampoo','شامپو'], ['topical solution','محلول موضعی'], ['vaginal cream','کرم واژینال'],
+ ['inhalation capsule','کپسول استنشاقی'], ['oral elixir','الگزیر'], ['mouthwash','دهان شویه'],
+ ['vaginal tablet','قرص واژینال'], ['topical lotion','لوسیون موضعی'],
+ ['vaginal gel','ژل واژینال'], ['inhalation powder','پودر استنشاقی'],
+ ['nebulizer solution','محلول نبولایزر'], ['oral powder for solution','پودر برای تهیه محلول خوراکی'],
+ ['topical spray','اسپری موضعی'], ['oral gel','ژل دهانی'], ['medicated chewing gum','آدامس دارویی'],
+ ['modified release tablet','قرص رهش تغییریافته'], ['controlled release tablet','قرص کنترل رهش'],
+ ['delayed release capsule','کپسول تأخیری رهش']
 ] as const;
 const vocabulary = new Map<string,string>();
 for (const group of groups) for (const alias of group) vocabulary.set(normalize(alias),group[0]);
