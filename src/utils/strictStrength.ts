@@ -24,6 +24,14 @@ function parseConcentration(value: string): {mass: bigint; volume: bigint} | nul
   return mass !== null && volume > 0n ? {mass,volume} : null;
 }
 export function equivalentStrength(a: string, b: string): boolean {
+  const perActuation = (s:string) => {
+    const m = /^([^/]+)\s*\/\s*(puff|actuation|dose)$/i.exec(s.normalize('NFKC').trim());
+    if (!m) return null;
+    const mass = parseMass(m[1]);
+    return mass === null ? null : {mass, unit:m[2].toLowerCase()};
+  };
+  const pa = perActuation(a), pb = perActuation(b);
+  if (pa || pb) return !!pa && !!pb && pa.unit === pb.unit && pa.mass === pb.mass;
   const ca = parseConcentration(a), cb = parseConcentration(b);
   if (ca || cb) return !!ca && !!cb && ca.mass * cb.volume === cb.mass * ca.volume;
   const x = parseMass(a), y = parseMass(b);
