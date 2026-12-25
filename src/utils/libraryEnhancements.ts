@@ -296,7 +296,12 @@ function matchFormularyDrugByScope(
   if (!candidates || candidates.length === 0) return null;
   if (scope === 'presentation') {
     // Preserve salts and release modifiers in strict matching.
-    const strictName = (value: string) => value.normalize('NFKC').toLowerCase().trim().replace(/\s+/g, ' ');
+    const strictName = (value: string) => value.normalize('NFKC').toLowerCase().trim()
+      .replace(/\bparacetamol\b/g, 'acetaminophen')
+      .replace(/\bvalaciclovir\b/g, 'valacyclovir')
+      .replace(/\balbuterol\b/g, 'salbutamol')
+      .replace(/\bglyburide\b/g, 'glibenclamide')
+      .replace(/\s+/g, ' ');
     candidates = candidates.filter(c => strictName(c.genericName) === strictName(rawIng));
     if (candidates.length === 0) return null;
   }
