@@ -30,3 +30,13 @@ test('combination matching binds strength to ingredient identity',()=>{
  assert.equal(equivalentCombination(a,[a[0],a[0]]),false);
  assert.equal(equivalentCombination(a,[a[0]]),false);
 });
+
+import { equivalentDosageForm } from './strictDosageForm';
+test('dosage forms preserve route and release',()=>{
+ assert.equal(equivalentDosageForm('eye drops','قطره چشمی'),true);
+ assert.equal(equivalentDosageForm('eye drops','ear drops'),false);
+ assert.equal(equivalentDosageForm('tablet','extended release tablet'),false);
+ assert.equal(equivalentDosageForm('intravenous solution','intramuscular injection'),false);
+ assert.equal(equivalentDosageForm('unknown','unknown'),false);
+ assert.equal(equivalentDosageForm('rectal suppository','vaginal suppository'),false);
+});
