@@ -339,7 +339,7 @@ test('Drug Bank Wave 3 reaches 300 monographs, 200 interaction rules, and 100% h
 
 test('ingredient references cannot verify a conflicting strength or package', () => {
   const drug = LOCAL_DRUG_FORMULARY.find(d => d.id === 'db-valacyclovir-500');
-  const pkg = OBSERVED_CATALOG_ADDITIONS.find(p => p.ingredient?.toLowerCase() === 'valacyclovir');
+  const pkg = OBSERVED_CATALOG_ADDITIONS.find(p => ['valacyclovir','valaciclovir'].includes(p.ingredient?.toLowerCase() ?? ''));
   assert.ok(drug);
   assert.ok(pkg);
   const conflict = {...pkg, strength: '999999 mg'};
