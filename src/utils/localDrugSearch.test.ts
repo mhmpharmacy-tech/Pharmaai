@@ -17,7 +17,7 @@ import {
 } from './pharmacyLogic';
 import { getCuratedAdrDrugIds } from '../data/formulary/adverseReactions';
 import { getCuratedOrganRuleIds } from './renalHepaticDosing';
-import { findMatchingFormularyDrug } from './libraryEnhancements';
+import { findMatchingFormularyDrug, findIngredientReference } from './libraryEnhancements';
 import { OBSERVED_CATALOG_ADDITIONS } from '../data/observedCatalogAdditions';
 
 test('LOCAL_DRUG_FORMULARY contains a comprehensive catalog (220+ unique clinical drugs) across all 8 categories', () => {
@@ -335,4 +335,18 @@ test('Drug Bank Wave 3 reaches 300 monographs, 200 interaction rules, and 100% h
   expectPackLink('Albumin', 'db-albumin-20');
   expectPackLink('Povidone Iodine', 'db-povidone-iodine-10');
   expectPackLink('Sodium Chloride Inf', 'db-normal-saline-09');
+});
+
+test('ingredient references cannot verify a conflicting strength or package', () => {
+  const drug = LOCAL_DRUG_FORMULARY.find(d => d.id === 'db-valacyclovir-500');
+  const pkg = OBSERVED_CATALOG_ADDITIONS.find(p => p.ingredient?.toLowerCase() === 'valacyclovir');
+  assert.ok(drug);
+  assert.ok(pkg);
+  const conflict = {...pkg, strength: '999999 mg'};
+  assert.equal(findMatchingFormularyDrug(conflict, [drug]), null);
+  const reference = findIngredientReference(conflict, [drug]);
+  assert.equal(reference?.record.id, drug.id);
+  assert.equal(reference?.scope, 'ingredient');
+  assert.equal(reference?.clinicalDoseVerified, false);
+  assert.equal(reference?.packageVerified, false);
 });
