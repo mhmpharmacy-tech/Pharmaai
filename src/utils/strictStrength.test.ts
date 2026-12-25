@@ -9,8 +9,15 @@ test('reject conflicting dimensions and strengths',()=>{
 });
 
 test('unsupported or unknown strengths never establish equivalence',()=>{
- for(const s of ['unknown','نامشخص','N/A','0 IU','0%','0 mg/5 ml','125/31.25 mg','10 mg/dose']) assert.equal(equivalentStrength(s,s),false,s);
+ for(const s of ['unknown','نامشخص','N/A','0 IU','0%','0 mg/5 ml','125/31.25 mg']) assert.equal(equivalentStrength(s,s),false,s);
  assert.equal(equivalentStrength('۵٪','5%'),true);
  assert.equal(equivalentStrength('100 IU','100 iu'),true);
  assert.equal(equivalentStrength('100 IU','100 mg'),false);
+});
+
+test('inhalation strengths preserve delivery unit',()=>{
+ assert.equal(equivalentStrength('200 mcg/puff','0.2 mg/puff'),true);
+ assert.equal(equivalentStrength('200 mcg/puff','200 mcg/dose'),false);
+ assert.equal(equivalentStrength('200 mcg/puff','200 mcg'),false);
+ assert.equal(equivalentStrength('200 mcg/puff','400 mcg/puff'),false);
 });
