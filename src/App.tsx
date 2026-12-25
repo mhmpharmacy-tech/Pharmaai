@@ -29,7 +29,6 @@ import type {
 import {
   initLocalDrugDb,
 } from './utils/localDrugDb';
-import { findBestLocalDrugMatch } from './utils/localDrugSearch';
 import {
   evaluateLocalInteractions,
   mergeInteractions,
@@ -46,6 +45,7 @@ const HISTORY_STORAGE_KEY = 'daruyar_scan_history_v1';
 
 function AppShell() {
   const { dir, t } = useLanguage();
+  const [identificationQuery, setIdentificationQuery] = useState('');
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('scanner');
   const [scanMode, setScanMode] = useState<ScanMode>('prescription');
   const [printMode, setPrintMode] = useState<PrintReportMode>('full');
@@ -367,7 +367,8 @@ function AppShell() {
 
   const handleAddManualDrug = async (query: string) => {
     setErrorMessage(null);
-    setInfoNotice('نام و مشخصات دارو را در موتور مستقل بررسی و سپس محصول صحیح را انتخاب کنید: ' + query);
+    setInfoNotice(null);
+    setIdentificationQuery(query.trim());
     setActiveTab('identify');
   };
 
@@ -545,7 +546,7 @@ function AppShell() {
                 onAddManualDrug={handleAddManualDrug}
                 onSelectLocalDrug={(drug) => handleSelectLocalDrug(drug)}
                 onOpenFormulary={() => setActiveTab('formulary')}
-                onOpenIdentify={() => setActiveTab('identify')}
+                onOpenIdentify={() => { setIdentificationQuery(''); setActiveTab('identify'); }}
                 onLoadSampleCase={handleLoadSampleCase}
                 hasActiveMedications={medications.length > 0}
               />
@@ -581,6 +582,7 @@ function AppShell() {
 
         {activeTab === 'identify' && (
           <DrugIdentificationView
+            initialQuery={identificationQuery}
             activeMedications={medications}
             onAddFormularyDrug={(drug) => handleSelectLocalDrug(drug)}
             onAddMultipleFormularyDrugs={handleAddMultipleLocalDrugs}
