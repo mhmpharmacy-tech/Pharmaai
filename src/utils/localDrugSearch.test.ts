@@ -255,7 +255,10 @@ test('Drug Bank Wave 2 adds 30 Iran-market combos and specialty drugs, 14 DDI ru
       (r) => r.productType === 'دارو' && r.ingredient?.toLowerCase() === ingredient.toLowerCase()
     );
     assert.ok(pkg, `Expected package for ${ingredient}`);
-    assert.equal(findMatchingFormularyDrug(pkg, LOCAL_DRUG_FORMULARY)?.id, expectedId);
+    const reference = findIngredientReference(pkg, LOCAL_DRUG_FORMULARY);
+    assert.equal(reference?.record.id, expectedId);
+    assert.equal(reference?.clinicalDoseVerified, false);
+    assert.equal(reference?.packageVerified, false);
   };
   expectPackLink('Levodopa-C', 'db-levodopa-carbidopa-250');
   expectPackLink('Latanoprost', 'db-latanoprost-eye');
@@ -326,7 +329,10 @@ test('Drug Bank Wave 3 reaches 300 monographs, 200 interaction rules, and 100% h
       (r) => r.productType === 'دارو' && r.ingredient?.toLowerCase() === ingredient.toLowerCase()
     );
     assert.ok(pkg, `Expected package for ${ingredient}`);
-    assert.equal(findMatchingFormularyDrug(pkg, LOCAL_DRUG_FORMULARY)?.id, expectedId);
+    const reference = findIngredientReference(pkg, LOCAL_DRUG_FORMULARY);
+    assert.equal(reference?.record.id, expectedId);
+    assert.equal(reference?.clinicalDoseVerified, false);
+    assert.equal(reference?.packageVerified, false);
   };
   expectPackLink('Budesonide', 'db-budesonide-inhaler');
   expectPackLink('Mometasone', 'db-mometasone-nasal');
