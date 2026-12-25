@@ -24,3 +24,12 @@ test('visual retrieval excludes reconstructed references and never verifies iden
   assert.equal(rows[0].regulatoryVerified,false);
   assert.equal(rows[0].clinicalDoseVerified,false);
 });
+
+test('multiple photographs of one package cannot crowd out distinct packages', () => {
+  const hash = '0'.repeat(64);
+  const rows = rankVisualReferences(hash, [
+    ...Array.from({length:120},(_,i)=>({packageId:'a',hash,sourceUrl:'https://example.com/a/'+i,imageKind:'original' as const})),
+    {packageId:'b',hash:'1'+'0'.repeat(63),sourceUrl:'https://example.com/b',imageKind:'original'}
+  ],2);
+  assert.deepEqual(rows.map(row=>row.reference.packageId),['a','b']);
+});
