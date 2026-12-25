@@ -1,5 +1,6 @@
 import type { FormularyDrugRecord } from '../data/localDrugFormulary';
 import type { ObservedCatalogAddition } from '../data/observedCatalogAdditions';
+import { equivalentDosageForm } from './strictDosageForm';
 import { equivalentStrength } from './strictStrength';
 import { normalizeSearchText } from './localDrugSearch';
 
@@ -302,11 +303,10 @@ function matchFormularyDrugByScope(
       .replace(/\balbuterol\b/g, 'salbutamol')
       .replace(/\bglyburide\b/g, 'glibenclamide')
       .replace(/\s+/g, ' ');
-    const strictForm = (value: string) => value.normalize('NFKC').toLowerCase().trim().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]+/g,' ');
     candidates = candidates.filter(c =>
       strictName(c.genericName) === strictName(rawIng) &&
       !!pkg.form.trim() && !!c.dosageForm.trim() &&
-      strictForm(pkg.form) === strictForm(c.dosageForm)
+      equivalentDosageForm(pkg.form,c.dosageForm)
     );
     if (candidates.length === 0) return null;
   }
