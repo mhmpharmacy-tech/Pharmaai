@@ -14,6 +14,7 @@ import type { DrugInteraction, MedicationItem } from '../types/pharmacy';
 import { EVIDENCE_REFERENCES, EXTERNAL_REFERENCE_PORTALS, getClinicalEvidenceForDrug } from '../data/clinicalEvidence';
 import {
   formatPersianDigits,
+  getActionLevelLabelFa,
   getInteractionsForMedication,
   getKnownRuleInteractionsForMedication,
   QUICK_DOSING_SCHEDULE_PRESETS,
@@ -544,13 +545,20 @@ export function ClinicalMonographView({
                           <span className="font-bold text-slate-900">
                             هم‌زمانی با: {rule.partnerKeywords.join('، ')}
                           </span>
-                          <span
-                            className={`font-bold ${
-                              isMajor ? 'text-red-800' : isModerate ? 'text-amber-800' : 'text-slate-700'
-                            }`}
-                          >
-                            {isMajor ? 'شدید (Major)' : isModerate ? 'متوسط (Moderate)' : 'خفیف (Minor)'}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            {rule.actionLevel && (
+                              <span className="rounded-md border border-slate-300/80 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-800">
+                                {getActionLevelLabelFa(rule.actionLevel)}
+                              </span>
+                            )}
+                            <span
+                              className={`font-bold ${
+                                isMajor ? 'text-red-800' : isModerate ? 'text-amber-800' : 'text-slate-700'
+                              }`}
+                            >
+                              {isMajor ? 'شدید (Major)' : isModerate ? 'متوسط (Moderate)' : 'خفیف (Minor)'}
+                            </span>
+                          </div>
                         </div>
                         <p className="mt-1.5 text-slate-700">
                           <strong className="text-slate-900">مکانیسم: </strong>

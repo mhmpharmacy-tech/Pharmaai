@@ -321,7 +321,7 @@ test('routine aspirin plus atorvastatin does not generate a fabricated minor int
 });
 
 test('expanded interaction rules catch critical cross-class pairs and power rule browsing', () => {
-  assert.ok(getInteractionRuleCount() >= 70, `Expected >= 70 rules, got ${getInteractionRuleCount()}`);
+  assert.ok(getInteractionRuleCount() >= 125, `Expected >= 125 rules, got ${getInteractionRuleCount()}`);
 
   const pairs: Array<[string, string, string, string]> = [
     ['Sodium Valproate', 'والپروات', 'Meropenem', 'مروپنم'],
@@ -336,6 +336,14 @@ test('expanded interaction rules catch critical cross-class pairs and power rule
     ['Alendronate Sodium', 'آلندرونات', 'Calcium Carbonate', 'کلسیم کربنات'],
     ['Itraconazole', 'ایتراکونازول', 'Omeprazole', 'امپرازول'],
     ['Rifampin', 'ریفامپین', 'Levothyroxine Sodium', 'لووتیروکسین'],
+    ['Ivabradine', 'ایوابرادین', 'Clarithromycin', 'کلاریترومایسین'],
+    ['Ergotamine / Caffeine', 'ارگوتامین-C', 'Sumatriptan', 'سوماتریپتان'],
+    ['Ethinylestradiol / Levonorgestrel', 'قرص ترکیبی ضدبارداری', 'Lamotrigine', 'لاموتریژین'],
+    ['Piperacillin / Tazobactam', 'پیپراسیلین / تازوباکتام', 'Vancomycin', 'وانکومایسین'],
+    ['Haloperidol', 'هالوپریدول', 'Levodopa / Carbidopa', 'لوودوپا / کاربی‌دوپا'],
+    ['Bupropion SR / XL', 'بوپروپیون آهسته‌رهش', 'Tramadol', 'ترامادول'],
+    ['Levetiracetam', 'لوتیراستام', 'Methotrexate', 'متوترکسات'],
+    ['Terbinafine', 'تربینافین', 'Metoprolol', 'متوپرولول'],
   ];
 
   for (const [gA, pA, gB, pB] of pairs) {
@@ -349,11 +357,36 @@ test('expanded interaction rules catch critical cross-class pairs and power rule
     );
   }
 
+  const ergotSumatriptan = evaluateLocalInteractions([
+    makeMed({ id: 'e', genericName: 'Ergotamine / Caffeine', persianName: 'ارگوتامین-C' }),
+    makeMed({ id: 's', genericName: 'Sumatriptan', persianName: 'سوماتریپتان' }),
+  ]);
+  assert.equal(ergotSumatriptan[0]?.actionLevel, 'contraindicated');
+
+  const clindaAzithro = evaluateLocalInteractions([
+    makeMed({ id: 'cl', genericName: 'Clindamycin', persianName: 'کلیندامایسین' }),
+    makeMed({ id: 'az', genericName: 'Azithromycin', persianName: 'آزیترومایسین' }),
+  ]);
+  assert.ok(clindaAzithro.some((i) => i.actionLevel === 'avoid'));
+
+  const cefuroximeOmeprazole = evaluateLocalInteractions([
+    makeMed({ id: 'cf', genericName: 'Cefuroxime Axetil', persianName: 'سفوروکسیم' }),
+    makeMed({ id: 'om', genericName: 'Omeprazole', persianName: 'امپرازول' }),
+  ]);
+  assert.ok(cefuroximeOmeprazole.some((i) => i.actionLevel === 'adjust'));
+
   const warfarin = makeMed({ id: 'w', genericName: 'Warfarin Sodium', persianName: 'وارفارین' });
   const known = getKnownRuleInteractionsForMedication(warfarin);
-  assert.ok(known.length >= 8, `Expected >= 8 known rules for Warfarin, got ${known.length}`);
+  assert.ok(known.length >= 10, `Expected >= 10 known rules for Warfarin, got ${known.length}`);
 
   const searchedMajor = searchInteractionRules('وارفارین', 'major');
   assert.ok(searchedMajor.length >= 4);
   assert.ok(searchedMajor.every((r) => r.severity === 'major'));
+
+  const allRules = searchInteractionRules('');
+  assert.ok(allRules.every((r) => Boolean(r.actionLevel)));
+
+  const contraindicatedOnly = searchInteractionRules('', 'all', 'contraindicated');
+  assert.ok(contraindicatedOnly.length >= 8);
+  assert.ok(contraindicatedOnly.every((r) => r.actionLevel === 'contraindicated'));
 });

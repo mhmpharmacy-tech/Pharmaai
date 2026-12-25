@@ -6,7 +6,7 @@ import type {
   ScanSession,
   SeverityFilter,
 } from '../types/pharmacy';
-import { LOCAL_INTERACTION_RULES, type LocalInteractionRule } from './interactionRules';
+import { LOCAL_INTERACTION_RULES, type InteractionActionLevel, type LocalInteractionRule } from './interactionRules';
 
 const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
@@ -32,10 +32,28 @@ export function getInteractionRuleCount(): number {
 export interface KnownDrugRuleSummary {
   id: string;
   severity: InteractionSeverity;
+  actionLevel?: InteractionActionLevel;
   partnerKeywords: string[];
   mechanism: string;
   clinicalEffect: string;
   management: string;
+}
+
+export function getActionLevelLabelFa(level?: InteractionActionLevel): string | null {
+  switch (level) {
+    case 'contraindicated':
+      return 'منع مصرف مطلق';
+    case 'avoid':
+      return 'پرهیز / جایگزینی';
+    case 'adjust':
+      return 'تنظیم دوز / فاصله';
+    case 'monitor':
+      return 'نیازمند پایش';
+    case 'info':
+      return 'اطلاع‌رسانی';
+    default:
+      return null;
+  }
 }
 
 function ruleMatchesKeyword(ruleTerms: string[], med: MedicationItem): boolean {
@@ -60,6 +78,7 @@ export function getKnownRuleInteractionsForMedication(
     results.push({
       id: rule.id,
       severity: rule.severity,
+      actionLevel: rule.actionLevel,
       partnerKeywords: (persianTerms.length > 0 ? persianTerms : partnerTerms).slice(0, 8),
       mechanism: rule.mechanism,
       clinicalEffect: rule.clinicalEffect,
@@ -69,13 +88,29 @@ export function getKnownRuleInteractionsForMedication(
   return results.sort((a, b) => SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity]);
 }
 
+export function getInteractionRuleActionCounts(): Record<InteractionActionLevel, number> {
+  const counts: Record<InteractionActionLevel, number> = {
+    contraindicated: 0,
+    avoid: 0,
+    adjust: 0,
+    monitor: 0,
+    info: 0,
+  };
+  for (const rule of LOCAL_INTERACTION_RULES) {
+    counts[rule.actionLevel]++;
+  }
+  return counts;
+}
+
 export function searchInteractionRules(
   query: string,
-  severity: SeverityFilter = 'all'
+  severity: SeverityFilter = 'all',
+  actionLevelFilter: InteractionActionLevel | 'all' = 'all'
 ): LocalInteractionRule[] {
   const norm = normalizeDrugName(query);
   return LOCAL_INTERACTION_RULES.filter((rule) => {
     if (severity !== 'all' && rule.severity !== severity) return false;
+    if (actionLevelFilter !== 'all' && rule.actionLevel !== actionLevelFilter) return false;
     if (!norm) return true;
     const haystack = [
       ...rule.groupA,
@@ -187,6 +222,7 @@ export function evaluateLocalInteractions(medications: MedicationItem[]): DrugIn
               drugA: `${med1.persianName} (${med1.genericName})`,
               drugB: `${med2.persianName} (${med2.genericName})`,
               severity: rule.severity,
+              actionLevel: rule.actionLevel,
               mechanism: rule.mechanism,
               clinicalEffect: rule.clinicalEffect,
               management: rule.management,

@@ -65,6 +65,7 @@ export interface DrugInteraction {
   drugA: string;
   drugB: string;
   severity: InteractionSeverity;
+  actionLevel?: 'contraindicated' | 'avoid' | 'adjust' | 'monitor' | 'info';
   mechanism: string;
   clinicalEffect: string;
   management: string;

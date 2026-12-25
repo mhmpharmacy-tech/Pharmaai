@@ -8,7 +8,7 @@ import {
 } from './clinicalEvidence';
 
 test('references resolve and all extracted guidance stays pending human review', () => {
-  assert.ok(CLINICAL_EVIDENCE_NOTES.length >= 35);
+  assert.ok(CLINICAL_EVIDENCE_NOTES.length >= 70);
   for (const note of CLINICAL_EVIDENCE_NOTES) {
     assert.equal(note.reviewStatus, 'pending-pharmacist-review');
     assert.ok(note.clinicalSummary.trim().length > 20);

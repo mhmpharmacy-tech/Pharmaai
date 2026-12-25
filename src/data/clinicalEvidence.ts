@@ -590,6 +590,258 @@ export const CLINICAL_EVIDENCE_NOTES: ClinicalEvidenceNote[] = [
     references: ['ref-gina-asthma'],
     reviewStatus: 'pending-pharmacist-review',
   },
+  {
+    id: 'cardio-ivabradine',
+    genericKey: 'ivabradine',
+    topic: 'ایوابرادین؛ ریتم سینوسی و مهارکننده‌های CYP3A4',
+    clinicalSummary: 'ایوابرادین تنها در ریتم سینوسی و ضربان قلب استراحت بالا مؤثر است و با مهارکننده‌های قوی CYP3A4، وراپامیل یا دیلتیازم منع مصرف دارد.',
+    boundaries: 'مصرف همراه غذا، پایش نبض و ارزیابی اختلال دید نوری (فسفن) پیش از رانندگی شبانه ضروری است.',
+    references: ['ref-fda-labels-cardio'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'endocrine-coc-ld',
+    genericKey: 'ethinylestradiol-levonorgestrel',
+    topic: 'کنتراسپتیو ترکیبی خوراکی؛ ترومبوز و القاکننده‌های آنزیم',
+    clinicalSummary: 'ریسک ترومبوآمبولی در زنان سیگاری بالای ۳۵ سال، میگرن با اورا و سابقه لخته بالا است. ریفامپین، کاربامازپین، فنی‌توئین و توپیرامات اثر آن را کاهش می‌دهند.',
+    boundaries: 'هم‌زمانی با لاموتریژین نیز باعث افت سطح سرمی ضدتشنج می‌شود و نیازمند بازبینی متخصص است.',
+    references: ['ref-fda-labels-cardio'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'neuro-ergotamine',
+    genericKey: 'ergotamine',
+    topic: 'ارگوتامین؛ خطر ایسکمی عروقی و تداخل CYP3A4',
+    clinicalSummary: 'مصرف ارگوتامین با کلاریترومایسین، اریترومایسین، ایتراکونازول یا طی ۲۴ ساعت از تریپتان‌ها می‌تواند انقباض عروق کشنده ایجاد کند.',
+    boundaries: 'در بارداری و بیماری عروق کرونر منع مصرف مطلق دارد؛ مصرف مکرر هفتگی باعث سردرد بازگشتی می‌شود.',
+    references: ['ref-fda-labels-neuro-psych'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'neuro-topiramate',
+    genericKey: 'topiramate',
+    topic: 'توپیرامات؛ تراتوژنیسیتی، سنگ کلیه و ضدبارداری',
+    clinicalSummary: 'توپیرامات خطر ناهنجاری جنینی و اسیدوز متابولیک دارد و در دوزهای بالاتر اثر قرص‌های ضدبارداری استروژن‌دار را کاهش می‌دهد.',
+    boundaries: 'مصرف آب کافی، بررسی گلوکوم زاویه بسته حاد و پایش بی‌کربنات سرم در درمان‌های طولانی مهم است.',
+    references: ['ref-fda-labels-neuro-psych'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'neuro-bupropion',
+    genericKey: 'bupropion',
+    topic: 'بوپروپیون؛ آستانه تشنج و CYP2D6',
+    clinicalSummary: 'در سابقه تشنج یا اختلالات خوردن منع مصرف دارد. ترکیب با ترامادول ریسک تشنج را شدیداً بالا می‌برد و قرص آهسته‌رهش نباید خرد شود.',
+    boundaries: 'رعایت حداقل فاصله بین نوبت‌های SR و پایش فشار خون/خلق‌وخو الزامی است.',
+    references: ['ref-fda-labels-neuro-psych'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'neuro-haloperidol',
+    genericKey: 'haloperidol',
+    topic: 'هالوپریدول؛ فاصله QT و عوارض اکستراپیرامیدال',
+    clinicalSummary: 'خطر طولانی شدن فاصله QT، آریتمی و سفتی عضلانی (اکستراپیرامیدال) در مصرف دوز بالا یا همراه داروهای QT دیگر مطرح است.',
+    boundaries: 'در بیماری پارکینسون و روان‌پریشی ناشی از دمانس سالمندان احتیاط جدی یا منع مصرف دارد.',
+    references: ['ref-fda-labels-neuro-psych'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'neuro-olanzapine',
+    genericKey: 'olanzapine',
+    topic: 'الانزاپین؛ پایش متابولیک منظم',
+    clinicalSummary: 'الانزاپین بیشترین ریسک افزایش وزن، دیابت و اختلال چربی خون را در میان آنتی‌سایکوتیک‌های رایج دارد.',
+    boundaries: 'پایش وزن، قند ناشتا/HbA1c و پروفایل لیپیدی در شروع و ادامه درمان ضروری است.',
+    references: ['ref-fda-labels-neuro-psych'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'neuro-risperidone',
+    genericKey: 'risperidone',
+    topic: 'ریسپریدون؛ پرولاکتین و تداخل پارکینسون',
+    clinicalSummary: 'ریسپریدون در دوزهای بالاتر می‌تواند باعث عوارض اکستراپیرامیدال و افزایش پرولاکتین شود و اثر لوودوپا را تضعیف می‌کند.',
+    boundaries: 'شروع با دوز پایین در سالمندان و پایش متابولیک و QT توصیه می‌شود.',
+    references: ['ref-fda-labels-neuro-psych'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'abx-pip-tazo',
+    genericKey: 'piperacillin-tazobactam',
+    topic: 'پیپراسیلین/تازوباکتام؛ ریسک کلیوی با وانکومایسین',
+    clinicalSummary: 'ترکیب پیپراسیلین/تازوباکتام با وانکومایسین نسبت به وانکومایسین تنها ریسک آسیب حاد کلیوی را به‌طور محسوسی افزایش می‌دهد.',
+    boundaries: 'تنظیم دوز بر اساس عملکرد کلیه، بار سدیم و بررسی حساسیت به پنی‌سیلین ضروری است.',
+    references: ['ref-idsa-antimicrobial'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'abx-amikacin',
+    genericKey: 'amikacin',
+    topic: 'آمیکاسین؛ پایش سطح سرمی، کلیه و شنوایی',
+    clinicalSummary: 'درمان با آمیکاسین نیازمند تنظیم دقیق دوز بر اساس وزن/CrCl و پایش سطح سرمی (TDM) برای کاهش سمیت کلیوی و گوش است.',
+    boundaries: 'ترکیب با وانکومایسین یا فروزماید خطر آسیب شنوایی و کلیوی را افزایش می‌دهد.',
+    references: ['ref-idsa-antimicrobial'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'gi-sulfasalazine',
+    genericKey: 'sulfasalazine',
+    topic: 'سولفاسالازین؛ پایش خون و مکمل فولات',
+    clinicalSummary: 'سولفاسالازین جذب اسید فولیک را کاهش می‌دهد و نیازمند پایش دوره‌ای CBC و عملکرد کبد و کلیه است.',
+    boundaries: 'در حساسیت به سولفونامیدها/سالیسیلات‌ها منع مصرف و در کمبود G6PD احتیاط جدی دارد.',
+    references: ['ref-acr-dmard'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'neuro-donepezil',
+    genericKey: 'donepezil',
+    topic: 'دونپزیل؛ برادی‌کاردی و تضاد با آنتی‌کولینرژیک‌ها',
+    clinicalSummary: 'داروهای آنتی‌کولینرژیک اثر دونپزیل در آلزایمر را خنثی می‌کنند؛ هم‌زمانی با بتابلوکرها یا دیگوکسین ریسک برادی‌کاردی و سنکوپ دارد.',
+    boundaries: 'پایش نبض، اشتها/وزن و بازبینی لیست داروهای خواب‌آور سالمند توصیه می‌شود.',
+    references: ['ref-fda-labels-neuro-psych'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'abx-azithromycin',
+    genericKey: 'azithromycin',
+    topic: 'آزیترومایسین؛ تفاوت در CYP3A4 و احتیاط QT',
+    clinicalSummary: 'برخلاف کلاریترومایسین، آزیترومایسین مهارکننده مهم CYP3A4 نیست و برای بیماران مصرف‌کننده استاتین یا املودیپین گزینه کم‌تداخل‌تری است.',
+    boundaries: 'ریسک طولانی شدن فاصله QT در بیماران قلبی یا هیپوکالمی همچنان نیازمند توجه است.',
+    references: ['ref-idsa-antimicrobial'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'abx-doxycycline',
+    genericKey: 'doxycycline',
+    topic: 'داکسی‌سایکلین؛ حفاظت از مری، نور و منع مصرف با ایزوترتینوئین',
+    clinicalSummary: 'شلاته‌شدن با آهن، کلسیم و لبنیات جذب را به‌شدت کم می‌کند و هم‌زمانی با ایزوترتینوئین خطر افزایش فشار داخل جمجمه دارد.',
+    boundaries: 'مصرف با آب فراوان و نشستن/ایستادن حداقل ۳۰ دقیقه جهت پیشگیری از ازوفاژیت ضروری است.',
+    references: ['ref-idsa-antimicrobial'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'abx-metronidazole',
+    genericKey: 'metronidazole',
+    topic: 'مترونیدازول؛ تداخل شدید با وارفارین و پرهیز از الکل',
+    clinicalSummary: 'مهار متابولیسم وارفارین می‌تواند INR را طی چند روز به‌طور چشمگیر بالا ببرد و همراهی با الکل واکنش شبه‌دی‌سولفیرام ایجاد می‌کند.',
+    boundaries: 'پایش سریع INR و پرهیز از الکل تا ۷۲ ساعت پس از اتمام دوره توصیه می‌شود.',
+    references: ['ref-idsa-antimicrobial'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'abx-fluconazole',
+    genericKey: 'fluconazole',
+    topic: 'فلوکونازول؛ مهار CYP2C9/CYP3A4 و طولانی شدن QT',
+    clinicalSummary: 'فلوکونازول سطح سرمی وارفارین، سولفونیل‌اوره‌ها و برخی استاتین‌ها را بالا می‌برد و می‌تواند فاصله QT را طولانی کند.',
+    boundaries: 'در عفونت‌های موضعی، گزینه موضعی (مثل کلوتریمازول) ایمنی تداخلی بالاتری دارد.',
+    references: ['ref-idsa-antimicrobial'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'abx-ceftriaxone',
+    genericKey: 'ceftriaxone',
+    topic: 'سفتریاکسون؛ منع ترکیب با کلسیم وریدی',
+    clinicalSummary: 'مخلوط‌کردن یا تزریق هم‌زمان سفتریاکسون و محلول‌های حاوی کلسیم (مثل رینگر لاکتات) می‌تواند منجر به رسوب مرگبار در ریه و کلیه شود.',
+    boundaries: 'در نوزادان نیازمند کلسیم وریدی منع مصرف مطلق دارد؛ در سایر بیماران باید شست‌وشوی کامل رگ یا خط جداگانه رعایت شود.',
+    references: ['ref-idsa-antimicrobial'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'abx-terbinafine',
+    genericKey: 'terbinafine',
+    topic: 'تربینافین خوراکی؛ مهار قوی CYP2D6 و پایش کبدی',
+    clinicalSummary: 'تربینافین خوراکی مهارکننده قوی CYP2D6 است و سطح بتابلوکرها، TCAها و برخی ضدافسردگی‌ها را افزایش می‌دهد.',
+    boundaries: 'پایش عملکرد کبد (LFT) و بازبینی تداخل داروهای قلبی-روانی پیش از شروع دوره خوراکی ضروری است.',
+    references: ['ref-idsa-antimicrobial'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'abx-acyclovir',
+    genericKey: 'acyclovir',
+    topic: 'آسیکلوویر و والاسیکلوویر؛ هیدراتاسیون و عملکرد کلیه',
+    clinicalSummary: 'دفع عمدتاً کلیوی دارند؛ کم‌آبی یا مصرف هم‌زمان NSAIDها و داروهای نفروتوکسیک ریسک آسیب حاد کلیوی را بالا می‌برد.',
+    boundaries: 'تعدیل دوز بر اساس eGFR و نوشیدن مایعات کافی ضروری است.',
+    references: ['ref-idsa-antimicrobial'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'gi-ondansetron',
+    genericKey: 'ondansetron',
+    topic: 'اندانسترون؛ احتیاط فاصله QT و سندرم سروتونین',
+    clinicalSummary: 'اندانسترون می‌تواند فاصله QT را طولانی کند، به‌ویژه در ترکیب با ماکرولیدها، فلوروکینولون‌ها یا اختلال الکترولیتی.',
+    boundaries: 'پرهیز از ترکیب هم‌زمان با سایر داروهای QT-prolonging در بیماران پرخطر قلبی توصیه می‌شود.',
+    references: ['ref-fda-labels-gi-pain'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'gi-domperidone',
+    genericKey: 'domperidone',
+    topic: 'دومپریدون؛ محدودیت دوز/مدت به دلیل ریسک QT',
+    clinicalSummary: 'مصرف دوزهای بالا یا هم‌زمان با مهارکننده‌های CYP3A4 و داروهای طولانی‌کننده QT خطر آریتمی بطنی را افزایش می‌دهد.',
+    boundaries: 'کمترین دوز مؤثر (حداکثر ۳۰ میلی‌گرم روزانه در بالغین) برای کوتاه‌ترین مدت و پرهیز در بیماری قلبی زمینه‌ای.',
+    references: ['ref-fda-labels-gi-pain'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'neuro-levetiracetam',
+    genericKey: 'levetiracetam',
+    topic: 'لوتیراستام؛ تنظیم کلیوی و پایش تغییرات خلقی',
+    clinicalSummary: 'لوتیراستام تداخل کبدی CYP کمی دارد اما نیازمند تنظیم دوز در نارسایی کلیه و پایش تحریک‌پذیری یا تغییر خلق است.',
+    boundaries: 'در مصرف دوز بالای متوترکسات باید پاکسازی کلیوی و احتمال افزایش سمیت بررسی شود.',
+    references: ['ref-fda-labels-neuro-psych'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'neuro-sertraline',
+    genericKey: 'sertraline',
+    topic: 'سرترالین؛ ریسک خونریزی با NSAID و سندرم سروتونین',
+    clinicalSummary: 'سرترالین یکی از کم‌تداخل‌ترین SSRIها در بیماران قلبی است اما هم‌زمانی با NSAID خطر خونریزی گوارشی و با ترامادول خطر سندرم سروتونین را بالا می‌برد.',
+    boundaries: 'پایش علائم اضطراب اولیه و سدیم سرم در سالمندان توصیه می‌شود.',
+    references: ['ref-fda-labels-neuro-psych'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'neuro-fluoxetine',
+    genericKey: 'fluoxetine',
+    topic: 'فلوکستین؛ مهار طولانی CYP2D6 و نیمه‌عمر بالا',
+    clinicalSummary: 'متابولیت فعال فلوکستین هفته‌ها باقی می‌ماند و CYP2D6 را مهار می‌کند؛ تداخل آن با ترامادول، بتابلوکرها و تاموکسیفن حائز اهمیت است.',
+    boundaries: 'دوره پاک‌سازی طولانی پیش از تغییر به سایر داروهای سروتونرژیک ضروری است.',
+    references: ['ref-fda-labels-neuro-psych'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'cardio-furosemide',
+    genericKey: 'furosemide',
+    topic: 'فروزماید؛ هیپوکالمی، سمیت دیگوکسین و تعامل با NSAID',
+    clinicalSummary: 'کاهش پتاسیم و منیزیم ناشی از فروزماید مسمومیت دیگوکسین را تشدید می‌کند و NSAIDها اثر ادرارآور آن را تضعیف می‌نمایند.',
+    boundaries: 'پایش الکترولیت‌ها، کراتینین، وزن روزانه و فشار خون در بیماران نارسایی قلبی و CKD ضروری است.',
+    references: ['ref-fda-labels-cardio'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'cardio-amlodipine',
+    genericKey: 'amlodipine',
+    topic: 'املودیپین؛ سقف دوز سیمواستاتین و مهارکننده‌های CYP3A4',
+    clinicalSummary: 'در مصرف هم‌زمان با املودیپین، سقف دوز سیمواستاتین ۲۰ میلی‌گرم در روز است و کلاریترومایسین می‌تواند خطر افت فشار و AKI را افزایش دهد.',
+    boundaries: 'پایش فشار خون و بررسی ورم مچ پا (وابسته به دوز) توصیه می‌شود.',
+    references: ['dipiro2023-hypertension', 'ref-fda-labels-cardio'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'cardio-valsartan',
+    genericKey: 'valsartan',
+    topic: 'والزارتان؛ پایش پتاسیم/کراتینین و منع مصرف در بارداری',
+    clinicalSummary: 'هم‌زمانی با NSAIDها و دیورتیک‌ها خطر آسیب حاد کلیوی (Triple Whammy) دارد و ترکیب با اسپیرونولاکتون ریسک هایپرکالمی را بالا می‌برد.',
+    boundaries: 'در بارداری منع مصرف مطلق دارد و نباید با ACEi یا آلیسکیرن ترکیب شود.',
+    references: ['dipiro2023-hypertension', 'ref-fda-labels-cardio'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
+  {
+    id: 'cardio-enalapril',
+    genericKey: 'enalapril',
+    topic: 'انالاپریل؛ فاصله ۳۶ ساعته با ساکوبیتریل و پایش کلیه',
+    clinicalSummary: 'ترکیب انالاپریل با ساکوبیتریل/والزارتان به دلیل خطر آنژیوادم کشنده منع مصرف مطلق دارد و نیازمند حداقل ۳۶ ساعت فاصله زمانی است.',
+    boundaries: 'پایش پتاسیم، کراتینین، سرفه خشک و پرهیز در بارداری ضروری است.',
+    references: ['dipiro2023-hypertension', 'ref-fda-labels-cardio'],
+    reviewStatus: 'pending-pharmacist-review',
+  },
 ];
 
 export function normalizeEvidenceDrugKey(genericName: string): string | null {
@@ -634,6 +886,34 @@ export function normalizeEvidenceDrugKey(genericName: string): string | null {
   if (name.startsWith('tramadol')) return 'tramadol';
   if (name.startsWith('salbutamol') || name.startsWith('albuterol')) return 'salbutamol';
   if (name.startsWith('montelukast')) return 'montelukast';
+  if (name.startsWith('ivabradine')) return 'ivabradine';
+  if (name.includes('ethinylestradiol')) return 'ethinylestradiol-levonorgestrel';
+  if (name.startsWith('ergotamine')) return 'ergotamine';
+  if (name.startsWith('topiramate')) return 'topiramate';
+  if (name.startsWith('bupropion')) return 'bupropion';
+  if (name.startsWith('haloperidol')) return 'haloperidol';
+  if (name.startsWith('olanzapine')) return 'olanzapine';
+  if (name.startsWith('risperidone')) return 'risperidone';
+  if (name.startsWith('piperacillin')) return 'piperacillin-tazobactam';
+  if (name.startsWith('amikacin')) return 'amikacin';
+  if (name.startsWith('sulfasalazine')) return 'sulfasalazine';
+  if (name.startsWith('donepezil')) return 'donepezil';
+  if (name.startsWith('azithromycin')) return 'azithromycin';
+  if (name.startsWith('doxycycline')) return 'doxycycline';
+  if (name.startsWith('metronidazole')) return 'metronidazole';
+  if (name.startsWith('fluconazole')) return 'fluconazole';
+  if (name.startsWith('ceftriaxone')) return 'ceftriaxone';
+  if (name.startsWith('terbinafine')) return 'terbinafine';
+  if (name.startsWith('acyclovir') || name.startsWith('valacyclovir')) return 'acyclovir';
+  if (name.startsWith('ondansetron')) return 'ondansetron';
+  if (name.startsWith('domperidone')) return 'domperidone';
+  if (name.startsWith('levetiracetam')) return 'levetiracetam';
+  if (name.startsWith('sertraline')) return 'sertraline';
+  if (name.startsWith('fluoxetine')) return 'fluoxetine';
+  if (name.startsWith('furosemide')) return 'furosemide';
+  if (name.startsWith('amlodipine')) return 'amlodipine';
+  if (name.startsWith('valsartan')) return 'valsartan';
+  if (name.startsWith('enalapril')) return 'enalapril';
   return null;
 }
 

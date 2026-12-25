@@ -14,9 +14,12 @@ import type {
   MedicationItem,
   SeverityFilter,
 } from '../types/pharmacy';
+import type { InteractionActionLevel } from '../utils/interactionRules';
 import {
   filterInteractionsBySeverity,
   formatPersianDigits,
+  getActionLevelLabelFa,
+  getInteractionRuleActionCounts,
   getInteractionRuleCount,
   searchInteractionRules,
 } from '../utils/pharmacyLogic';
@@ -36,6 +39,30 @@ const FILTER_OPTIONS: { value: SeverityFilter; label: string }[] = [
   { value: 'minor', label: 'خفیف (Minor)' },
 ];
 
+const ACTION_FILTER_OPTIONS: { value: InteractionActionLevel | 'all'; label: string }[] = [
+  { value: 'all', label: 'همه اقدام‌ها' },
+  { value: 'contraindicated', label: 'منع مصرف' },
+  { value: 'avoid', label: 'پرهیز هم‌زمان' },
+  { value: 'adjust', label: 'تعدیل دوز / فاصله' },
+  { value: 'monitor', label: 'نیازمند پایش' },
+  { value: 'info', label: 'اطلاع‌رسانی' },
+];
+
+function getActionBadgeClass(level?: InteractionActionLevel): string {
+  switch (level) {
+    case 'contraindicated':
+      return 'border-red-700 bg-red-700 text-white';
+    case 'avoid':
+      return 'border-red-300 bg-red-100 text-red-900';
+    case 'adjust':
+      return 'border-amber-300 bg-amber-100 text-amber-900';
+    case 'monitor':
+      return 'border-teal-300 bg-teal-50 text-teal-900';
+    default:
+      return 'border-slate-300/80 bg-white text-slate-800';
+  }
+}
+
 export function InteractionMatrixView({
   medications,
   interactions,
@@ -45,13 +72,15 @@ export function InteractionMatrixView({
 }: InteractionMatrixViewProps) {
   const [viewMode, setViewMode] = useState<'prescription' | 'library'>('prescription');
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>('all');
+  const [actionFilter, setActionFilter] = useState<InteractionActionLevel | 'all'>('all');
   const [ruleQuery, setRuleQuery] = useState('');
 
   const filtered = filterInteractionsBySeverity(interactions, severityFilter);
   const totalRuleCount = getInteractionRuleCount();
+  const actionCounts = useMemo(() => getInteractionRuleActionCounts(), []);
   const libraryRules = useMemo(
-    () => searchInteractionRules(ruleQuery, severityFilter),
-    [ruleQuery, severityFilter]
+    () => searchInteractionRules(ruleQuery, severityFilter, actionFilter),
+    [ruleQuery, severityFilter, actionFilter]
   );
   const majorCount = interactions.filter((i) => i.severity === 'major').length;
   const moderateCount = interactions.filter((i) => i.severity === 'moderate').length;
@@ -181,6 +210,34 @@ export function InteractionMatrixView({
         </span>
       </div>
 
+      {viewMode === 'library' && (
+        <div
+          role="group"
+          aria-label="فیلتر سطح اقدام بالینی"
+          className="no-print mt-3 flex flex-wrap items-center gap-1.5"
+        >
+          {ACTION_FILTER_OPTIONS.map((opt) => {
+            const active = actionFilter === opt.value;
+            const count = opt.value === 'all' ? totalRuleCount : actionCounts[opt.value];
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setActionFilter(opt.value)}
+                className={`min-h-[32px] whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors tabular-nums ${
+                  active
+                    ? 'border-teal-700 bg-teal-700 text-white'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {opt.label} ({formatPersianDigits(count)})
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Results */}
       {viewMode === 'library' ? (
         <div className="mt-6 space-y-3" data-testid="interaction-library-list">
@@ -205,9 +262,16 @@ export function InteractionMatrixView({
                     <h2 className="text-sm font-bold text-slate-900">
                       {labelA} <span className="mx-1 text-slate-400">+</span> {labelB}
                     </h2>
-                    <span className={`text-xs font-bold ${isMajor ? 'text-red-800' : isModerate ? 'text-amber-800' : 'text-slate-700'}`}>
-                      {isMajor ? 'شدید (Major)' : isModerate ? 'متوسط (Moderate)' : 'خفیف (Minor)'}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {rule.actionLevel && (
+                        <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${getActionBadgeClass(rule.actionLevel)}`}>
+                          {getActionLevelLabelFa(rule.actionLevel)}
+                        </span>
+                      )}
+                      <span className={`text-xs font-bold ${isMajor ? 'text-red-800' : isModerate ? 'text-amber-800' : 'text-slate-700'}`}>
+                        {isMajor ? 'شدید (Major)' : isModerate ? 'متوسط (Moderate)' : 'خفیف (Minor)'}
+                      </span>
+                    </div>
                   </div>
                   <dl className="mt-3 grid grid-cols-1 gap-3 text-xs leading-6 md:grid-cols-3">
                     <div>
@@ -273,30 +337,37 @@ export function InteractionMatrixView({
                     {item.drugB}
                   </h2>
 
-                  <span
-                    className={`inline-flex items-center gap-1.5 text-xs font-bold ${
-                      isMajor
-                        ? 'text-red-800'
-                        : isModerate
-                          ? 'text-amber-800'
-                          : 'text-slate-700'
-                    }`}
-                  >
-                    {isMajor ? (
-                      <AlertOctagon className="h-4 w-4" aria-hidden="true" />
-                    ) : isModerate ? (
-                      <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <Info className="h-4 w-4" aria-hidden="true" />
+                  <div className="flex flex-wrap items-center gap-2">
+                    {item.actionLevel && (
+                      <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${getActionBadgeClass(item.actionLevel)}`}>
+                        {getActionLevelLabelFa(item.actionLevel)}
+                      </span>
                     )}
-                    <span>
-                      {isMajor
-                        ? 'تداخل شدید — نیازمند مداخله'
-                        : isModerate
-                          ? 'تداخل متوسط — نیازمند پایش'
-                          : 'تداخل خفیف — اطلاع‌رسانی'}
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-xs font-bold ${
+                        isMajor
+                          ? 'text-red-800'
+                          : isModerate
+                            ? 'text-amber-800'
+                            : 'text-slate-700'
+                      }`}
+                    >
+                      {isMajor ? (
+                        <AlertOctagon className="h-4 w-4" aria-hidden="true" />
+                      ) : isModerate ? (
+                        <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Info className="h-4 w-4" aria-hidden="true" />
+                      )}
+                      <span>
+                        {isMajor
+                          ? 'تداخل شدید — نیازمند مداخله'
+                          : isModerate
+                            ? 'تداخل متوسط — نیازمند پایش'
+                            : 'تداخل خفیف — اطلاع‌رسانی'}
+                      </span>
                     </span>
-                  </span>
+                  </div>
                 </div>
 
                 <dl className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
