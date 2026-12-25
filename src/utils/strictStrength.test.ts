@@ -21,3 +21,12 @@ test('inhalation strengths preserve delivery unit',()=>{
  assert.equal(equivalentStrength('200 mcg/puff','200 mcg'),false);
  assert.equal(equivalentStrength('200 mcg/puff','400 mcg/puff'),false);
 });
+
+import { equivalentCombination } from './combinationStrength';
+test('combination matching binds strength to ingredient identity',()=>{
+ const a=[{ingredientId:'amoxicillin',strength:'400 mg/5 ml'},{ingredientId:'clavulanate',strength:'57 mg/5 ml'}];
+ assert.equal(equivalentCombination(a,[...a].reverse()),true);
+ assert.equal(equivalentCombination(a,[{...a[0],strength:a[1].strength},{...a[1],strength:a[0].strength}]),false);
+ assert.equal(equivalentCombination(a,[a[0],a[0]]),false);
+ assert.equal(equivalentCombination(a,[a[0]]),false);
+});
