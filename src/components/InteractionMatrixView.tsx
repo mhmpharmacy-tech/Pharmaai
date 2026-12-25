@@ -275,6 +275,13 @@ export function InteractionMatrixView({
                       {labelA} <span className="mx-1 text-slate-400">+</span> {labelB}
                     </h2>
                     <div className="flex flex-wrap items-center gap-2">
+                      {rule.sourceRef && (
+                        <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                          {locale === 'en'
+                            ? `Source: ${rule.sourceRef} (verify current ref)`
+                            : `مرجع: ${rule.sourceRef} (تاریخی — تطبیق با مرجع روز)`}
+                        </span>
+                      )}
                       {rule.actionLevel && (
                         <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${getActionBadgeClass(rule.actionLevel)}`}>
                           {getActionLevelLabelFa(rule.actionLevel)}
@@ -407,6 +414,13 @@ export function InteractionMatrixView({
                   </h2>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {item.sourceRef && (
+                      <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                        {locale === 'en'
+                          ? `Source: ${item.sourceRef} (verify current ref)`
+                          : `مرجع: ${item.sourceRef} (تاریخی — تطبیق با مرجع روز)`}
+                      </span>
+                    )}
                     {item.actionLevel && (
                       <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${getActionBadgeClass(item.actionLevel)}`}>
                         {getActionLevelLabelFa(item.actionLevel)}

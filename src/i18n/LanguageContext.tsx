@@ -156,11 +156,12 @@ export const UI_COPY: Readonly<Record<UiLocale, UiDictionary>> = {
     languageSwitchAria: 'تغییر زبان رابط کاربری',
     nav: {
       scanner: { label: 'اسکنر سریع', shortLabel: 'اسکنر' },
-      identify: { label: 'موتور شناسایی', shortLabel: 'شناسایی' },
-      formulary: { label: 'بانک دارویی', shortLabel: 'دارونامه' },
+      identify: { label: 'موتور شناسایی', shortLabel: 'شناسا' },
+      formulary: { label: 'بانک دارویی', shortLabel: 'دارو' },
       monograph: { label: 'مونوگراف دارو', shortLabel: 'جزئیات' },
-      interactions: { label: 'تداخل‌ها', shortLabel: 'تداخل‌ها' },
-      history: { label: 'تاریخچه', shortLabel: 'تاریخچه' },
+      interactions: { label: 'تداخل‌ها', shortLabel: 'تداخل' },
+      guides: { label: 'راهنماهای بالینی', shortLabel: 'راهنما' },
+      history: { label: 'تاریخچه', shortLabel: 'سابقه' },
     },
     monograph: {
       emptyTitle: 'مونوگراف بالینی و راهنمای داروساز',
@@ -327,8 +328,9 @@ export const UI_COPY: Readonly<Record<UiLocale, UiDictionary>> = {
       identify: { label: 'Drug ID', shortLabel: 'ID' },
       formulary: { label: 'Formulary', shortLabel: 'Drugs' },
       monograph: { label: 'Monograph', shortLabel: 'Info' },
-      interactions: { label: 'Interactions', shortLabel: 'Interact' },
-      history: { label: 'History', shortLabel: 'History' },
+      interactions: { label: 'Interactions', shortLabel: 'DDI' },
+      guides: { label: 'Clinical Guides', shortLabel: 'Guides' },
+      history: { label: 'History', shortLabel: 'Hist' },
     },
     monograph: {
       emptyTitle: 'Clinical Monograph & Pharmacist Guide',

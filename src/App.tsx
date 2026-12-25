@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { CameraScannerPanel } from './components/CameraScannerPanel';
+import { ClinicalGuidesView } from './components/ClinicalGuidesView';
 import { ClinicalMonographView } from './components/ClinicalMonographView';
 import {
   ClinicalPrintReport,
@@ -697,6 +698,8 @@ function AppShell() {
             />
           </div>
         )}
+
+        {activeTab === 'guides' && <ClinicalGuidesView />}
 
         {activeTab === 'history' && (
           <HistoryView

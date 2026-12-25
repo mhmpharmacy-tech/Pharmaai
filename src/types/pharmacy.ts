@@ -9,7 +9,7 @@ export type InteractionSeverity = 'major' | 'moderate' | 'minor';
 
 export type SeverityFilter = 'all' | InteractionSeverity;
 
-export type WorkspaceTab = 'scanner' | 'identify' | 'formulary' | 'monograph' | 'interactions' | 'history';
+export type WorkspaceTab = 'scanner' | 'identify' | 'formulary' | 'monograph' | 'interactions' | 'guides' | 'history';
 
 export interface MedicationDosing {
   adultDose: string;
@@ -70,6 +70,7 @@ export interface DrugInteraction {
   clinicalEffect: string;
   management: string;
   source?: 'ai' | 'clinical-rule';
+  sourceRef?: string;
 }
 
 export interface PrescriptionRiskSummary {

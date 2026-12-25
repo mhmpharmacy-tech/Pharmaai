@@ -241,6 +241,7 @@ export function evaluateLocalInteractions(medications: MedicationItem[]): DrugIn
               clinicalEffect: rule.clinicalEffect,
               management: rule.management,
               source: 'clinical-rule',
+              sourceRef: rule.sourceRef,
             });
           }
         }
