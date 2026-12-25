@@ -297,12 +297,12 @@ export function findMatchingFormularyDrug(
   // If multiple strengths exist, prefer exact strength match
   const pkgStrength = normalizeSearchText(pkg.strength ?? '');
   if (pkgStrength) {
-    const exactStrength = candidates.find(
+    const exactStrength = candidates.filter(
       (c) => normalizeSearchText(c.strength) === pkgStrength
     );
-    if (exactStrength) return exactStrength;
+    if (exactStrength.length === 1) return exactStrength[0];
   }
-  return candidates[0];
+  return null; // Ambiguous monograph: never choose by catalogue order.
 }
 
 export function buildPackageIndexForFormulary(
