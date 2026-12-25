@@ -367,55 +367,8 @@ function AppShell() {
 
   const handleAddManualDrug = async (query: string) => {
     setErrorMessage(null);
-    setInfoNotice(null);
-
-    const localMatch = findBestLocalDrugMatch(localCatalog, query);
-
-    // Offline-first resolution when browser has no network connection
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      if (localMatch) {
-        handleSelectLocalDrug(localMatch, {
-          noticeText: `حالت آفلاین: «${localMatch.persianName}» از دیتابیس محلی IndexedDB بازیابی شد.`,
-        });
-      } else {
-        setErrorMessage(
-          `اتصال اینترنت برقرار نیست و داروی «${query}» در بانک محلی آفلاین یافت نشد. می‌توانید فهرست بانک دارویی آفلاین را جستجو کنید.`
-        );
-      }
-      return;
-    }
-
-    setIsAnalyzing(true);
-
-    try {
-      const response = await fetch('/api/analyze-drugs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          query,
-          existingDrugNames: medications.map((m) => `${m.genericName} ${m.strength}`),
-        }),
-      });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'خطا در دریافت اطلاعات دارو.');
-      }
-
-      applyAnalyzedResult(data as AnalyzeResponsePayload, medications.length > 0);
-    } catch (err) {
-      if (localMatch) {
-        handleSelectLocalDrug(localMatch, {
-          noticeText: `عدم دسترسی به سرویس آنلاین؛ اطلاعات «${localMatch.persianName}» از دیتابیس محلی آفلاین بارگذاری شد.`,
-        });
-      } else {
-        setErrorMessage(
-          err instanceof Error ? err.message : 'خطا در استعلام اطلاعات دارو از سرور.'
-        );
-      }
-    } finally {
-      setIsAnalyzing(false);
-    }
+    setInfoNotice('نام و مشخصات دارو را در موتور مستقل بررسی و سپس محصول صحیح را انتخاب کنید: ' + query);
+    setActiveTab('identify');
   };
 
   const handleLoadSampleCase = (sample: SampleCase, mergeWithActive: boolean) => {
