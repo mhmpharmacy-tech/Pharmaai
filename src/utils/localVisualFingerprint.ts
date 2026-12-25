@@ -25,9 +25,15 @@ export interface VisualReference {
 export function rankVisualReferences(hash: string, references: readonly VisualReference[], limit = 10) {
   if (!/^[01]{64}$/.test(hash)) throw new Error('Invalid fingerprint');
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error('Invalid limit');
+  const seen = new Set<string>();
   return references.filter(r => r.imageKind === 'original' && r.packageId && r.sourceUrl)
     .map(reference => ({reference, distance: fingerprintDistance(hash, reference.hash)}))
     .sort((a,b) => a.distance - b.distance || a.reference.packageId.localeCompare(b.reference.packageId))
+    .filter(candidate => {
+      if (seen.has(candidate.reference.packageId)) return false;
+      seen.add(candidate.reference.packageId);
+      return true;
+    })
     .slice(0, limit)
     .map(candidate => ({...candidate, requiresReview: true as const, regulatoryVerified: false as const, clinicalDoseVerified: false as const}));
 }
