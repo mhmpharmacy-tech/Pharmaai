@@ -352,6 +352,19 @@ async function startServer() {
     res.json({ ok: true });
   });
 
+  // Cloud processing is explicitly disabled unless the operator enables it.
+  app.use(['/api/analyze-image', '/api/analyze-drugs', '/api/check-interactions'], (_req, res, next) => {
+    if (process.env.PHARMAAI_ENABLE_CLOUD_AI !== 'true') {
+      res.set('Cache-Control', 'no-store');
+      res.status(503).json({
+        error: 'پردازش ابری غیرفعال است. از موتور شناسایی محلی استفاده کنید.',
+        code: 'CLOUD_AI_DISABLED',
+      });
+      return;
+    }
+    next();
+  });
+
   app.post('/api/identify-local', (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
