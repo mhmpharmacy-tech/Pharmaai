@@ -38,6 +38,7 @@ import {
 import { formatPersianDigits } from '../utils/pharmacyLogic';
 
 interface DrugIdentificationViewProps {
+  initialQuery?: string;
   activeMedications?: MedicationItem[];
   onAddFormularyDrug: (drug: FormularyDrugRecord) => void;
   onAddMultipleFormularyDrugs?: (drugs: FormularyDrugRecord[]) => void;
@@ -154,6 +155,7 @@ function CandidatePhoto({
 }
 
 export function DrugIdentificationView({
+  initialQuery = '',
   activeMedications = [],
   onAddFormularyDrug,
   onAddMultipleFormularyDrugs,
@@ -161,8 +163,8 @@ export function DrugIdentificationView({
 }: DrugIdentificationViewProps) {
   const stats = useMemo(() => getEngineCoverageStats(), []);
 
-  const [mode, setMode] = useState<IdentificationMode>('batch');
-  const [smartQuery, setSmartQuery] = useState('');
+  const [mode, setMode] = useState<IdentificationMode>(initialQuery ? 'smart' : 'batch');
+  const [smartQuery, setSmartQuery] = useState(initialQuery);
   const [batchInput, setBatchInput] = useState('');
   const [barcodeInput, setBarcodeInput] = useState('');
   const [pkgBrand, setPkgBrand] = useState('');
