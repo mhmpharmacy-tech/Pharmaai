@@ -114,31 +114,47 @@ for(const p of IRAN_REFERENCE_INDEX){
     HISTORICAL.set(key,ids);
   }
 }
-const STRENGTH_UNITS='mg|mcg|µg|ug|iu|g|میلی\\s*گرم|میکرو\\s*گرم|گرم|واحد|درصد';
-const STRENGTH_RE=new RegExp('(?:^|\\s)(\\d+(?:[.,]\\d+)?)\\s*('+STRENGTH_UNITS+')(?=\\s|$|/|٪|%)','iu');
-function visibleStrengthOnSameLine(e:ReceiptTextEvidence):string|null{
-  const line=e.visibleLine.trim();
+function visibleStrengthOnSameLine(e:ReceiptTextEvidence):string|null {
   const strength=(e.visibleStrength??'').trim();
-  if(!line || !strength)return null;
-  const matched=strength.replace(/[۰-۹٠-٩]/g,ch=>PERSIAN_DIGITS[ch]??ch).match(STRENGTH_RE);
-  if(!matched)return null;
-  const literal=normalizeReceiptName(strength);
-  if(!literal||!normalizeReceiptName(line).includes(literal))return null;
-  return strength.slice(0,45);
+  if (strength.length > 45 || !strengthOnSameLine(e.visibleLine, strength)) return null;
+  return strength;
+}
+
+/** Preserve actual token boundaries and punctuation; never join separate lines
+ *  or accept 5 hours from a printed decimal such as 1.5 hours. */
+function visibleLiteralOnSameLine(line:string,value:string|undefined,max:number):string|null {
+  const literal=(value??'').trim();
+  if (!literal || literal.length > max || /[\r\n\u2028\u2029]/.test(line) || /[\r\n\u2028\u2029]/.test(literal)) return null;
+  const normalized=formatOcrText(literal);
+  if (normalized.length < 2) return null;
+  const normalizedLine=formatOcrText(line);
+  let index=normalizedLine.indexOf(normalized);
+  while (index >= 0) {
+    const before=normalizedLine[index-1]??'';
+    const after=normalizedLine[index+normalized.length]??'';
+    if (!/[\p{L}\p{N}]/u.test(before) && !/[\p{L}\p{N}]/u.test(after) &&
+        !(/^[0-9]/.test(normalized) && /[.,٫]/.test(before) && /[0-9]/.test(normalizedLine[index-2]??'')) &&
+        !(/[0-9]$/.test(normalized) && /[.,٫]/.test(after) && /[0-9]/.test(normalizedLine[index+normalized.length+1]??''))) return literal;
+    index=normalizedLine.indexOf(normalized,index+1);
+  }
+  return null;
 }
 export function reconcileReceiptDrugText(e:ReceiptTextEvidence):ReceiptNameResolution{
   const observed=(e.visibleDrugName??'').trim().slice(0,140);
   const line=(e.visibleLine??'').trim().slice(0,350);
-  const base={observedName:observed,explicitStrength:visibleStrengthOnSameLine(e),
-    visibleDosageForm:(e.visibleDosageForm??'').trim().slice(0,50)||null,
-    visibleRegimen:(e.visibleRegimen??'').trim().slice(0,100)||null,
+  const readable=e.readability!=='unreadable';
+  const base={observedName:observed,explicitStrength:readable?visibleStrengthOnSameLine(e):null,
+    visibleDosageForm:readable?visibleLiteralOnSameLine(line,e.visibleDosageForm,50):null,
+    visibleRegimen:readable?visibleLiteralOnSameLine(line,e.visibleRegimen,100):null,
     clinicallyVerified:false as const};
   if(e.readability==='unreadable'||!observed||!line)
-    return {...base,status:'unreadable',genericName:null,matchedReferenceIds:[],
+    return {...base,explicitStrength:null,visibleDosageForm:null,visibleRegimen:null,
+      status:'unreadable',genericName:null,matchedReferenceIds:[],
       reasons:['نام دارو یا خط واقعی رسید قابل‌خواندن نیست.']};
   const normalized=stripDosageWords(observed);
-  if(normalized.length<4 || !normalizeReceiptName(line).includes(normalized))
-    return {...base,status:'unreadable',genericName:null,matchedReferenceIds:[],
+  if(normalized.length<4 || !visibleLiteralOnSameLine(line, observed, 140))
+    return {...base,explicitStrength:null,visibleDosageForm:null,visibleRegimen:null,
+      status:'unreadable',genericName:null,matchedReferenceIds:[],
       reasons:['نام گزارش‌شده باید در متن همان خطِ خوانده‌شده وجود داشته باشد.']};
   const matches=known.get(normalized)??[];
   if(matches.length){
