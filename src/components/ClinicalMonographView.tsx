@@ -15,6 +15,7 @@ import { EVIDENCE_REFERENCES, EXTERNAL_REFERENCE_PORTALS, getClinicalEvidenceFor
 import {
   formatPersianDigits,
   getInteractionsForMedication,
+  getKnownRuleInteractionsForMedication,
   QUICK_DOSING_SCHEDULE_PRESETS,
   validateCustomDosingSchedule,
 } from '../utils/pharmacyLogic';
@@ -92,6 +93,7 @@ export function ClinicalMonographView({
   }
 
   const relatedInteractions = getInteractionsForMedication(medication, allInteractions);
+  const knownRules = getKnownRuleInteractionsForMedication(medication);
   const evidenceNotes = getClinicalEvidenceForDrug(medication.genericName);
   const showDosing = section === 'all' || section === 'dosing';
   const showInteractions = section === 'all' || section === 'interactions';
@@ -243,8 +245,8 @@ export function ClinicalMonographView({
                 }`}
               >
                 {tab.label}
-                {tab.id === 'interactions' && relatedInteractions.length > 0
-                  ? ` (${formatPersianDigits(relatedInteractions.length)})`
+                {tab.id === 'interactions' && (relatedInteractions.length > 0 || knownRules.length > 0)
+                  ? ` (${formatPersianDigits(relatedInteractions.length || knownRules.length)})`
                   : ''}
               </button>
             );
@@ -454,8 +456,8 @@ export function ClinicalMonographView({
             </div>
 
             {relatedInteractions.length === 0 ? (
-              <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 text-sm text-emerald-900">
-                تداخل بالینی قابل‌توجهی برای {medication.persianName} با سایر اقلام نسخه فعال شناسایی نشد.
+              <p className="mt-3 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-sm text-slate-700">
+                در بررسی محدود فعلی، تداخلی برای {medication.persianName} با سایر اقلام نسخه فعال گزارش نشد. نبود گزارش به معنی ایمن بودن ترکیب نیست؛ بازبینی داروساز الزامی است.
               </p>
             ) : (
               <div className="mt-3 space-y-3">
@@ -509,6 +511,63 @@ export function ClinicalMonographView({
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {/* Reference profile of all known rules for this drug, independent of basket */}
+            {knownRules.length > 0 && (
+              <div className="mt-6 border-t border-slate-100 pt-5" data-testid="monograph-known-interactions">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 className="text-sm font-bold text-slate-900">
+                    پروفایل تداخل‌های شناخته‌شده {medication.persianName} در بانک قواعد
+                  </h4>
+                  <span className="text-xs font-semibold text-slate-500 tabular-nums">
+                    {formatPersianDigits(knownRules.length)} قاعده بالینی
+                  </span>
+                </div>
+                <div className="mt-3 space-y-2.5">
+                  {knownRules.map((rule) => {
+                    const isMajor = rule.severity === 'major';
+                    const isModerate = rule.severity === 'moderate';
+                    return (
+                      <div
+                        key={rule.id}
+                        className={`rounded-xl border p-3.5 text-xs leading-6 ${
+                          isMajor
+                            ? 'border-red-200/80 bg-red-50/40'
+                            : isModerate
+                              ? 'border-amber-200/80 bg-amber-50/40'
+                              : 'border-slate-200 bg-slate-50/60'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-bold text-slate-900">
+                            هم‌زمانی با: {rule.partnerKeywords.join('، ')}
+                          </span>
+                          <span
+                            className={`font-bold ${
+                              isMajor ? 'text-red-800' : isModerate ? 'text-amber-800' : 'text-slate-700'
+                            }`}
+                          >
+                            {isMajor ? 'شدید (Major)' : isModerate ? 'متوسط (Moderate)' : 'خفیف (Minor)'}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-slate-700">
+                          <strong className="text-slate-900">مکانیسم: </strong>
+                          {rule.mechanism}
+                        </p>
+                        <p className="mt-1 text-slate-700">
+                          <strong className="text-slate-900">اثر بالینی: </strong>
+                          {rule.clinicalEffect}
+                        </p>
+                        <p className="mt-1 text-slate-800">
+                          <strong className="text-slate-900">مدیریت داروساز: </strong>
+                          {rule.management}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </section>

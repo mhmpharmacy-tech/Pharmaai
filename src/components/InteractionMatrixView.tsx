@@ -1,13 +1,14 @@
 import {
   AlertOctagon,
   AlertTriangle,
+  BookOpen,
   Info,
   Loader2,
   Printer,
   RefreshCw,
-  ShieldCheck,
+  Search,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type {
   DrugInteraction,
   MedicationItem,
@@ -16,6 +17,8 @@ import type {
 import {
   filterInteractionsBySeverity,
   formatPersianDigits,
+  getInteractionRuleCount,
+  searchInteractionRules,
 } from '../utils/pharmacyLogic';
 
 interface InteractionMatrixViewProps {
@@ -40,9 +43,16 @@ export function InteractionMatrixView({
   onRecheckWithAi,
   onPrintFullReport,
 }: InteractionMatrixViewProps) {
+  const [viewMode, setViewMode] = useState<'prescription' | 'library'>('prescription');
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>('all');
+  const [ruleQuery, setRuleQuery] = useState('');
 
   const filtered = filterInteractionsBySeverity(interactions, severityFilter);
+  const totalRuleCount = getInteractionRuleCount();
+  const libraryRules = useMemo(
+    () => searchInteractionRules(ruleQuery, severityFilter),
+    [ruleQuery, severityFilter]
+  );
   const majorCount = interactions.filter((i) => i.severity === 'major').length;
   const moderateCount = interactions.filter((i) => i.severity === 'moderate').length;
   const minorCount = interactions.filter((i) => i.severity === 'minor').length;
@@ -61,8 +71,8 @@ export function InteractionMatrixView({
             {medications.length > 0
               ? `${formatPersianDigits(medications.length)} قلم دارو در نسخه فعال · ${formatPersianDigits(
                   majorCount
-                )} شدید · ${formatPersianDigits(moderateCount)} متوسط · ${formatPersianDigits(minorCount)} خفیف`
-              : 'حداقل دو دارو به نسخه اضافه کنید تا تداخل‌های متقابل بررسی شود.'}
+                )} شدید · ${formatPersianDigits(moderateCount)} متوسط · ${formatPersianDigits(minorCount)} خفیف · بانک آفلاین: ${formatPersianDigits(totalRuleCount)} قاعده`
+              : `بانک آفلاین شامل ${formatPersianDigits(totalRuleCount)} قاعده بالینی تداخل دارویی — حداقل ۲ دارو اضافه کنید یا بانک قواعد را مرور کنید.`}
           </p>
         </div>
 
@@ -94,8 +104,51 @@ export function InteractionMatrixView({
         </div>
       </div>
 
+      {/* Mode Switch & Filter Bar */}
+      <div className="no-print mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="inline-flex rounded-lg bg-slate-100 p-1" role="tablist" aria-label="حالت نمایش تداخل‌ها">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'prescription'}
+            onClick={() => setViewMode('prescription')}
+            className={`min-h-[36px] whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+              viewMode === 'prescription' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            تداخل‌های نسخه فعال ({formatPersianDigits(interactions.length)})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'library'}
+            onClick={() => setViewMode('library')}
+            className={`inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+              viewMode === 'library' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>بانک قواعد آفلاین ({formatPersianDigits(totalRuleCount)})</span>
+          </button>
+        </div>
+
+        {viewMode === 'library' && (
+          <div className="relative min-w-[220px] flex-1 max-w-sm">
+            <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+            <input
+              type="search"
+              value={ruleQuery}
+              onChange={(e) => setRuleQuery(e.target.value)}
+              placeholder="جستجوی دارو یا مکانیسم (مثلاً وارفارین، QT)"
+              aria-label="جستجو در بانک قواعد تداخل دارویی"
+              className="min-h-[38px] w-full rounded-lg border border-slate-300 bg-white py-1.5 pr-9 pl-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+            />
+          </div>
+        )}
+      </div>
+
       {/* Filter Bar */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div
           role="group"
           aria-label="فیلتر شدت تداخل دارویی"
@@ -122,12 +175,60 @@ export function InteractionMatrixView({
         </div>
 
         <span className="text-xs text-slate-500 tabular-nums">
-          نمایش {formatPersianDigits(filtered.length)} مورد از {formatPersianDigits(interactions.length)} تداخل
+          {viewMode === 'prescription'
+            ? `نمایش ${formatPersianDigits(filtered.length)} مورد از ${formatPersianDigits(interactions.length)} تداخل`
+            : `نمایش ${formatPersianDigits(libraryRules.length)} قاعده از ${formatPersianDigits(totalRuleCount)}`}
         </span>
       </div>
 
       {/* Results */}
-      {medications.length < 2 ? (
+      {viewMode === 'library' ? (
+        <div className="mt-6 space-y-3" data-testid="interaction-library-list">
+          {libraryRules.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-8 text-center text-sm text-slate-600">
+              قاعده‌ای مطابق جستجوی شما در بانک آفلاین یافت نشد.
+            </p>
+          ) : (
+            libraryRules.map((rule) => {
+              const isMajor = rule.severity === 'major';
+              const isModerate = rule.severity === 'moderate';
+              const labelA = rule.groupA.filter((t) => /[\u0600-\u06ff]/.test(t)).slice(0, 5).join('، ') || rule.groupA.slice(0, 4).join(', ');
+              const labelB = rule.groupB.filter((t) => /[\u0600-\u06ff]/.test(t)).slice(0, 5).join('، ') || rule.groupB.slice(0, 4).join(', ');
+              return (
+                <article
+                  key={rule.id}
+                  className={`rounded-xl border p-4 ${
+                    isMajor ? 'border-red-200 bg-red-50/50' : isModerate ? 'border-amber-200 bg-amber-50/50' : 'border-slate-200 bg-slate-50/60'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/5 pb-2.5">
+                    <h2 className="text-sm font-bold text-slate-900">
+                      {labelA} <span className="mx-1 text-slate-400">+</span> {labelB}
+                    </h2>
+                    <span className={`text-xs font-bold ${isMajor ? 'text-red-800' : isModerate ? 'text-amber-800' : 'text-slate-700'}`}>
+                      {isMajor ? 'شدید (Major)' : isModerate ? 'متوسط (Moderate)' : 'خفیف (Minor)'}
+                    </span>
+                  </div>
+                  <dl className="mt-3 grid grid-cols-1 gap-3 text-xs leading-6 md:grid-cols-3">
+                    <div>
+                      <dt className="font-semibold text-slate-500">مکانیسم</dt>
+                      <dd className="mt-0.5 text-slate-800">{rule.mechanism}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-semibold text-slate-500">اثر بالینی</dt>
+                      <dd className="mt-0.5 text-slate-800">{rule.clinicalEffect}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-semibold text-slate-500">مدیریت داروساز</dt>
+                      <dd className="mt-0.5 font-medium text-slate-900">{rule.management}</dd>
+                    </div>
+                  </dl>
+                </article>
+              );
+            })
+          )}
+        </div>
+      ) : medications.length < 2 ? (
         <div className="mt-6 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-10 text-center">
           <p className="text-sm font-semibold text-slate-700">
             برای بررسی تداخل حداقل ۲ قلم دارو نیاز است

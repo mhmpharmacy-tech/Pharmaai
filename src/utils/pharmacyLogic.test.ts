@@ -6,10 +6,13 @@ import {
   filterInteractionsBySeverity,
   formatPersianDigits,
   getInteractionsForMedication,
+  getInteractionRuleCount,
+  getKnownRuleInteractionsForMedication,
   mergeInteractions,
   mergeScannedMedications,
   normalizeDrugName,
   parseScanHistory,
+  searchInteractionRules,
   summarizePrescriptionRisk,
   updateMedicationDosingSchedule,
   validateCustomDosingSchedule,
@@ -315,4 +318,42 @@ test('routine aspirin plus atorvastatin does not generate a fabricated minor int
   const asa = makeMed({ id: 'a', genericName: 'Aspirin', persianName: 'آسپرین' });
   const atorva = makeMed({ id: 's', genericName: 'Atorvastatin', persianName: 'آتورواستاتین' });
   assert.equal(evaluateLocalInteractions([asa, atorva]).length, 0);
+});
+
+test('expanded interaction rules catch critical cross-class pairs and power rule browsing', () => {
+  assert.ok(getInteractionRuleCount() >= 70, `Expected >= 70 rules, got ${getInteractionRuleCount()}`);
+
+  const pairs: Array<[string, string, string, string]> = [
+    ['Sodium Valproate', 'والپروات', 'Meropenem', 'مروپنم'],
+    ['Sodium Valproate', 'والپروات', 'Lamotrigine', 'لاموتریژین'],
+    ['Methotrexate', 'متوترکسات', 'Sulfamethoxazole / Trimethoprim', 'کوتریموکسازول'],
+    ['Sacubitril / Valsartan', 'ساکوبیتریل / والزارتان', 'Enalapril', 'انالاپریل'],
+    ['Lithium Carbonate', 'کربنات لیتیوم', 'Ibuprofen', 'ایبوپروفن'],
+    ['Ciprofloxacin', 'سیپروفلوکساسین', 'Prednisolone', 'پردنیزولون'],
+    ['Digoxin', 'دیگوکسین', 'Furosemide', 'فروزماید'],
+    ['Metoprolol', 'متوپرولول', 'Verapamil', 'وراپامیل'],
+    ['Warfarin Sodium', 'وارفارین', 'Amiodarone', 'آمیودارون'],
+    ['Alendronate Sodium', 'آلندرونات', 'Calcium Carbonate', 'کلسیم کربنات'],
+    ['Itraconazole', 'ایتراکونازول', 'Omeprazole', 'امپرازول'],
+    ['Rifampin', 'ریفامپین', 'Levothyroxine Sodium', 'لووتیروکسین'],
+  ];
+
+  for (const [gA, pA, gB, pB] of pairs) {
+    const res = evaluateLocalInteractions([
+      makeMed({ id: 'x', genericName: gA, persianName: pA }),
+      makeMed({ id: 'y', genericName: gB, persianName: pB }),
+    ]);
+    assert.ok(
+      res.some((i) => i.severity === 'major'),
+      `Expected major interaction for ${gA} + ${gB}`
+    );
+  }
+
+  const warfarin = makeMed({ id: 'w', genericName: 'Warfarin Sodium', persianName: 'وارفارین' });
+  const known = getKnownRuleInteractionsForMedication(warfarin);
+  assert.ok(known.length >= 8, `Expected >= 8 known rules for Warfarin, got ${known.length}`);
+
+  const searchedMajor = searchInteractionRules('وارفارین', 'major');
+  assert.ok(searchedMajor.length >= 4);
+  assert.ok(searchedMajor.every((r) => r.severity === 'major'));
 });

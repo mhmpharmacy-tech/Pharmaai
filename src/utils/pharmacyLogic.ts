@@ -6,6 +6,7 @@ import type {
   ScanSession,
   SeverityFilter,
 } from '../types/pharmacy';
+import { LOCAL_INTERACTION_RULES, type LocalInteractionRule } from './interactionRules';
 
 const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
@@ -24,361 +25,70 @@ export const QUICK_DOSING_SCHEDULE_PRESETS: string[] = [
   'در صورت نیاز',
 ];
 
-interface LocalInteractionRule {
+export function getInteractionRuleCount(): number {
+  return LOCAL_INTERACTION_RULES.length;
+}
+
+export interface KnownDrugRuleSummary {
   id: string;
-  groupA: string[];
-  groupB: string[];
   severity: InteractionSeverity;
+  partnerKeywords: string[];
   mechanism: string;
   clinicalEffect: string;
   management: string;
 }
 
-const LOCAL_INTERACTION_RULES: LocalInteractionRule[] = [
-  {
-    id: 'rule-warfarin-aspirin',
-    groupA: ['warfarin', 'وارفارین'],
-    groupB: ['aspirin', 'asa', 'آسپرین'],
-    severity: 'major',
-    mechanism: 'اثر هم‌افزایی ضدپلاکتی آسپرین با اثر ضدانعقادی وارفارین و افزایش آسیب مخاط گوارشی',
-    clinicalEffect: 'افزایش شدید خطر خونریزی گوارشی و سیستمیک و بالا رفتن خطر خونریزی حتی در INR درمانی',
-    management:
-      'در صورت عدم اندیکاسیون قطعی قلبی برای آسپرین دوز پایین، از مصرف هم‌زمان خودداری شود. در صورت ضرورت، پنتوپرازول به عنوان محافظ معده بررسی و پایش دقیق INR و علائم خونریزی به بیمار گوشزد شود.',
-  },
-  {
-    id: 'rule-warfarin-nsaid',
-    groupA: ['warfarin', 'وارفارین'],
-    groupB: [
-      'ibuprofen',
-      'ایبوپروفن',
-      'naproxen',
-      'ناپروکسن',
-      'diclofenac',
-      'دیکلوفناک',
-      'mefenamic',
-      'مفنامیک',
-      'celecoxib',
-      'سلکوکسیب',
-    ],
-    severity: 'major',
-    mechanism: 'مهار عملکرد پلاکتی و فرسایش مخاط معده توسط NSAID همراه با جابه‌جایی وارفارین از پروتئین‌های پلاسما',
-    clinicalEffect: 'افزایش شدید خطر زخم و خونریزی گوارشی تهدیدکننده حیات و افزایش غیرقابل‌پیش‌بینی INR',
-    management:
-      'از مصرف هم‌زمان مسکن‌های NSAID (مانند ایبوپروفن) با وارفارین خودداری شود. با هماهنگی پزشک، استامینوفن با دوز کنترل‌شده یا مسکن موضعی جایگزین ایمن‌تری است و پایش INR الزامی است.',
-  },
-  {
-    id: 'rule-warfarin-omeprazole',
-    groupA: ['warfarin', 'وارفارین'],
-    groupB: ['omeprazole', 'امپرازول', 'esomeprazole', 'اس‌امپرازول'],
-    severity: 'moderate',
-    mechanism: 'مهار آنزیم CYP2C19 توسط امپرازول و کاهش پاکسازی ایزومر R-وارفارین',
-    clinicalEffect: 'افزایش غلظت سرمی وارفارین و احتمال افزایش INR و خونریزی',
-    management:
-      'پنتوپرازول گزینه کم‌تداخل‌تر به جای امپرازول است. در صورت ادامه مصرف امپرازول، پایش INR طی ۱ تا ۲ هفته توصیه می‌شود.',
-  },
-  {
-    id: 'rule-clopidogrel-omeprazole',
-    groupA: ['clopidogrel', 'کلوپیدوگرل', 'پلاویکس', 'plavix'],
-    groupB: ['omeprazole', 'امپرازول', 'esomeprazole', 'اس‌امپرازول'],
-    severity: 'major',
-    mechanism: 'مهار آنزیم CYP2C19 و جلوگیری از تبدیل پیش‌داروی کلوپیدوگرل به متابولیت فعال',
-    clinicalEffect: 'کاهش اثربخشی ضدپلاکتی و افزایش خطر حوادث ترومبوتیک و سکته قلبی',
-    management:
-      'جایگزینی امپرازول با پنتوپرازول یا فاموتیدین با هماهنگی پزشک معالج شدیداً توصیه می‌شود.',
-  },
-  {
-    id: 'rule-simva-lova-clarithro-erythro',
-    groupA: ['simvastatin', 'سیمواستاتین', 'lovastatin', 'لواستاتین'],
-    groupB: ['clarithromycin', 'کلاریترومایسین', 'erythromycin', 'اریترومایسین'],
-    severity: 'major',
-    mechanism: 'مهار CYP3A4 توسط کلاریترومایسین و اریترومایسین و افزایش غلظت سیمواستاتین/لواستاتین',
-    clinicalEffect: 'افزایش خطر میوپاتی شدید و رابدومیولیز',
-    management: 'هم‌زمانی سیمواستاتین یا لواستاتین با کلاریترومایسین منع مصرف دارد. برای اریترومایسین نیز از هم‌زمانی اجتناب شود؛ انتخاب آنتی‌بیوتیک جایگزین یا وقفه درمان استاتین فقط با ارزیابی پزشک/داروساز.',
-    // Evidence: NHS SPS 2024, https://sps.nhs.uk/articles/managing-interactions-between-macrolides-and-statins/
-    // DailyMed clarithromycin label: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de33ba3a-9df1-4076-8d5f-b603d2698096
-  },
-  {
-    id: 'rule-atorva-clarithro-erythro',
-    groupA: ['atorvastatin', 'آتورواستاتین'],
-    groupB: ['clarithromycin', 'کلاریترومایسین', 'erythromycin', 'اریترومایسین'],
-    severity: 'moderate',
-    mechanism: 'مهار CYP3A4 و افزایش مواجهه سیستمیک با آتورواستاتین',
-    clinicalEffect: 'افزایش خطر علائم عضلانی و میوپاتی',
-    management: 'در صورت امکان آنتی‌بیوتیک کم‌تداخل‌تر انتخاب شود؛ تصمیم درباره قطع موقت یا تعدیل دوز استاتین با پزشک/داروساز است. آزیترومایسین مهارکننده مهم CYP3A4 نیست و این قاعده برای آن اعمال نمی‌شود.',
-    // Evidence: NHS SPS 2024, https://sps.nhs.uk/articles/managing-interactions-between-macrolides-and-statins/
-  },
-  {
-    id: 'rule-arb-acei-nsaid',
-    groupA: [
-      'losartan',
-      'لوزارتان',
-      'valsartan',
-      'والزارتان',
-      'enalapril',
-      'انالاپریل',
-      'captopril',
-      'کاپتوپریل',
-      'lisinopril',
-      'لیزینوپریل',
-    ],
-    groupB: [
-      'ibuprofen',
-      'ایبوپروفن',
-      'naproxen',
-      'ناپروکسن',
-      'diclofenac',
-      'دیکلوفناک',
-      'indomethacin',
-      'ایندومتاسین',
-      'meloxicam',
-      'ملوکسیکام',
-    ],
-    severity: 'moderate',
-    mechanism: 'مهار سنتز پروستاگلاندین‌های گشادکننده آرتریول آوران کلیه و کاهش جریان خون گلومرولی',
-    clinicalEffect: 'کاهش اثر کاهنده فشار خون و افزایش خطر آسیب حاد کلیوی (AKI) و هایپرکالمی به‌ویژه در سالمندان',
-    management:
-      'در صورت نیاز به مسکن، استامینوفن جایگزین ایمن‌تری است. اگر NSAID ضروری باشد، کمترین دوز برای کوتاه‌ترین زمان و با پایش فشار خون و کراتینین مصرف شود.',
-  },
-  {
-    id: 'rule-aspirin-ibuprofen',
-    groupA: ['aspirin', 'asa', 'آسپرین'],
-    groupB: ['ibuprofen', 'ایبوپروفن', 'naproxen', 'ناپروکسن'],
-    severity: 'major',
-    mechanism: 'رقابت برگشت‌پذیر ایبوپروفن بر سر جایگاه اتصال COX-1 پلاکتی و هم‌افزایی آسیب مخاط معده',
-    clinicalEffect: 'خنثی‌سازی اثر محافظت قلبی آسپرین دوز پایین و افزایش چشمگیر ریسک زخم و خونریزی گوارشی',
-    management:
-      'در مصرف هم‌زمان اجباری، ایبوپروفن حداقل ۲ ساعت پس از آسپرین ساده (یا ۸ ساعت قبل) مصرف شود و محافظت گوارشی بررسی گردد.',
-  },
-  {
-    id: 'rule-metformin-nsaid',
-    groupA: ['metformin', 'متفورمین'],
-    groupB: ['ibuprofen', 'ایبوپروفن', 'diclofenac', 'دیکلوفناک', 'naproxen', 'ناپروکسن'],
-    severity: 'minor',
-    mechanism: 'کاهش احتمالی فیلتراسیون گلومرولی توسط NSAID و کاهش پاکسازی کلیوی متفورمین',
-    clinicalEffect: 'در بیماران دچار کم‌آبی یا نارسایی کلیه می‌تواند خطر تجمع متفورمین و اسیدوز لاکتیک را افزایش دهد',
-    management:
-      'مصرف کوتاه‌مدت در عملکرد کلیوی نرمال ایمن است؛ هیدراتاسیون کافی و پرهیز از مصرف طولانی‌مدت خودسرانه NSAID توصیه می‌شود.',
-  },
-  {
-    id: 'rule-nitrate-sildenafil',
-    groupA: ['nitroglycerin', 'نیتروگلیسیرین', 'isosorbide', 'ایزوسورباید'],
-    groupB: ['sildenafil', 'سیلدنافیل', 'tadalafil', 'تادالافیل'],
-    severity: 'major',
-    mechanism: 'تجمع شدید cGMP در عضلات صاف عروقی و اتساع عروق کنترل‌نشده',
-    clinicalEffect: 'افت فشار خون حاد و تهدیدکننده حیات، سنکوپ و ایسکمی میوکارد',
-    management:
-      'منع مصرف مطلق (Contraindicated). حداقل ۲۴ ساعت فاصله از سیلدنافیل و ۴۸ ساعت از تادالافیل الزامی است.',
-  },
-  {
-    id: 'rule-tramadol-ssri',
-    groupA: ['tramadol', 'ترامادول'],
-    groupB: ['fluoxetine', 'فلوکستین', 'sertraline', 'سرترالین', 'citalopram', 'سیتالوپرام', 'escitalopram', 'اس‌سیتالوپرام'],
-    severity: 'major',
-    mechanism: 'افزایش تجمع سروتونین سیناپسی و کاهش آستانه تشنج، همراه با مهار CYP2D6 در برخی SSRIها',
-    clinicalEffect: 'خطر سندرم سروتونین، تشنج و کاهش اثر ضددرد متابولیت فعال ترامادول',
-    management:
-      'از ترکیب هم‌زمان پرهیز و جایگزین ضددرد غیرسروتونرژیک با پزشک هماهنگ شود.',
-  },
-  {
-    id: 'rule-spironolactone-arb-acei',
-    groupA: ['spironolactone', 'اسپیرونولاکتون'],
-    groupB: ['losartan', 'لوزارتان', 'valsartan', 'والزارتان', 'enalapril', 'انالاپریل', 'captopril', 'کاپتوپریل'],
-    severity: 'major',
-    mechanism: 'مهار هم‌زمان محور رنین-آنژیوتانسین-آلدوسترون و کاهش دفع کلیوی پتاسیم',
-    clinicalEffect: 'افزایش خطر هایپرکالمی شدید و آریتمی قلبی، به‌ویژه در سالمندان و بیماران کلیوی یا دیابتی',
-    management:
-      'در نارسایی قلبی با دوز کنترل‌شده قابل استفاده است اما پایش دقیق پتاسیم و کراتینین سرم و پرهیز از مکمل پتاسیم و NSAID الزامی است.',
-  },
-  {
-    id: 'rule-warfarin-antibiotics',
-    groupA: ['warfarin', 'وارفارین'],
-    groupB: ['metronidazole', 'مترونیدازول', 'ciprofloxacin', 'سیپروفلوکساسین', 'clarithromycin', 'کلاریترومایسین'],
-    severity: 'major',
-    mechanism: 'مهار آنزیم‌های CYP2C9/CYP3A4 کبدی و کاهش فلور روده‌ای تولیدکننده ویتامین K',
-    clinicalEffect: 'افزایش شدید و سریع INR و خطر خونریزی بالینی مهم طی ۳ تا ۵ روز پس از شروع آنتی‌بیوتیک',
-    management:
-      'هماهنگی با پزشک برای بررسی آنتی‌بیوتیک جایگزین کم‌تداخل‌تر یا کاهش پیشگیرانه دوز وارفارین همراه با چک INR طی ۳ تا ۵ روز.',
-  },
-  {
-    id: 'rule-clarithromycin-amlodipine',
-    groupA: ['clarithromycin', 'کلاریترومایسین'],
-    groupB: ['amlodipine', 'املودیپین'],
-    severity: 'moderate',
-    mechanism: 'مهار قوی متابولیسم CYP3A4 املودیپین توسط کلاریترومایسین',
-    clinicalEffect: 'افزایش غلظت سرمی املودیپین و خطر افت فشار خون علامت‌دار، سرگیجه و آسیب حاد کلیوی',
-    management:
-      'در صورت امکان جایگزینی کلاریترومایسین با آزیترومایسین با نظر پزشک، یا پایش دقیق فشار خون و علائم سرگیجه.',
-  },
-  {
-    id: 'rule-gabapentin-tramadol',
-    groupA: ['gabapentin', 'گاباپنتین'],
-    groupB: ['tramadol', 'ترامادول'],
-    severity: 'major',
-    mechanism: 'اثر هم‌افزایی تضعیف‌کننده سیستم عصبی مرکزی (CNS) و مرکز تنفس',
-    clinicalEffect: 'افزایش خطر خواب‌آلودگی شدید، گیجی، سقوط در سالمندان و تضعیف تنفسی',
-    management:
-      'از مصرف هم‌زمان غیرضروری پرهیز شود؛ در صورت ضرورت، کمترین دوز ممکن با هشدار جدی درباره عدم رانندگی و پایش هوشیاری.',
-  },
-  {
-    id: 'rule-ssri-nsaid',
-    groupA: ['sertraline', 'سرترالین', 'fluoxetine', 'فلوکستین'],
-    groupB: ['ibuprofen', 'ایبوپروفن', 'naproxen', 'ناپروکسن', 'diclofenac', 'دیکلوفناک', 'aspirin', 'آسپرین'],
-    severity: 'moderate',
-    mechanism: 'کاهش ذخیره سروتونین پلاکتی توسط SSRI و اختلال در تجمع پلاکتی همراه با آسیب مخاط گوارشی توسط NSAID',
-    clinicalEffect: 'افزایش ۲ تا ۴ برابری ریسک خونریزی فوقانی گوارشی',
-    management:
-      'استامینوفن مسکن ایمن‌تری است؛ در صورت نیاز به NSAID یا آسپرین طولانی‌مدت، افزودن پنتوپرازول جهت محافظت معده بررسی شود.',
-  },
-  {
-    id: 'rule-doac-nsaid-antiplatelet',
-    groupA: ['rivaroxaban', 'ریواروکسابان', 'apixaban', 'آپیکسابان'],
-    groupB: [
-      'ibuprofen',
-      'ایبوپروفن',
-      'naproxen',
-      'ناپروکسن',
-      'diclofenac',
-      'دیکلوفناک',
-      'ketorolac',
-      'کتوورولاک',
-      'meloxicam',
-      'ملوکسیکام',
-      'mefenamic',
-      'مفنامیک',
-      'aspirin',
-      'آسپرین',
-      'clopidogrel',
-      'کلوپیدوگرل',
-      'ticagrelor',
-      'تیکاگرلور',
-    ],
-    severity: 'major',
-    mechanism: 'اثر هم‌افزایی ضدانعقادی مهارکننده‌های فاکتور Xa با مهار پلاکتی و آسیب مخاط گوارشی',
-    clinicalEffect: 'افزایش شدید خطر خونریزی گوارشی و خونریزی شدید سیستمیک',
-    management:
-      'از مصرف هم‌زمان NSAIDها (مانند ایبوپروفن و کتوورولاک) با ریواروکسابان یا آپیکسابان اکیداً پرهیز و استامینوفن جایگزین شود. ترکیب با آسپرین یا ضدپلاکت فقط با اندیکاسیون دقیق متخصص قلب و محافظ معده (پنتوپرازول).',
-  },
-  {
-    id: 'rule-levothyroxine-iron-calcium-antacid',
-    groupA: ['levothyroxine', 'لووتیروکسین'],
-    groupB: [
-      'ferrous',
-      'فروس',
-      'iron',
-      'آهن',
-      'calcium',
-      'کلسیم',
-      'aluminum',
-      'آلومینیوم',
-      'maalox',
-    ],
-    severity: 'moderate',
-    mechanism: 'تشکیل کمپلکس نامحلول در دستگاه گوارش و کاهش چشمگیر جذب روده‌ای لووتیروکسین',
-    clinicalEffect: 'کاهش اثربخشی درمان کم‌کاری تیروئید و بالا رفتن TSH بیمار',
-    management:
-      'حداقل ۴ ساعت فاصله بین مصرف لووتیروکسین (صبح ناشتا) و قرص آهن، کلسیم یا شربت معده رعایت شود.',
-  },
-  {
-    id: 'rule-quinolone-doxy-minerals',
-    groupA: ['ciprofloxacin', 'سیپروفلوکساسین', 'levofloxacin', 'لووفلوکساسین', 'doxycycline', 'داکسی‌سایکلین'],
-    groupB: ['ferrous', 'فروس', 'آهن', 'calcium', 'کلسیم', 'aluminum', 'آلومینیوم'],
-    severity: 'major',
-    mechanism: 'شلاته‌شدن آنتی‌بیوتیک با یون‌های دوظرفیتی و سه‌ظرفیتی (آهن، کلسیم، آلومینیوم، منیزیم)',
-    clinicalEffect: 'افت ۵۰ تا ۹۰ درصدی جذب آنتی‌بیوتیک و شکست کامل درمان عفونت',
-    management:
-      'آنتی‌بیوتیک حداقل ۲ ساعت قبل یا ۴ تا ۶ ساعت بعد از مکمل آهن، کلسیم، لبنیات یا شربت معده مصرف شود.',
-  },
-  {
-    id: 'rule-digoxin-amiodarone-macrolide',
-    groupA: ['digoxin', 'دیگوکسین'],
-    groupB: ['amiodarone', 'آمیودارون', 'clarithromycin', 'کلاریترومایسین', 'erythromycin', 'اریترومایسین', 'spironolactone', 'اسپیرونولاکتون'],
-    severity: 'major',
-    mechanism: 'مهار P-glycoprotein و کاهش پاکسازی کلیوی/غیرکلیوی دیگوکسین',
-    clinicalEffect: 'افزایش شدید سطح سرمی دیگوکسین و خطر مسمومیت قلبی (برادی‌کاردی، آریتمی، اختلال دید، تهوع)',
-    management:
-      'در مصرف هم‌زمان با آمیودارون دوز دیگوکسین معمولاً باید ۵۰٪ کاهش یابد و سطح سرمی، پتاسیم و نبض دقیقاً پایش شوند. به جای کلاریترومایسین آنتی‌بیوتیک جایگزین بررسی شود.',
-  },
-  {
-    id: 'rule-colchicine-cyp3a4-statin',
-    groupA: ['colchicine', 'کلشی‌سین'],
-    groupB: ['clarithromycin', 'کلاریترومایسین', 'erythromycin', 'اریترومایسین', 'fluconazole', 'فلوکونازول', 'atorvastatin', 'آتورواستاتین', 'gemfibrozil', 'جم‌فیبروزیل'],
-    severity: 'major',
-    mechanism: 'مهار قوی CYP3A4 و P-gp (تجمع کشنده کلشی‌سین) یا هم‌افزایی میوتوکسیسیتی با استاتین‌ها/فیبرات‌ها',
-    clinicalEffect: 'خطر مسمومیت شدید کلشی‌سین (سرکوب مغز استخوان، اسهال شدید) و رابدومیولیز عضلانی',
-    management:
-      'ترکیب کلشی‌سین با کلاریترومایسین به‌ویژه در بیماران کلیوی یا کبدی ممنوع است. با استاتین‌ها، پایش دقیق درد عضلانی و بررسی کاهش دوز لازم است.',
-  },
-  {
-    id: 'rule-benzo-opioid-gabapentinoid',
-    groupA: ['alprazolam', 'آلپرازولام', 'clonazepam', 'کلونازپام', 'zolpidem', 'زولپیدم'],
-    groupB: ['tramadol', 'ترامادول', 'gabapentin', 'گاباپنتین', 'pregabalin', 'پرگابالین', 'baclofen', 'باکلوفن'],
-    severity: 'major',
-    mechanism: 'اثر هم‌افزایی تضعیف سیستم عصبی مرکزی (CNS) و مرکز تنفس در ساقه مغز',
-    clinicalEffect: 'خطر خواب‌آلودگی شدید، کاهش سطح هوشیاری، سقوط در سالمندان و ایست تنفسی تهدیدکننده حیات',
-    management:
-      'از تجویز هم‌زمان بنزودیازپین‌ها/زولپیدم با ترامادول یا گاباپنتینوئیدها تا حد امکان خودداری شود؛ در صورت ضرورت بالینی، کمترین دوز، کوتاه‌ترین مدت و هشدار اکید عدم رانندگی.',
-  },
-  {
-    id: 'rule-tizanidine-ciprofloxacin',
-    groupA: ['tizanidine', 'تیزانیدین'],
-    groupB: ['ciprofloxacin', 'سیپروفلوکساسین'],
-    severity: 'major',
-    mechanism: 'مهار بسیار قوی CYP1A2 توسط سیپروفلوکساسین و افزایش ۱۰ تا ۳۳ برابری غلظت پلاسمایی تیزانیدین',
-    clinicalEffect: 'افت فشار خون شدید، برادی‌کاردی و خواب‌آلودگی عمیق و خطرناک',
-    management:
-      'منع مصرف مطلق (Contraindicated). یکی از دو دارو باید با نظر پزشک جایگزین شود (مثلاً متوکاربامول یا آنتی‌بیوتیک غیر از سیپروفلوکساسین).',
-  },
-  {
-    id: 'rule-isotretinoin-doxycycline',
-    groupA: ['isotretinoin', 'ایزوترتینوئین'],
-    groupB: ['doxycycline', 'داکسی‌سایکلین'],
-    severity: 'major',
-    mechanism: 'اثر هم‌افزایی افزایش فشار مایع مغزی-نخاعی',
-    clinicalEffect: 'خطر افزایش خوش‌خیم فشار داخل جمجمه (Pseudotumor Cerebri) همراه با سردرد شدید، تهوع و خطر آسیب بینایی',
-    management:
-      'منع مصرف مطلق هم‌زمان. پیش از شروع ایزوترتینوئین، مصرف داکسی‌سایکلین باید متوقف شده باشد.',
-  },
-  {
-    id: 'rule-fluconazole-warfarin-statin-qt',
-    groupA: ['fluconazole', 'فلوکونازول'],
-    groupB: ['warfarin', 'وارفارین', 'atorvastatin', 'آتورواستاتین', 'citalopram', 'سیتالوپرام', 'domperidone', 'دومپریدون'],
-    severity: 'major',
-    mechanism: 'مهار قوی CYP2C9/CYP3A4 و اثر هم‌افزایی طولانی‌کردن فاصله QT قلبی',
-    clinicalEffect: 'افزایش شدید INR (با وارفارین)، خطر میوپاتی (با استاتین) یا آریتمی قلبی Torsades de Pointes (با سیتالوپرام/دومپریدون)',
-    management:
-      'در صورت عفونت قارچی موضعی، کلوتریمازول موضعی جایگزین ایمن‌تر است؛ در مصرف هم‌زمان با وارفارین، پایش سریع INR و کاهش دوز الزامی است.',
-  },
-  {
-    id: 'rule-carbamazepine-anticoagulants',
-    groupA: ['carbamazepine', 'کاربامازپین'],
-    groupB: ['warfarin', 'وارفارین', 'rivaroxaban', 'ریواروکسابان', 'apixaban', 'آپیکسابان', 'levonorgestrel', 'لوونورژسترل'],
-    severity: 'major',
-    mechanism: 'القای بسیار قوی آنزیم‌های CYP3A4/CYP2C9 و P-gp توسط کاربامازپین',
-    clinicalEffect: 'افت شدید سطح سرمی ضدانعقادها یا قرص‌های هورمونی و خطر بالای شکست درمان (سکته، لخته یا بارداری ناخواسته)',
-    management:
-      'از ترکیب کاربامازپین با ریواروکسابان و آپیکسابان پرهیز شود؛ در مصرف با وارفارین پایش بسیار دقیق INR و در ضدتشنج‌ها بررسی لوتیراستام با متخصص مغز و اعصاب.',
-  },
-  {
-    id: 'rule-gemfibrozil-statin',
-    groupA: ['gemfibrozil', 'جم‌فیبروزیل'],
-    groupB: ['atorvastatin', 'آتورواستاتین', 'rosuvastatin', 'روزوواستاتین'],
-    severity: 'major',
-    mechanism: 'مهار گلوکورونیداسیون و OATP1B1 توسط جم‌فیبروزیل و تجمع شدید استاتین در خون و عضلات',
-    clinicalEffect: 'افزایش چشمگیر خطر میوپاتی شدید و رابدومیولیز همراه با آسیب کلیوی',
-    management:
-      'از ترکیب جم‌فیبروزیل با استاتین‌ها خودداری و در صورت نیاز هم‌زمان به فیبرات، فنوفیبرات جایگزین ایمن‌تری با نظر پزشک است.',
-  },
-  {
-    id: 'rule-pde5-tamsulosin',
-    groupA: ['sildenafil', 'سیلدنافیل', 'tadalafil', 'تادالافیل'],
-    groupB: ['tamsulosin', 'تامسولوسین'],
-    severity: 'moderate',
-    mechanism: 'اثر هم‌افزایی گشادکنندگی عروق محیطی',
-    clinicalEffect: 'افزایش خطر افت فشار خون وضعیتی، سرگیجه و سنکوپ هنگام ایستادن',
-    management:
-      'بیمار باید پیش از شروع روی دوز تامسولوسین پایدار باشد، سیلدنافیل/تادالافیل با کمترین دوز شروع شده و فاصله زمانی چند ساعته رعایت شود.',
-  },
-];
+function ruleMatchesKeyword(ruleTerms: string[], med: MedicationItem): boolean {
+  return medicationMatchesKeywords(med, ruleTerms);
+}
+
+/**
+ * Returns every deterministic interaction rule matching the selected medication,
+ * independent of what else is currently in the prescription basket.
+ */
+export function getKnownRuleInteractionsForMedication(
+  medication: MedicationItem
+): KnownDrugRuleSummary[] {
+  const results: KnownDrugRuleSummary[] = [];
+  for (const rule of LOCAL_INTERACTION_RULES) {
+    const inA = ruleMatchesKeyword(rule.groupA, medication);
+    const inB = ruleMatchesKeyword(rule.groupB, medication);
+    if (!inA && !inB) continue;
+    const partnerTerms = inA ? rule.groupB : rule.groupA;
+    // Prefer Persian labels where present for concise pharmacist readability
+    const persianTerms = partnerTerms.filter((t) => /[\u0600-\u06ff]/.test(t));
+    results.push({
+      id: rule.id,
+      severity: rule.severity,
+      partnerKeywords: (persianTerms.length > 0 ? persianTerms : partnerTerms).slice(0, 8),
+      mechanism: rule.mechanism,
+      clinicalEffect: rule.clinicalEffect,
+      management: rule.management,
+    });
+  }
+  return results.sort((a, b) => SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity]);
+}
+
+export function searchInteractionRules(
+  query: string,
+  severity: SeverityFilter = 'all'
+): LocalInteractionRule[] {
+  const norm = normalizeDrugName(query);
+  return LOCAL_INTERACTION_RULES.filter((rule) => {
+    if (severity !== 'all' && rule.severity !== severity) return false;
+    if (!norm) return true;
+    const haystack = [
+      ...rule.groupA,
+      ...rule.groupB,
+      rule.mechanism,
+      rule.clinicalEffect,
+      rule.management,
+    ]
+      .map(normalizeDrugName)
+      .join(' ');
+    return haystack.includes(norm);
+  }).sort((a, b) => SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity]);
+}
 
 export function formatPersianDigits(value: number | string): string {
   return String(value).replace(/\d/g, (digit) => PERSIAN_DIGITS[Number(digit)] ?? digit);

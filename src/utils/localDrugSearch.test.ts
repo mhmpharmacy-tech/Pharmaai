@@ -10,10 +10,10 @@ import {
   searchLocalFormulary,
 } from './localDrugSearch';
 
-test('LOCAL_DRUG_FORMULARY contains a comprehensive catalog (130+ unique clinical drugs) across all 8 categories', () => {
+test('LOCAL_DRUG_FORMULARY contains a comprehensive catalog (180+ unique clinical drugs) across all 8 categories', () => {
   assert.ok(
-    LOCAL_DRUG_FORMULARY.length >= 130,
-    `Expected at least 130 seeded drugs, got ${LOCAL_DRUG_FORMULARY.length}`
+    LOCAL_DRUG_FORMULARY.length >= 180,
+    `Expected at least 180 seeded drugs, got ${LOCAL_DRUG_FORMULARY.length}`
   );
 
   const ids = new Set<string>();
