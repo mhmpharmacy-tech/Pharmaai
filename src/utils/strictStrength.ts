@@ -11,9 +11,24 @@ function parseMass(value: string): bigint | null {
   const amount = BigInt(m[1]) * 1000000n + BigInt((m[2] ?? '').padEnd(6,'0'));
   return amount > 0n ? amount * scale : null;
 }
+function parseConcentration(value: string): {mass: bigint; volume: bigint} | null {
+  const s = value.normalize('NFKC').toLowerCase()
+    .replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776))
+    .replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632))
+    .replace(/٫/g,'.').replace(/\s+/g,'').replace(/میلیلیتر/g,'ml');
+  const m = /^([^/]+)\/(\d{1,9}(?:\.\d{1,6})?)?ml$/.exec(s);
+  if (!m) return null;
+  const mass = parseMass(m[1]);
+  const [whole, fraction=''] = (m[2] ?? '1').split('.');
+  const volume = BigInt(whole)*1000000n + BigInt(fraction.padEnd(6,'0'));
+  return mass !== null && volume > 0n ? {mass,volume} : null;
+}
 export function equivalentStrength(a: string, b: string): boolean {
+  const ca = parseConcentration(a), cb = parseConcentration(b);
+  if (ca || cb) return !!ca && !!cb && ca.mass * cb.volume === cb.mass * ca.volume;
   const x = parseMass(a), y = parseMass(b);
-  if (x !== null && y !== null) return x === y;
+  if (x !== null || y !== null) return x !== null && y !== null && x === y;
+  if (/^\s*0+(?:[.٫]0+)?\s*(?:mg|g|mcg)\s*$/i.test(a)) return false;
   const normalize = (s:string) => s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,'');
   return !!normalize(a) && normalize(a) === normalize(b);
 }
