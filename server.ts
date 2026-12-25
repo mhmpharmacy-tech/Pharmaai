@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { recognizeLocalText } from './src/utils/localOcr';
 import { identifyLocally, LocalIdentificationInputError } from './src/utils/localIdentificationAdapter';
 import express from 'express';
 import path from 'path';
@@ -363,6 +364,23 @@ async function startServer() {
       return;
     }
     next();
+  });
+
+  // OCR is available only on an explicitly enabled, loopback-bound installation.
+  app.post('/api/ocr-local', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (process.env.PHARMAAI_ENABLE_LOCAL_OCR !== 'true' ||
+        !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '')) {
+      res.status(503).json({ error: 'LOCAL_OCR_DISABLED' });
+      return;
+    }
+    try {
+      const { cleanBase64 } = validateImageInput(req.body?.imageBase64, req.body?.mimeType);
+      const text = await recognizeLocalText(Buffer.from(cleanBase64, 'base64'));
+      res.json({ text, requiresReview: true, regulatoryVerified: false, clinicalDoseVerified: false });
+    } catch (error) {
+      res.status(error instanceof ImageInputError ? 400 : 503).json({ error: 'LOCAL_OCR_FAILED' });
+    }
   });
 
   app.post('/api/identify-local', (req, res) => {
