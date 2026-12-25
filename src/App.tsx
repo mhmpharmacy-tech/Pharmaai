@@ -369,29 +369,10 @@ function AppShell() {
     if (medications.length < 2) return;
     setErrorMessage(null);
     setIsCheckingInteractions(true);
-
     try {
-      const response = await fetch('/api/check-interactions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          drugNames: medications.map((m) => `${m.genericName} ${m.strength} (${m.persianName})`),
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'خطا در تحلیل تداخل‌های دارویی.');
-      }
-      if (Array.isArray(data.interactions)) {
-        setAiInteractions(data.interactions);
-      }
-      if (typeof data.clinicalSummary === 'string' && data.clinicalSummary.trim()) {
-        setClinicalSummary(data.clinicalSummary);
-      }
-    } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : 'خطا در ارتباط با سرویس بررسی تداخل‌ها.'
-      );
+      const known = evaluateLocalInteractions(medications);
+      setAiInteractions([]);
+      setClinicalSummary('غربالگری قواعد محلی: ' + known.length + ' تداخل ثبت‌شده. نبود نتیجه به معنی نبود تداخل نیست؛ بررسی مرجع جامع ضروری است.');
     } finally {
       setIsCheckingInteractions(false);
     }
