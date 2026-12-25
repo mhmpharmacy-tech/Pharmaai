@@ -22,6 +22,8 @@ jobs:
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
       - run: npm run lint
+      - name: Audit dosage form coverage
+        run: npm run audit:forms
       - run: npm test
       - run: npm run build
       - run: npm run audit:formulary
