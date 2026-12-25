@@ -1,4 +1,6 @@
 import 'dotenv/config';
+import { recognizeLocalText } from './src/utils/localOcr';
+import { identifyLocally, LocalIdentificationInputError } from './src/utils/localIdentificationAdapter';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -391,8 +393,53 @@ async function startServer() {
   });
 
 
+  // Cloud processing is explicitly disabled unless the operator enables it.
+  app.use(['/api/analyze-image', '/api/analyze-drugs', '/api/check-interactions'], (_req, res, next) => {
+    if (process.env.PHARMAAI_ENABLE_CLOUD_AI !== 'true') {
+      res.set('Cache-Control', 'no-store');
+      res.status(503).json({
+        error: 'پردازش ابری غیرفعال است. از موتور شناسایی محلی استفاده کنید.',
+        code: 'CLOUD_AI_DISABLED',
+      });
+      return;
+    }
+    next();
+  });
+
   // Parse request bodies only after authentication and rate limiting.
   app.use('/api', express.json({ limit: '15mb' }));
+
+  // OCR is available only on an explicitly enabled, loopback-bound installation.
+  app.post('/api/ocr-local', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (process.env.PHARMAAI_ENABLE_LOCAL_OCR !== 'true' ||
+        !['localhost', '127.0.0.1', '[::1]'].includes(req.hostname) ||
+        req.headers['x-forwarded-for'] || req.headers['forwarded'] || req.headers['x-forwarded-host'] ||
+        !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '')) {
+      res.status(503).json({ error: 'LOCAL_OCR_DISABLED' });
+      return;
+    }
+    try {
+      const { cleanBase64 } = validateImageInput(req.body?.imageBase64, req.body?.mimeType);
+      const text = await recognizeLocalText(Buffer.from(cleanBase64, 'base64'));
+      res.json({ text, requiresReview: true, regulatoryVerified: false, clinicalDoseVerified: false });
+    } catch (error) {
+      res.status(error instanceof ImageInputError ? 400 : 503).json({ error: 'LOCAL_OCR_FAILED' });
+    }
+  });
+
+  app.post('/api/identify-local', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      res.json(identifyLocally(req.body));
+    } catch (error) {
+      if (error instanceof LocalIdentificationInputError) {
+        res.status(400).json({ error: error.message });
+        return;
+      }
+      res.status(500).json({ error: 'Local identification failed' });
+    }
+  });
 
   app.post('/api/analyze-image', async (req, res) => {
     try {
@@ -552,7 +599,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  app.listen(PORT, process.env.PHARMAAI_ENABLE_LOCAL_OCR === 'true' ? '127.0.0.1' : '0.0.0.0', () => {
     console.log(`DaruYar server listening on http://0.0.0.0:${PORT}`);
   });
 }
