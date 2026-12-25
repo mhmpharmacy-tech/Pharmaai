@@ -525,21 +525,6 @@
     "variant": "دستگاه ضد عفونی"
   },
   {
-    "id": "library-darukade-18488",
-    "source": "darukade",
-    "sourceUrl": "https://darukade.com/products/cosmetic-eye-lifting-516/cream-uplift-upper-eyelid-lifter-cream-18488",
-    "packagePhotoUrl": "https://statics.darukade.com/Images/Products/13164418488202611911.jpg",
-    "productType": "بهداشتی",
-    "directorySection": "care",
-    "publicListingNodes": [
-      "dk-2120"
-    ],
-    "brand": "Blephamed",
-    "brandFa": "کرم ضد افتادگی پلک آپ لیفت",
-    "form": "کرم",
-    "variant": "لیفتینگ دور چشم"
-  },
-  {
     "id": "library-darukade-1927",
     "source": "darukade",
     "sourceUrl": "https://darukade.com/products/supplement-varicose-and-hemorrhoid-1050/tablet-veinovital-1927",
@@ -898,21 +883,6 @@
     "brandFa": "بلودپرکسیر",
     "form": "کپسول",
     "variant": "فشارخون"
-  },
-  {
-    "id": "library-darukade-24197",
-    "source": "darukade",
-    "sourceUrl": "https://darukade.com/products/supplement-reduce-cholesterol-1003/capsule-exinarin-24197",
-    "packagePhotoUrl": "https://statics.darukade.com/Images/Products/15535924197202251511.jpg",
-    "productType": "مکمل",
-    "directorySection": "nutrition",
-    "publicListingNodes": [
-      "dk-2293"
-    ],
-    "brand": "Adib Exir",
-    "brandFa": "اکسینارین",
-    "form": "کپسول",
-    "variant": "چربی خون"
   },
   {
     "id": "library-darukade-25656",

@@ -67,7 +67,7 @@ test('followup fills previously empty groups and keeps variant strengths and uni
   }
   assert.equal(productsForDirectoryNode('dk-1002').find(p => p.brand === 'Karen CLA 1600')?.strength, undefined);
   assert.deepEqual(directoryCoverage('darooyab'), { entries:62, roots:62, leaves:62, withLocal:57, noLocal:5, uniqueLocalReferences:1036 });
-  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:596, noLocal:470, uniqueLocalReferences:2105 });
+  assert.deepEqual(directoryCoverage('darukade'), { entries:1066, roots:5, leaves:923, withLocal:603, noLocal:463, uniqueLocalReferences:2499 });
 });
 
 test('gap batch maps explicit source categories while keeping exact strengths and pack evidence', () => {
