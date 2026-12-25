@@ -23,6 +23,7 @@ import {
 import { PediatricDosingCalculator } from './PediatricDosingCalculator';
 import { AdverseReactionsTable } from './AdverseReactionsTable';
 import { MissedDoseGuideCard } from './MissedDoseGuideCard';
+import { RenalHepaticCalculator } from './RenalHepaticCalculator';
 
 interface ClinicalMonographViewProps {
   medication: MedicationItem | null;
@@ -370,6 +371,7 @@ export function ClinicalMonographView({
               </div>
             </dl>
 
+            <RenalHepaticCalculator medication={medication} />
             <PediatricDosingCalculator medication={medication} />
           </section>
         )}
