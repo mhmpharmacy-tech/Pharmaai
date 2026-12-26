@@ -39,7 +39,18 @@ const groups = [
  ['deep intramuscular suspension injection','آمپول سوسپانسیون تزریقی عضلانی عمقی'],
  ['intravenous emulsion','ویال تزریقی (امولسیون داخل وریدی)'],
  ['herbal oral syrup','شربت گیاهی'],
- ['herbal oral solution','محلول خوراکی گیاهی']
+ ['herbal oral solution','محلول خوراکی گیاهی'],
+ ['oral or vaginal softgel capsule'],
+ ['oral delayed release granules'],
+ ['oromucosal spray'],
+ ['intravenous powder for solution'],
+ ['intravenous concentrate for infusion'],
+ ['intravenous or intramuscular powder for injection'],
+ ['intravenous or subcutaneous solution'],
+ ['subcutaneous solution in prefilled syringe'],
+ ['subcutaneous solution in prefilled pen'],
+ ['dispersible tablet'],
+ ['intravenous injection or infusion solution']
 ] as const;
 const vocabulary = new Map<string,string>();
 for (const group of groups) for (const alias of group) vocabulary.set(normalize(alias),group[0]);
