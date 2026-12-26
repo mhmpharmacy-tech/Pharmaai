@@ -315,6 +315,25 @@ test('interaction matrix reports missing local rules even when another pair has 
   assert.match(html, /نبود هشدار به معنی تأیید ایمنی نیست/);
 });
 
+test('active prescription view exposes action filters and counts matching pairs', () => {
+  const items = [
+    { ...interactions[0], actionLevel: 'monitor' as const },
+    { ...interactions[1], actionLevel: 'contraindicated' as const },
+    { ...interactions[2], actionLevel: 'avoid' as const },
+  ];
+  const html = renderToStaticMarkup(createElement(InteractionMatrixView, {
+    medications: [warfarin, aspirin],
+    interactions: items,
+    isChecking: false,
+    onRecheckWithAi: async () => {},
+  }));
+  assert.match(html, /فیلتر سطح اقدام تداخل‌های نسخه فعال/);
+  assert.match(html, /منع مصرف \(۱\)/);
+  assert.match(html, /پرهیز هم‌زمان \(۱\)/);
+  assert.match(html, /نیازمند پایش \(۱\)/);
+  assert.match(html, /همه اقدام‌ها \(۳\)/);
+});
+
 test('active interaction cards expose each preserved local rule and source', () => {
   const interaction: DrugInteraction = {
     ...interactions[1],
