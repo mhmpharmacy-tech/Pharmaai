@@ -1,12 +1,12 @@
 const normalize = (s:string) => s.normalize('NFKC').toLowerCase().trim().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]+/g,' ');
 const groups = [
- ['tablet','قرص'], ['capsule','کپسول'], ['oral syrup','شربت خوراکی','شربت'],
+ ['tablet','قرص','قرص خوراکی'], ['capsule','کپسول'], ['oral syrup','شربت خوراکی','شربت'],
  ['oral suspension','سوسپانسیون خوراکی'], ['oral solution','محلول خوراکی'],
  ['ophthalmic drops','eye drops','قطره چشمی'], ['otic drops','ear drops','قطره گوشی'],
  ['nasal spray','اسپری بینی'], ['oral drops','قطره خوراکی'],
- ['extended release tablet','قرص آهسته رهش','قرص پیوسته رهش'], ['enteric coated tablet','قرص روکش روده ای'],
- ['metered dose inhaler','اسپری استنشاقی دوزسنج'], ['dry powder inhaler','استنشاقی پودر خشک']
- ,['intravenous solution','محلول وریدی'], ['intramuscular injection','تزریق عضلانی'],
+ ['extended release tablet','قرص آهسته رهش','قرص پیوسته رهش'], ['enteric coated tablet','قرص روکش روده ای','قرص انتریک کوتد','قرص انتریک کوتد (روکش دار روده ای)'],
+ ['metered dose inhaler','اسپری استنشاقی دوزسنج','اسپری استنشاقی (mdi)'], ['dry powder inhaler','استنشاقی پودر خشک']
+ ,['intravenous solution','محلول وریدی','محلول تزریقی وریدی'], ['intramuscular injection','تزریق عضلانی'],
  ['subcutaneous injection','تزریق زیرجلدی'], ['topical cream','کرم موضعی'],
  ['topical ointment','پماد موضعی'], ['topical gel','ژل موضعی'],
  ['ophthalmic ointment','پماد چشمی'], ['rectal suppository','شیاف مقعدی'],
@@ -21,7 +21,13 @@ const groups = [
  ['nebulizer solution','محلول نبولایزر'], ['oral powder for solution','پودر برای تهیه محلول خوراکی'],
  ['topical spray','اسپری موضعی'], ['oral gel','ژل دهانی'], ['medicated chewing gum','آدامس دارویی'],
  ['modified release tablet','قرص رهش تغییریافته'], ['controlled release tablet','قرص کنترل رهش'],
- ['delayed release capsule','کپسول تأخیری رهش']
+ ['delayed release capsule','کپسول تأخیری رهش'],
+ ['coated tablet','قرص روکش دار'],
+ ['scored coated tablet','قرص روکش دار خط دار'],
+ ['softgel capsule','سافت ژل','کپسول نرم'],
+ ['single dose ophthalmic drops','قطره چشمی تک دوز'],
+ ['intravenous infusion solution','محلول انفوزیون وریدی'],
+ ['lyophilized powder for infusion','پودر لیوفیلیزه برای انفوزیون']
 ] as const;
 const vocabulary = new Map<string,string>();
 for (const group of groups) for (const alias of group) vocabulary.set(normalize(alias),group[0]);
