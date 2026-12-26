@@ -634,6 +634,26 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "observedSourceUrl": null,
     "form": "topical ointment",
     "evidenceUrl": "https://pillix.ir/medicine/med-ruwi"
+  },
+  {
+    "id": "library-darooyab-1228040962",
+    "brand": "Sodium Chloride Samen",
+    "ingredient": "Sodium Chloride Inf",
+    "strength": "0.45%",
+    "observedForm": "کیسه انفوزیون",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228040962/SODIUM-CHLORIDE-0-45-SAMEN-1L-INF-P-BAG",
+    "form": "intravenous infusion solution",
+    "evidenceUrl": "https://daroomaroo.com/product/%D8%B3%D8%B1%D9%85-%DA%A9%DB%8C%D8%B3%D9%87-%D8%A7%DB%8C-%D8%B3%D8%AF%DB%8C%D9%85-%DA%A9%D9%84%D8%B1%D8%A7%DB%8C%D8%AF-%D8%AA%D8%B2%D8%B1%DB%8C%D9%82%DB%8C-%D8%AB%D8%A7%D9%85%D9%86-0-45-1-%D9%84%DB%8C/"
+  },
+  {
+    "id": "library-darooyab-1228091940",
+    "brand": "Sodium Chloride Samen",
+    "ingredient": "Sodium Chloride Inf",
+    "strength": "0.45%",
+    "observedForm": "بطری انفوزیون",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228091940/SODIUM-CHLORIDE-SAMEN-0-45-1L-INF-P-BOTTLE",
+    "form": "intravenous infusion solution",
+    "evidenceUrl": "https://daroomaroo.com/product/%D8%B3%D8%B1%D9%85-%D8%A8%D8%B7%D8%B1%DB%8C-%D8%B3%D8%AF%DB%8C%D9%85-%DA%A9%D9%84%D8%B1%D8%A7%DB%8C%D8%AF-%D8%AA%D8%B2%D8%B1%DB%8C%D9%82%DB%8C-%D8%AB%D8%A7%D9%85%D9%86-0-45-1-%D9%84%DB%8C%D8%AA%D8%B1/"
   }
 ];
 export const MONOGRAPH_FORM_EVIDENCE: readonly MonographFormEvidence[] = [
@@ -1101,6 +1121,26 @@ export const MONOGRAPH_FORM_EVIDENCE: readonly MonographFormEvidence[] = [
     "evidencePath": "src/data/formulary/iranMarketExpansionD.ts",
     "reviewBasis": "Strength-specific original monograph and reference formulation label; does not authorize treatment or other routes.",
     "evidenceUrl": "https://www.medicines.org.uk/emc/product/14105/smpc"
+  },
+  {
+    "id": "db-dextromethorphan-15",
+    "genericName": "Dextromethorphan",
+    "strength": "15 mg/5mL",
+    "observedForm": "شربت / قرص مکیدنی",
+    "form": "oral syrup",
+    "evidencePath": "src/data/formulary/respUroDermDrugs.ts",
+    "reviewBasis": "Original monograph and strength-specific reference presentation. No clinical dosing or authorization assertion.",
+    "evidenceUrl": "https://www.vademecum.es/iran/medicamento/87004622/dextromethorphan-kharazmi-syrup-15-mg-5-ml"
+  },
+  {
+    "id": "db-erythropoietin-4000",
+    "genericName": "Epoetin alfa (Erythropoietin)",
+    "strength": "4000 IU",
+    "observedForm": "سرنگ ازپیش‌پر‌شده تزریقی",
+    "form": "intravenous or subcutaneous solution in prefilled syringe",
+    "evidencePath": "src/data/formulary/iranMarketExpansionA.ts",
+    "reviewBasis": "Original monograph and strength-specific reference presentation. No clinical dosing or authorization assertion.",
+    "evidenceUrl": "https://www.medicines.org.uk/emc/product/3443/smpc"
   }
 ];
 const packageIndex = new Map(PACKAGE_FORM_EVIDENCE.map(e=>[e.id,e]));
