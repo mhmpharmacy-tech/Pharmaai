@@ -12,7 +12,7 @@ interface PackageFormEvidence {
 }
 interface MonographFormEvidence {
   id:string; genericName:string; strength:string; observedForm:string; form:string;
-  evidencePath:string; reviewBasis:string;
+  evidencePath:string; reviewBasis:string; evidenceUrl?:string;
 }
 export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   {
@@ -474,6 +474,126 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "observedSourceUrl": "https://www.darooyab.ir/B-1228156984/PROGESTERONE-CASPIAN-200MG-VAG-OR-RECT-SUPP",
     "form": "vaginal suppository",
     "evidenceUrl": "https://pillix.ir/medicine/med-o5qy"
+  },
+  {
+    "id": "library-darooyab-1228026911",
+    "brand": "Albumin Human ZLB",
+    "ingredient": "Albumin",
+    "strength": "5%",
+    "observedForm": "محلول تزریقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228026911/ALBUMIN-(HUMAN)-ZLB-Injection,Solution-5,100ml",
+    "form": "intravenous infusion solution",
+    "evidenceUrl": "https://www.vademecum.es/laboratorio-medicamento-zlb%2Bbioplasma-ir_87000015_1"
+  },
+  {
+    "id": "library-darooyab-1228064180",
+    "brand": "Sodium Chloride Ghazi",
+    "ingredient": "Sodium Chloride",
+    "strength": "0.9%",
+    "observedForm": "محلول انفوزیون",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228064180/SODIUM-CHLORIDE-0-9-GHAZI-250ML-INF-P-BOTTLE",
+    "form": "intravenous infusion solution",
+    "evidenceUrl": "https://www.vademecum.es/laboratorio-medicamento-ghazi-ir_87000351_1"
+  },
+  {
+    "id": "library-darooyab-1228091704",
+    "brand": "Metronidazole Samen",
+    "ingredient": "Metronidazole",
+    "strength": "0.5%",
+    "observedForm": "کیسه انفوزیون",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228091704/METRONIDAZOLE-SAMEN-0-5-100ML-INF-P-BAG",
+    "form": "intravenous infusion solution",
+    "evidenceUrl": "https://www.vademecum.es/iran/medicamento/87003708/metronidazole-samen-solution-for-infusion-500-mg-100-ml"
+  },
+  {
+    "id": "library-darooyab-1228068355",
+    "brand": "Sodium Chloride Ghazi",
+    "ingredient": "Sodium Chloride Inf",
+    "strength": "0.45%",
+    "observedForm": "بطری انفوزیون",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228068355/SODIUM-CHLORIDE-0-45-GHAZI-250ML-INF-P-BOTTLE",
+    "form": "intravenous infusion solution",
+    "evidenceUrl": "https://www.vademecum.es/iran/medicamento/87004927/sodium-chloride-ghazi-solution-for-infusion-0-45-"
+  },
+  {
+    "id": "library-darooyab-1228103797",
+    "brand": "Sodium Chloride IPP",
+    "ingredient": "Sodium Chloride Inf",
+    "strength": "0.9%",
+    "observedForm": "بطری انفوزیون",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228103797/SODIUM-CHLORIDE-0-9-IPP-250ML-INF-P-BOTTLE",
+    "form": "intravenous infusion solution",
+    "evidenceUrl": "https://www.vademecum.es/iran/medicamento/87004932/sodium-chloride-ipp-solution-for-infusion-0-9-"
+  },
+  {
+    "id": "library-darooyab-1228045417",
+    "brand": "Fertigest",
+    "ingredient": "Progesterone",
+    "strength": "50 mg",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228045417/FERTIGEST-50MG-AMP",
+    "form": "intramuscular solution",
+    "evidenceUrl": "https://www.vademecum.es/iran/equivalencias/87001886/fertigest-solution-for-injection-50-mg-1-ml"
+  },
+  {
+    "id": "library-darooyab-1228092800",
+    "brand": "Metoral",
+    "ingredient": "Metoprolol",
+    "strength": "5 mg/5 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228092800/METORAL-5MG-5ML-AMP",
+    "form": "intravenous solution",
+    "evidenceUrl": "https://www.vademecum.es/iran/equivalencias/87001309/metoral-solution-for-injection-5-mg-5-ml"
+  },
+  {
+    "id": "library-darooyab-1228141102",
+    "brand": "Glycophos",
+    "ingredient": "Glycerophosphoric acid",
+    "strength": "216 mg/mL",
+    "observedForm": "ویال تزریقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228141102/GLYCOPHOS-Injection-216-mg-1mL-20ml",
+    "form": "intravenous concentrate for infusion",
+    "evidenceUrl": "https://www.ndf.gov.sg/about-drugs/product-information/sin11858p/"
+  },
+  {
+    "id": "library-darooyab-1228115035",
+    "brand": "Albumin Human CSL",
+    "ingredient": "Albumin",
+    "strength": "5%",
+    "observedForm": "محلول تزریقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228115035/ALBUMIN-(HUMAN)-CSL-Injection,Solution-5,250ml",
+    "form": "intravenous infusion solution",
+    "evidenceUrl": "https://labeling.cslbehring.com/PI/US/Albuminar5/EN/Albuminar5-Prescribing-Information.pdf"
+  },
+  {
+    "id": "library-darooyab-1228063039",
+    "brand": "Sodium Chloride Samen",
+    "ingredient": "Sodium Chloride INF",
+    "strength": "0.9%",
+    "observedForm": "محلول انفوزیون",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228063039/SODIUM-CHLORIDE-0-9-SAMEN-1L-INF-P-BOTTLE",
+    "form": "intravenous infusion solution",
+    "evidenceUrl": "https://www.vademecum.es/iran/equivalencias/87004933/sodium-chloride-samen-solution-for-infusion-0-9-"
+  },
+  {
+    "id": "library-darooyab-1228036736",
+    "brand": "Lofedic",
+    "ingredient": "Diclofenac",
+    "strength": "75 mg/3 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228036736/LOFEDIC-75MG-3ML-AMP",
+    "form": "intravenous or intramuscular solution",
+    "evidenceUrl": "https://www.vademecum.es/iran/medicamento/87001366/lofedic-solution-for-injection-75-mg-3-ml"
+  },
+  {
+    "id": "library-darooyab-1228038730",
+    "brand": "Tranexip",
+    "ingredient": "Tranexamic Acid",
+    "strength": "500 mg/5 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228038730/TRANEXIP-500MG-5ML-AMP",
+    "form": "intravenous solution",
+    "evidenceUrl": "https://www.vademecum.es/iran/medicamento/87001386/tranexip-solution-for-injection-500-mg-5-ml"
   }
 ];
 export const MONOGRAPH_FORM_EVIDENCE: readonly MonographFormEvidence[] = [
@@ -782,6 +902,165 @@ export const MONOGRAPH_FORM_EVIDENCE: readonly MonographFormEvidence[] = [
     "form": "topical solution",
     "evidencePath": "src/data/formulary/iranMarketExpansionD.ts",
     "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-insulin-glargine-100",
+    "genericName": "Insulin Glargine",
+    "strength": "100 U/mL",
+    "observedForm": "قلم تزریقی زیرجلدی (انسولین پایه طولانی‌اثر)",
+    "form": "subcutaneous solution in prefilled pen",
+    "evidencePath": "src/data/formulary/endocrineGiDrugs.ts",
+    "reviewBasis": "Strength-specific original monograph and reference formulation label; does not authorize treatment or other routes.",
+    "evidenceUrl": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ad21db3-2b1c-4ed9-a687-bdd6a74d0aae"
+  },
+  {
+    "id": "db-insulin-aspart-100",
+    "genericName": "Insulin Aspart",
+    "strength": "100 U/mL",
+    "observedForm": "قلم تزریقی زیرجلدی (سریع‌الاثر وعده غذا)",
+    "form": "subcutaneous solution in prefilled pen",
+    "evidencePath": "src/data/formulary/endocrineGiDrugs.ts",
+    "reviewBasis": "Strength-specific original monograph and reference formulation label; does not authorize treatment or other routes.",
+    "evidenceUrl": "https://www.dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=13891e5a-e57a-46e8-911c-2f680352b52b&type=pdf"
+  },
+  {
+    "id": "db-enoxaparin-40",
+    "genericName": "Enoxaparin",
+    "strength": "40 mg / 0.4 mL",
+    "observedForm": "سرنگ آماده تزریق زیرجلدی",
+    "form": "subcutaneous solution in prefilled syringe",
+    "evidencePath": "src/data/formulary/essentialExpansionA.ts",
+    "reviewBasis": "Strength-specific original monograph and reference formulation label; does not authorize treatment or other routes.",
+    "evidenceUrl": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=45a66675-b159-42b8-9f18-ff80f28e1503"
+  },
+  {
+    "id": "db-vancomycin-1000",
+    "genericName": "Vancomycin",
+    "strength": "1 g (1000 mg)",
+    "observedForm": "ویال تزریقی وریدی (یا کپسول خوراکی برای کولیت)",
+    "form": "intravenous powder for solution",
+    "evidencePath": "src/data/formulary/essentialExpansionA.ts",
+    "reviewBasis": "Strength-specific original monograph and reference formulation label; does not authorize treatment or other routes.",
+    "evidenceUrl": "https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=3e041ec6-811b-4f26-9303-959cb09d5f57&type=display"
+  },
+  {
+    "id": "db-meropenem-1000",
+    "genericName": "Meropenem",
+    "strength": "1 g",
+    "observedForm": "ویال تزریقی وریدی",
+    "form": "intravenous powder for solution",
+    "evidencePath": "src/data/formulary/essentialExpansionA.ts",
+    "reviewBasis": "Strength-specific original monograph and reference formulation label; does not authorize treatment or other routes.",
+    "evidenceUrl": "https://www.dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=e8848f4a-bca9-4978-b0a1-38483fd4d639&type=pdf"
+  },
+  {
+    "id": "db-gentamicin-80",
+    "genericName": "Gentamicin",
+    "strength": "80 mg / 2 mL",
+    "observedForm": "آمپول تزریقی",
+    "form": "intravenous or intramuscular solution",
+    "evidencePath": "src/data/formulary/essentialExpansionA.ts",
+    "reviewBasis": "Strength-specific original monograph and reference formulation label; does not authorize treatment or other routes.",
+    "evidenceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=977180b3-a222-4282-d485-4a3217674305"
+  },
+  {
+    "id": "db-piperacillin-tazobactam-4.5",
+    "genericName": "Piperacillin / Tazobactam",
+    "strength": "4.5 g",
+    "observedForm": "ویال تزریقی وریدی",
+    "form": "intravenous powder for solution",
+    "evidencePath": "src/data/formulary/essentialExpansionC.ts",
+    "reviewBasis": "Strength-specific original monograph and reference formulation label; does not authorize treatment or other routes.",
+    "evidenceUrl": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=24d9b4f1-109c-4db4-8a99-03afff045b47"
+  },
+  {
+    "id": "db-amikacin-500",
+    "genericName": "Amikacin",
+    "strength": "500 mg / 2 mL",
+    "observedForm": "آمپول تزریقی",
+    "form": "intravenous or intramuscular solution",
+    "evidencePath": "src/data/formulary/essentialExpansionC.ts",
+    "reviewBasis": "Strength-specific original monograph and reference formulation label; does not authorize treatment or other routes.",
+    "evidenceUrl": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=840ba25a-d60c-4f0d-a084-71b0c68237df"
+  },
+  {
+    "id": "db-liraglutide-6",
+    "genericName": "Liraglutide",
+    "strength": "6 mg/mL",
+    "observedForm": "قلم تزریقی زیرجلدی از پیش پرشده",
+    "form": "subcutaneous solution in prefilled pen",
+    "evidencePath": "src/data/formulary/essentialExpansionD.ts",
+    "reviewBasis": "Strength-specific original monograph and reference formulation label; does not authorize treatment or other routes.",
+    "evidenceUrl": "https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=8fe557ae-4ff0-47a2-8ec3-37bb0fbdcc64&type=display"
+  },
+  {
+    "id": "db-linezolid-600",
+    "genericName": "Linezolid",
+    "strength": "600 mg",
+    "observedForm": "قرص خوراکی / محلول تزریقی",
+    "form": "tablet",
+    "evidencePath": "src/data/formulary/essentialExpansionD.ts",
+    "reviewBasis": "Original dosageForm and strength-specific usage.dosageFormsAndVariations; no additional clinical verification."
+  },
+  {
+    "id": "db-naloxone-04",
+    "genericName": "Naloxone",
+    "strength": "0.4 mg/mL",
+    "observedForm": "آمپول تزریقی",
+    "form": "intravenous or intramuscular or subcutaneous solution",
+    "evidencePath": "src/data/formulary/iranMarketExpansionC.ts",
+    "reviewBasis": "Strength-specific original monograph and reference formulation label; does not authorize treatment or other routes.",
+    "evidenceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=21d20dff-6efe-481e-a5a0-9c80ded73ca9"
+  },
+  {
+    "id": "db-deferasirox-500",
+    "genericName": "Deferasirox",
+    "strength": "500 mg",
+    "observedForm": "قرص حل‌شونده / روکش‌دار",
+    "form": "tablet for oral suspension",
+    "evidencePath": "src/data/formulary/iranMarketExpansionC.ts",
+    "reviewBasis": "Strength-specific original monograph and reference formulation label; does not authorize treatment or other routes.",
+    "evidenceUrl": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9054806-2721-4736-9aef-81ffb8db75d1"
+  },
+  {
+    "id": "db-glatiramer-40",
+    "genericName": "Glatiramer Acetate",
+    "strength": "40 mg/mL",
+    "observedForm": "سرنگ پیش‌پر شده تزریقی زیرجلدی",
+    "form": "subcutaneous solution in prefilled syringe",
+    "evidencePath": "src/data/formulary/iranMarketExpansionC.ts",
+    "reviewBasis": "Strength-specific original monograph and reference formulation label; does not authorize treatment or other routes.",
+    "evidenceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5b6e7299-225b-e74d-e063-6394a90aeabb"
+  },
+  {
+    "id": "db-follitropin-alfa-75",
+    "genericName": "Follitropin Alfa",
+    "strength": "75 IU",
+    "observedForm": "قلم / ویال تزریقی زیرجلدی",
+    "form": "subcutaneous powder for solution",
+    "evidencePath": "src/data/formulary/iranMarketExpansionC.ts",
+    "reviewBasis": "Strength-specific original monograph and reference formulation label; does not authorize treatment or other routes.",
+    "evidenceUrl": "https://www.medicines.org.uk/emc/product/2218/smpc"
+  },
+  {
+    "id": "db-rocuronium-10",
+    "genericName": "Rocuronium Bromide",
+    "strength": "10 mg/mL",
+    "observedForm": "ویال تزریقی وریدی",
+    "form": "intravenous solution",
+    "evidencePath": "src/data/formulary/iranMarketExpansionD.ts",
+    "reviewBasis": "Strength-specific original monograph and reference formulation label; does not authorize treatment or other routes.",
+    "evidenceUrl": "https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=cccd40ca-5f08-4acb-8548-3cad558388bb&type=display"
+  },
+  {
+    "id": "db-buserelin-05",
+    "genericName": "Buserelin Acetate",
+    "strength": "1 mg/mL",
+    "observedForm": "ویال تزریقی زیرجلدی / اسپری بینی",
+    "form": "subcutaneous solution",
+    "evidencePath": "src/data/formulary/iranMarketExpansionD.ts",
+    "reviewBasis": "Strength-specific original monograph and reference formulation label; does not authorize treatment or other routes.",
+    "evidenceUrl": "https://www.medicines.org.uk/emc/product/14105/smpc"
   }
 ];
 const packageIndex = new Map(PACKAGE_FORM_EVIDENCE.map(e=>[e.id,e]));
