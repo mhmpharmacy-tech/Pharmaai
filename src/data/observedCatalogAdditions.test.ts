@@ -10,9 +10,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:859, darukade:2470, photo:43 });
+  ])), { darooyab:859, darukade:2480, photo:43 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 3329);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 3339);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -643,6 +643,16 @@ test('GTIN package photos retain the exact pack count and original credited imag
     ['library-darukade-9433', 3],
     ['library-darukade-9434', 3],
     ['library-darukade-9986', 1],
+    ['library-darukade-11771', 18],
+    ['library-darukade-20569', undefined],
+    ['library-darukade-20989', undefined],
+    ['library-darukade-26512', 2],
+    ['library-darukade-30735', undefined],
+    ['library-darukade-30736', undefined],
+    ['library-darukade-30741', undefined],
+    ['library-darukade-30763', undefined],
+    ['library-darukade-30765', undefined],
+    ['library-darukade-30767', undefined],
     ['library-darukade-18790', undefined],
     ['library-darukade-21175', undefined],
     ['library-darukade-30737', undefined],
@@ -2445,6 +2455,14 @@ test('GTIN package photos retain the exact pack count and original credited imag
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-13094')?.volumeMl, 200);
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-13305')?.volumeMl, 200);
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-14815')?.volumeMl, 150);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-20569')?.volumeMl, 30);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-20989')?.volumeMl, 140);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30735')?.volumeMl, 300);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30736')?.volumeMl, 300);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30741')?.volumeMl, 300);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30763')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30765')?.volumeMl, 500);
+  assert.equal(withPhotos.find(r => r.id === 'library-darukade-30767')?.volumeMl, 500);
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-18790')?.volumeMl, 120);
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-21175')?.volumeMl, 20);
   assert.equal(withPhotos.find(r => r.id === 'library-darukade-30737')?.volumeMl, 300);
