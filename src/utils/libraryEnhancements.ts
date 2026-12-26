@@ -99,6 +99,11 @@ function normalizeIngredientCore(raw: string): string {
     .replace(/\s+/g, ' ')
     .trim();
   if (!cleaned) return '';
+  // These ions are the active electrolyte, not removable salt modifiers of
+  // another ingredient. Dropping them conflates sodium and potassium chloride.
+  if (/^(sodium|potassium|calcium|magnesium) (chloride|bicarbonate|carbonate|citrate|phosphate|sulfate)$/.test(cleaned)) {
+    return cleaned;
+  }
   return cleaned
     .split(' ')
     .filter((token) => token.length > 0 && !SALT_WORDS.has(token))

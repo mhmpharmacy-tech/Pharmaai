@@ -1,0 +1,134 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import type { DrugInteraction, InteractionRuleEvidence, MedicationItem } from '../types/pharmacy';
+import { LOCAL_INTERACTION_RULES, type LocalInteractionRule } from './interactionRules';
+import {
+  evaluateLocalInteractions, getInteractionScreeningCoverage, getInteractionsForMedication,
+  mergeInteractions, sortInteractionsBySeverity,
+} from './pharmacyLogic';
+
+function med(genericName: string, persianName = '', strength = ''): MedicationItem {
+  return {
+    id: `${genericName}-${persianName}-${strength}`, genericName, persianName, strength,
+    dosageForm: '', therapeuticClass: '', sourceType: 'manual',
+    dosing: { adultDose: '', pediatricDose: '', maxDailyDose: '', renalHepaticAdjustment: '' },
+    safety: { criticalWarnings: [], pregnancyLactation: '', commonSideEffects: [], monitoring: [] },
+    usage: { withFood: '', timing: '', dosageFormsAndVariations: [], patientCounseling: [], missedDose: '' },
+  };
+}
+
+function finding(overrides: Partial<DrugInteraction> = {}): DrugInteraction {
+  return {
+    id: 'rule-a-pair', ruleId: 'rule-a', drugA: 'وارفارین (Warfarin)', drugB: 'آسپرین (Aspirin)',
+    severity: 'major', actionLevel: 'monitor', mechanism: 'mechanism A', clinicalEffect: 'effect A',
+    management: 'management A', source: 'clinical-rule', sourceRef: 'reference A', ...overrides,
+  };
+}
+
+test('local findings have stable rule identity regardless of basket order or repeated strengths', () => {
+  const a = med('Warfarin', 'وارفارین', '5 mg');
+  const b = med('Aspirin', 'آسپرین', '80 mg');
+  const original = evaluateLocalInteractions([a, b]);
+  assert.ok(original.length > 0);
+  assert.deepEqual(original.map((r: DrugInteraction) => r.id).sort(), evaluateLocalInteractions([b, a]).map((r: DrugInteraction) => r.id).sort());
+  assert.deepEqual(original.map((r: DrugInteraction) => r.id).sort(), evaluateLocalInteractions([a, b, { ...a, strength: '2 mg' }]).map((r: DrugInteraction) => r.id).sort());
+  assert.ok(original.every((r: DrugInteraction) => LOCAL_INTERACTION_RULES.some((rule: LocalInteractionRule) => rule.id === r.ruleId)));
+});
+
+test('Persian-only names identify separate pairs without empty-generic collisions', () => {
+  const results = evaluateLocalInteractions([med('', 'وارفارین'), med('', 'آسپرین'), med('', 'ایبوپروفن')]);
+  assert.ok(results.some((r: DrugInteraction) => r.ruleId === 'rule-warfarin-aspirin'));
+  assert.ok(results.some((r: DrugInteraction) => r.ruleId === 'rule-warfarin-nsaid'));
+  assert.equal(new Set(results.map((r: DrugInteraction) => r.id)).size, results.length);
+});
+
+test('combination ingredients and Arabic spelling match, substring lookalikes do not', () => {
+  assert.ok(evaluateLocalInteractions([med('Losartan / Hydrochlorothiazide'), med('Ibuprofen')]).some((r: DrugInteraction) => r.ruleId === 'rule-arb-acei-nsaid'));
+  assert.ok(evaluateLocalInteractions([med('', 'وارفارين'), med('', 'آسپرین')]).length > 0);
+  assert.equal(evaluateLocalInteractions([med('warfarinlike'), med('aspirinlike')]).length, 0);
+  assert.equal(evaluateLocalInteractions([med(''), med('')]).length, 0);
+});
+
+test('repeated identical ingredients are handled as duplicate therapy rather than self interaction', () => {
+  assert.equal(evaluateLocalInteractions([med('Amiodarone', '', '100 mg'), med('Amiodarone', '', '200 mg')]).length, 0);
+});
+
+test('merging retains every local mechanism, management, citation and strongest action', () => {
+  const a = finding();
+  const b = finding({ id: 'rule-b-pair', ruleId: 'rule-b', severity: 'moderate', actionLevel: 'contraindicated', mechanism: 'mechanism B', clinicalEffect: 'effect B', management: 'management B', sourceRef: 'reference B' });
+  const merged = mergeInteractions([], [a, b]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].severity, 'major');
+  assert.equal(merged[0].actionLevel, 'contraindicated');
+  assert.deepEqual(merged[0].ruleEvidence?.map((r: InteractionRuleEvidence) => r.ruleId), ['rule-a', 'rule-b']);
+  for (const field of ['mechanism', 'clinicalEffect', 'management', 'sourceRef'] as const) {
+    assert.ok(merged[0][field]?.includes(a[field]!));
+    assert.ok(merged[0][field]?.includes(b[field]!));
+  }
+  assert.equal(a.ruleEvidence, undefined, 'inputs remain unchanged');
+});
+
+test('merging is idempotent when saved session summaries are combined with local findings', () => {
+  const rules = [finding(), finding({ id: 'rule-b-pair', ruleId: 'rule-b', mechanism: 'mechanism B', management: 'management B' })];
+  const first = mergeInteractions([], rules);
+  assert.deepEqual(mergeInteractions(first, rules), first);
+  assert.deepEqual(mergeInteractions(first, first), first);
+});
+
+test('overlapping real rules survive the same merge used by the prescription workspace', () => {
+  const local = evaluateLocalInteractions([med('Losartan / Hydrochlorothiazide'), med('Ibuprofen')]);
+  assert.ok(local.length > 1, 'fixture must exercise overlapping clinical rules');
+  const merged = mergeInteractions([], local);
+  assert.equal(merged.length, 1);
+  assert.deepEqual(new Set(merged[0].ruleEvidence?.map((r: InteractionRuleEvidence) => r.ruleId)), new Set(local.map((r: DrugInteraction) => r.ruleId)));
+  assert.ok(local.every((r: DrugInteraction) => merged[0].management.includes(r.management)));
+});
+
+test('exact bilingual aliases deduplicate reversed Persian and English AI pairs', () => {
+  for (const [drugA, drugB] of [['Aspirin', 'Warfarin'], ['آسپرین', 'وارفارین']]) {
+    const ai = finding({ id: 'ai', ruleId: undefined, drugA, drugB, source: 'ai', severity: 'minor' });
+    const result = mergeInteractions([ai], [finding()]);
+    assert.equal(result.length, 1);
+    assert.equal(result[0].source, 'clinical-rule');
+    assert.equal(result[0].severity, 'major');
+  }
+});
+
+test('different generic ingredients sharing a Persian display label remain distinct', () => {
+  const results = mergeInteractions([], [
+    finding({ drugA: 'داروی نمونه (Warfarin)' }),
+    finding({ id: 'other', drugA: 'داروی نمونه (Clopidogrel)' }),
+  ]);
+  assert.equal(results.length, 2);
+});
+
+test('medication detail filtering respects ingredient boundaries', () => {
+  const results = [finding(), finding({ id: 'lookalike', drugA: 'Warfarinlike', drugB: 'Unknown' })];
+  assert.deepEqual(getInteractionsForMedication(med('Warfarin'), results).map((r: DrugInteraction) => r.id), ['rule-a-pair']);
+});
+
+test('coverage distinguishes missing rules without declaring safety for known drugs', () => {
+  const unknown = med('unlisted ingredient');
+  const coverage = getInteractionScreeningCoverage([med('Warfarin'), unknown]);
+  assert.equal(coverage.status, 'limited-screening');
+  assert.deepEqual(coverage.unmatchedMedications, [unknown]);
+  assert.equal(getInteractionScreeningCoverage([]).status, 'insufficient-medications');
+  assert.equal(getInteractionScreeningCoverage([med('Warfarin')]).status, 'insufficient-medications');
+  assert.equal(getInteractionScreeningCoverage([med('Warfarin'), med('Aspirin')]).status, 'limited-screening');
+});
+
+test('equal-severity findings put contraindications before monitoring', () => {
+  const input = [finding(), finding({ id: 'contra', actionLevel: 'contraindicated' })];
+  assert.equal(sortInteractionsBySeverity(input)[0].id, 'contra');
+  assert.equal(input[0].id, 'rule-a-pair');
+});
+
+test('rule library has unique identifiers and nonempty actionable content', () => {
+  assert.equal(new Set(LOCAL_INTERACTION_RULES.map((r: LocalInteractionRule) => r.id)).size, LOCAL_INTERACTION_RULES.length);
+  for (const rule of LOCAL_INTERACTION_RULES) {
+    assert.ok(rule.groupA.length && rule.groupB.length, rule.id);
+    assert.ok(rule.groupA.every((s: string) => s.trim()) && rule.groupB.every((s: string) => s.trim()), rule.id);
+    assert.ok(rule.mechanism.trim() && rule.clinicalEffect.trim() && rule.management.trim(), rule.id);
+    assert.ok(['contraindicated', 'avoid', 'adjust', 'monitor', 'info'].includes(rule.actionLevel), rule.id);
+  }
+});

@@ -62,6 +62,8 @@ export interface MedicationItem {
 
 export interface DrugInteraction {
   id: string;
+  /** Stable local rule identifier; independent of display names and basket order. */
+  ruleId?: string;
   drugA: string;
   drugB: string;
   severity: InteractionSeverity;
@@ -71,7 +73,12 @@ export interface DrugInteraction {
   management: string;
   source?: 'ai' | 'clinical-rule';
   sourceRef?: string;
+  /** All local findings for this pair, retained when the pair is summarized. */
+  ruleEvidence?: InteractionRuleEvidence[];
 }
+
+export type InteractionRuleEvidence = Pick<DrugInteraction,
+  'id' | 'ruleId' | 'severity' | 'actionLevel' | 'mechanism' | 'clinicalEffect' | 'management' | 'sourceRef'>;
 
 export interface PrescriptionRiskSummary {
   totalMedications: number;
