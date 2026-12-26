@@ -153,10 +153,13 @@ test('medication detail filtering respects ingredient boundaries', () => {
 });
 
 test('coverage distinguishes missing rules without declaring safety for known drugs', () => {
-  const unknown = med('unlisted ingredient');
+  const unknownBase = med('unlisted ingredient');
+  const unknown = { ...unknownBase, safety: { ...unknownBase.safety, highAlert: true } };
   const coverage = getInteractionScreeningCoverage([med('Warfarin'), unknown]);
   assert.equal(coverage.status, 'limited-screening');
+  assert.equal(coverage.matchedMedicationCount, 1);
   assert.deepEqual(coverage.unmatchedMedications, [unknown]);
+  assert.deepEqual(coverage.unmatchedHighAlertMedications, [unknown]);
   assert.equal(getInteractionScreeningCoverage([]).status, 'insufficient-medications');
   assert.equal(getInteractionScreeningCoverage([med('Warfarin')]).status, 'insufficient-medications');
   assert.equal(getInteractionScreeningCoverage([med('Warfarin'), med('Aspirin')]).status, 'limited-screening');
