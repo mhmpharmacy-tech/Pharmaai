@@ -774,7 +774,7 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "observedSourceUrl": "https://www.darooyab.ir/B-1228039959/PROGESTERONE-IRANHORMONE-25MG-AMP",
     "form": "intramuscular emulsion",
     "evidenceUrl": "https://www.vademecum.es/iran/medicamento/87003899/progesterone-ihp-emulsion-for-injection-25-mg-1-ml"
-  }
+  },
 {
   "id": "library-darooyab-7243593577479189",
   "brand": "Famotidine Rasta Gene",
