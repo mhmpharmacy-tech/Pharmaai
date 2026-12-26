@@ -1,0 +1,802 @@
+import type {ObservedCatalogAddition} from '../data/observedCatalogAdditions';
+import type {FormularyDrugRecord} from '../data/localDrugFormulary';
+import {classifyDosageForm} from './strictDosageForm';
+
+/** Per-record presentation corrections, distinct from regulatory status and clinical verification.
+ * Never propagate a correction to other strengths, brands, containers, or records.
+ * The original observed label stays intact. Evidence links describe formulation only.
+ */
+interface PackageFormEvidence {
+  id:string; brand:string; ingredient?:string; strength:string|null; observedForm:string;
+  observedSourceUrl:string|null; form:string; evidenceUrl:string;
+}
+interface MonographFormEvidence {
+  id:string; genericName:string; strength:string; observedForm:string; form:string;
+  evidencePath:string; reviewBasis:string;
+}
+export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
+  {
+    "id": "library-darooyab-1228172069",
+    "brand": "Ventolin Evohaler",
+    "ingredient": "Salbutamol",
+    "strength": "100 mcg/dose",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228172069/VENTOLIN-EVOHALER-Inhaler-100-mcg-dose",
+    "form": "metered dose inhaler",
+    "evidenceUrl": "https://www.medicines.org.uk/emc/product/850/smpc"
+  },
+  {
+    "id": "library-darooyab-1228111006",
+    "brand": "Budiair",
+    "ingredient": "Budesonide",
+    "strength": "200 mcg/dose",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228111006/BUDIAIR-Inhaler-200-mcg-dose",
+    "form": "metered dose inhaler",
+    "evidenceUrl": "https://www.chiesi.de/en/budiair-200-micrograms-compressed-gas-inhalation-solution"
+  },
+  {
+    "id": "library-darooyab-1228201295",
+    "brand": "Frenolyn",
+    "ingredient": "Budesonide",
+    "strength": "200 mcg/dose",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228201295/FRENOLYN-Inhaler-200-mcg-dose,200-doses",
+    "form": "dry powder inhaler",
+    "evidenceUrl": "https://www.medochemie.com/MainMenu/Products.aspx?categoryid=296"
+  },
+  {
+    "id": "library-darooyab-1228201301",
+    "brand": "Frenolyn",
+    "ingredient": "Budesonide",
+    "strength": "400 mcg/dose",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228201301/FRENOLYN-Inhaler-400-mcg-dose,200-doses",
+    "form": "dry powder inhaler",
+    "evidenceUrl": "https://www.medochemie.com/MainMenu/Products.aspx?categoryid=296"
+  },
+  {
+    "id": "library-darooyab-1228183430",
+    "brand": "Hidonac",
+    "ingredient": "Acetylcysteine",
+    "strength": "200 mg/mL",
+    "observedForm": "ویال تزریقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228183430/HIDONAC-Injection-200-mg-ml,25-ml",
+    "form": "intravenous concentrate for infusion",
+    "evidenceUrl": "https://registrasiobat.pom.go.id/files/assesment-reports/01732595720.pdf"
+  },
+  {
+    "id": "library-darooyab-8274747514615980",
+    "brand": "Diamox",
+    "ingredient": "Acetazolamide",
+    "strength": "500 mg",
+    "observedForm": "پودر تزریقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-8274747514615980/DIAMOX-500-MG-POWDER-FOR-HNJECTION",
+    "form": "intravenous powder for solution",
+    "evidenceUrl": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/008943s053%2C009388s039lbl.pdf"
+  },
+  {
+    "id": "library-darooyab-1228053818",
+    "brand": "Progesterone Behvazan",
+    "ingredient": "Progesterone",
+    "strength": "400 mg",
+    "observedForm": "شیاف",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228053818/PROGESTERONE-BEHVAZAN-400MG-SUPP",
+    "form": "vaginal suppository",
+    "evidenceUrl": "https://pillix.ir/medicine/med-p95h"
+  },
+  {
+    "id": "library-darooyab-5130628156363835",
+    "brand": "Lutogel",
+    "ingredient": "Progesterone",
+    "strength": "100 mg",
+    "observedForm": "کپسول نرم خوراکی یا واژینال",
+    "observedSourceUrl": "https://www.darooyab.ir/B-5130628156363835/LUTOGEL-100MG-SOFT-GEL-ORAL-or-VAGINAL-CAP",
+    "form": "oral or vaginal softgel capsule",
+    "evidenceUrl": "https://edu.jdsbm.ac.ir/wp-content/uploads/2021/03/%D8%A7%D8%B3%D9%84%D8%A7%DB%8C%D8%AF%D9%87%D8%A7%DB%8C-%D8%A2%D9%85%D9%88%D8%B2%D8%B4%DB%8C-%D9%88%D8%A8%DB%8C%D9%86%D8%A7%D8%B1-%D8%AA%D8%A7%D8%B2%D9%87-%D9%87%D8%A7%DB%8C-%D8%AF%D8%A7%D8%B1%D9%88%D9%87%D8%A7%DB%8C-%D8%B2%D9%86%D8%A7%D9%86.pdf#page=36"
+  },
+  {
+    "id": "library-darooyab-1228193729",
+    "brand": "Budoformex",
+    "ingredient": "Budesonide + Formoterol",
+    "strength": "160 / 4.5 mcg",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228193729/BUDOFORMEX-160-4-5MCG-INHALER",
+    "form": "metered dose inhaler",
+    "evidenceUrl": "https://pillix.ir/medicine/med-ieft"
+  },
+  {
+    "id": "library-darooyab-1228193736",
+    "brand": "Budoformex",
+    "ingredient": "Budesonide + Formoterol",
+    "strength": "80 / 4.5 mcg",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228193736/BUDOFORMEX-80-4-5MCG-INHALER",
+    "form": "metered dose inhaler",
+    "evidenceUrl": "https://www.darooha.com/brands/budoformex-80-ug-4-5-ug-1-dose"
+  },
+  {
+    "id": "library-darooyab-626940780008824",
+    "brand": "Liracort",
+    "ingredient": "Budesonide + Formoterol",
+    "strength": "160 / 4.5 mcg/dose",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-626940780008824/LIRACORT-160-4-5-DOSE-60-DOSE-INHALER",
+    "form": "dry powder inhaler",
+    "evidenceUrl": "https://www.darooha.com/brands/liracort"
+  },
+  {
+    "id": "library-darooyab-2679157597778437",
+    "brand": "Pulmoton",
+    "ingredient": "Budesonide + Formoterol",
+    "strength": "320 / 9 mcg/dose",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-2679157597778437/PULMOTON-320-9-DOSE-60-DOSE-INHALER",
+    "form": "dry powder inhaler",
+    "evidenceUrl": "https://pillix.ir/medicine/med-365u"
+  },
+  {
+    "id": "library-darooyab-1228194696",
+    "brand": "Fomotizox",
+    "ingredient": "Formoterol",
+    "strength": "12 mcg/dose",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228194696/FOMOTIZOX-12MCG-DOSE-100DOSE-INHALER",
+    "form": "metered dose inhaler",
+    "evidenceUrl": "https://pillix.ir/medicine/med-jjl0"
+  },
+  {
+    "id": "library-darooyab-1228047107",
+    "brand": "Salmex",
+    "ingredient": "Salmeterol",
+    "strength": "25 mcg/dose",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228047107/SALMEX-25MCG-DOSE-200DOSE-INHALER",
+    "form": "metered dose inhaler",
+    "evidenceUrl": "https://www.darooha.com/brands/salmex"
+  },
+  {
+    "id": "library-darooyab-1228088452",
+    "brand": "Salozix",
+    "ingredient": "Salmeterol",
+    "strength": "25 mcg/dose",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228088452/SALOZIX-25MCG-DOSE-INHALER",
+    "form": "metered dose inhaler",
+    "evidenceUrl": "https://pillix.ir/medicine/med-cj6u"
+  },
+  {
+    "id": "library-darooyab-1228025662",
+    "brand": "Serevent",
+    "ingredient": "Salmeterol",
+    "strength": "25 mcg/dose",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228025662/SEREVENT-Inhaler-25-mcg-dose,120-doses",
+    "form": "metered dose inhaler",
+    "evidenceUrl": "https://www.medicines.org.uk/emc/product/168/smpc"
+  },
+  {
+    "id": "library-darooyab-1228170966",
+    "brand": "Flusalmex",
+    "ingredient": "Salmeterol + Fluticasone",
+    "strength": "25 / 50 mcg",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228170966/FLUSALMEX-25-50MIC-INHALER",
+    "form": "metered dose inhaler",
+    "evidenceUrl": "https://pillix.ir/medicine/med-9y3i"
+  },
+  {
+    "id": "library-darooyab-1228170973",
+    "brand": "Flusalmex",
+    "ingredient": "Salmeterol + Fluticasone",
+    "strength": "25 / 125 mcg",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228170973/FLUSALMEX-25-125MIC-INHALER",
+    "form": "metered dose inhaler",
+    "evidenceUrl": "https://pillix.ir/medicine/med-v9dw"
+  },
+  {
+    "id": "library-darooyab-1228042171",
+    "brand": "Rosemid",
+    "ingredient": "Furosemide",
+    "strength": "20 mg/2 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228042171/ROSEMID-20MG-2ML-AMP",
+    "form": "intravenous solution",
+    "evidenceUrl": "https://pillix.ir/medicine/med-mt9v"
+  },
+  {
+    "id": "library-darooyab-1228050428",
+    "brand": "Furosemide Chemiedarou",
+    "ingredient": "Furosemide",
+    "strength": "20 mg/2 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228050428/FUROSEMIDE-CHEMIEDAROU-20MG-2ML-AMP",
+    "form": "intravenous solution",
+    "evidenceUrl": "https://pillix.ir/medicine/med-iiur"
+  },
+  {
+    "id": "library-darooyab-1228106040",
+    "brand": "Rosemid",
+    "ingredient": "Furosemide",
+    "strength": "40 mg/4 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228106040/ROSEMID-40MG-4ML-AMP",
+    "form": "intravenous solution",
+    "evidenceUrl": "https://pillix.ir/medicine/med-ga0p"
+  },
+  {
+    "id": "library-darooyab-1228048883",
+    "brand": "Laxadyl",
+    "ingredient": "Bisacodyl",
+    "strength": "10 mg",
+    "observedForm": "شیاف",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228048883/LAXADYL-10MG-SUPP",
+    "form": "rectal suppository",
+    "evidenceUrl": "https://pillix.ir/medicine/med-4koy"
+  },
+  {
+    "id": "library-darooyab-1228095689",
+    "brand": "Bisacodyl Tolid Darou",
+    "ingredient": "Bisacodyl",
+    "strength": "5 mg",
+    "observedForm": "شیاف",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228095689/BISACODYL-TOLID-DAROU-5MG-SUPP",
+    "form": "rectal suppository",
+    "evidenceUrl": "https://pillix.ir/medicine/med-ucs8"
+  },
+  {
+    "id": "library-darooyab-1228095672",
+    "brand": "Bisacodyl Tolid Darou",
+    "ingredient": "Bisacodyl",
+    "strength": "10 mg",
+    "observedForm": "شیاف",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228095672/BISACODYL-TOLID-DAROU-10MG-SUPP",
+    "form": "rectal suppository",
+    "evidenceUrl": "https://pillix.ir/medicine/med-59he"
+  },
+  {
+    "id": "library-darooyab-1228048876",
+    "brand": "Laxadyl",
+    "ingredient": "Bisacodyl",
+    "strength": "5 mg",
+    "observedForm": "شیاف",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228048876/LAXADYL-5MG-SUPP",
+    "form": "rectal suppository",
+    "evidenceUrl": "https://www.vademecum.es/iran/medicamento/87002678/laxadyl-suppository-5-mg"
+  },
+  {
+    "id": "library-darooyab-1228091490",
+    "brand": "Diprivan",
+    "ingredient": "Propofol",
+    "strength": "10 mg/mL",
+    "observedForm": "ویال تزریقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228091490/DIPRIVAN-Injection-10mg-ml,50-ml",
+    "form": "intravenous emulsion",
+    "evidenceUrl": "https://www.medsafe.govt.nz/profs/Datasheet/d/Diprivaninj.pdf"
+  },
+  {
+    "id": "library-darooyab-1228091483",
+    "brand": "Diprivan",
+    "ingredient": "Propofol",
+    "strength": "10 mg/mL",
+    "observedForm": "ویال تزریقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228091483/DIPRIVAN-Injection-10mg-ml,20-ml",
+    "form": "intravenous emulsion",
+    "evidenceUrl": "https://www.medsafe.govt.nz/profs/Datasheet/d/Diprivaninj.pdf"
+  },
+  {
+    "id": "library-darooyab-5349695588497776",
+    "brand": "Esmeron",
+    "ingredient": "Rocuronium bromide",
+    "strength": "10 mg/mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-5349695588497776/ESMERON-10-mg-1mL-5-ml-Amp",
+    "form": "intravenous injection or infusion solution",
+    "evidenceUrl": "https://assets.hpra.ie/products/Human/26020/Licence_PA1286-058-001_27012023094009.pdf"
+  },
+  {
+    "id": "library-darooyab-9827480878112563",
+    "brand": "Rocuronium Kabi",
+    "ingredient": "Rocuronium bromide",
+    "strength": "10 mg/mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-9827480878112563/ROCURONIUM-BROMIDE-KABI-10-mg-1mL-10-ml-Amp",
+    "form": "intravenous injection or infusion solution",
+    "evidenceUrl": "https://www.fresenius-kabi.com/content/dam/fresenius-kabi/au/products/product-documents/IV%20Drugs/Rocuronium_Kabi_PI.pdf"
+  },
+  {
+    "id": "library-darooyab-990506",
+    "brand": "Kids Beemmune",
+    "ingredient": "Propolis + Honey",
+    "strength": null,
+    "observedForm": "اسپری",
+    "observedSourceUrl": "https://www.darooyab.ir/B-990506/Kids-Beemmune-Spray",
+    "form": "oromucosal spray",
+    "evidenceUrl": "https://ebneyamin.ir/Store/beemmune-kids-propolis-spray-30ml/"
+  },
+  {
+    "id": "library-darooyab-8704387215543735",
+    "brand": "Beemmune",
+    "ingredient": "Propolis + Honey",
+    "strength": null,
+    "observedForm": "اسپری",
+    "observedSourceUrl": "https://www.darooyab.ir/B-8704387215543735/Beemmune-Spray",
+    "form": "oromucosal spray",
+    "evidenceUrl": "https://mosbatesabz.com/product/green-plants-of-life-beemmune-spray/"
+  },
+  {
+    "id": "library-darooyab-1228114656",
+    "brand": "Forteo",
+    "ingredient": "Teriparatide",
+    "strength": "250 mcg/mL",
+    "observedForm": "محلول تزریقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228114656/FORTEO-Injection,Solution-250-mcg-ml,2-4-ml",
+    "form": "subcutaneous solution in prefilled pen",
+    "evidenceUrl": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021318s059lbl.pdf"
+  },
+  {
+    "id": "library-darooyab-1228177941",
+    "brand": "Budecort",
+    "ingredient": "Budesonide",
+    "strength": "200 mcg/dose",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228177941/BUDECORT-Inhaler-200-mcg-dose",
+    "form": "metered dose inhaler",
+    "evidenceUrl": "https://pillix.ir/medicine/med-1g7h"
+  },
+  {
+    "id": "library-darooyab-1228033629",
+    "brand": "Clobetasol Emad",
+    "ingredient": "Clobetasol",
+    "strength": "0.05%",
+    "observedForm": "پماد",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228033629/CLOBETASOL-EMAD-0-05-100G-OINT",
+    "form": "topical ointment",
+    "evidenceUrl": "https://pillix.ir/medicine/med-y93s"
+  },
+  {
+    "id": "library-darooyab-1228064982",
+    "brand": "Xylogel",
+    "ingredient": "Lidocaine-Local",
+    "strength": "2%",
+    "observedForm": "ژل",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228064982/XYLOGEL-2-GEL",
+    "form": "topical gel",
+    "evidenceUrl": "https://pillix.ir/medicine/med-9l3l"
+  },
+  {
+    "id": "library-darooyab-2972084018813613",
+    "brand": "Asthalin",
+    "ingredient": "Salbutamol",
+    "strength": "100 mcg/dose",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-2972084018813613/ASTHALIN-100-ug-dose-200-DOSE-SPRAY",
+    "form": "metered dose inhaler",
+    "evidenceUrl": "https://pillix.ir/medicine/med-3aa0"
+  },
+  {
+    "id": "library-darooyab-2890298696589321",
+    "brand": "Chymublock",
+    "ingredient": "Esomeprazole",
+    "strength": "5 mg",
+    "observedForm": "ساشه گرانول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-2890298696589321/CHYMUBLOCK-5-MG-Granule-Sachet",
+    "form": "oral delayed release granules",
+    "evidenceUrl": "https://pillix.ir/medicine/med-7bcb"
+  },
+  {
+    "id": "library-darooyab-3504245719118403",
+    "brand": "Chymublock",
+    "ingredient": "Esomeprazole",
+    "strength": "10 mg",
+    "observedForm": "ساشه گرانول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-3504245719118403/CHYMUBLOCK-10-MG-Granule-Sachet",
+    "form": "oral delayed release granules",
+    "evidenceUrl": "https://www.darooha.com/brands/chymublock-10-mg"
+  },
+  {
+    "id": "library-photo-bili-stop-15",
+    "brand": "Bili-Stop",
+    "ingredient": "Mannitol",
+    "strength": "300 mg/mL",
+    "observedForm": "فرآورده خوراکی مایع",
+    "observedSourceUrl": null,
+    "form": "oral drops",
+    "evidenceUrl": "https://ebneyamin.ir/Store/jahan-pharmed-aria-bili-stop-oral-drop-15-ml/"
+  },
+  {
+    "id": "library-darooyab-1228035562",
+    "brand": "Indomethacin Ar",
+    "ingredient": "Indomethacin",
+    "strength": "50 mg",
+    "observedForm": "شیاف",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228035562/INDOMETHACIN-AR-50MG-SUPP",
+    "form": "rectal suppository",
+    "evidenceUrl": "https://www.darooha.com/brands/indomethacin-50-mg-suppository-rectal-10-suppository-indomethacin"
+  },
+  {
+    "id": "library-darooyab-1228045493",
+    "brand": "Diclofenac Aburaihan",
+    "ingredient": "Diclofenac",
+    "strength": "100 mg",
+    "observedForm": "شیاف",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228045493/DICLOFENAC-ABURAIHAN-100MG-SUPP",
+    "form": "rectal suppository",
+    "evidenceUrl": "https://pillix.ir/medicine/med-kfqh"
+  },
+  {
+    "id": "library-darooyab-1228052736",
+    "brand": "Indic",
+    "ingredient": "Indomethacin",
+    "strength": "50 mg",
+    "observedForm": "شیاف",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228052736/INDIC-50MG-SUPP",
+    "form": "rectal suppository",
+    "evidenceUrl": "https://pillix.ir/medicine/med-nncw"
+  },
+  {
+    "id": "library-darooyab-4134108925724615",
+    "brand": "Trexoma",
+    "ingredient": "Methotrexate",
+    "strength": "15 mg/0.6 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-4134108925724615/TREXOMA-15-mg-0-6Ml-Amp",
+    "form": "subcutaneous solution in prefilled syringe",
+    "evidenceUrl": "https://orchidlife.org/wp-content/uploads/2025/05/Trexoma-Digital-Brochure-for-site-25.12.03_compressed.pdf"
+  },
+  {
+    "id": "library-darooyab-8336959668362558",
+    "brand": "Trexoma",
+    "ingredient": "Methotrexate",
+    "strength": "10 mg/0.4 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-8336959668362558/TREXOMA-10-mg-0-4Ml-Amp",
+    "form": "subcutaneous solution in prefilled syringe",
+    "evidenceUrl": "https://orchidlife.org/wp-content/uploads/2025/05/Trexoma-Digital-Brochure-for-site-25.12.03_compressed.pdf"
+  },
+  {
+    "id": "library-darooyab-1228102691",
+    "brand": "Metronidazole Najo",
+    "ingredient": "Metronidazole",
+    "strength": "500 mg",
+    "observedForm": "شیاف",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228102691/METRONIDAZOLE-NAJO-500MG-VAG-SUPP",
+    "form": "vaginal suppository",
+    "evidenceUrl": "https://pillix.ir/medicine/med-80sq"
+  },
+  {
+    "id": "library-darooyab-1228156984",
+    "brand": "Progesterone Caspian",
+    "ingredient": "Progesterone",
+    "strength": "200 mg",
+    "observedForm": "شیاف",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228156984/PROGESTERONE-CASPIAN-200MG-VAG-OR-RECT-SUPP",
+    "form": "vaginal suppository",
+    "evidenceUrl": "https://pillix.ir/medicine/med-o5qy"
+  }
+];
+export const MONOGRAPH_FORM_EVIDENCE: readonly MonographFormEvidence[] = [
+  {
+    "id": "db-azithromycin-500",
+    "genericName": "Azithromycin",
+    "strength": "500 mg",
+    "observedForm": "قرص روکش‌دار (بسته ۶ عددی)",
+    "form": "coated tablet",
+    "evidencePath": "src/data/sampleCases.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-coamoxiclav-625",
+    "genericName": "Amoxicillin / Clavulanate",
+    "strength": "625 mg",
+    "observedForm": "قرص روکش‌دار (۵۰۰/۱۲۵)",
+    "form": "coated tablet",
+    "evidencePath": "src/data/localDrugFormulary.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-diltiazem-60",
+    "genericName": "Diltiazem",
+    "strength": "60 mg",
+    "observedForm": "قرص ساده / آهسته‌رهش",
+    "form": "tablet",
+    "evidencePath": "src/data/formulary/cardioDrugs.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-cotrimoxazole-480",
+    "genericName": "Sulfamethoxazole / Trimethoprim (TMP-SMX)",
+    "strength": "400/80 mg",
+    "observedForm": "قرص بزرگسالان",
+    "form": "tablet",
+    "evidencePath": "src/data/formulary/antiInfectiveDrugs.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-cefazolin-1g",
+    "genericName": "Cefazolin",
+    "strength": "1 g",
+    "observedForm": "ویال پودر تزریقی (IV/IM)",
+    "form": "intravenous or intramuscular powder for injection",
+    "evidencePath": "src/data/formulary/antiInfectiveDrugs.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-ceftriaxone-1g",
+    "genericName": "Ceftriaxone",
+    "strength": "1 g",
+    "observedForm": "ویال پودر تزریقی (IV/IM)",
+    "form": "intravenous or intramuscular powder for injection",
+    "evidencePath": "src/data/formulary/antiInfectiveDrugs.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-dexamethasone-05",
+    "genericName": "Dexamethasone",
+    "strength": "0.5 mg",
+    "observedForm": "قرص / آمپول تزریقی",
+    "form": "tablet",
+    "evidencePath": "src/data/formulary/endocrineGiDrugs.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-alendronate-70",
+    "genericName": "Alendronate Sodium",
+    "strength": "70 mg",
+    "observedForm": "قرص (هفته‌ای یک‌بار)",
+    "form": "tablet",
+    "evidencePath": "src/data/formulary/endocrineGiDrugs.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-mebeverine-135",
+    "genericName": "Mebeverine",
+    "strength": "135 mg",
+    "observedForm": "قرص روکش‌دار / کپسول آهسته‌رهش",
+    "form": "coated tablet",
+    "evidencePath": "src/data/formulary/endocrineGiDrugs.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-indomethacin-25",
+    "genericName": "Indomethacin",
+    "strength": "25 mg",
+    "observedForm": "کپسول / شیاف",
+    "form": "capsule",
+    "evidencePath": "src/data/formulary/painNeuroDrugs.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-piroxicam-10",
+    "genericName": "Piroxicam",
+    "strength": "10 mg",
+    "observedForm": "کپسول / ژل موضعی",
+    "form": "capsule",
+    "evidencePath": "src/data/formulary/painNeuroDrugs.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-ketorolac-10",
+    "genericName": "Ketorolac",
+    "strength": "10 mg",
+    "observedForm": "قرص / آمپول تزریقی",
+    "form": "tablet",
+    "evidencePath": "src/data/formulary/painNeuroDrugs.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-seretide-250",
+    "genericName": "Fluticasone / Salmeterol",
+    "strength": "250/25 mcg",
+    "observedForm": "اسپری استنشاقی (MDI / دیسکوس)",
+    "form": "metered dose inhaler",
+    "evidencePath": "src/data/formulary/respUroDermDrugs.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-fluticasone-nasal",
+    "genericName": "Fluticasone Propionate Nasal Spray",
+    "strength": "50 mcg/spray",
+    "observedForm": "اسپری استنشاقی بینی",
+    "form": "nasal spray",
+    "evidencePath": "src/data/formulary/respUroDermDrugs.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-udca-300",
+    "genericName": "Ursodeoxycholic Acid (UDCA)",
+    "strength": "300 mg",
+    "observedForm": "کپسول / قرص",
+    "form": "capsule",
+    "evidencePath": "src/data/formulary/essentialExpansionA.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-methotrexate-2.5",
+    "genericName": "Methotrexate",
+    "strength": "2.5 mg",
+    "observedForm": "قرص (مصرف هفتگی!)",
+    "form": "tablet",
+    "evidencePath": "src/data/formulary/essentialExpansionB.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-zinc-sulfate-220",
+    "genericName": "Zinc Sulfate",
+    "strength": "220 mg (50 mg elemental)",
+    "observedForm": "کپسول / شربت",
+    "form": "capsule",
+    "evidencePath": "src/data/formulary/essentialExpansionB.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-coc-ld",
+    "genericName": "Ethinylestradiol / Levonorgestrel",
+    "strength": "30 mcg / 150 mcg",
+    "observedForm": "قرص روکش‌دار (بسته ۲۱ عددی)",
+    "form": "coated tablet",
+    "evidencePath": "src/data/formulary/essentialExpansionC.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-methylprednisolone-4",
+    "genericName": "Methylprednisolone",
+    "strength": "4 mg",
+    "observedForm": "قرص / آمپول تزریقی",
+    "form": "tablet",
+    "evidencePath": "src/data/formulary/essentialExpansionC.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-chlorpheniramine-4",
+    "genericName": "Chlorpheniramine",
+    "strength": "4 mg",
+    "observedForm": "قرص / شربت",
+    "form": "tablet",
+    "evidencePath": "src/data/formulary/essentialExpansionC.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-heparin-5000",
+    "genericName": "Heparin Sodium (Unfractionated)",
+    "strength": "5000 units/mL",
+    "observedForm": "محلول تزریقی (وریدی / زیرجلدی)",
+    "form": "intravenous or subcutaneous solution",
+    "evidencePath": "src/data/formulary/essentialExpansionD.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-cyclosporine-100",
+    "genericName": "Cyclosporine",
+    "strength": "100 mg",
+    "observedForm": "کپسول نرم ژلاتینی / محلول خوراکی",
+    "form": "softgel capsule",
+    "evidencePath": "src/data/formulary/essentialExpansionD.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-methylphenidate-10",
+    "genericName": "Methylphenidate",
+    "strength": "10 mg",
+    "observedForm": "قرص خوراکی (داروی تحت کنترل)",
+    "form": "tablet",
+    "evidencePath": "src/data/formulary/essentialExpansionD.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-desmopressin-01",
+    "genericName": "Desmopressin",
+    "strength": "0.1 mg",
+    "observedForm": "قرص / قرص زیرزبانی / اسپری بینی",
+    "form": "tablet",
+    "evidencePath": "src/data/formulary/iranMarketExpansionA.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-bromhexine-8",
+    "genericName": "Bromhexine",
+    "strength": "8 mg",
+    "observedForm": "قرص / شربت",
+    "form": "tablet",
+    "evidencePath": "src/data/formulary/iranMarketExpansionA.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-rivastigmine-15",
+    "genericName": "Rivastigmine",
+    "strength": "1.5 mg",
+    "observedForm": "کپسول / برچسب پوستی",
+    "form": "capsule",
+    "evidencePath": "src/data/formulary/iranMarketExpansionB.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-dicyclomine-10",
+    "genericName": "Dicyclomine",
+    "strength": "10 mg",
+    "observedForm": "قرص / شربت / آمپول",
+    "form": "tablet",
+    "evidencePath": "src/data/formulary/iranMarketExpansionB.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-cloxacillin-500",
+    "genericName": "Cloxacillin",
+    "strength": "500 mg",
+    "observedForm": "کپسول / پودر سوسپانسیون / ویال تزریقی",
+    "form": "capsule",
+    "evidencePath": "src/data/formulary/iranMarketExpansionB.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-permethrin-5",
+    "genericName": "Permethrin",
+    "strength": "5%",
+    "observedForm": "کرم موضعی (گال) / شامپو یا لوسیون (شپش سر)",
+    "form": "topical cream",
+    "evidencePath": "src/data/formulary/iranMarketExpansionB.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-mycophenolate-500",
+    "genericName": "Mycophenolate Mofetil",
+    "strength": "500 mg",
+    "observedForm": "قرص روکش‌دار / کپسول",
+    "form": "coated tablet",
+    "evidencePath": "src/data/formulary/iranMarketExpansionC.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-hydroxyzine-25",
+    "genericName": "Hydroxyzine",
+    "strength": "25 mg",
+    "observedForm": "قرص روکش‌دار / شربت",
+    "form": "coated tablet",
+    "evidencePath": "src/data/formulary/iranMarketExpansionC.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-mometasone-nasal",
+    "genericName": "Mometasone Furoate",
+    "strength": "50 mcg/actuation",
+    "observedForm": "اسپری بینی / کرم و پماد موضعی",
+    "form": "nasal spray",
+    "evidencePath": "src/data/formulary/iranMarketExpansionC.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-chlorhexidine-012",
+    "genericName": "Chlorhexidine Gluconate",
+    "strength": "0.12% / 0.2%",
+    "observedForm": "محلول / دهان‌شویه موضعی",
+    "form": "mouthwash",
+    "evidencePath": "src/data/formulary/iranMarketExpansionC.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  },
+  {
+    "id": "db-povidone-iodine-10",
+    "genericName": "Povidone-Iodine",
+    "strength": "10%",
+    "observedForm": "محلول موضعی / اسکراب پوستی",
+    "form": "topical solution",
+    "evidencePath": "src/data/formulary/iranMarketExpansionD.ts",
+    "reviewBasis": "Original dosageForm plus strength-specific usage.dosageFormsAndVariations in pinned source; preserves original monograph and alternative presentations."
+  }
+];
+const packageIndex = new Map(PACKAGE_FORM_EVIDENCE.map(e=>[e.id,e]));
+const monoIndex = new Map(MONOGRAPH_FORM_EVIDENCE.map(e=>[e.id,e]));
+function exact(form:string):boolean {return classifyDosageForm(form).kind==='exact';}
+export function packageFormEvidence(row:ObservedCatalogAddition):PackageFormEvidence|undefined {
+  const e=packageIndex.get(row.id);
+  return e && row.productType==='دارو' && row.brand===e.brand && row.ingredient===e.ingredient &&
+    (row.strength??null)===e.strength && row.form===e.observedForm &&
+    (row.sourceUrl??null)===e.observedSourceUrl && exact(e.form) ? e : undefined;
+}
+export function monographFormEvidence(row:FormularyDrugRecord):MonographFormEvidence|undefined {
+  const e=monoIndex.get(row.id);
+  return e && row.genericName===e.genericName && row.strength===e.strength &&
+    row.dosageForm===e.observedForm && exact(e.form) ? e : undefined;
+}
+export function effectivePackageForm(row:ObservedCatalogAddition):string {return packageFormEvidence(row)?.form??row.form;}
+export function effectiveMonographForm(row:FormularyDrugRecord):string {return monographFormEvidence(row)?.form??row.dosageForm;}
