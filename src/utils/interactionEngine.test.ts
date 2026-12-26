@@ -4,7 +4,7 @@ import type { DrugInteraction, InteractionRuleEvidence, MedicationItem } from '.
 import { LOCAL_INTERACTION_RULES, type LocalInteractionRule } from './interactionRules';
 import {
   evaluateLocalInteractions, getInteractionScreeningCoverage, getInteractionsForMedication,
-  mergeInteractions, sortInteractionsBySeverity,
+  filterInteractionsByActionLevel, mergeInteractions, sortInteractionsBySeverity,
 } from './pharmacyLogic';
 
 function med(genericName: string, persianName = '', strength = ''): MedicationItem {
@@ -101,6 +101,17 @@ test('different generic ingredients sharing a Persian display label remain disti
     finding({ id: 'other', drugA: 'داروی نمونه (Clopidogrel)' }),
   ]);
   assert.equal(results.length, 2);
+});
+
+test('active interaction action filters preserve severity order', () => {
+  const interactions = [
+    finding({ id: 'monitor', severity: 'moderate', actionLevel: 'monitor' }),
+    finding({ id: 'contraindicated', severity: 'minor', actionLevel: 'contraindicated' }),
+    finding({ id: 'unclassified', severity: 'major', actionLevel: undefined }),
+  ];
+  assert.deepEqual(filterInteractionsByActionLevel(interactions, 'all').map((item) => item.id), ['unclassified', 'monitor', 'contraindicated']);
+  assert.deepEqual(filterInteractionsByActionLevel(interactions, 'monitor').map((item) => item.id), ['monitor']);
+  assert.deepEqual(filterInteractionsByActionLevel(interactions, 'contraindicated').map((item) => item.id), ['contraindicated']);
 });
 
 test('medication detail filtering respects ingredient boundaries', () => {

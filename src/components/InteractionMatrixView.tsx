@@ -18,6 +18,7 @@ import type { InteractionActionLevel } from '../utils/interactionRules';
 import {
   evaluateDuplicateTherapies,
   evaluateMultiDrugAlerts,
+  filterInteractionsByActionLevel,
   filterInteractionsBySeverity,
   getActionLevelLabelFa,
   getInteractionRuleActionCounts,
@@ -79,7 +80,10 @@ export function InteractionMatrixView({
   const [actionFilter, setActionFilter] = useState<InteractionActionLevel | 'all'>('all');
   const [ruleQuery, setRuleQuery] = useState('');
 
-  const filtered = filterInteractionsBySeverity(interactions, severityFilter);
+  const filtered = filterInteractionsByActionLevel(
+    filterInteractionsBySeverity(interactions, severityFilter),
+    actionFilter
+  );
   const duplicateAlerts = useMemo(() => evaluateDuplicateTherapies(medications), [medications]);
   const multiDrugAlerts = useMemo(() => evaluateMultiDrugAlerts(medications), [medications]);
   const totalRuleCount = getInteractionRuleCount();
@@ -237,6 +241,37 @@ export function InteractionMatrixView({
               : `نمایش ${fmtDigits(libraryRules.length)} قاعده از ${fmtDigits(totalRuleCount)}`}
         </span>
       </div>
+
+      {viewMode === 'prescription' && (
+        <div
+          role="group"
+          aria-label="فیلتر سطح اقدام تداخل‌های نسخه فعال"
+          className="no-print mt-3 flex flex-wrap items-center gap-1.5"
+        >
+          {ACTION_FILTER_OPTIONS.map((opt) => {
+            const active = actionFilter === opt.value;
+            const severityFiltered = filterInteractionsBySeverity(interactions, severityFilter);
+            const count = opt.value === 'all'
+              ? severityFiltered.length
+              : filterInteractionsByActionLevel(severityFiltered, opt.value).length;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setActionFilter(opt.value)}
+                className={`min-h-[32px] whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors tabular-nums ${
+                  active
+                    ? 'border-teal-700 bg-teal-700 text-white'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {opt.label} ({fmtDigits(count)})
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {viewMode === 'library' && (
         <div
