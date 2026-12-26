@@ -734,6 +734,16 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "observedSourceUrl": "https://www.darooyab.ir/B-1228068072/BETAMETHASONE-ABURAIHAN-4MG-1ML-AMP",
     "form": "intramuscular solution",
     "evidenceUrl": "https://www.vademecum.es/iran/equivalencias/87004413/betamethasone-aburaihan-solution-for-injection-4-mg-1-ml"
+  },
+  {
+    "id": "library-darooyab-4272371491210784",
+    "brand": "Trexoma",
+    "ingredient": "Methotrexate",
+    "strength": "30 mg/0.6 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-4272371491210784/TREXOMA-30mg-0-6Ml-Amp",
+    "form": "subcutaneous solution in prefilled syringe",
+    "evidenceUrl": "https://nanoalvand.com/downloads/trexomaleaflet.pdf"
   }
 ];
 export const MONOGRAPH_FORM_EVIDENCE: readonly MonographFormEvidence[] = [
