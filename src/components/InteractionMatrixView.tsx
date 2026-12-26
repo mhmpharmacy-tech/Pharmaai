@@ -22,6 +22,7 @@ import {
   getActionLevelLabelFa,
   getInteractionRuleActionCounts,
   getInteractionRuleCount,
+  getInteractionScreeningCoverage,
   searchInteractionRules,
 } from '../utils/pharmacyLogic';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -82,6 +83,7 @@ export function InteractionMatrixView({
   const duplicateAlerts = useMemo(() => evaluateDuplicateTherapies(medications), [medications]);
   const multiDrugAlerts = useMemo(() => evaluateMultiDrugAlerts(medications), [medications]);
   const totalRuleCount = getInteractionRuleCount();
+  const coverage = useMemo(() => getInteractionScreeningCoverage(medications), [medications]);
   const actionCounts = useMemo(() => getInteractionRuleActionCounts(), []);
   const libraryRules = useMemo(
     () => searchInteractionRules(ruleQuery, severityFilter, actionFilter),
@@ -140,6 +142,20 @@ export function InteractionMatrixView({
           </button>
         </div>
       </div>
+
+      {medications.length > 0 && (
+        <div role="note" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-6 text-amber-950">
+          {locale === 'en'
+            ? 'Screening uses a limited local ruleset. Every result requires pharmacist review; a missing alert does not establish safety.'
+            : 'غربالگری بر پایه قواعد محدود محلی است. همه نتایج نیازمند بازبینی داروساز هستند؛ نبود هشدار به معنی تأیید ایمنی نیست.'}
+          {coverage.unmatchedMedications.length > 0 && (
+            <p className="mt-1 font-semibold">
+              {locale === 'en' ? 'No local rule found for: ' : 'داروهای فاقد قاعده در بانک محلی: '}
+              {coverage.unmatchedMedications.map((med) => med.persianName || med.genericName || med.brandName || (locale === 'en' ? 'Unnamed drug' : 'داروی بدون نام')).join('، ')}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Mode Switch & Filter Bar */}
       <div className="no-print mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
