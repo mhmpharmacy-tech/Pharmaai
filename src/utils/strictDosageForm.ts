@@ -1,5 +1,7 @@
 const normalize = (s:string) => s.normalize('NFKC').toLowerCase().trim().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]+/g,' ');
 const groups = [
+ ['solution for injection (route unspecified)'],
+ ['suspension for injection (route unspecified)'],
  ['tablet','قرص','قرص خوراکی'], ['capsule','کپسول','کپسول خوراکی'], ['oral syrup','شربت خوراکی','شربت'],
  ['oral suspension','سوسپانسیون خوراکی'], ['oral solution','محلول خوراکی'],
  ['ophthalmic drops','eye drops','قطره چشمی','قطره چشمی استریل'], ['otic drops','ear drops','قطره گوشی'],
@@ -78,7 +80,7 @@ const vocabulary = new Map<string,string>();
 for (const group of groups) for (const alias of group) vocabulary.set(normalize(alias),group[0]);
 export function equivalentDosageForm(a:string,b:string):boolean {
  const x=vocabulary.get(normalize(a)), y=vocabulary.get(normalize(b));
- return x !== undefined && x === y;
+ return x !== undefined && x === y && !x.endsWith('(route unspecified)');
 }
 
 /** Reviewed descriptions that are categorized but not safe for strict presentation equivalence.
