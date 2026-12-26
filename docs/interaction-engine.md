@@ -28,28 +28,41 @@ expand or clinically validate the existing rule library.
   names medications for which no rule term matches, even when other pairs have
   alerts. A term match indicates only a library entry, not complete ingredient,
   formulation or clinical coverage.
+- Catalogue tests distinguish browse-only ingredient references from strict
+  presentation candidates. Observed route, form, strength and unspecified-salt
+  conflicts remain rejected. Electrolyte indexing preserves active cations, so
+  sodium chloride cannot resolve to potassium chloride or vice versa.
+
+## Catalogue type-checking
+
+The GTIN evidence test now keeps fixed data outside its control-flow graph and
+checks volumes in a table-driven loop. All **1,980 pack-count fixtures** and
+**795 volume assertions** are retained exactly. This removes the oversized
+control-flow error and the cascading inferred-type errors without disabling
+checks, excluding files or changing compiler options.
 
 ## Verification
 
 Baseline: `d9500ee850c34dbbd155ef57d6e88d5680905b04` (`main` when cloned).
-Runtime: Node 24.22.3; dependencies installed with npm without changing the lockfile.
+Runtime: Node 24.22.3. Verification covers both npm-resolved dependencies and the
+locked Bun dependency set. `bun.lock` is regenerated to match the already-pinned
+Vite 8.4.6 and esbuild 0.28.2 requirements in `package.json`; the previous lock
+still specified different versions and prevented CI's frozen installation.
 
 - Interaction/logic/report suites: **41 passed, 0 failed**, including 13 new
   engine regressions and one UI regression.
-- Full `npm test`: **209 passed, 3 failed (212 total)**. The unchanged baseline
-  reproduces the same three failures (**195 passed, 3 failed**): catalogue package
-  links for valacyclovir, levodopa/carbidopa and budesonide in
-  `src/utils/localDrugSearch.test.ts`. These failures are outside DDI matching.
+- Full `npm test`: **214 passed, 0 failed** with cloud processing disabled and no
+  Gemini key. The three previously failing catalogue tests now assert the intended
+  ingredient-reference scope and reject unsupported presentation matches. New
+  regressions check electrolyte identity and both successful and conflicting
+  strict presentation candidates.
 - `npm run build`: passed; Vite reports a large bundle warning.
 - `npm run audit:formulary`: passed its structural audit. This does not approve
   clinical content.
-- Full `npm run lint`: blocked by existing TypeScript errors, including an
-  oversized control-flow block in `observedCatalogAdditions.test.ts` and implicit
-  callback types. The unchanged baseline also fails. The locked TypeScript 7.0.2
-  compiler was checked and also reports existing errors.
-- A separate TypeScript configuration including all application source files,
-  `server.ts`, `vite.config.ts`, and both changed/new test files passes. It excludes
-  unrelated existing test files; this is not a replacement for a green full lint.
+- Full `npm run lint`: passed with TypeScript 7.1.2. The full project also passes
+  with the locked TypeScript 7.0.2 compiler, using the unchanged project config.
+- Bun 1.5.0: frozen installation, full type-check, **214/214 tests**, production
+  build and structural formulary audit all passed with the regenerated lockfile.
 - `git diff --check`: passed.
 
 ## Clinical and operational limits

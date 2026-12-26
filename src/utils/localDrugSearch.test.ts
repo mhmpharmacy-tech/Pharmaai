@@ -18,7 +18,20 @@ import {
 import { getCuratedAdrDrugIds } from '../data/formulary/adverseReactions';
 import { getCuratedOrganRuleIds } from './renalHepaticDosing';
 import { findMatchingFormularyDrug, findIngredientReference } from './libraryEnhancements';
-import { OBSERVED_CATALOG_ADDITIONS } from '../data/observedCatalogAdditions';
+import { OBSERVED_CATALOG_ADDITIONS, type ObservedCatalogAddition } from '../data/observedCatalogAdditions';
+
+function expectIngredientReference(packageId: string, expectedId: string) {
+  const pkg = OBSERVED_CATALOG_ADDITIONS.find((row) => row.id === packageId);
+  assert.ok(pkg, `Missing observed package ${packageId}`);
+  const reference = findIngredientReference(pkg, LOCAL_DRUG_FORMULARY);
+  assert.equal(reference?.record.id, expectedId, packageId);
+  assert.equal(reference?.scope, 'ingredient');
+  assert.equal(reference?.clinicalDoseVerified, false);
+  assert.equal(reference?.packageVerified, false);
+  // These observed records lack an exact matching form, strength or ingredient
+  // specification. A browse-only reference must not bypass those gates.
+  assert.equal(findMatchingFormularyDrug(pkg, LOCAL_DRUG_FORMULARY), null, packageId);
+}
 
 test('LOCAL_DRUG_FORMULARY contains a comprehensive catalog (220+ unique clinical drugs) across all 8 categories', () => {
   assert.ok(
@@ -182,12 +195,9 @@ test('expanded Iran market drug bank reaches 254+ monographs, 172+ rules, 64+ AD
     ]).some((a) => a.id.includes('triple-whammy'))
   );
 
-  // British spelling Valaciclovir links cleanly to db-valacyclovir-500
-  const valaPkg = OBSERVED_CATALOG_ADDITIONS.find(
-    (r) => r.productType === 'دارو' && r.ingredient?.toLowerCase() === 'valaciclovir'
-  );
-  assert.ok(valaPkg, 'Expected Valaciclovir package in catalog');
-  assert.equal(findMatchingFormularyDrug(valaPkg, LOCAL_DRUG_FORMULARY)?.id, 'db-valacyclovir-500');
+  // British spelling resolves for browsing. The observed plain-tablet label
+  // does not establish the coated-tablet presentation in the monograph.
+  expectIngredientReference('library-darooyab-1228210761', 'db-valacyclovir-500');
 });
 
 test('Drug Bank Wave 2 adds 30 Iran-market combos and specialty drugs, 14 DDI rules, and 20 high-alert ADR/organ profiles', () => {
@@ -249,19 +259,12 @@ test('Drug Bank Wave 2 adds 30 Iran-market combos and specialty drugs, 14 DDI ru
     ]).some((a) => a.id.includes('triple-whammy'))
   );
 
-  // Verified Iranian package linkages
-  const expectPackLink = (ingredient: string, expectedId: string) => {
-    const pkg = OBSERVED_CATALOG_ADDITIONS.find(
-      (r) => r.productType === 'دارو' && r.ingredient?.toLowerCase() === ingredient.toLowerCase()
-    );
-    assert.ok(pkg, `Expected package for ${ingredient}`);
-    assert.equal(findMatchingFormularyDrug(pkg, LOCAL_DRUG_FORMULARY)?.id, expectedId);
-  };
-  expectPackLink('Levodopa-C', 'db-levodopa-carbidopa-250');
-  expectPackLink('Latanoprost', 'db-latanoprost-eye');
-  expectPackLink('Timolol', 'db-timolol-eye-0.5');
-  expectPackLink('Chlorhexidine', 'db-chlorhexidine-012');
-  expectPackLink('Selenium sulfide', 'db-selenium-sulfide-25');
+  // Ingredient references do not verify the observed commercial presentation.
+  expectIngredientReference('library-darooyab-1228043833', 'db-levodopa-carbidopa-250');
+  expectIngredientReference('library-darooyab-1228076978', 'db-latanoprost-eye');
+  expectIngredientReference('library-darooyab-1228036576', 'db-timolol-eye-0.5');
+  expectIngredientReference('library-darooyab-1228070372', 'db-chlorhexidine-012');
+  expectIngredientReference('library-darukade-17548', 'db-selenium-sulfide-25');
 
   // Newly added high-alert ADR & organ ids exist cleanly
   const adrIds = new Set(getCuratedAdrDrugIds());
@@ -320,21 +323,18 @@ test('Drug Bank Wave 3 reaches 300 monographs, 200 interaction rules, and 100% h
     evaluateLocalInteractions([byId('db-propofol-10'), byId('db-morphine-10')]).some((r) => r.severity === 'major')
   );
 
-  // Newly linked Iranian packages
-  const expectPackLink = (ingredient: string, expectedId: string) => {
-    const pkg = OBSERVED_CATALOG_ADDITIONS.find(
-      (r) => r.productType === 'دارو' && r.ingredient?.toLowerCase() === ingredient.toLowerCase()
-    );
-    assert.ok(pkg, `Expected package for ${ingredient}`);
-    assert.equal(findMatchingFormularyDrug(pkg, LOCAL_DRUG_FORMULARY)?.id, expectedId);
-  };
-  expectPackLink('Budesonide', 'db-budesonide-inhaler');
-  expectPackLink('Mometasone', 'db-mometasone-nasal');
-  expectPackLink('Hyoscine', 'db-hyoscine-10');
-  expectPackLink('Contraceptive LD', 'db-coc-ld');
-  expectPackLink('Albumin', 'db-albumin-20');
-  expectPackLink('Povidone Iodine', 'db-povidone-iodine-10');
-  expectPackLink('Sodium Chloride Inf', 'db-normal-saline-09');
+  // Route/strength conflicts remain unresolved at presentation level.
+  expectIngredientReference('library-darooyab-1228194672', 'db-budesonide-inhaler');
+  expectIngredientReference('library-darooyab-1228148828', 'db-mometasone-nasal');
+  expectIngredientReference('library-darooyab-1228089350', 'db-coc-ld');
+  expectIngredientReference('library-darooyab-1228026911', 'db-albumin-20');
+  expectIngredientReference('library-darukade-29096', 'db-povidone-iodine-10');
+  expectIngredientReference('library-darooyab-1228040962', 'db-normal-saline-09');
+  const hyoscine = OBSERVED_CATALOG_ADDITIONS.find((pkg) => pkg.id === 'library-darooyab-1228028816');
+  assert.ok(hyoscine);
+  // "Hyoscine" alone does not establish the butylbromide ingredient/formulation.
+  assert.equal(findIngredientReference(hyoscine, LOCAL_DRUG_FORMULARY), null);
+  assert.equal(findMatchingFormularyDrug(hyoscine, LOCAL_DRUG_FORMULARY), null);
 });
 
 test('ingredient references cannot verify a conflicting strength or package', () => {
@@ -349,4 +349,33 @@ test('ingredient references cannot verify a conflicting strength or package', ()
   assert.equal(reference?.scope, 'ingredient');
   assert.equal(reference?.clinicalDoseVerified, false);
   assert.equal(reference?.packageVerified, false);
+});
+
+test('electrolyte ingredient references preserve the active cation', () => {
+  const template = LOCAL_DRUG_FORMULARY.find((drug) => drug.id === 'db-normal-saline-09');
+  const pkg = OBSERVED_CATALOG_ADDITIONS.find((row) => row.id === 'library-darooyab-1228040962');
+  assert.ok(template);
+  assert.ok(pkg);
+  // Synthetic records isolate ingredient indexing from presentation matching.
+  const ingredients = ['Sodium Chloride', 'Potassium Chloride', 'Calcium Chloride', 'Magnesium Sulfate'];
+  const records = ingredients.map((genericName) => ({ ...template, id: genericName, genericName }));
+  for (const ingredient of ingredients) {
+    const observed: ObservedCatalogAddition = { ...pkg, ingredient };
+    assert.equal(findIngredientReference(observed, records)?.record.id, ingredient);
+    assert.equal(findIngredientReference(observed, records.filter((record) => record.genericName !== ingredient)), null);
+  }
+});
+
+test('strict presentation candidates require matching ingredient, known form and equivalent strength', () => {
+  const amlodipine = LOCAL_DRUG_FORMULARY.find((drug) => drug.id === 'db-amlodipine-5');
+  const pkg = OBSERVED_CATALOG_ADDITIONS.find((row) => row.id === 'library-darooyab-1228210761');
+  assert.ok(amlodipine);
+  assert.ok(pkg);
+  const observed = { ...pkg, ingredient: 'Amlodipine', form: 'قرص', strength: '0.005 g' };
+  assert.equal(findMatchingFormularyDrug(observed, LOCAL_DRUG_FORMULARY)?.id, amlodipine.id);
+  for (const conflict of [
+    { strength: '10 mg' }, { strength: '' }, { form: 'کپسول' }, { form: '' }, { ingredient: 'Amlodipine ER' },
+  ]) {
+    assert.equal(findMatchingFormularyDrug({ ...observed, ...conflict }, LOCAL_DRUG_FORMULARY), null);
+  }
 });
