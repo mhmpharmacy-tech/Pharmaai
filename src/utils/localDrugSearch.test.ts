@@ -18,6 +18,8 @@ import {
 import { getCuratedAdrDrugIds } from '../data/formulary/adverseReactions';
 import { getCuratedOrganRuleIds } from './renalHepaticDosing';
 import { findMatchingFormularyDrug, findIngredientReference } from './libraryEnhancements';
+import { equivalentDosageForm } from './strictDosageForm';
+import { equivalentCombination } from './combinationStrength';
 import { OBSERVED_CATALOG_ADDITIONS } from '../data/observedCatalogAdditions';
 
 test('LOCAL_DRUG_FORMULARY contains a comprehensive catalog (220+ unique clinical drugs) across all 8 categories', () => {
@@ -182,12 +184,16 @@ test('expanded Iran market drug bank reaches 254+ monographs, 172+ rules, 64+ AD
     ]).some((a) => a.id.includes('triple-whammy'))
   );
 
-  // British spelling Valaciclovir links cleanly to db-valacyclovir-500
+  // British spelling provides a browse reference; the observed tablet lacks coating evidence.
   const valaPkg = OBSERVED_CATALOG_ADDITIONS.find(
     (r) => r.productType === 'دارو' && r.ingredient?.toLowerCase() === 'valaciclovir'
   );
   assert.ok(valaPkg, 'Expected Valaciclovir package in catalog');
-  assert.equal(findMatchingFormularyDrug(valaPkg, LOCAL_DRUG_FORMULARY)?.id, 'db-valacyclovir-500');
+  assert.equal(findIngredientReference(valaPkg, LOCAL_DRUG_FORMULARY)?.record.id, 'db-valacyclovir-500');
+  assert.equal(findMatchingFormularyDrug(valaPkg, LOCAL_DRUG_FORMULARY), null);
+  const verifiedPresentation = {...valaPkg, form: 'قرص روکش‌دار', strength: '500 mg'};
+  assert.equal(findMatchingFormularyDrug(verifiedPresentation, LOCAL_DRUG_FORMULARY)?.id, 'db-valacyclovir-500');
+  assert.equal(findMatchingFormularyDrug({...verifiedPresentation, strength: '1000 mg'}, LOCAL_DRUG_FORMULARY), null);
 });
 
 test('Drug Bank Wave 2 adds 30 Iran-market combos and specialty drugs, 14 DDI rules, and 20 high-alert ADR/organ profiles', () => {
@@ -336,7 +342,10 @@ test('Drug Bank Wave 3 reaches 300 monographs, 200 interaction rules, and 100% h
   };
   expectPackLink('Budesonide', 'db-budesonide-inhaler');
   expectPackLink('Mometasone', 'db-mometasone-nasal');
-  expectPackLink('Hyoscine', 'db-hyoscine-10');
+  const ambiguousHyoscine = OBSERVED_CATALOG_ADDITIONS.find(r => r.ingredient === 'Hyoscine');
+  assert.ok(ambiguousHyoscine);
+  assert.equal(findIngredientReference(ambiguousHyoscine, LOCAL_DRUG_FORMULARY), null);
+  expectPackLink('Hyoscine N-Butyl Bromide', 'db-hyoscine-10');
   expectPackLink('Contraceptive LD', 'db-coc-ld');
   expectPackLink('Albumin', 'db-albumin-20');
   expectPackLink('Povidone Iodine', 'db-povidone-iodine-10');
@@ -355,4 +364,31 @@ test('ingredient references cannot verify a conflicting strength or package', ()
   assert.equal(reference?.scope, 'ingredient');
   assert.equal(reference?.clinicalDoseVerified, false);
   assert.equal(reference?.packageVerified, false);
+});
+
+
+test('strict form and ingredient matching preserves exact presentation and electrolyte identity', () => {
+  assert.equal(equivalentDosageForm('قرص روکش‌دار','coated tablet'), true);
+  assert.equal(equivalentDosageForm('قرص روکش‌دار','قرص'), false);
+  assert.equal(equivalentDosageForm('قرص روکش‌دار','قرص انتریک کوتد'), false);
+  assert.equal(equivalentDosageForm('آمپول','آمپول'), false);
+  assert.equal(equivalentDosageForm('اسپری استنشاقی','metered dose inhaler'), false);
+  assert.equal(equivalentDosageForm('کپسول نرم','کپسول'), false);
+  const saline = LOCAL_DRUG_FORMULARY.find(d => d.id === 'db-normal-saline-09');
+  const hyoscine = LOCAL_DRUG_FORMULARY.find(d => d.id === 'db-hyoscine-10');
+  const pkg = OBSERVED_CATALOG_ADDITIONS.find(r => r.ingredient === 'Hyoscine N-Butyl Bromide');
+  assert.ok(saline && hyoscine && pkg);
+  assert.equal(findIngredientReference({...pkg, ingredient: 'Potassium Chloride'}, [saline]), null);
+  assert.equal(findIngredientReference({...pkg, ingredient: 'Sodium Chloride Inf'}, [saline])?.record.id, saline.id);
+  assert.equal(findMatchingFormularyDrug({...pkg, ingredient:'Sodium Chloride Inf', strength:'0.45%', form:saline.dosageForm}, [saline]), null);
+  assert.equal(findIngredientReference({...pkg, ingredient:'Scopolamine'}, [hyoscine]), null);
+  assert.equal(findMatchingFormularyDrug({...pkg, ingredient:'Hyoscine N-Butyl Bromide', form:'قرص روکش‌دار', strength:'10 mg'}, [hyoscine])?.id, hyoscine.id);
+});
+
+test('combination strength is keyed by ingredient, not position or combined totals', () => {
+  const a = [{ingredientId:'a', strength:'500 mg'}, {ingredientId:'b', strength:'125 mg'}];
+  assert.equal(equivalentCombination(a, [{ingredientId:'b', strength:'0.125 g'}, {ingredientId:'a', strength:'0.5 g'}]), true);
+  assert.equal(equivalentCombination(a, [{ingredientId:'a', strength:'125 mg'}, {ingredientId:'b', strength:'500 mg'}]), false);
+  assert.equal(equivalentCombination(a, [{ingredientId:'a', strength:'500 mg'}, {ingredientId:'a', strength:'125 mg'}]), false);
+  assert.equal(equivalentCombination(a, [{ingredientId:'a', strength:'500 mg'}, {ingredientId:'c', strength:'125 mg'}]), false);
 });
