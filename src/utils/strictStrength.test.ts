@@ -71,3 +71,43 @@ test('multi-form references never conflate release or route',()=>{
  assert.equal(equivalentDosageForm('intravenous or intramuscular solution','intramuscular solution'),false);
  assert.equal(equivalentDosageForm('intravenous concentrate for infusion','intravenous infusion solution'),false);
 });
+
+import {MONOGRAPH_FORM_EVIDENCE,monographFormEvidence,packageFormEvidence} from './dosageFormEvidence';
+import {OBSERVED_CATALOG_ADDITIONS} from '../data/observedCatalogAdditions';
+import {PACKAGE_PRESENTATION_REVIEW,MONOGRAPH_PRESENTATION_REVIEW} from './pendingPresentationReview';
+
+test('single-form browse-only references cannot establish strict matching',()=>{
+ for(const e of MONOGRAPH_FORM_EVIDENCE.filter(e=>e.strictReference===false)){
+  const row=LOCAL_DRUG_FORMULARY.find(d=>d.id===e.id)!;
+  assert.ok(row,e.id);
+  assert.equal(monographFormEvidence(row),e);
+  assert.equal(monographPresentationMatches(row,e.form),false,e.id);
+ }
+ for(const e of MONOGRAPH_VARIANT_EVIDENCE.filter(e=>e.presentations)){
+  assert.equal(e.strictReference,false,e.id);
+  const row=LOCAL_DRUG_FORMULARY.find(d=>d.id===e.id)!;
+  assert.ok(monographVariantEvidence(row),e.id);
+  for(const p of e.presentations!) assert.equal(monographPresentationMatches(row,p.form),false,e.id);
+ }
+});
+test('manufacturer Trexoma 30 mg and 15 mg syringes remain distinct',()=>{
+ const a=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id==='library-darooyab-4272371491210784')!;
+ const b=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id==='library-darooyab-4134108925724615')!;
+ assert.equal(packageFormEvidence(a)?.form,'subcutaneous solution in prefilled syringe');
+ assert.equal(packageFormEvidence(b)?.form,'subcutaneous solution in prefilled syringe');
+ assert.equal(equivalentStrength(a.strength??'',b.strength??''),false);
+ assert.equal(packageFormEvidence({...a,strength:b.strength}),undefined);
+});
+test('unresolved references never silently enter strict presentation evidence',()=>{
+ for(const e of PACKAGE_PRESENTATION_REVIEW){
+  const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id===e.id)!;
+  assert.ok(row,e.id);
+  assert.equal(packageFormEvidence(row),undefined,e.id);
+ }
+ for(const e of MONOGRAPH_PRESENTATION_REVIEW){
+  const row=LOCAL_DRUG_FORMULARY.find(d=>d.id===e.id)!;
+  assert.ok(row,e.id);
+  assert.equal(monographFormEvidence(row),undefined,e.id);
+  assert.equal(monographVariantEvidence(row),undefined,e.id);
+ }
+});
