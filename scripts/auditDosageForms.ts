@@ -28,15 +28,15 @@ const pendingMonographs = LOCAL_DRUG_FORMULARY.flatMap(d => {
   }];
 });
 // Explicit identity/strength conflicts must remain outside exact form claims until the source record is corrected.
-const sourceConflicts = [
-  {id:'db-peg-3350',kind:'monograph',reason:'Pidrolax 10 g reference is PEG 4000, while the monograph names PEG 3350. Separate molecular-weight variants and review clinical content.',
-    evidenceUrl:'https://pillix.ir/medicine/med-xdkb'},
-  {id:'db-alum-mg-s',kind:'monograph',reason:'Iranian MGS suspension reference lists 225/200/25 mg per 5 mL; the 200/200/25 mg label in the local reference is a chewable tablet. Verify the specific suspension before canonicalizing.',
-    evidenceUrls:['https://www.darooha.com/brands/aluminium-mgs','https://pillix.ir/medicine/med-l2o7']}
-] as const;
+const sourceConflicts: readonly {id:string;kind:string;reason:string}[] = [];
 const resolvedSourceConflicts = [
   {id:'library-darooyab-4272371491210784',reason:'Manufacturer confirms 30 mg/0.6 mL at 50 mg/mL, distinct from 15 mg/0.6 mL at 25 mg/mL; prefilled subcutaneous syringe.',
-    evidenceUrl:'https://nanoalvand.com/downloads/trexomaleaflet.pdf'}
+    evidenceUrl:'https://nanoalvand.com/downloads/trexomaleaflet.pdf'},
+  {id:'db-alum-mg-s',reason:'Iranian Poursina suspension is 225/200/25 mg per 5 mL. The 200/200/25 mg chewable tablet is a separate presentation.',
+    evidenceUrl:'https://pillix.ir/medicine/med-ocsu'},
+  {id:'db-peg-3350',reason:'Corrected PEG 3350 reference to MiraLAX 17 g. Iranian Pidrolax was separated into db-peg-4000.',
+    evidenceUrl:'https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=d69ce3d4-7ca4-4fe3-b49e-6655e48d6963',
+    localEvidenceUrl:'https://pillix.ir/medicine/med-xdkb'}
 ] as const;
 const packageReviews = PACKAGE_PRESENTATION_REVIEW.filter(e=>pendingPackages.some(p=>
   p.id===e.id && p.name===e.name && p.strength===e.strength && p.form===e.observedForm));
