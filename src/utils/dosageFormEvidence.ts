@@ -12,7 +12,7 @@ interface PackageFormEvidence {
 }
 interface MonographFormEvidence {
   id:string; genericName:string; strength:string; observedForm:string; form:string;
-  evidencePath:string; reviewBasis:string; evidenceUrl?:string;
+  evidencePath:string; reviewBasis:string; evidenceUrl?:string; strictReference?:boolean;
 }
 export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   {
@@ -654,6 +654,86 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "observedSourceUrl": "https://www.darooyab.ir/B-1228091940/SODIUM-CHLORIDE-SAMEN-0-45-1L-INF-P-BOTTLE",
     "form": "intravenous infusion solution",
     "evidenceUrl": "https://daroomaroo.com/product/%D8%B3%D8%B1%D9%85-%D8%A8%D8%B7%D8%B1%DB%8C-%D8%B3%D8%AF%DB%8C%D9%85-%DA%A9%D9%84%D8%B1%D8%A7%DB%8C%D8%AF-%D8%AA%D8%B2%D8%B1%DB%8C%D9%82%DB%8C-%D8%AB%D8%A7%D9%85%D9%86-0-45-1-%D9%84%DB%8C%D8%AA%D8%B1/"
+  },
+  {
+    "id": "library-darooyab-1228044137",
+    "brand": "Mucolin",
+    "ingredient": "Bromhexine",
+    "strength": "4 mg/2 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228044137/MUCOLIN-4MG-2ML-AMP",
+    "form": "intramuscular solution",
+    "evidenceUrl": "https://www.vademecum.es/iran/equivalencias/87001636/mucolin-solution-for-injection-4-mg-2-ml"
+  },
+  {
+    "id": "library-darooyab-1228069796",
+    "brand": "Infu-Nidazole",
+    "ingredient": "Metronidazole",
+    "strength": "500 mg/100 mL",
+    "observedForm": "محلول انفوزیون",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228069796/INFU-NIDAZOLE-500MG-100ML-P-BOTTLE-VIAL",
+    "form": "intravenous infusion solution",
+    "evidenceUrl": "https://www.vademecum.es/laboratorio-medicamento-shahid-ir_87000283_1"
+  },
+  {
+    "id": "library-darooyab-1228057458",
+    "brand": "Sodium Chloride DP",
+    "ingredient": "Sodium Chloride Inf",
+    "strength": "0.9%",
+    "observedForm": "بطری انفوزیون",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228057458/SODIUM-CHLORIDE-0-9-DP-1L-INF-P-BOTTLE",
+    "form": "intravenous infusion solution",
+    "evidenceUrl": "https://www.daroosazi.com/drugs/sodium-chloride-inf/"
+  },
+  {
+    "id": "library-darooyab-3290975994919359",
+    "brand": "Pulmoton",
+    "ingredient": "Budesonide + Formoterol",
+    "strength": "160 / 4.5 mcg/dose",
+    "observedForm": "اسپری استنشاقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-3290975994919359/PULMOTON-160-4-5-DOSE-60-DOSE-INHALER",
+    "form": "dry powder inhaler",
+    "evidenceUrl": "https://medicarcp.com/index.php/en/products/details/Pulmoton%20160_4.5%C2%B5g"
+  },
+  {
+    "id": "library-darooyab-1228045844",
+    "brand": "Ipostigmine",
+    "ingredient": "Neostigmine",
+    "strength": "2.5 mg/mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228045844/IPOSTIGMINE-2-5MG-1ML-AMP",
+    "form": "intramuscular solution",
+    "evidenceUrl": "https://www.vademecum.es/iran/equivalencias/87001360/ipostigmine-solution-for-injection-2-5-mg-1-ml"
+  },
+  {
+    "id": "library-darooyab-1228025686",
+    "brand": "Omnipaque",
+    "ingredient": "Iohexol",
+    "strength": "240 mg iodine/mL",
+    "observedForm": "ویال تزریقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228025686/OMNIPAQUE-Injection-240-mg-I-ml,50-ml",
+    "form": "multiroute contrast injection solution",
+    "evidenceUrl": "https://www.medicines.org.uk/emc/product/14791/smpc"
+  },
+  {
+    "id": "library-darooyab-1228026379",
+    "brand": "Omnipaque",
+    "ingredient": "Iohexol",
+    "strength": "300 mg iodine/mL",
+    "observedForm": "ویال تزریقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228026379/OMNIPAQUE-Injection-300-mg-I-ml,50-ml",
+    "form": "multiroute contrast injection solution",
+    "evidenceUrl": "https://www.medicines.org.uk/emc/product/14792/smpc"
+  },
+  {
+    "id": "library-darooyab-1228068072",
+    "brand": "Betamethasone Aburaihan",
+    "ingredient": "Betamethasone",
+    "strength": "4 mg/1 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228068072/BETAMETHASONE-ABURAIHAN-4MG-1ML-AMP",
+    "form": "intramuscular solution",
+    "evidenceUrl": "https://www.vademecum.es/iran/equivalencias/87004413/betamethasone-aburaihan-solution-for-injection-4-mg-1-ml"
   }
 ];
 export const MONOGRAPH_FORM_EVIDENCE: readonly MonographFormEvidence[] = [
@@ -1141,6 +1221,61 @@ export const MONOGRAPH_FORM_EVIDENCE: readonly MonographFormEvidence[] = [
     "evidencePath": "src/data/formulary/iranMarketExpansionA.ts",
     "reviewBasis": "Original monograph and strength-specific reference presentation. No clinical dosing or authorization assertion.",
     "evidenceUrl": "https://www.medicines.org.uk/emc/product/3443/smpc"
+  },
+  {
+    "id": "db-metoprolol-50",
+    "genericName": "Metoprolol",
+    "strength": "50 mg",
+    "observedForm": "قرص تارتارات / سوکسینات آهسته‌رهش",
+    "form": "coated tablet",
+    "evidencePath": "src/data/localDrugFormulary.ts",
+    "reviewBasis": "Reference presentation at stated strength only; not a clinical match because route, salt or other presentations need separate clinical verification.",
+    "evidenceUrl": "https://www.medicines.org.uk/emc/product/5200/pil",
+    "strictReference": false
+  },
+  {
+    "id": "db-erythromycin-400",
+    "genericName": "Erythromycin",
+    "strength": "400 mg",
+    "observedForm": "قرص روکش‌دار (اتیل‌سوکسینات)",
+    "form": "coated tablet",
+    "evidencePath": "src/data/formulary/antiInfectiveDrugs.ts",
+    "reviewBasis": "Reference presentation at stated strength only; not a clinical match because route, salt or other presentations need separate clinical verification.",
+    "evidenceUrl": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=91479d92-3bf3-4eb3-81bd-8ce4956d4347",
+    "strictReference": false
+  },
+  {
+    "id": "db-haloperidol-5",
+    "genericName": "Haloperidol",
+    "strength": "5 mg",
+    "observedForm": "قرص / آمپول",
+    "form": "tablet",
+    "evidencePath": "src/data/formulary/essentialExpansionC.ts",
+    "reviewBasis": "Reference presentation at stated strength only; not a clinical match because route, salt or other presentations need separate clinical verification.",
+    "evidenceUrl": "https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=b1ad2abd-a9d6-44e3-957b-36a73260f4f5&type=display",
+    "strictReference": false
+  },
+  {
+    "id": "db-interferon-beta-1a-30",
+    "genericName": "Interferon beta-1a",
+    "strength": "30 mcg",
+    "observedForm": "سرنگ ازپیش‌پر‌شده / ویال تزریقی",
+    "form": "intramuscular solution in prefilled syringe",
+    "evidencePath": "src/data/formulary/iranMarketExpansionA.ts",
+    "reviewBasis": "Reference presentation at stated strength only; not a clinical match because route, salt or other presentations need separate clinical verification.",
+    "evidenceUrl": "https://www.ema.europa.eu/en/documents/product-information/avonex-epar-product-information_en.pdf",
+    "strictReference": false
+  },
+  {
+    "id": "db-neostigmine-05",
+    "genericName": "Neostigmine",
+    "strength": "0.5 mg/mL",
+    "observedForm": "آمپول تزریقی",
+    "form": "intravenous or intramuscular or subcutaneous solution",
+    "evidencePath": "src/data/formulary/iranMarketExpansionD.ts",
+    "reviewBasis": "Reference presentation at stated strength only; not a clinical match because route, salt or other presentations need separate clinical verification.",
+    "evidenceUrl": "https://www.polifarma.com.tr/media/1968/plantigmin_pil_rev02.pdf",
+    "strictReference": false
   }
 ];
 const packageIndex = new Map(PACKAGE_FORM_EVIDENCE.map(e=>[e.id,e]));
