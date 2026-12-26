@@ -1276,6 +1276,17 @@ export const MONOGRAPH_FORM_EVIDENCE: readonly MonographFormEvidence[] = [
     "reviewBasis": "Reference presentation at stated strength only; not a clinical match because route, salt or other presentations need separate clinical verification.",
     "evidenceUrl": "https://www.polifarma.com.tr/media/1968/plantigmin_pil_rev02.pdf",
     "strictReference": false
+  },
+  {
+    "id": "db-magnesium-oxide-400",
+    "genericName": "Magnesium Oxide / Citrate",
+    "strength": "400 mg",
+    "observedForm": "قرص / ساشه",
+    "form": "tablet",
+    "evidencePath": "src/data/formulary/essentialExpansionB.ts",
+    "evidenceUrl": "https://pillix.ir/medicine/med-mvtv",
+    "reviewBasis": "Magnesium oxide 400 mg tablet confirmed; citrate and elemental magnesium sachets are not equivalent and remain outside strict reference matching.",
+    "strictReference": false
   }
 ];
 const packageIndex = new Map(PACKAGE_FORM_EVIDENCE.map(e=>[e.id,e]));
