@@ -19,6 +19,7 @@ import { getCuratedAdrDrugIds } from '../data/formulary/adverseReactions';
 import { getCuratedOrganRuleIds } from './renalHepaticDosing';
 import { findMatchingFormularyDrug, findIngredientReference } from './libraryEnhancements';
 import { equivalentDosageForm, classifyDosageForm, auditDosageForms } from './strictDosageForm';
+import { PACKAGE_FORM_EVIDENCE, MONOGRAPH_FORM_EVIDENCE, packageFormEvidence, monographFormEvidence, effectivePackageForm, effectiveMonographForm } from './dosageFormEvidence';
 import { equivalentCombination } from './combinationStrength';
 import { OBSERVED_CATALOG_ADDITIONS } from '../data/observedCatalogAdditions';
 
@@ -415,4 +416,33 @@ test('all current package and monograph dosage-form labels are classified withou
   assert.equal(equivalentDosageForm('کپسول آهسته رهش','کپسول پیوسته رهش'),true);
   assert.equal(equivalentDosageForm('کپسول حاوی گرانول های انتریک کوتد','کپسول'),false);
   assert.equal(equivalentDosageForm('محلول استنشاقی','محلول نبولایزر'),false);
+});
+
+test('source-specific presentation evidence is current, exact, and cannot spill over to changed records', () => {
+  for(const e of PACKAGE_FORM_EVIDENCE) {
+    const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id===e.id);
+    assert.ok(row,e.id);
+    assert.equal(packageFormEvidence(row)?.form,e.form,e.id);
+    assert.equal(classifyDosageForm(effectivePackageForm(row)).kind,'exact',e.id);
+    assert.equal(packageFormEvidence({...row,id:row.id+'-other'}),undefined);
+    assert.equal(packageFormEvidence({...row,strength:'123456 mg'}),undefined);
+    assert.equal(packageFormEvidence({...row,sourceUrl:'https://example.invalid'}),undefined);
+  }
+  for(const e of MONOGRAPH_FORM_EVIDENCE) {
+    const row=LOCAL_DRUG_FORMULARY.find(d=>d.id===e.id);
+    assert.ok(row,e.id);
+    assert.equal(monographFormEvidence(row)?.form,e.form,e.id);
+    assert.equal(classifyDosageForm(effectiveMonographForm(row)).kind,'exact',e.id);
+    assert.equal(monographFormEvidence({...row,strength:'123456 mg'}),undefined);
+  }
+  const frenolyn=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id==='library-darooyab-1228201295');
+  assert.ok(frenolyn);
+  assert.equal(effectivePackageForm(frenolyn),'dry powder inhaler');
+  assert.equal(equivalentDosageForm(effectivePackageForm(frenolyn),'metered dose inhaler'),false);
+  assert.equal(equivalentDosageForm('oral or vaginal softgel capsule','softgel capsule'),false);
+  assert.equal(equivalentDosageForm('intravenous or intramuscular powder for injection','intravenous powder for solution'),false);
+  const m=LOCAL_DRUG_FORMULARY.find(d=>d.id==='db-dexamethasone-05');
+  assert.ok(m);
+  assert.equal(effectiveMonographForm(m),'tablet');
+  assert.equal(equivalentDosageForm(effectiveMonographForm(m),'intravenous solution'),false);
 });
