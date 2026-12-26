@@ -380,6 +380,14 @@ export function filterInteractionsBySeverity(
   return sortInteractionsBySeverity(interactions.filter((item) => item.severity === filter));
 }
 
+export function filterInteractionsByActionLevel(
+  interactions: DrugInteraction[],
+  filter: InteractionActionLevel | 'all'
+): DrugInteraction[] {
+  if (filter === 'all') return sortInteractionsBySeverity(interactions);
+  return sortInteractionsBySeverity(interactions.filter((item) => item.actionLevel === filter));
+}
+
 export function getInteractionsForMedication(
   medication: MedicationItem,
   interactions: DrugInteraction[]
