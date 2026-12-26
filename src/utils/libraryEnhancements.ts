@@ -1,6 +1,7 @@
 import type { FormularyDrugRecord } from '../data/localDrugFormulary';
 import type { ObservedCatalogAddition } from '../data/observedCatalogAdditions';
 import { equivalentDosageForm } from './strictDosageForm';
+import { effectivePackageForm, effectiveMonographForm } from './dosageFormEvidence';
 import { equivalentStrength } from './strictStrength';
 import { normalizeSearchText } from './localDrugSearch';
 
@@ -315,7 +316,7 @@ function matchFormularyDrugByScope(
     candidates = candidates.filter(c =>
       strictName(c.genericName) === strictName(rawIng) &&
       !!pkg.form.trim() && !!c.dosageForm.trim() &&
-      equivalentDosageForm(pkg.form,c.dosageForm)
+      equivalentDosageForm(effectivePackageForm(pkg),effectiveMonographForm(c))
     );
     if (candidates.length === 0) return null;
   }
