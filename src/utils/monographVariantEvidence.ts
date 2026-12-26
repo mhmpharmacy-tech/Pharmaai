@@ -7,7 +7,7 @@ import {effectiveMonographForm} from './dosageFormEvidence';
  * Neither mode confers clinical dose verification. */
 export interface MonographVariantEvidence {
   id:string; genericName:string; strength:string; observedForm:string;
-  forms:readonly string[]; strictReference:boolean; evidencePath:string; reviewBasis:string;
+  forms:readonly string[]; strictReference:boolean; evidencePath:string; reviewBasis:string; evidenceUrl?:string;
 }
 export const MONOGRAPH_VARIANT_EVIDENCE:readonly MonographVariantEvidence[] = [
   {
@@ -244,6 +244,47 @@ export const MONOGRAPH_VARIANT_EVIDENCE:readonly MonographVariantEvidence[] = [
     "strictReference": true,
     "evidencePath": "src/data/formulary/iranMarketExpansionD.ts",
     "reviewBasis": "Strength-specific original dosageFormsAndVariations; variants are different presentations, not interchangeable doses."
+  },
+  {
+    "id": "db-insulin-nph",
+    "genericName": "Insulin NPH",
+    "strength": "100 IU/mL",
+    "observedForm": "ویال یا قلم تزریقی (سوسپانسیون کدر)",
+    "forms": [
+      "subcutaneous suspension in vial",
+      "subcutaneous suspension in prefilled pen"
+    ],
+    "strictReference": false,
+    "evidencePath": "src/data/formulary/essentialExpansionA.ts",
+    "reviewBasis": "Original strength-specific presentations; distinct delivery systems or routes; browse-only.",
+    "evidenceUrl": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f6edd793-440b-40c2-96b5-c16133b7a921"
+  },
+  {
+    "id": "db-progesterone-200",
+    "genericName": "Progesterone",
+    "strength": "200 mg",
+    "observedForm": "کپسول نرم خوراکی/واژینال یا شیاف",
+    "forms": [
+      "oral or vaginal softgel capsule",
+      "rectal or vaginal suppository"
+    ],
+    "strictReference": false,
+    "evidencePath": "src/data/formulary/iranMarketExpansionA.ts",
+    "reviewBasis": "Original strength-specific presentations; distinct delivery systems or routes; browse-only."
+  },
+  {
+    "id": "db-nystatin-100000",
+    "genericName": "Nystatin",
+    "strength": "100,000 IU/mL",
+    "observedForm": "قطره / سوسپانسیون خوراکی / کرم و پماد موضعی",
+    "forms": [
+      "oral suspension",
+      "oral suspension drops"
+    ],
+    "strictReference": false,
+    "evidencePath": "src/data/formulary/iranMarketExpansionB.ts",
+    "reviewBasis": "Original strength-specific presentations; distinct delivery systems or routes; browse-only.",
+    "evidenceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8211a0ef-98a8-4136-986c-23c306db1159"
   }
 ];
 const index=new Map(MONOGRAPH_VARIANT_EVIDENCE.map(e=>[e.id,e]));
