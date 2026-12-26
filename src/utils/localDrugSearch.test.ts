@@ -18,7 +18,7 @@ import {
 import { getCuratedAdrDrugIds } from '../data/formulary/adverseReactions';
 import { getCuratedOrganRuleIds } from './renalHepaticDosing';
 import { findMatchingFormularyDrug, findIngredientReference } from './libraryEnhancements';
-import { equivalentDosageForm } from './strictDosageForm';
+import { equivalentDosageForm, classifyDosageForm, auditDosageForms } from './strictDosageForm';
 import { equivalentCombination } from './combinationStrength';
 import { OBSERVED_CATALOG_ADDITIONS } from '../data/observedCatalogAdditions';
 
@@ -391,4 +391,28 @@ test('combination strength is keyed by ingredient, not position or combined tota
   assert.equal(equivalentCombination(a, [{ingredientId:'a', strength:'125 mg'}, {ingredientId:'b', strength:'500 mg'}]), false);
   assert.equal(equivalentCombination(a, [{ingredientId:'a', strength:'500 mg'}, {ingredientId:'a', strength:'125 mg'}]), false);
   assert.equal(equivalentCombination(a, [{ingredientId:'a', strength:'500 mg'}, {ingredientId:'c', strength:'125 mg'}]), false);
+});
+
+test('all current package and monograph dosage-form labels are classified without weakening strict matching', () => {
+  const packages = OBSERVED_CATALOG_ADDITIONS.filter(p=>p.productType==='دارو').map(p=>p.form);
+  const monographs = LOCAL_DRUG_FORMULARY.map(d=>d.dosageForm);
+  for (const rows of [packages, monographs]) {
+    const audit = auditDosageForms(rows);
+    assert.equal(audit.classified, rows.length);
+    assert.equal(audit.unclassified, 0);
+    assert.equal(audit.known + audit.multiple + audit.underspecified, rows.length);
+    for(const form of rows) {
+      assert.equal(equivalentDosageForm(form,form), classifyDosageForm(form).kind==='exact', form);
+    }
+  }
+  assert.equal(classifyDosageForm('قرص / آمپول').kind,'multiple');
+  assert.equal(classifyDosageForm('محلول تزریقی').kind,'underspecified');
+  assert.equal(classifyDosageForm('شیاف').kind,'underspecified');
+  assert.equal(classifyDosageForm('unknown future product').kind,'unclassified');
+  assert.equal(equivalentDosageForm('قرص / آمپول','قرص'),false);
+  assert.equal(equivalentDosageForm('محلول تزریقی','محلول وریدی'),false);
+  assert.equal(equivalentDosageForm('شیاف','شیاف مقعدی'),false);
+  assert.equal(equivalentDosageForm('کپسول آهسته رهش','کپسول پیوسته رهش'),true);
+  assert.equal(equivalentDosageForm('کپسول حاوی گرانول های انتریک کوتد','کپسول'),false);
+  assert.equal(equivalentDosageForm('محلول استنشاقی','محلول نبولایزر'),false);
 });
