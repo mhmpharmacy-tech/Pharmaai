@@ -79,7 +79,9 @@ export function InteractionMatrixView({
   const [actionFilter, setActionFilter] = useState<InteractionActionLevel | 'all'>('all');
   const [ruleQuery, setRuleQuery] = useState('');
 
-  const filtered = filterInteractionsBySeverity(interactions, severityFilter);
+  const filtered = filterInteractionsBySeverity(interactions, severityFilter).filter(
+    (interaction) => actionFilter === 'all' || interaction.actionLevel === actionFilter
+  );
   const duplicateAlerts = useMemo(() => evaluateDuplicateTherapies(medications), [medications]);
   const multiDrugAlerts = useMemo(() => evaluateMultiDrugAlerts(medications), [medications]);
   const totalRuleCount = getInteractionRuleCount();
@@ -238,15 +240,18 @@ export function InteractionMatrixView({
         </span>
       </div>
 
-      {viewMode === 'library' && (
-        <div
-          role="group"
-          aria-label="فیلتر سطح اقدام بالینی"
-          className="no-print mt-3 flex flex-wrap items-center gap-1.5"
-        >
+      <div
+        role="group"
+        aria-label={viewMode === 'library' ? 'فیلتر سطح اقدام بالینی' : 'فیلتر اقدام تداخل‌های نسخه'}
+        className="no-print mt-3 flex flex-wrap items-center gap-1.5"
+      >
           {ACTION_FILTER_OPTIONS.map((opt) => {
             const active = actionFilter === opt.value;
-            const count = opt.value === 'all' ? totalRuleCount : actionCounts[opt.value];
+            const count = opt.value === 'all'
+              ? viewMode === 'library' ? totalRuleCount : interactions.length
+              : viewMode === 'library'
+                ? actionCounts[opt.value]
+                : interactions.filter((interaction) => interaction.actionLevel === opt.value).length;
             return (
               <button
                 key={opt.value}
@@ -263,8 +268,7 @@ export function InteractionMatrixView({
               </button>
             );
           })}
-        </div>
-      )}
+      </div>
 
       {/* Results */}
       {viewMode === 'library' ? (
