@@ -314,3 +314,25 @@ test('interaction matrix reports missing local rules even when another pair has 
   assert.match(html, /داروی ناشناخته/);
   assert.match(html, /نبود هشدار به معنی تأیید ایمنی نیست/);
 });
+
+test('active interaction cards expose each preserved local rule and source', () => {
+  const interaction: DrugInteraction = {
+    ...interactions[1],
+    actionLevel: 'contraindicated',
+    ruleEvidence: [
+      { id: 'one', ruleId: 'rule-clopidogrel-ppi', severity: 'major', actionLevel: 'avoid', mechanism: 'مهار آنزیم یک', clinicalEffect: 'کاهش اثر', management: 'پایش INR', sourceRef: 'مرجع الف' },
+      { id: 'two', ruleId: 'rule-cyp-interaction', severity: 'moderate', actionLevel: 'monitor', mechanism: 'افزایش غلظت دو', clinicalEffect: 'افزایش خطر', management: 'بررسی علائم', sourceRef: 'مرجع ب' },
+    ],
+  };
+  const html = renderToStaticMarkup(createElement(InteractionMatrixView, {
+    medications: [warfarin, aspirin],
+    interactions: [interaction],
+    isChecking: false,
+    onRecheckWithAi: async () => {},
+  }));
+  assert.match(html, /شواهد قواعد محلی \(۲\)/);
+  assert.match(html, /rule-clopidogrel-ppi/);
+  assert.match(html, /rule-cyp-interaction/);
+  assert.match(html, /مرجع الف/);
+  assert.match(html, /مرجع ب/);
+});

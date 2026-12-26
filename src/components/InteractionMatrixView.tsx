@@ -485,6 +485,35 @@ export function InteractionMatrixView({
                     </dd>
                   </div>
                 </dl>
+                {(item.sources?.length || item.source) && (
+                  <div className="mt-3 flex flex-wrap gap-2" aria-label="منبع تحلیل تداخل">
+                    {(item.sources ?? [item.source!]).map((source) => (
+                      <span key={source} className="rounded-full border border-slate-200 bg-white/70 px-2.5 py-1 text-[11px] font-medium text-slate-600">
+                        {source === 'clinical-rule' ? 'ارزیابی قواعد محلی' : 'ارزیابی هوش مصنوعی'}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {item.ruleEvidence && item.ruleEvidence.length > 0 && (
+                  <details className="mt-4 rounded-lg border border-slate-200 bg-white/75 px-3 py-2.5">
+                    <summary className="cursor-pointer text-xs font-semibold text-slate-700">
+                      شواهد قواعد محلی ({fmtDigits(item.ruleEvidence.length)})
+                    </summary>
+                    <ol className="mt-3 space-y-3 border-r-2 border-teal-100 pr-3">
+                      {item.ruleEvidence.map((evidence) => (
+                        <li key={evidence.ruleId ?? evidence.id} className="space-y-1 text-xs leading-6">
+                          <p className="font-semibold text-slate-800">
+                            {evidence.ruleId ?? evidence.id}
+                            {evidence.sourceRef && <span className="mr-2 font-normal text-slate-500">· مرجع: {evidence.sourceRef}</span>}
+                          </p>
+                          <p className="text-slate-700">{evidence.mechanism}</p>
+                          <p className="text-slate-700">{evidence.clinicalEffect}</p>
+                          <p className="text-slate-800">{evidence.management}</p>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                )}
               </article>
             );
           })}
