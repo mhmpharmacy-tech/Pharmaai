@@ -111,3 +111,14 @@ test('unresolved references never silently enter strict presentation evidence',(
   assert.equal(monographVariantEvidence(row),undefined,e.id);
  }
 });
+
+test('documented injectable physical forms do not establish a clinical route',()=>{
+ for(const e of PACKAGE_FORM_EVIDENCE.filter(e=>e.form.endsWith('(route unspecified)'))){
+  const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id===e.id)!;
+  assert.ok(row,e.id);
+  assert.equal(packageFormEvidence(row),e);
+  assert.equal(equivalentDosageForm(e.form,e.form),false,e.id);
+  assert.equal(packageFormEvidence({...row,strength:'unverified'}),undefined);
+ }
+ assert.ok(PACKAGE_FORM_EVIDENCE.some(e=>e.form==='suspension for injection (route unspecified)'));
+});
