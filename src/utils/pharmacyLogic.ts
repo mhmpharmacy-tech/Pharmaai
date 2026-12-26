@@ -210,12 +210,58 @@ function medicationMatchesKeywords(med: MedicationItem, keywords: string[]): boo
   const names = [med.genericName, med.persianName, med.brandName ?? '']
     .map(normalizeDrugName)
     .filter(Boolean);
+  const resolvedNames = [...names];
+  for (const alias of INTERACTION_BRAND_ALIASES) {
+    if (names.some((name) => alias.brands.some((brand) => containsDrugTerm(name, normalizeDrugName(brand))))) {
+      resolvedNames.push(...alias.ingredients.map(normalizeDrugName));
+    }
+  }
   return keywords.some((keyword) => {
     const term = normalizeDrugName(keyword);
     if (!term) return false;
-    return names.some((name) => containsDrugTerm(name, term));
+    return resolvedNames.some((name) => containsDrugTerm(name, term));
   });
 }
+
+/** Exact commercial-name aliases for common high-risk ingredients. */
+const INTERACTION_BRAND_ALIASES: Array<{ brands: string[]; ingredients: string[] }> = [
+  { brands: ['Coumadin', 'Jantoven', 'کومادین'], ingredients: ['warfarin', 'وارفارین'] },
+  { brands: ['Lipitor', 'لیپیتور'], ingredients: ['atorvastatin', 'آتورواستاتین'] },
+  { brands: ['Zocor', 'زوکور'], ingredients: ['simvastatin', 'سیمواستاتین'] },
+  { brands: ['Crestor', 'کرستور'], ingredients: ['rosuvastatin', 'روزوواستاتین'] },
+  { brands: ['Norvasc', 'آملوپرس'], ingredients: ['amlodipine', 'آملودیپین'] },
+  { brands: ['Cozaar', 'کوزار'], ingredients: ['losartan', 'لوزارتان'] },
+  { brands: ['Hyzaar', 'Cozaar Comp'], ingredients: ['losartan', 'hydrochlorothiazide', 'لوزارتان', 'هیدروکلروتیازید'] },
+  { brands: ['Diovan', 'دیوان'], ingredients: ['valsartan', 'والزارتان'] },
+  { brands: ['Renitec', 'Vasotec', 'رینیتک'], ingredients: ['enalapril', 'انالاپریل'] },
+  { brands: ['Aldactone', 'آلداکتون'], ingredients: ['spironolactone', 'اسپیرونولاکتون'] },
+  { brands: ['Lasix', 'لازیکس'], ingredients: ['furosemide', 'فروزماید'] },
+  { brands: ['Lanoxin', 'لانوکسین'], ingredients: ['digoxin', 'دیگوکسین'] },
+  { brands: ['Cordarone', 'Pacerone', 'کوردارون'], ingredients: ['amiodarone', 'آمیودارون'] },
+  { brands: ['Betaloc', 'Lopressor', 'Metoral', 'متورال'], ingredients: ['metoprolol', 'متوپرولول'] },
+  { brands: ['Concor', 'Zebeta', 'کونکور'], ingredients: ['bisoprolol', 'بیزوپرولول'] },
+  { brands: ['Plavix', 'پلاویکس'], ingredients: ['clopidogrel', 'کلوپیدوگرل'] },
+  { brands: ['Zoloft', 'Asentra', 'آسنترا'], ingredients: ['sertraline', 'سرترالین'] },
+  { brands: ['Prozac', 'پروزاک'], ingredients: ['fluoxetine', 'فلوکستین'] },
+  { brands: ['Klacid', 'کلاسید'], ingredients: ['clarithromycin', 'کلاریترومایسین'] },
+  { brands: ['Cipro', 'Ciprobay', 'سیپرو'], ingredients: ['ciprofloxacin', 'سیپروفلوکساسین'] },
+  { brands: ['Flagyl', 'فلاژیل'], ingredients: ['metronidazole', 'مترونیدازول'] },
+  { brands: ['Euthyrox', 'Levoxin', 'لووکسین'], ingredients: ['levothyroxine', 'لووتیروکسین'] },
+  { brands: ['Glucophage', 'گلوکوفاژ'], ingredients: ['metformin', 'متفورمین'] },
+  { brands: ['Tegretol', 'تگرتول'], ingredients: ['carbamazepine', 'کاربامازپین'] },
+  { brands: ['Depakine', 'Epilim', 'دپاکین'], ingredients: ['valproate', 'valproic acid', 'والپروات', 'والپروئیک اسید'] },
+  { brands: ['Eliquis', 'الیکوئیس'], ingredients: ['apixaban', 'آپیکسابان'] },
+  { brands: ['Xarelto', 'زارلتو'], ingredients: ['rivaroxaban', 'ریواروکسابان'] },
+  { brands: ['Cialis', 'سیالیس'], ingredients: ['tadalafil', 'تادالافیل'] },
+  { brands: ['Viagra', 'ویاگرا'], ingredients: ['sildenafil', 'سیلدنافیل'] },
+  { brands: ['Effexor', 'افکسور'], ingredients: ['venlafaxine', 'ونلافاکسین'] },
+  { brands: ['Cipralex', 'Lexapro', 'سیپرالکس'], ingredients: ['escitalopram', 'اس‌سیتالوپرام'] },
+  { brands: ['Cymbalta', 'سیمبالتا'], ingredients: ['duloxetine', 'دولوکستین'] },
+  { brands: ['Ultram', 'اولترام'], ingredients: ['tramadol', 'ترامادول'] },
+  { brands: ['Xanax', 'زاناکس'], ingredients: ['alprazolam', 'آلپرازولام'] },
+  { brands: ['Valium', 'والیوم'], ingredients: ['diazepam', 'دیازپام'] },
+  { brands: ['Klonopin', 'Rivotril', 'ریوتریل'], ingredients: ['clonazepam', 'کلونازپام'] },
+];
 
 function containsDrugTerm(name: string, term: string): boolean {
   return Boolean(term) && ` ${name} `.includes(` ${term} `);

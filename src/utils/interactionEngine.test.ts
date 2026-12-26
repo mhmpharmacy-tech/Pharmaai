@@ -49,6 +49,25 @@ test('combination ingredients and Arabic spelling match, substring lookalikes do
   assert.equal(evaluateLocalInteractions([med(''), med('')]).length, 0);
 });
 
+test('brand-only medication names resolve to exact active ingredients for interaction screening', () => {
+  const coumadin = { ...med('', '', '5 mg'), brandName: 'Coumadin' };
+  const cipro = { ...med('', '', '500 mg'), brandName: 'Cipro' };
+  assert.ok(evaluateLocalInteractions([coumadin, cipro]).some((r) => r.ruleId === 'rule-warfarin-antibiotics'));
+
+  const norvasc = { ...med('', '', '5 mg'), brandName: 'Norvasc' };
+  const klacid = { ...med('', '', '500 mg'), brandName: 'Klacid' };
+  assert.ok(evaluateLocalInteractions([norvasc, klacid]).some((r) => r.ruleId === 'rule-clarithromycin-amlodipine'));
+
+  const lookalike = { ...med('', '', '5 mg'), brandName: 'NotCoumadin' };
+  assert.equal(evaluateLocalInteractions([lookalike, cipro]).length, 0);
+});
+
+test('combination brand aliases expose each known active ingredient', () => {
+  const combination = { ...med('', '', '50/12.5 mg'), brandName: 'Hyzaar' };
+  const potassiumRaiser = med('Spironolactone');
+  assert.ok(evaluateLocalInteractions([combination, potassiumRaiser]).some((r) => r.ruleId === 'rule-spironolactone-arb-acei'));
+});
+
 test('repeated identical ingredients are handled as duplicate therapy rather than self interaction', () => {
   assert.equal(evaluateLocalInteractions([med('Amiodarone', '', '100 mg'), med('Amiodarone', '', '200 mg')]).length, 0);
 });
