@@ -64,7 +64,8 @@ const groups = [
  ['sublingual softgel capsule'],
  ['intravenous or subcutaneous solution in prefilled syringe'],
  ['subcutaneous suspension in vial'],
- ['subcutaneous suspension in prefilled pen']
+ ['subcutaneous suspension in prefilled pen'],
+ ['rectal or vaginal suppository']
 ] as const;
 const vocabulary = new Map<string,string>();
 for (const group of groups) for (const alias of group) vocabulary.set(normalize(alias),group[0]);
