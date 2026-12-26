@@ -72,7 +72,7 @@ test('multi-form references never conflate release or route',()=>{
  assert.equal(equivalentDosageForm('intravenous concentrate for infusion','intravenous infusion solution'),false);
 });
 
-import {MONOGRAPH_FORM_EVIDENCE,monographFormEvidence,packageFormEvidence} from './dosageFormEvidence';
+import {PACKAGE_FORM_EVIDENCE,MONOGRAPH_FORM_EVIDENCE,monographFormEvidence,packageFormEvidence} from './dosageFormEvidence';
 import {OBSERVED_CATALOG_ADDITIONS} from '../data/observedCatalogAdditions';
 import {PACKAGE_PRESENTATION_REVIEW,MONOGRAPH_PRESENTATION_REVIEW} from './pendingPresentationReview';
 
