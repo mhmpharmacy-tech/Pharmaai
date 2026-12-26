@@ -90,6 +90,7 @@ test('exact bilingual aliases deduplicate reversed Persian and English AI pairs'
     const result = mergeInteractions([ai], [finding()]);
     assert.equal(result.length, 1);
     assert.equal(result[0].source, 'clinical-rule');
+    assert.deepEqual(result[0].sources, ['clinical-rule', 'ai']);
     assert.equal(result[0].severity, 'major');
   }
 });

@@ -72,6 +72,8 @@ export interface DrugInteraction {
   clinicalEffect: string;
   management: string;
   source?: 'ai' | 'clinical-rule';
+  /** Distinct analysis sources represented by this summarized finding. */
+  sources?: Array<'ai' | 'clinical-rule'>;
   sourceRef?: string;
   /** All local findings for this pair, retained when the pair is summarized. */
   ruleEvidence?: InteractionRuleEvidence[];

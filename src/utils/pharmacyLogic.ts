@@ -347,11 +347,16 @@ export function mergeInteractions(
     const rules = [...evidence.values()];
     const actionLevel = [prev.actionLevel, item.actionLevel]
       .sort((a, b) => actionRank(b) - actionRank(a))[0];
+    const sources = [...new Set([
+      ...(prev.sources ?? (prev.source ? [prev.source] : [])),
+      ...(item.sources ?? (item.source ? [item.source] : [])),
+    ])];
     const text = (field: 'mechanism' | 'clinicalEffect' | 'management') =>
       [...new Set([primary[field], ...rules.map((rule) => rule[field])]
         .flatMap((value) => value.split('\n\n')).filter(Boolean))].join('\n\n');
     byPair.set(sig, {
       ...primary,
+      sources: sources.length ? sources : undefined,
       actionLevel,
       mechanism: text('mechanism'),
       clinicalEffect: text('clinicalEffect'),
