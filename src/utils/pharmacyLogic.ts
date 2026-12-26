@@ -35,10 +35,13 @@ export function getInteractionScreeningCoverage(medications: MedicationItem[]) {
   const unmatchedMedications = medications.filter((med) => !LOCAL_INTERACTION_RULES.some((rule) =>
     medicationMatchesKeywords(med, rule.groupA) || medicationMatchesKeywords(med, rule.groupB)
   ));
+  const unmatchedHighAlertMedications = unmatchedMedications.filter((med) => med.safety.highAlert);
   return {
     status: medications.length < 2 ? 'insufficient-medications' as const : 'limited-screening' as const,
     ruleCount: LOCAL_INTERACTION_RULES.length,
+    matchedMedicationCount: medications.length - unmatchedMedications.length,
     unmatchedMedications,
+    unmatchedHighAlertMedications,
   };
 }
 

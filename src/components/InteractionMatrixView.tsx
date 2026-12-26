@@ -156,6 +156,18 @@ export function InteractionMatrixView({
           {locale === 'en'
             ? 'Screening uses a limited local ruleset. Every result requires pharmacist review; a missing alert does not establish safety.'
             : 'غربالگری بر پایه قواعد محدود محلی است. همه نتایج نیازمند بازبینی داروساز هستند؛ نبود هشدار به معنی تأیید ایمنی نیست.'}
+          <p className="mt-1">
+            {locale === 'en'
+              ? `Local rule names match ${fmtDigits(coverage.matchedMedicationCount)} of ${fmtDigits(medications.length)} medication entries. This does not show complete pair coverage.`
+              : `نام ${fmtDigits(coverage.matchedMedicationCount)} از ${fmtDigits(medications.length)} قلم دارو با دست‌کم یک قاعده محلی تطبیق دارد؛ این به معنی پوشش کامل همه زوج‌ها نیست.`}
+          </p>
+          {coverage.unmatchedHighAlertMedications.length > 0 && (
+            <p className="mt-1 font-bold text-red-900">
+              {locale === 'en'
+                ? `${fmtDigits(coverage.unmatchedHighAlertMedications.length)} high-alert medication(s) have no matching local interaction rule.`
+                : `${fmtDigits(coverage.unmatchedHighAlertMedications.length)} قلم داروی پرخطر در نسخه، قاعده تداخل محلیِ منطبق ندارد.`}
+            </p>
+          )}
           {coverage.unmatchedMedications.length > 0 && (
             <p className="mt-1 font-semibold">
               {locale === 'en' ? 'No local rule found for: ' : 'داروهای فاقد قاعده در بانک محلی: '}

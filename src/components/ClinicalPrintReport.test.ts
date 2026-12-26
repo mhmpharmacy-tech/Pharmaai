@@ -305,13 +305,21 @@ test('Print action buttons render in PrescriptionBasket, ClinicalMonographView, 
 
 test('interaction matrix reports missing local rules even when another pair has an alert', () => {
   const html = renderToStaticMarkup(createElement(InteractionMatrixView, {
-    medications: [warfarin, aspirin, { ...aspirin, id: 'unknown', genericName: 'Unlisted ingredient', persianName: 'داروی ناشناخته' }],
+    medications: [warfarin, aspirin, {
+      ...aspirin,
+      id: 'unknown',
+      genericName: 'Unlisted ingredient',
+      persianName: 'داروی ناشناخته',
+      safety: { ...aspirin.safety, highAlert: true },
+    }],
     interactions,
     isChecking: false,
     onRecheckWithAi: async () => {},
   }));
   assert.match(html, /داروهای فاقد قاعده در بانک محلی/);
   assert.match(html, /داروی ناشناخته/);
+  assert.match(html, /۲ از ۳ قلم دارو/);
+  assert.match(html, /۱ قلم داروی پرخطر در نسخه، قاعده تداخل محلیِ منطبق ندارد/);
   assert.match(html, /نبود هشدار به معنی تأیید ایمنی نیست/);
 });
 
