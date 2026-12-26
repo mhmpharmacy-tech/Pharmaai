@@ -744,6 +744,36 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "observedSourceUrl": "https://www.darooyab.ir/B-4272371491210784/TREXOMA-30mg-0-6Ml-Amp",
     "form": "subcutaneous solution in prefilled syringe",
     "evidenceUrl": "https://nanoalvand.com/downloads/trexomaleaflet.pdf"
+  },
+  {
+    "id": "library-darooyab-1228053627",
+    "brand": "Naloxone TD",
+    "ingredient": "Naloxone",
+    "strength": "0.4 mg/mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228053627/NALOXONE-TD-0-4MG-1ML-AMP",
+    "form": "intramuscular solution",
+    "evidenceUrl": "https://www.vademecum.es/iran/equivalencias/87001637/naloxan-tolid-solution-for-injection-0-4-mg-1-ml"
+  },
+  {
+    "id": "library-darooyab-1228049590",
+    "brand": "Hyocidic",
+    "ingredient": "Hyoscine N-Butyl Bromide",
+    "strength": "20 mg/1 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228049590/HYOCIDIC-20MG-AMP",
+    "form": "intravenous or intramuscular or subcutaneous solution",
+    "evidenceUrl": "https://www.vademecum.es/iran/medicamento/87002627/hyocidic-solution-for-injection-20-mg-1-ml"
+  },
+  {
+    "id": "library-darooyab-1228039959",
+    "brand": "Progesterone Iranhormone",
+    "ingredient": "Progesterone",
+    "strength": "25 mg",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228039959/PROGESTERONE-IRANHORMONE-25MG-AMP",
+    "form": "intramuscular emulsion",
+    "evidenceUrl": "https://www.vademecum.es/iran/medicamento/87003899/progesterone-ihp-emulsion-for-injection-25-mg-1-ml"
   }
 ];
 export const MONOGRAPH_FORM_EVIDENCE: readonly MonographFormEvidence[] = [
