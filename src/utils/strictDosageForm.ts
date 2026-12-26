@@ -70,7 +70,9 @@ const groups = [
  ['intramuscular emulsion'],
  ['intramuscular or subcutaneous solution'],
  ['intravenous or subcutaneous solution in vial'],
- ['intramuscular powder for solution']
+ ['intramuscular powder for solution'],
+ ['parenteral diluent solution'],
+ ['local or regional anesthetic injection solution']
 ] as const;
 const vocabulary = new Map<string,string>();
 for (const group of groups) for (const alias of group) vocabulary.set(normalize(alias),group[0]);
