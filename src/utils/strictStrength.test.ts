@@ -40,3 +40,34 @@ test('dosage forms preserve route and release',()=>{
  assert.equal(equivalentDosageForm('unknown','unknown'),false);
  assert.equal(equivalentDosageForm('rectal suppository','vaginal suppository'),false);
 });
+
+import {LOCAL_DRUG_FORMULARY} from '../data/localDrugFormulary';
+import {MONOGRAPH_VARIANT_EVIDENCE, monographVariantEvidence, monographPresentationMatches} from './monographVariantEvidence';
+
+test('exact variants are bound to the original monograph and strength',()=>{
+ for(const e of MONOGRAPH_VARIANT_EVIDENCE){
+  const row=LOCAL_DRUG_FORMULARY.find(d=>d.id===e.id);
+  assert.ok(row,e.id);
+  assert.equal(monographVariantEvidence(row),e,e.id);
+  assert.equal(monographVariantEvidence({...row,strength:'999 mg'}),undefined);
+  assert.equal(monographVariantEvidence({...row,dosageForm:'قرص'}),undefined);
+  for(const form of e.forms) assert.equal(monographPresentationMatches(row,form),e.strictReference,e.id+' '+form);
+  assert.equal(monographPresentationMatches(row,'unknown'),false);
+ }
+});
+test('multi-form references never conflate release or route',()=>{
+ const find=(id:string)=>LOCAL_DRUG_FORMULARY.find(d=>d.id===id)!;
+ const ibu=find('db-ibuprofen-400');
+ assert.equal(monographPresentationMatches(ibu,'tablet'),true);
+ assert.equal(monographPresentationMatches(ibu,'softgel capsule'),true);
+ assert.equal(monographPresentationMatches(ibu,'extended release tablet'),false);
+ const carb=find('db-carbamazepine-200');
+ assert.deepEqual(monographVariantEvidence(carb)?.forms,['tablet','controlled release tablet']);
+ assert.equal(monographPresentationMatches(carb,'tablet'),false);
+ assert.equal(monographPresentationMatches(carb,'controlled release tablet'),false);
+ const bis=find('db-bisacodyl-5');
+ assert.equal(monographPresentationMatches(bis,'rectal suppository'),false);
+ assert.equal(monographPresentationMatches(bis,'enteric coated tablet'),false);
+ assert.equal(equivalentDosageForm('intravenous or intramuscular solution','intramuscular solution'),false);
+ assert.equal(equivalentDosageForm('intravenous concentrate for infusion','intravenous infusion solution'),false);
+});
