@@ -297,7 +297,8 @@ export const MONOGRAPH_VARIANT_EVIDENCE:readonly MonographVariantEvidence[] = [
       "capsule"
     ],
     "evidenceUrls": [
-      "https://www.daroosazi.com/drugs/tramadol/"
+      "https://www.daroosazi.com/drugs/tramadol/",
+      "https://pillix.ir/medicine/med-m7hp"
     ],
     "strictReference": false,
     "evidencePath": "src/data/localDrugFormulary.ts",
@@ -338,7 +339,9 @@ export const MONOGRAPH_VARIANT_EVIDENCE:readonly MonographVariantEvidence[] = [
     "evidenceUrls": [
       "https://www.medicines.org.uk/emc/product/102509/smpc",
       "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=7ca79361-6608-4eda-ba5b-16c28eb6c019&type=display",
-      "https://www.medicines.org.uk/emc/medicine/4019/spc"
+      "https://www.medicines.org.uk/emc/medicine/4019/spc",
+      "https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=56c6754f-8e41-4b71-9b23-c885b24beee9&type=display",
+      "https://pillix.ir/medicine/med-us8t"
     ],
     "strictReference": false,
     "evidencePath": "src/data/formulary/antiInfectiveDrugs.ts",
@@ -416,7 +419,7 @@ export const MONOGRAPH_VARIANT_EVIDENCE:readonly MonographVariantEvidence[] = [
       "extended release tablet"
     ],
     "evidenceUrls": [
-      "https://medicalguidelines.msf.org/en/viewport/EssDr/english/morphine-immediate-release-mir-oral-16685358.html",
+      "https://medicalguidelines.msf.org/sites/default/files/pdf/guideline-339-en.pdf",
       "https://www.medicines.org.uk/emc/product/7666/smpc"
     ],
     "strictReference": false,
@@ -433,7 +436,8 @@ export const MONOGRAPH_VARIANT_EVIDENCE:readonly MonographVariantEvidence[] = [
       "sublingual tablet"
     ],
     "evidenceUrls": [
-      "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=271fc413-47c9-4901-9102-ab5ae042262e"
+      "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=271fc413-47c9-4901-9102-ab5ae042262e",
+      "https://pilula.co.il/en/Vitamin-B12-1000-mcg-100-Sublingual-Lozenges-Altman"
     ],
     "strictReference": false,
     "evidencePath": "src/data/formulary/essentialExpansionB.ts",
