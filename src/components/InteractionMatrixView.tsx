@@ -25,6 +25,7 @@ import {
   getInteractionRuleCount,
   getInteractionScreeningCoverage,
   searchInteractionRules,
+  sortInteractionsByActionUrgency,
 } from '../utils/pharmacyLogic';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -78,12 +79,15 @@ export function InteractionMatrixView({
   const [viewMode, setViewMode] = useState<'prescription' | 'library'>('prescription');
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>('all');
   const [actionFilter, setActionFilter] = useState<InteractionActionLevel | 'all'>('all');
+  const [sortMode, setSortMode] = useState<'severity' | 'action'>('severity');
   const [ruleQuery, setRuleQuery] = useState('');
 
-  const filtered = filterInteractionsByActionLevel(
-    filterInteractionsBySeverity(interactions, severityFilter),
-    actionFilter
+  const filteredByCriteria = filterInteractionsByActionLevel(
+    filterInteractionsBySeverity(interactions, severityFilter), actionFilter
   );
+  const filtered = sortMode === 'action'
+    ? sortInteractionsByActionUrgency(filteredByCriteria)
+    : filteredByCriteria;
   const duplicateAlerts = useMemo(() => evaluateDuplicateTherapies(medications), [medications]);
   const multiDrugAlerts = useMemo(() => evaluateMultiDrugAlerts(medications), [medications]);
   const totalRuleCount = getInteractionRuleCount();
@@ -243,33 +247,54 @@ export function InteractionMatrixView({
       </div>
 
       {viewMode === 'prescription' && (
-        <div
-          role="group"
-          aria-label="فیلتر سطح اقدام تداخل‌های نسخه فعال"
-          className="no-print mt-3 flex flex-wrap items-center gap-1.5"
-        >
-          {ACTION_FILTER_OPTIONS.map((opt) => {
-            const active = actionFilter === opt.value;
-            const severityFiltered = filterInteractionsBySeverity(interactions, severityFilter);
-            const count = opt.value === 'all'
-              ? severityFiltered.length
-              : filterInteractionsByActionLevel(severityFiltered, opt.value).length;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setActionFilter(opt.value)}
-                className={`min-h-[32px] whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors tabular-nums ${
-                  active
-                    ? 'border-teal-700 bg-teal-700 text-white'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                {opt.label} ({fmtDigits(count)})
-              </button>
-            );
-          })}
+        <div className="no-print mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="group"
+            aria-label="فیلتر سطح اقدام تداخل‌های نسخه فعال"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {ACTION_FILTER_OPTIONS.map((opt) => {
+              const active = actionFilter === opt.value;
+              const severityFiltered = filterInteractionsBySeverity(interactions, severityFilter);
+              const count = opt.value === 'all'
+                ? severityFiltered.length
+                : filterInteractionsByActionLevel(severityFiltered, opt.value).length;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setActionFilter(opt.value)}
+                  className={`min-h-[32px] whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors tabular-nums ${
+                    active
+                      ? 'border-teal-700 bg-teal-700 text-white'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {opt.label} ({fmtDigits(count)})
+                </button>
+              );
+            })}
+          </div>
+          <div role="group" aria-label="مرتب‌سازی هشدارهای تداخل" className="flex items-center gap-1.5 text-[11px]">
+            <span className="text-slate-500">مرتب‌سازی:</span>
+            <button
+              type="button"
+              aria-pressed={sortMode === 'severity'}
+              onClick={() => setSortMode('severity')}
+              className={`min-h-[32px] rounded-lg border px-2.5 py-1 font-semibold ${sortMode === 'severity' ? 'border-slate-700 bg-slate-700 text-white' : 'border-slate-200 bg-white text-slate-700'}`}
+            >
+              شدت تداخل
+            </button>
+            <button
+              type="button"
+              aria-pressed={sortMode === 'action'}
+              onClick={() => setSortMode('action')}
+              className={`min-h-[32px] rounded-lg border px-2.5 py-1 font-semibold ${sortMode === 'action' ? 'border-slate-700 bg-slate-700 text-white' : 'border-slate-200 bg-white text-slate-700'}`}
+            >
+              فوریت اقدام
+            </button>
+          </div>
         </div>
       )}
 
