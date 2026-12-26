@@ -190,55 +190,8 @@ export const PACKAGE_PRESENTATION_REVIEW = [
     "reason": "Femogex-IH 50 mg/1 mL and reported IM use confirmed; exact original legacy package and physical solution/emulsion not established."
   }
 ] as const;
-export const MONOGRAPH_PRESENTATION_REVIEW = [
-  {
-    "id": "db-peg-3350",
-    "name": "Polyethylene Glycol (PEG 3350)",
-    "strength": "10 g sachet",
-    "observedForm": "پودر ساشه خوراکی",
-    "referenceForms": [
-      {
-        "form": "powder for oral suspension",
-        "strength": "10 g",
-        "ingredient": "PEG 3350",
-        "source": "https://shop.buona.it/en/prodotto/peginpol-bustine/",
-        "context": "Foreign medical device, not evidence of Iranian medicine registration."
-      },
-      {
-        "form": "oral powder for solution",
-        "strength": "10 g",
-        "ingredient": "PEG 4000",
-        "source": "https://pillix.ir/medicine/med-xdkb",
-        "context": "Iranian Pidrolax uses PEG 4000; not interchangeable by catalog inference."
-      }
-    ],
-    "reason": "Conflicting ingredient/brand. Form reference documented; local monograph still blocked."
-  },
-  {
-    "id": "db-alum-mg-s",
-    "name": "Aluminum Hydroxide / Magnesium Hydroxide / Simethicone",
-    "strength": "200/200/25 mg/5mL",
-    "observedForm": "سوسپانسیون خوراکی / قرص جویدنی",
-    "referenceForms": [
-      {
-        "form": "oral suspension",
-        "strength": "200/200/25 mg/5 mL",
-        "source": "https://www.vademecum.es/cl/laboratorios/bph-spa/",
-        "context": "Foreign presentation only."
-      },
-      {
-        "form": "oral suspension",
-        "strength": "225/200/25 mg/5 mL",
-        "source": "https://www.darooha.com/brands/aluminium-mgs",
-        "context": "Iranian reference product."
-      },
-      {
-        "form": "chewable tablet",
-        "strength": "200/200/25 mg",
-        "source": "https://pillix.ir/medicine/med-l2o7",
-        "context": "Iranian tablet distinct from liquid concentration."
-      }
-    ],
-    "reason": "Local brand/strength conflict remains. Do not infer clinical equivalence."
-  }
-] as const;
+export const MONOGRAPH_PRESENTATION_REVIEW: readonly {
+  id:string; name:string; strength:string; observedForm:string;
+  referenceForms:readonly {form:string;strength:string;source:string;context:string;ingredient?:string}[];
+  reason:string;
+}[] = [];
