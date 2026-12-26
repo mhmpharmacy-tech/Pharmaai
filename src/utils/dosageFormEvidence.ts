@@ -594,6 +594,46 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "observedSourceUrl": "https://www.darooyab.ir/B-1228038730/TRANEXIP-500MG-5ML-AMP",
     "form": "intravenous solution",
     "evidenceUrl": "https://www.vademecum.es/iran/medicamento/87001386/tranexip-solution-for-injection-500-mg-5-ml"
+  },
+  {
+    "id": "library-darooyab-1228104763",
+    "brand": "Clindamycin DP",
+    "ingredient": "Clindamycin",
+    "strength": "300 mg/2 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228104763/CLINDAMYCIN-DP-300MG-2ML-AMP",
+    "form": "intravenous or intramuscular solution",
+    "evidenceUrl": "https://www.vademecum.es/iran/medicamento/87004567/clindamycin-ddp-solution-for-injection-300-mg-2-ml"
+  },
+  {
+    "id": "library-darooyab-1228168789",
+    "brand": "Propoven 2%",
+    "ingredient": "Propofol",
+    "strength": "20 mg/mL",
+    "observedForm": "ویال تزریقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228168789/PROPOVEN-2-Injection-20mg-ml,50-ml",
+    "form": "intravenous emulsion",
+    "evidenceUrl": "https://www.rouginedarou.com/products/propoven-2/"
+  },
+  {
+    "id": "library-darooyab-5367607573208251",
+    "brand": "Naloxone Amomed",
+    "ingredient": "Naloxone",
+    "strength": "0.4 mg/mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-5367607573208251/NALOXONE-AMOMED-0-4-mg-1mL-AMP",
+    "form": "intravenous or intramuscular or subcutaneous solution",
+    "evidenceUrl": "https://medikamente.basg.gv.at/documents/1-27262__DOTC_GEBR_INFO.pdf"
+  },
+  {
+    "id": "library-photo-tetratopic-3",
+    "brand": "Tetratopic",
+    "ingredient": "Tetracycline",
+    "strength": "3%",
+    "observedForm": "فرآورده موضعی",
+    "observedSourceUrl": null,
+    "form": "topical ointment",
+    "evidenceUrl": "https://pillix.ir/medicine/med-ruwi"
   }
 ];
 export const MONOGRAPH_FORM_EVIDENCE: readonly MonographFormEvidence[] = [
