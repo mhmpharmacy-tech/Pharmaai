@@ -388,6 +388,22 @@ export function filterInteractionsByActionLevel(
   return sortInteractionsBySeverity(interactions.filter((item) => item.actionLevel === filter));
 }
 
+const ACTION_URGENCY_RANK: Record<InteractionActionLevel, number> = {
+  contraindicated: 5,
+  avoid: 4,
+  adjust: 3,
+  monitor: 2,
+  info: 1,
+};
+
+export function sortInteractionsByActionUrgency(interactions: DrugInteraction[]): DrugInteraction[] {
+  return [...interactions].sort((a, b) => {
+    const urgencyDifference = (b.actionLevel ? ACTION_URGENCY_RANK[b.actionLevel] : 0)
+      - (a.actionLevel ? ACTION_URGENCY_RANK[a.actionLevel] : 0);
+    return urgencyDifference || SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity];
+  });
+}
+
 export function getInteractionsForMedication(
   medication: MedicationItem,
   interactions: DrugInteraction[]

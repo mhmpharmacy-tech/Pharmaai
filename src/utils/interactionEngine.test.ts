@@ -4,7 +4,7 @@ import type { DrugInteraction, InteractionRuleEvidence, MedicationItem } from '.
 import { LOCAL_INTERACTION_RULES, type LocalInteractionRule } from './interactionRules';
 import {
   evaluateLocalInteractions, getInteractionScreeningCoverage, getInteractionsForMedication,
-  filterInteractionsByActionLevel, mergeInteractions, sortInteractionsBySeverity,
+  filterInteractionsByActionLevel, mergeInteractions, sortInteractionsByActionUrgency, sortInteractionsBySeverity,
 } from './pharmacyLogic';
 
 function med(genericName: string, persianName = '', strength = ''): MedicationItem {
@@ -112,6 +112,20 @@ test('active interaction action filters preserve severity order', () => {
   assert.deepEqual(filterInteractionsByActionLevel(interactions, 'all').map((item) => item.id), ['unclassified', 'monitor', 'contraindicated']);
   assert.deepEqual(filterInteractionsByActionLevel(interactions, 'monitor').map((item) => item.id), ['monitor']);
   assert.deepEqual(filterInteractionsByActionLevel(interactions, 'contraindicated').map((item) => item.id), ['contraindicated']);
+});
+
+test('action urgency sorting prioritizes contraindications, then severity, without mutating input', () => {
+  const interactions = [
+    finding({ id: 'moderate-monitor', severity: 'moderate', actionLevel: 'monitor' }),
+    finding({ id: 'minor-contraindicated', severity: 'minor', actionLevel: 'contraindicated' }),
+    finding({ id: 'major-adjust', severity: 'major', actionLevel: 'adjust' }),
+    finding({ id: 'major-no-action', severity: 'major', actionLevel: undefined }),
+  ];
+  const sorted = sortInteractionsByActionUrgency(interactions);
+  assert.deepEqual(sorted.map((item) => item.id), [
+    'minor-contraindicated', 'major-adjust', 'moderate-monitor', 'major-no-action',
+  ]);
+  assert.equal(interactions[0].id, 'moderate-monitor');
 });
 
 test('medication detail filtering respects ingredient boundaries', () => {
