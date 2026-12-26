@@ -39,18 +39,6 @@ export const PACKAGE_PRESENTATION_REVIEW = [
     "reason": "Exact 25 mg presentation confirmed; IM solution source concerns 50 mg of same brand, not 25 mg."
   },
   {
-    "id": "library-darooyab-7243593577479189",
-    "name": "Famotidine Rasta Gene",
-    "strength": "20 mg/2 mL",
-    "observedForm": "آمپول",
-    "referenceForm": "intravenous solution",
-    "sources": [
-      "https://pillix.ir/medicine/med-wyt0",
-      "https://dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=aeb27cea-1ff7-4a6e-93f1-d4c4dac5faa7"
-    ],
-    "reason": "Local 20 mg/2 mL solution directly confirmed; IV-only reference label is different manufacturer."
-  },
-  {
     "id": "library-darooyab-6558450525380265",
     "name": "Ondanil",
     "strength": "4 mg/2 mL",
@@ -73,42 +61,6 @@ export const PACKAGE_PRESENTATION_REVIEW = [
       "https://www.polifarma.com.tr/media/1968/plantigmin_pil_rev02.pdf"
     ],
     "reason": "Local strength confirmed; reference label has three routes, but other jurisdictions restrict IV, so local authorization is unresolved."
-  },
-  {
-    "id": "library-darooyab-9797294284595313",
-    "name": "Iobenguane I-131",
-    "strength": "0.5 mCi",
-    "observedForm": "محلول تزریقی",
-    "referenceForm": "intravenous solution",
-    "sources": [
-      "https://pillix.ir/medicine/med-i1is",
-      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6994775/"
-    ],
-    "reason": "Local I-131 injectable solution activity documented; exact diagnostic 0.5 mCi local administration leaflet still required."
-  },
-  {
-    "id": "library-darooyab-6102135852245457",
-    "name": "Iobenguane I-131",
-    "strength": "50 mCi",
-    "observedForm": "محلول تزریقی",
-    "referenceForm": "intravenous infusion solution",
-    "sources": [
-      "https://pillix.ir/medicine/med-ovfu",
-      "https://curiumpharma.com.tr/monmibg-131i--therapeutic"
-    ],
-    "reason": "Local I-131 injectable solution documented; therapeutic reference is IV infusion, not the exact 50 mCi local label."
-  },
-  {
-    "id": "library-darooyab-4463776872458318",
-    "name": "Whartocell",
-    "strength": "30 million cells/3 mL",
-    "observedForm": "سوسپانسیون تزریقی",
-    "observedPhysicalForm": "cell therapy suspension for injection",
-    "sources": [
-      "https://daroomaroo.com/product/%D8%B3%D9%88%D8%B3%D9%BE%D8%A7%D9%86%D8%B3%DB%8C%D9%88%D9%86-%D8%A8%D8%B1%D8%A7%DB%8C-%D8%AA%D8%B2%D8%B1%DB%8C%D9%82-%D9%88%D8%A7%D8%B1%D8%AA%D9%88%D8%B3%D9%84-30-%D9%85%DB%8C%D9%84%DB%8C%D9%88%D9%86/",
-      "https://www.tasnimnews.ir/en/news/2026/06/28/3627872/iran-launches-whartocell-umbilical-cord-cell-therapy-for-osteoarthritis"
-    ],
-    "reason": "Exact physical suspension and cell count documented; authorized route for this SKU not established."
   },
   {
     "id": "library-darooyab-1228036330",
