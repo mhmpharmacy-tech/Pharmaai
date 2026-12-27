@@ -178,8 +178,10 @@ export function normalizeDrugName(name: string): string {
     .trim();
 }
 
-export function getMedicationKey(med: Pick<MedicationItem, 'genericName' | 'persianName' | 'strength'>): string {
-  const base = normalizeDrugName(med.genericName || med.persianName);
+export function getMedicationKey(med: Pick<MedicationItem, 'genericName' | 'persianName' | 'brandName' | 'strength'>): string {
+  const base = normalizeDrugName(med.genericName)
+    || normalizeDrugName(med.persianName)
+    || normalizeDrugName(med.brandName ?? '');
   const strength = normalizeDrugName(med.strength || '');
   return `${base}::${strength}`;
 }

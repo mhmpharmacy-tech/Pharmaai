@@ -30,6 +30,7 @@ function makeMed(overrides: Partial<MedicationItem>): MedicationItem {
     id: overrides.id ?? 'med-1',
     persianName: overrides.persianName ?? 'داروی نمونه',
     genericName: overrides.genericName ?? 'SampleDrug',
+    brandName: overrides.brandName,
     strength: overrides.strength ?? '500 mg',
     dosageForm: overrides.dosageForm ?? 'قرص',
     therapeuticClass: overrides.therapeuticClass ?? 'عمومی',
@@ -101,6 +102,15 @@ test('mergeScannedMedications deduplicates identical drug + strength while keepi
   assert.equal(merged[0].id, 'existing-1');
   assert.equal(merged[0].dosing.prescribedRegimen, 'شبی یک عدد');
   assert.equal(merged[1].genericName, 'Azithromycin');
+});
+
+test('brand-only scan keys keep different same-strength medications separate', () => {
+  const coumadin = makeMed({ id: 'brand-1', genericName: '', persianName: '', brandName: 'Coumadin', strength: '5 mg' });
+  const lipitor = makeMed({ id: 'brand-2', genericName: '', persianName: '', brandName: 'Lipitor', strength: '5 mg' });
+  const sameBrandRescan = { ...coumadin, id: 'brand-3' };
+
+  assert.deepEqual(mergeScannedMedications([], [coumadin, lipitor]).map((medication) => medication.brandName), ['Coumadin', 'Lipitor']);
+  assert.equal(mergeScannedMedications([], [coumadin, sameBrandRescan]).length, 1);
 });
 
 test('evaluateLocalInteractions detects major Warfarin + Aspirin and moderate Warfarin + Omeprazole', () => {
