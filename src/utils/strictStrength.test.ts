@@ -125,7 +125,7 @@ test('documented injectable physical forms do not establish a clinical route',()
 
 import { effectivePackageForm } from './dosageFormEvidence';
 test('documented injectable solutions never establish an administration route', () => {
-  for (const id of ['library-darooyab-1228043680','library-darooyab-1228045400','library-darooyab-1228052620','library-darooyab-1228036330']) {
+  for (const id of ['library-darooyab-1228043680','library-darooyab-1228045400','library-darooyab-1228052620']) {
     const row = OBSERVED_CATALOG_ADDITIONS.find(p=>p.id===id);
     assert.ok(row, id);
     assert.equal(packageFormEvidence(row)?.form, 'solution for injection (route unspecified)', id);
@@ -202,12 +202,12 @@ test('new Darukade presentations are product-scoped and preserve route and vehic
   "library-darukade-7532": "rectal ointment",
   "library-darukade-9844": "topical gel",
   "library-darukade-12128": "topical ointment",
-  "library-darukade-17548": "topical liquid (presentation unspecified)",
-  "library-darukade-21175": "oral spray (route unspecified)",
+  "library-darukade-17548": "medicated shampoo lotion",
+  "library-darukade-21175": "oromucosal spray",
   "library-darukade-21176": "inhalation vapor drops",
   "library-darukade-21735": "topical ointment",
   "library-darukade-24062": "rectal suppository",
-  "library-darukade-27486": "anorectal ointment (route unspecified)",
+  "library-darukade-27486": "anorectal topical ointment",
   "library-darukade-30638": "topical ointment",
   "library-darukade-30809": "topical lotion"
 };
@@ -230,4 +230,34 @@ test('new Darukade presentations are product-scoped and preserve route and vehic
   ['inhalation vapor drops','nebulizer solution'],['inhalation vapor drops','oral drops'],['inhalation vapor drops','nasal drops'],
   ['oral spray (route unspecified)','oromucosal spray'],['topical gel','topical solution'],['rectal suppository','vaginal suppository'],['vaginal irrigation solution','topical solution'],['vaginal irrigation solution','vaginal gel'],['topical gel cream','topical gel'],['topical gel cream','topical cream']
  ]) assert.equal(equivalentDosageForm(a,b),false,a+' / '+b);
+});
+
+
+test('visual and product-specific evidence resolves four provisional presentations without generic aliases',()=>{
+ const expected={
+  "library-darukade-17548": "medicated shampoo lotion",
+  "library-darukade-27486": "anorectal topical ointment",
+  "library-darukade-21175": "oromucosal spray",
+  "library-darooyab-1228036330": "intravenous or intramuscular solution"
+};
+ for(const [id,form] of Object.entries(expected)){
+  const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id===id);
+  assert.ok(row,id);
+  const e=packageFormEvidence(row);
+  assert.ok(e,id);
+  assert.equal(e.form,form,id);
+  assert.equal(isProvisionalPackageFormEvidence(e),false,id);
+  assert.equal(isPackageFormEvidenceConsistent({...e,corroboratingUrl:undefined}),false,id);
+  assert.equal(packageFormEvidence({...row,brand:'other brand'}),undefined,id);
+ }
+ for(const [a,b] of [['medicated shampoo lotion','shampoo'],['medicated shampoo lotion','topical lotion'],['anorectal topical ointment','rectal ointment'],['anorectal topical ointment','topical ointment'],['oromucosal spray','nasal spray'],['oromucosal spray','oral solution'],['intravenous or intramuscular solution','intravenous or intramuscular or subcutaneous solution']]) assert.equal(equivalentDosageForm(a,b),false,a+' / '+b);
+ assert.equal(equivalentDosageForm('شامپو (لوسیون)','medicated shampoo lotion'),false);
+});
+test('every provisional package evidence carries a specific actionable proof gap and fails closed without it',()=>{
+ for(const e of PACKAGE_FORM_EVIDENCE.filter(isProvisionalPackageFormEvidence)){
+  assert.ok(e.reviewGap?.requiredProof.trim(),e.id);
+  assert.ok(e.reviewGap?.documentedFacts.trim(),e.id);
+  assert.equal(isPackageFormEvidenceConsistent({...e,reviewGap:undefined}),false,e.id);
+  assert.equal(equivalentDosageForm(e.form,e.form),false,e.id);
+ }
 });

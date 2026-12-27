@@ -6,11 +6,17 @@ import {classifyDosageForm, isNonMatchingDosageForm} from './strictDosageForm';
  * Never propagate a correction to other strengths, brands, containers, or records.
  * The original observed label stays intact. Evidence links describe formulation only.
  */
+type PackageVerificationGap = {
+  kind:'route'|'physical-form'|'route-and-physical-form'|'identity-and-route'|'vehicle-conflict';
+  documentedFacts:string;
+  requiredProof:string;
+};
 interface PackageFormEvidence {
   id:string; brand:string; ingredient?:string; strength:string|null; observedForm:string;
   observedSourceUrl:string|null; form:string; evidenceUrl:string;
   evidenceBasis?:'package-label'|'label-plus-reference'|'recorded-observation'|'registry-plus-pharmacopoeia'|'catalog-label-plus-product-reference'|'label-directory-conflict';
   evidenceNote?:string; corroboratingUrl?:string; pharmacopoeiaUrl?:string; relatedRegistryUrl?:string;
+  reviewGap?:PackageVerificationGap;
 }
 interface MonographFormEvidence {
   id:string; genericName:string; strength:string; observedForm:string; form:string;
@@ -114,10 +120,10 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "strength": "2.5%",
     "observedForm": "شامپو (لوسیون)",
     "observedSourceUrl": "https://darukade.com/products/cosmetic-anti-dandruff-26/shampoo-selenium-sulfide-25-anti-dandruff-shampoo-17548",
-    "form": "topical liquid (presentation unspecified)",
+    "form": "medicated shampoo lotion",
     "evidenceUrl": "https://statics.darukade.com/Images/Products/1001617548202372411.jpg",
-    "evidenceBasis": "label-directory-conflict",
-    "evidenceNote": "Retained label review records a medicinal lotion while the matching manufacturer/strength/volume directory calls it shampoo. Neither label is silently discarded; clinical equivalence is blocked.",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Directly inspected carton and bottle: both explicitly state shampoo (lotion), selenium sulfide 2.5%, 150 mL and external use only. Printed EAN 6260195225570 matches the catalog; the registry calls it shampoo. Preserve its dual-labelled presentation without equating it to generic shampoo or topical lotion.",
     "corroboratingUrl": "https://pillix.ir/medicine/med-1ef8"
   },
   {
@@ -127,11 +133,11 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "strength": null,
     "observedForm": "اسپری دهانی",
     "observedSourceUrl": "https://darukade.com/products/supplement-safety-system-954/spray-saliravira-oral-spray-21175",
-    "form": "oral spray (route unspecified)",
+    "form": "oromucosal spray",
     "evidenceUrl": "https://statics.darukade.com/Images/Products/1658482117520216811.jpg",
-    "evidenceBasis": "recorded-observation",
-    "evidenceNote": "Exact oral spray; precise mucosal versus swallowed administration is not established. No clinical efficacy or indication inferred.",
-    "corroboratingUrl": "https://daroomaroo.com/product/%D8%A7%D8%B3%D9%BE%D8%B1%DB%8C-%D8%AF%D9%87%D8%A7%D9%86%DB%8C-%D8%B3%D8%A7%D9%84%DB%8C%D8%B1%D8%A7%D9%88%DB%8C%D8%B1%D8%A7-saliravira-oral-spray/"
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "The matching Mim Darou Saliravira 20 mL oral spray reference explicitly describes spraying into the mouth at the pharyngeal site and shows the oral applicator. Distinguish from the separately marketed nasal spray and vapor drops. No therapeutic efficacy or clinical authorization is inferred.",
+    "corroboratingUrl": "https://mosbatesabz.com/product/mim-darou-saliravira-oral-spray/"
   },
   {
     "id": "library-darukade-21176",
@@ -179,11 +185,11 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "strength": null,
     "observedForm": "پماد",
     "observedSourceUrl": "https://darukade.com/products/cosmetic-repair-of-hemorrhoid-and-varicose--1377/ointment-shifar-anti-fissure-ointment--27486",
-    "form": "anorectal ointment (route unspecified)",
+    "form": "anorectal topical ointment",
     "evidenceUrl": "https://statics.darukade.com/Images/Products/15234627486202382611.jpg",
-    "evidenceBasis": "recorded-observation",
-    "evidenceNote": "Exact 30 g anti-fissure ointment; external versus internal anorectal administration is not established by available documentation.",
-    "corroboratingUrl": "https://darunet.com/product/%D9%BE%D9%85%D8%A7%D8%AF-%D8%B4%D9%82%D8%A7%D9%82-%D8%B4%DB%8C%D9%81%D8%A7%D8%B1-%D8%AF%D8%A7%D8%B1%D9%88-%D8%AF%D8%B1%D9%85%D8%A7%D9%86-%D8%B3%D9%84%D9%81%DA%86%DA%AF%D8%A7%D9%86/"
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Directly inspected carton/tube: anti-fissure ointment and topical use only are printed; product-specific directions describe local application to the fissure. Preserve the topical anorectal presentation; do not infer internal rectal administration or interchangeability with ordinary cutaneous ointments.",
+    "corroboratingUrl": "https://daroozhi.com/product/darou-darman-shifar-anti-fissure-ointment/"
   },
   {
     "id": "library-darukade-30638",
@@ -972,129 +978,178 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "evidenceUrl": "https://www.vademecum.es/iran/medicamento/87003899/progesterone-ihp-emulsion-for-injection-25-mg-1-ml"
   },
 {
-  "id": "library-darooyab-7243593577479189",
-  "brand": "Famotidine Rasta Gene",
-  "ingredient": "Famotidine",
-  "strength": "20 mg/2 mL",
-  "observedForm": "آمپول",
-  "observedSourceUrl": "https://www.darooyab.ir/B-7243593577479189/FAMOTIDINE-RASTA-GENE-20-mg-2-ml-Amp",
-  "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://pillix.ir/medicine/med-wyt0",
-  "evidenceBasis": "recorded-observation",
-  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
-},
+    "id": "library-darooyab-7243593577479189",
+    "brand": "Famotidine Rasta Gene",
+    "ingredient": "Famotidine",
+    "strength": "20 mg/2 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-7243593577479189/FAMOTIDINE-RASTA-GENE-20-mg-2-ml-Amp",
+    "form": "solution for injection (route unspecified)",
+    "evidenceUrl": "https://pillix.ir/medicine/med-wyt0",
+    "evidenceBasis": "recorded-observation",
+    "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match.",
+    "reviewGap": {
+      "kind": "route",
+      "documentedFacts": "Same Rasta Gene 10 mg/mL 2 mL parenteral solution listed by Pillix.",
+      "requiredProof": "Exact Rasta Gene 20 mg/2 mL leaflet or label naming authorized route(s)."
+    }
+  },
 {
-  "id": "library-darooyab-9797294284595313",
-  "brand": "Iobenguane I-131",
-  "ingredient": "Iobenguane I-131",
-  "strength": "0.5 mCi",
-  "observedForm": "محلول تزریقی",
-  "observedSourceUrl": "https://www.darooyab.ir/B-9797294284595313/METAIODOBENZYL-GUANIDINE-(I-131)-0-5-mCi-Solution-For-Injection",
-  "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://pillix.ir/medicine/med-i1is",
-  "evidenceBasis": "recorded-observation",
-  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
-},
+    "id": "library-darooyab-9797294284595313",
+    "brand": "Iobenguane I-131",
+    "ingredient": "Iobenguane I-131",
+    "strength": "0.5 mCi",
+    "observedForm": "محلول تزریقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-9797294284595313/METAIODOBENZYL-GUANIDINE-(I-131)-0-5-mCi-Solution-For-Injection",
+    "form": "solution for injection (route unspecified)",
+    "evidenceUrl": "https://pillix.ir/medicine/med-i1is",
+    "evidenceBasis": "recorded-observation",
+    "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match.",
+    "reviewGap": {
+      "kind": "route",
+      "documentedFacts": "Pars Isotope vial 0.5 mCi registered as parenteral solution; no route-specific product label.",
+      "requiredProof": "Product-specific Pars Isotope 0.5 mCi radiopharmaceutical label or approved leaflet describing administration route."
+    }
+  },
 {
-  "id": "library-darooyab-6102135852245457",
-  "brand": "Iobenguane I-131",
-  "ingredient": "Iobenguane I-131",
-  "strength": "50 mCi",
-  "observedForm": "محلول تزریقی",
-  "observedSourceUrl": "https://www.darooyab.ir/B-6102135852245457/METAIODOBENZYL-GUANIDINE-(I-131)-50-mCi-Solution-For-Injection",
-  "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://pillix.ir/medicine/med-ovfu",
-  "evidenceBasis": "recorded-observation",
-  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
-},
+    "id": "library-darooyab-6102135852245457",
+    "brand": "Iobenguane I-131",
+    "ingredient": "Iobenguane I-131",
+    "strength": "50 mCi",
+    "observedForm": "محلول تزریقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-6102135852245457/METAIODOBENZYL-GUANIDINE-(I-131)-50-mCi-Solution-For-Injection",
+    "form": "solution for injection (route unspecified)",
+    "evidenceUrl": "https://pillix.ir/medicine/med-ovfu",
+    "evidenceBasis": "recorded-observation",
+    "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match.",
+    "reviewGap": {
+      "kind": "route",
+      "documentedFacts": "Pars Isotope vial 50 mCi registered as parenteral solution; distinct activity from 0.5 mCi.",
+      "requiredProof": "Product-specific Pars Isotope 50 mCi radiopharmaceutical label or approved leaflet describing administration route."
+    }
+  },
 {
-  "id": "library-darooyab-4463776872458318",
-  "brand": "Whartocell",
-  "ingredient": "Human allogeneic umbilical cord tissue-derived mesenchymal stromal cells",
-  "strength": "30 million cells/3 mL",
-  "observedForm": "سوسپانسیون تزریقی",
-  "observedSourceUrl": "https://www.darooyab.ir/B-4463776872458318/WHARTOCELL-30000000-cells-3ml-Suspension-For-Injection",
-  "form": "suspension for injection (route unspecified)",
-  "evidenceUrl": "https://daroomaroo.com/product/سوسپانسیون-برای-تزریق-وارتوسل-30-میلیون/",
-  "evidenceBasis": "recorded-observation",
-  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
-},
+    "id": "library-darooyab-4463776872458318",
+    "brand": "Whartocell",
+    "ingredient": "Human allogeneic umbilical cord tissue-derived mesenchymal stromal cells",
+    "strength": "30 million cells/3 mL",
+    "observedForm": "سوسپانسیون تزریقی",
+    "observedSourceUrl": "https://www.darooyab.ir/B-4463776872458318/WHARTOCELL-30000000-cells-3ml-Suspension-For-Injection",
+    "form": "suspension for injection (route unspecified)",
+    "evidenceUrl": "https://daroomaroo.com/product/سوسپانسیون-برای-تزریق-وارتوسل-30-میلیون/",
+    "evidenceBasis": "recorded-observation",
+    "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match.",
+    "reviewGap": {
+      "kind": "route",
+      "documentedFacts": "Catalog identifies distinct 30 million cells/3 mL injectable suspension. Studies of other presentations or investigational uses do not establish authorized route.",
+      "requiredProof": "Cell Tech Pharmed approved Whartocell 30 million cells/3 mL label/leaflet with exact authorized routes and presentation."
+    }
+  },
 {
-  "id": "library-darooyab-1228043680",
-  "brand": "Ipiclomin",
-  "ingredient": "Dicyclomine",
-  "strength": "20 mg/2 mL",
-  "observedForm": "آمپول",
-  "observedSourceUrl": "https://www.darooyab.ir/B-1228043680/IPICLOMIN-20MG-2ML-AMP",
-  "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_47999.html",
-  "evidenceBasis": "recorded-observation",
-  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
-},
+    "id": "library-darooyab-1228043680",
+    "brand": "Ipiclomin",
+    "ingredient": "Dicyclomine",
+    "strength": "20 mg/2 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228043680/IPICLOMIN-20MG-2ML-AMP",
+    "form": "solution for injection (route unspecified)",
+    "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_47999.html",
+    "evidenceBasis": "recorded-observation",
+    "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match.",
+    "reviewGap": {
+      "kind": "route-and-physical-form",
+      "documentedFacts": "Matching Ipiclomin 10 mg/mL 2 mL parenteral registration; external dicyclomine labels cannot authorize the Iranian product.",
+      "requiredProof": "Caspian Tamin Ipiclomin 20 mg/2 mL exact package or manufacturer leaflet explicitly naming physical form and route."
+    },
+    "corroboratingUrl": "https://pillix.ir/medicine/med-bdzs"
+  },
 {
-  "id": "library-darooyab-1228045400",
-  "brand": "Fertigest",
-  "ingredient": "Progesterone",
-  "strength": "25 mg",
-  "observedForm": "آمپول",
-  "observedSourceUrl": "https://www.darooyab.ir/B-1228045400/FERTIGEST-25MG-AMP",
-  "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_F/DRUG_36689.html",
-  "evidenceBasis": "recorded-observation",
-  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
-},
+    "id": "library-darooyab-1228045400",
+    "brand": "Fertigest",
+    "ingredient": "Progesterone",
+    "strength": "25 mg",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228045400/FERTIGEST-25MG-AMP",
+    "form": "solution for injection (route unspecified)",
+    "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_F/DRUG_36689.html",
+    "evidenceBasis": "recorded-observation",
+    "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match.",
+    "reviewGap": {
+      "kind": "route-and-physical-form",
+      "documentedFacts": "Fertigest 25 mg/1 mL registered parenteral product; suppository brochure not applicable.",
+      "requiredProof": "Aburaihan 25 mg/1 mL injection-specific leaflet or label explicitly naming physical form and route."
+    },
+    "corroboratingUrl": "https://pillix.ir/medicine/med-3sgj"
+  },
 {
-  "id": "library-darooyab-1228052620",
-  "brand": "Ipostigmine",
-  "ingredient": "Neostigmine",
-  "strength": "0.5 mg/mL",
-  "observedForm": "آمپول",
-  "observedSourceUrl": "https://www.darooyab.ir/B-1228052620/IPOSTIGMIN-0-5MG-1ML-AMP",
-  "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_48070.html",
-  "evidenceBasis": "recorded-observation",
-  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
-},
+    "id": "library-darooyab-1228052620",
+    "brand": "Ipostigmine",
+    "ingredient": "Neostigmine",
+    "strength": "0.5 mg/mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228052620/IPOSTIGMIN-0-5MG-1ML-AMP",
+    "form": "solution for injection (route unspecified)",
+    "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_48070.html",
+    "evidenceBasis": "recorded-observation",
+    "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match.",
+    "reviewGap": {
+      "kind": "route-and-physical-form",
+      "documentedFacts": "Ipostigmine 0.5 mg/mL exact product registry identifies injection, not specific route. The 2.5 mg/mL product is separate.",
+      "requiredProof": "Caspian Tamin Ipostigmine 0.5 mg/mL package or leaflet explicitly naming solution and permitted routes."
+    },
+    "corroboratingUrl": "https://www.darooha.com/brands/ipostigmine-0-5-mg-1ml-injection"
+  },
 {
-  "id": "library-darooyab-1228036330",
-  "brand": "Demitron",
-  "ingredient": "Ondansetron",
-  "strength": "4 mg/2 mL",
-  "observedForm": "آمپول",
-  "observedSourceUrl": "https://www.darooyab.ir/B-1228036330/DEMITRON-4MG-2ML-AMP",
-  "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/AccessMedicina/Vidal/drug_D/DRUG_24323.html",
-  "evidenceBasis": "recorded-observation",
-  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
-},
+    "id": "library-darooyab-1228036330",
+    "brand": "Demitron",
+    "ingredient": "Ondansetron",
+    "strength": "4 mg/2 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228036330/DEMITRON-4MG-2ML-AMP",
+    "form": "intravenous or intramuscular solution",
+    "evidenceUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/de4d15f5-6aea-4ccc-a8e6-d800ae545a82_demitron4%20(1).jpg",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Directly inspected Tehran Chemie Demitron 4 mg/2 mL carton: explicitly lists intramuscular and slow intravenous administration; the exact Darooyab product page identifies the physical presentation as injectable solution at 4 mg/2 mL. No other route, dosage regimen, regulatory status or therapeutic equivalence is inferred.",
+    "corroboratingUrl": "https://www.darooyab.ir/B-1228036330/DEMITRON-4MG-2ML-AMP"
+  },
 {
-  "id": "library-darooyab-1228031977",
-  "brand": "Hyoscine N-Butyl Bromide Exir",
-  "ingredient": "Hyoscine N-Butyl Bromide",
-  "strength": "20 mg/mL",
-  "observedForm": "آمپول",
-  "observedSourceUrl": "https://www.darooyab.ir/B-1228031977/HYOSCINE-N-BUTYL-BROMIDE-EXIR-20MG-1ML-AMP",
-  "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/0d3d5806-18a1-40f7-9fad-899c509ea3b3_HYOSCINE%20AMPOULE.webp",
-  "evidenceBasis": "label-plus-reference",
-  "evidenceNote": "Label confirms 20 mg in 1 mL, IM, slow IV, SC injection and a pediatric warning. Physical solution is corroborated by the reference formulation; the label does not literally name the physical form. Never use for clinical equivalence. An independent pharmacopoeial monograph corroborates the solution dosage-form definition; compliance of this specific Iranian product with that edition is not asserted.",
-  "corroboratingUrl": "https://www.medicines.org.uk/emc/product/13180/smpc",
-  "pharmacopoeiaUrl": "https://www.gov.br/anvisa/pt-br/assuntos/farmacopeia/farmacopeia-brasileira/insumos-farmaceuticos-e-especialidades_ingles.pdf/%40%40download/file/Insumos%20Farmac%C3%AAuticos%20e%20Especialidades_Ingl%C3%AAs.pdf#page=290"
-},
+    "id": "library-darooyab-1228031977",
+    "brand": "Hyoscine N-Butyl Bromide Exir",
+    "ingredient": "Hyoscine N-Butyl Bromide",
+    "strength": "20 mg/mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228031977/HYOSCINE-N-BUTYL-BROMIDE-EXIR-20MG-1ML-AMP",
+    "form": "solution for injection (route unspecified)",
+    "evidenceUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/0d3d5806-18a1-40f7-9fad-899c509ea3b3_HYOSCINE%20AMPOULE.webp",
+    "evidenceBasis": "label-plus-reference",
+    "evidenceNote": "Label confirms 20 mg in 1 mL, IM, slow IV, SC injection and a pediatric warning. Physical solution is corroborated by the reference formulation; the label does not literally name the physical form. Never use for clinical equivalence. An independent pharmacopoeial monograph corroborates the solution dosage-form definition; compliance of this specific Iranian product with that edition is not asserted.",
+    "corroboratingUrl": "https://www.medicines.org.uk/emc/product/13180/smpc",
+    "pharmacopoeiaUrl": "https://www.gov.br/anvisa/pt-br/assuntos/farmacopeia/farmacopeia-brasileira/insumos-farmaceuticos-e-especialidades_ingles.pdf/%40%40download/file/Insumos%20Farmac%C3%AAuticos%20e%20Especialidades_Ingl%C3%AAs.pdf#page=290",
+    "reviewGap": {
+      "kind": "physical-form",
+      "documentedFacts": "Prior retained label observation documents IM, slow IV and SC; physical solution is reference-based, not literal on observed label.",
+      "requiredProof": "Exir 20 mg/mL Iranian product-specific label/leaflet explicitly identifying solution for injection."
+    }
+  },
 {
-  "id": "library-darooyab-1228028816",
-  "brand": "Hyoscine N Butyl Bromide Osve",
-  "ingredient": "Hyoscine N-Butyl Bromide",
-  "strength": "20 mg/1 mL",
-  "observedForm": "آمپول",
-  "observedSourceUrl": "https://www.darooyab.ir/B-1228028816/HYOSCINE-N-BUTYL-BROMIDE-OSVE-20MG-1ML-AMP",
-  "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/3335e9dc-8692-4248-87b9-8838bd591fae_hyosin.jpg",
-  "evidenceBasis": "label-plus-reference",
-  "evidenceNote": "Exact package states 20 mg in 1 mL and IM, slow IV, SC injection. Physical solution is corroborated by the reference formulation; the label does not literally name the physical form. Never use for clinical equivalence. An independent pharmacopoeial monograph corroborates the solution dosage-form definition; compliance of this specific Iranian product with that edition is not asserted.",
-  "corroboratingUrl": "https://www.medicines.org.uk/emc/product/13180/smpc",
-  "pharmacopoeiaUrl": "https://www.gov.br/anvisa/pt-br/assuntos/farmacopeia/farmacopeia-brasileira/insumos-farmaceuticos-e-especialidades_ingles.pdf/%40%40download/file/Insumos%20Farmac%C3%AAuticos%20e%20Especialidades_Ingl%C3%AAs.pdf#page=290"
-},
+    "id": "library-darooyab-1228028816",
+    "brand": "Hyoscine N Butyl Bromide Osve",
+    "ingredient": "Hyoscine N-Butyl Bromide",
+    "strength": "20 mg/1 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228028816/HYOSCINE-N-BUTYL-BROMIDE-OSVE-20MG-1ML-AMP",
+    "form": "solution for injection (route unspecified)",
+    "evidenceUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/3335e9dc-8692-4248-87b9-8838bd591fae_hyosin.jpg",
+    "evidenceBasis": "label-plus-reference",
+    "evidenceNote": "Exact package states 20 mg in 1 mL and IM, slow IV, SC injection. Physical solution is corroborated by the reference formulation; the label does not literally name the physical form. Never use for clinical equivalence. An independent pharmacopoeial monograph corroborates the solution dosage-form definition; compliance of this specific Iranian product with that edition is not asserted.",
+    "corroboratingUrl": "https://www.medicines.org.uk/emc/product/13180/smpc",
+    "pharmacopoeiaUrl": "https://www.gov.br/anvisa/pt-br/assuntos/farmacopeia/farmacopeia-brasileira/insumos-farmaceuticos-e-especialidades_ingles.pdf/%40%40download/file/Insumos%20Farmac%C3%AAuticos%20e%20Especialidades_Ingl%C3%AAs.pdf#page=290",
+    "reviewGap": {
+      "kind": "physical-form",
+      "documentedFacts": "Prior retained label observation documents IM, slow IV and SC; physical solution is reference-based, not literal on observed label.",
+      "requiredProof": "Osveh 20 mg/1 mL Iranian product-specific label/leaflet explicitly identifying solution for injection."
+    }
+  },
 {
   "id": "library-darooyab-7689396626313177",
   "brand": "Naloxone Caspian",
@@ -1108,19 +1163,24 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "evidenceNote": "Exact label identifies naloxone hydrochloride 0.4 mg in 1 mL, a colorless solution, IM/IV/SC and hospital use only."
 },
 {
-  "id": "library-darooyab-1228070563",
-  "brand": "Dexamethasone Osveh",
-  "ingredient": "Dexamethasone",
-  "strength": "8 mg/2 mL",
-  "observedForm": "آمپول",
-  "observedSourceUrl": "https://www.darooyab.ir/B-1228070563/DEXAMETHASONE-OSVEH-8MG-2ML-AMP",
-  "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/5d29c15a-bb1f-44fe-bdb7-48aaa3b83ae6_degza.jpg",
-  "evidenceBasis": "label-plus-reference",
-  "evidenceNote": "Exact box identifies dexamethasone phosphate (as sodium phosphate), 8 mg in 2 mL, with injectable routes including IV. Reference confirms 8 mg phosphate per 2 mL solution (6.6 mg base); physical form is corroborated, not explicitly named on box. Do not infer full route set or equivalence. An independent pharmacopoeial monograph corroborates the solution dosage-form definition; compliance of this specific Iranian product with that edition is not asserted.",
-  "corroboratingUrl": "https://www.medicines.org.uk/emc/product/9378/smpc",
-  "pharmacopoeiaUrl": "https://doi.usp.org/USPNF/USPNF_M23490_04_01.html"
-},
+    "id": "library-darooyab-1228070563",
+    "brand": "Dexamethasone Osveh",
+    "ingredient": "Dexamethasone",
+    "strength": "8 mg/2 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-1228070563/DEXAMETHASONE-OSVEH-8MG-2ML-AMP",
+    "form": "solution for injection (route unspecified)",
+    "evidenceUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/5d29c15a-bb1f-44fe-bdb7-48aaa3b83ae6_degza.jpg",
+    "evidenceBasis": "label-plus-reference",
+    "evidenceNote": "Exact box identifies dexamethasone phosphate (as sodium phosphate), 8 mg in 2 mL, with injectable routes including IV. Reference confirms 8 mg phosphate per 2 mL solution (6.6 mg base); physical form is corroborated, not explicitly named on box. Do not infer full route set or equivalence. An independent pharmacopoeial monograph corroborates the solution dosage-form definition; compliance of this specific Iranian product with that edition is not asserted.",
+    "corroboratingUrl": "https://www.medicines.org.uk/emc/product/9378/smpc",
+    "pharmacopoeiaUrl": "https://doi.usp.org/USPNF/USPNF_M23490_04_01.html",
+    "reviewGap": {
+      "kind": "route-and-physical-form",
+      "documentedFacts": "Retained Osveh carton observation includes IV but does not establish the complete route set or expressly name solution.",
+      "requiredProof": "Osveh 8 mg/2 mL dexamethasone phosphate exact product leaflet naming solution, salt basis and complete route set."
+    }
+  },
 {
   "id": "library-darooyab-1228039942",
   "brand": "Progesterone Iranhormone",
@@ -1134,31 +1194,41 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "evidenceNote": "Exact Femogex-IH box identifies injectable solution 50 mg per 1 mL for deep IM only. Prefer exact packaging over conflicting Vidal emulsion listing. Do not generalize to other strengths/products."
 },
 {
-  "id": "library-photo-lidocaine-spray-10",
-  "brand": "Lidocaine",
-  "ingredient": "Lidocaine",
-  "strength": "10%",
-  "observedForm": "محلول برای اسپری",
-  "observedSourceUrl": null,
-  "form": "spray solution (route unspecified)",
-  "evidenceUrl": "https://github.com/mhmpharmacy-tech/Pharmaai/blob/ee4cd7123dee018758c09c1576c12199582d3544/src/data/observedCatalogAdditions.ts",
-  "evidenceBasis": "recorded-observation",
-  "evidenceNote": "Existing photo-derived catalog observation names the physical form as solution for spray; original photo and route are not independently reverified. Do not infer manufacturer, cutaneous/oromucosal route or matching."
-},
+    "id": "library-photo-lidocaine-spray-10",
+    "brand": "Lidocaine",
+    "ingredient": "Lidocaine",
+    "strength": "10%",
+    "observedForm": "محلول برای اسپری",
+    "observedSourceUrl": null,
+    "form": "spray solution (route unspecified)",
+    "evidenceUrl": "https://github.com/mhmpharmacy-tech/Pharmaai/blob/ee4cd7123dee018758c09c1576c12199582d3544/src/data/observedCatalogAdditions.ts",
+    "evidenceBasis": "recorded-observation",
+    "evidenceNote": "Existing photo-derived catalog observation names the physical form as solution for spray; original photo and route are not independently reverified. Do not infer manufacturer, cutaneous/oromucosal route or matching.",
+    "reviewGap": {
+      "kind": "identity-and-route",
+      "documentedFacts": "Anonymous observation describes 10% spray solution, no linked package or brand.",
+      "requiredProof": "Original legible photograph or uniquely linked registration identifying manufacturer, exact vehicle and intended route."
+    }
+  },
 {
-  "id": "library-darooyab-6558450525380265",
-  "brand": "Ondanil",
-  "ingredient": "Ondansetron",
-  "strength": "4 mg/2 mL",
-  "observedForm": "آمپول",
-  "observedSourceUrl": "https://www.darooyab.ir/B-6558450525380265/ONDANIL-4-mg-2-mL-Amp",
-  "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://www.darooha.com/brands/ondanil",
-  "evidenceBasis": "registry-plus-pharmacopoeia",
-  "evidenceNote": "Exact Iranian brand, manufacturer Aburaihan, injectable presentation and ondansetron hydrochloride 2 mg/mL are documented; a related same-manufacturer record independently lists 4 mg/2 mL parenteral injection but is not proven to be the same registered pack. USP defines Ondansetron Injection as a sterile solution. Physical form is pharmacopoeia-supported inference only; no exact package or leaflet, USP compliance, authorized route, or clinical equivalence is asserted.",
-  "pharmacopoeiaUrl": "https://doi.usp.org/USPNF/USPNF_M58652_07_01.html",
-  "relatedRegistryUrl": "https://pillix.ir/medicine/med-b8r7"
-}
+    "id": "library-darooyab-6558450525380265",
+    "brand": "Ondanil",
+    "ingredient": "Ondansetron",
+    "strength": "4 mg/2 mL",
+    "observedForm": "آمپول",
+    "observedSourceUrl": "https://www.darooyab.ir/B-6558450525380265/ONDANIL-4-mg-2-mL-Amp",
+    "form": "solution for injection (route unspecified)",
+    "evidenceUrl": "https://www.darooha.com/brands/ondanil",
+    "evidenceBasis": "registry-plus-pharmacopoeia",
+    "evidenceNote": "Exact Iranian brand, manufacturer Aburaihan, injectable presentation and ondansetron hydrochloride 2 mg/mL are documented; a related same-manufacturer record independently lists 4 mg/2 mL parenteral injection but is not proven to be the same registered pack. USP defines Ondansetron Injection as a sterile solution. Physical form is pharmacopoeia-supported inference only; no exact package or leaflet, USP compliance, authorized route, or clinical equivalence is asserted.",
+    "pharmacopoeiaUrl": "https://doi.usp.org/USPNF/USPNF_M58652_07_01.html",
+    "relatedRegistryUrl": "https://pillix.ir/medicine/med-b8r7",
+    "reviewGap": {
+      "kind": "route-and-physical-form",
+      "documentedFacts": "Exact Ondanil injection registry and a related same-manufacturer 4 mg/2 mL reference; USP definition alone does not establish product-specific authorization.",
+      "requiredProof": "Aburaihan Ondanil 4 mg/2 mL exact carton or approved leaflet explicitly stating solution and routes."
+    }
+  }
 ];
 export const MONOGRAPH_FORM_EVIDENCE: readonly MonographFormEvidence[] = [
   {
@@ -1723,10 +1793,10 @@ export function isProvisionalPackageFormEvidence(e:PackageFormEvidence):boolean 
 export function isPackageFormEvidenceConsistent(e:PackageFormEvidence):boolean {
   if(!exact(e.form)) return false;
   if(!isProvisionalPackageFormEvidence(e)) {
-    if(isNonMatchingDosageForm(e.form)) return false;
+    if(isNonMatchingDosageForm(e.form) || e.reviewGap) return false;
     return e.evidenceBasis!=='catalog-label-plus-product-reference' || (!!e.corroboratingUrl && !!e.evidenceNote?.trim());
   }
-  if(!isNonMatchingDosageForm(e.form) || !e.evidenceNote?.trim()) return false;
+  if(!isNonMatchingDosageForm(e.form) || !e.evidenceNote?.trim() || !e.reviewGap?.requiredProof.trim() || !e.reviewGap?.documentedFacts.trim()) return false;
   if(e.evidenceBasis==='label-directory-conflict') return e.form.endsWith('(presentation unspecified)') && !!e.corroboratingUrl;
   if(e.evidenceBasis==='registry-plus-pharmacopoeia') return !!e.pharmacopoeiaUrl && !!e.relatedRegistryUrl;
   if(e.evidenceBasis==='label-plus-reference') return !!e.corroboratingUrl && !!e.pharmacopoeiaUrl;

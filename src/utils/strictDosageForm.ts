@@ -6,6 +6,8 @@ const groups = [
  ['anorectal ointment (route unspecified)'],
  ['topical liquid (presentation unspecified)'],
  ['rectal ointment'],
+ ['medicated shampoo lotion'],
+ ['anorectal topical ointment'],
  ['inhalation vapor drops'],
  ['vaginal irrigation solution'],
  ['topical gel cream'],
