@@ -349,6 +349,7 @@ test('active interaction cards expose each preserved local rule and source', () 
     ruleEvidence: [
       { id: 'one', ruleId: 'rule-clopidogrel-ppi', severity: 'major', actionLevel: 'avoid', mechanism: 'مهار آنزیم یک', clinicalEffect: 'کاهش اثر', management: 'پایش INR', sourceRef: 'مرجع الف' },
       { id: 'two', ruleId: 'rule-cyp-interaction', severity: 'moderate', actionLevel: 'monitor', mechanism: 'افزایش غلظت دو', clinicalEffect: 'افزایش خطر', management: 'بررسی علائم', sourceRef: 'مرجع ب' },
+      { id: 'three', ruleId: 'rule-without-citation', severity: 'minor', mechanism: 'مکانیسم سوم', clinicalEffect: 'اثر سوم', management: 'اقدام سوم' },
     ],
   };
   const html = renderToStaticMarkup(createElement(InteractionMatrixView, {
@@ -357,9 +358,10 @@ test('active interaction cards expose each preserved local rule and source', () 
     isChecking: false,
     onRecheckWithAi: async () => {},
   }));
-  assert.match(html, /شواهد قواعد محلی \(۲\)/);
+  assert.match(html, /شواهد قواعد محلی \(۳\)/);
   assert.match(html, /rule-clopidogrel-ppi/);
   assert.match(html, /rule-cyp-interaction/);
   assert.match(html, /مرجع الف/);
   assert.match(html, /مرجع ب/);
+  assert.match(html, /ارجاع منبع ثبت نشده/);
 });

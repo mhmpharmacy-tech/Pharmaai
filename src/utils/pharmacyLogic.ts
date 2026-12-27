@@ -30,6 +30,16 @@ export function getInteractionRuleCount(): number {
   return LOCAL_INTERACTION_RULES.length;
 }
 
+export function getInteractionRuleCitationCoverage() {
+  const rulesWithSourceRef = LOCAL_INTERACTION_RULES.filter((rule) => Boolean(rule.sourceRef)).length;
+  return {
+    totalRules: LOCAL_INTERACTION_RULES.length,
+    rulesWithSourceRef,
+    rulesWithoutSourceRef: LOCAL_INTERACTION_RULES.length - rulesWithSourceRef,
+    sourceRefs: [...new Set(LOCAL_INTERACTION_RULES.flatMap((rule) => rule.sourceRef ? [rule.sourceRef] : []))],
+  };
+}
+
 /** A finite ruleset can report matches, but can never certify safety. */
 export function getInteractionScreeningCoverage(medications: MedicationItem[]) {
   const unmatchedMedications = medications.filter((med) => !LOCAL_INTERACTION_RULES.some((rule) =>

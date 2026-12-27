@@ -22,6 +22,7 @@ import {
   filterInteractionsBySeverity,
   getActionLevelLabelFa,
   getInteractionRuleActionCounts,
+  getInteractionRuleCitationCoverage,
   getInteractionRuleCount,
   getInteractionScreeningCoverage,
   searchInteractionRules,
@@ -93,6 +94,7 @@ export function InteractionMatrixView({
   const totalRuleCount = getInteractionRuleCount();
   const coverage = useMemo(() => getInteractionScreeningCoverage(medications), [medications]);
   const actionCounts = useMemo(() => getInteractionRuleActionCounts(), []);
+  const citationCoverage = useMemo(() => getInteractionRuleCitationCoverage(), []);
   const libraryRules = useMemo(
     () => searchInteractionRules(ruleQuery, severityFilter, actionFilter),
     [ruleQuery, severityFilter, actionFilter]
@@ -338,6 +340,14 @@ export function InteractionMatrixView({
         </div>
       )}
 
+      {viewMode === 'library' && (
+        <p role="note" className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-6 text-slate-700">
+          {locale === 'en'
+            ? `${fmtDigits(citationCoverage.rulesWithSourceRef)} of ${fmtDigits(citationCoverage.totalRules)} rules have a recorded source citation. Recorded citations may be historical and should be checked against current references.`
+            : `برای ${fmtDigits(citationCoverage.totalRules)} قاعده، ${fmtDigits(citationCoverage.rulesWithSourceRef)} ارجاع منبع ثبت شده است. ارجاع‌های موجود ممکن است تاریخی باشند و باید با منابع روز بررسی شوند.`}
+        </p>
+      )}
+
       {/* Results */}
       {viewMode === 'library' ? (
         <div className="mt-6 space-y-3" data-testid="interaction-library-list">
@@ -368,6 +378,11 @@ export function InteractionMatrixView({
                           {locale === 'en'
                             ? `Source: ${rule.sourceRef} (verify current ref)`
                             : `مرجع: ${rule.sourceRef} (تاریخی — تطبیق با مرجع روز)`}
+                        </span>
+                      )}
+                      {!rule.sourceRef && (
+                        <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
+                          {locale === 'en' ? 'No source citation recorded' : 'ارجاع منبع ثبت نشده'}
                         </span>
                       )}
                       {rule.actionLevel && (
@@ -576,7 +591,9 @@ export function InteractionMatrixView({
                         <li key={evidence.ruleId ?? evidence.id} className="space-y-1 text-xs leading-6">
                           <p className="font-semibold text-slate-800">
                             {evidence.ruleId ?? evidence.id}
-                            {evidence.sourceRef && <span className="mr-2 font-normal text-slate-500">· مرجع: {evidence.sourceRef}</span>}
+                            {evidence.sourceRef
+                              ? <span className="mr-2 font-normal text-slate-500">· مرجع: {evidence.sourceRef}</span>
+                              : <span className="mr-2 font-medium text-amber-800">· ارجاع منبع ثبت نشده</span>}
                           </p>
                           <p className="text-slate-700">{evidence.mechanism}</p>
                           <p className="text-slate-700">{evidence.clinicalEffect}</p>
