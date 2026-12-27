@@ -10,9 +10,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer','pillix'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1004, darukade:2920, photo:43, manufacturer:4, pillix:205 });
+  ])), { darooyab:1004, darukade:2926, photo:43, manufacturer:4, pillix:205 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4132);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4138);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -2466,6 +2466,12 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
     ['library-darukade-34466', undefined],
     ['library-darukade-34488', undefined],
     ['library-darukade-34494', undefined],
+    ['library-darukade-19932', undefined],
+    ['library-darukade-28821', undefined],
+    ['library-darukade-31552', undefined],
+    ['library-darukade-32258', undefined],
+    ['library-darukade-32435', undefined],
+    ['library-darukade-32844', undefined],
 ]);
 
 const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
@@ -3520,6 +3526,10 @@ const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
   ['library-darukade-34466', 50],
   ['library-darukade-34488', 50],
   ['library-darukade-34494', 150],
+  ['library-darukade-28821', 50],
+  ['library-darukade-31552', 30],
+  ['library-darukade-32258', 40],
+  ['library-darukade-32435', 50],
 ];
 
 test('GTIN package photos retain the exact pack count and original credited image', () => {
