@@ -10,9 +10,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1004, darukade:2780, photo:43, manufacturer:1 });
+  ])), { darooyab:1004, darukade:2797, photo:43, manufacturer:1 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 3785);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 3802);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -158,6 +158,23 @@ test('queued oral solids preserve distinct strengths without assuming missing st
 
 // Fixed evidence fixtures are data, outside the test's control-flow graph.
 const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
+    ['library-darukade-27025', 100],
+    ['library-darukade-21024', 30],
+    ['library-darukade-34803', undefined],
+    ['library-darukade-25477', undefined],
+    ['library-darukade-35234', undefined],
+    ['library-darukade-32897', undefined],
+    ['library-darukade-32260', undefined],
+    ['library-darukade-32259', undefined],
+    ['library-darukade-27282', undefined],
+    ['library-darukade-34516', undefined],
+    ['library-darukade-34231', undefined],
+    ['library-darukade-28465', undefined],
+    ['library-darukade-26806', undefined],
+    ['library-darukade-35284', undefined],
+    ['library-darukade-35283', undefined],
+    ['library-darukade-34265', 1],
+    ['library-darukade-34269', 1],
     ['library-manufacturer-tosan-brimonidine-033-30g', undefined],
     ['library-darooyab-1228152177', undefined],
     ['library-darooyab-1228079801', undefined],
@@ -2327,6 +2344,18 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
 ]);
 
 const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
+    ['library-darukade-34803', 200],
+    ['library-darukade-35234', 50],
+    ['library-darukade-32897', 40],
+    ['library-darukade-32260', 40],
+    ['library-darukade-32259', 40],
+    ['library-darukade-27282', 50],
+    ['library-darukade-34516', 50],
+    ['library-darukade-34231', 50],
+    ['library-darukade-28465', 40],
+    ['library-darukade-26806', 200],
+    ['library-darukade-35284', 30],
+    ['library-darukade-35283', 30],
   ['library-darooyab-1228152177', 120],
   ['library-darooyab-1228079801', 120],
   ['library-darooyab-1228079818', 120],

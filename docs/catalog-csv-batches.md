@@ -17,3 +17,7 @@ Staging keeps each canonical package once across sources, excludes packages alre
 ## Merged intake through round 376 (2026-12-27)
 
 2,170 unique retail packages with matching source-linked package photos and printed GTINs; 3,828 browse-only references, including 3,785 source URLs. 99 additional exact packages (95 Darukade, 3 Daroyab, 1 manufacturer). AquaGum and Zakhmiran conflicts remain outside main. Retailer and manufacturer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+
+## Merged intake through round 378
+
+The combined catalogue contains 2,187 distinct photo-linked GTINs across 3,845 browse-only references with 3,802 source URLs. The reconciliation adds 15 packages from rounds 377–378 and two AquaGum presentations from earlier rounds. Existing verified records are retained once.
