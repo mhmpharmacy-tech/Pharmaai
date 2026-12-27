@@ -1,5 +1,6 @@
 import type { FormularyDrugRecord } from '../data/localDrugFormulary';
 import type { ObservedCatalogAddition } from '../data/observedCatalogAdditions';
+import { isVerifiedCataloguePhotoUrl } from './cataloguePhotoSources';
 import { equivalentDosageForm } from './strictDosageForm';
 import { equivalentStrength } from './strictStrength';
 import { normalizeSearchText } from './localDrugSearch';
@@ -116,7 +117,7 @@ function isGtinVerifiedPackage(row: ObservedCatalogAddition): boolean {
     /^\d{14}$/.test(gtin) &&
     [...gtin].reverse().reduce((s, d, i) => s + Number(d) * (i % 2 ? 3 : 1), 0) % 10 === 0 &&
     !!row.alsoObservedInPhoto &&
-    /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/.test(row.packagePhotoUrl ?? '')
+    isVerifiedCataloguePhotoUrl(row.packagePhotoUrl, gtin)
   );
 }
 

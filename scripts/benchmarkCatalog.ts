@@ -12,7 +12,7 @@ try {
     output({
       status: 'no-comparable-snapshots',
       observedBrowseOnlyRows: OBSERVED_CATALOG_ADDITIONS.length,
-      observedBrowseOnlyRowsBySource: Object.fromEntries(['darooyab', 'darukade', 'photo'].map(
+      observedBrowseOnlyRowsBySource: Object.fromEntries(['darooyab', 'darukade', 'photo', 'manufacturer'].map(
         source => [source, OBSERVED_CATALOG_ADDITIONS.filter(row => row.source === source).length],
       )),
       localDirectoryCoverage: { darooyab: directoryCoverage('darooyab'), darukade: directoryCoverage('darukade') },

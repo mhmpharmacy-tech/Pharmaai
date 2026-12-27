@@ -139,7 +139,7 @@ for (const node of SOURCE_CATEGORIES.darukade) {
 }
 
 for (const row of OBSERVED_CATALOG_ADDITIONS) {
-  if (row.source === 'photo' || !row.sourceUrl) continue;
+  if ((row.source !== 'darooyab' && row.source !== 'darukade') || !row.sourceUrl) continue;
   const item: DirectoryProduct = {
     id:row.id, source:row.source, title:row.brandFa, brand:row.brand,
     form:row.form, strength:row.strength, volumeMl:row.volumeMl, variant:row.variant, url:row.sourceUrl,
