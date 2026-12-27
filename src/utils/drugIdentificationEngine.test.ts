@@ -1,3 +1,4 @@
+import { OBSERVED_CATALOG_ADDITIONS } from '../data/observedCatalogAdditions';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createElement } from 'react';
@@ -24,6 +25,7 @@ test('getEngineCoverageStats indexes formulary, observed catalog, photos, and ex
   const stats = getEngineCoverageStats();
   assert.ok(stats.formularyCount > 50);
   assert.ok(stats.observedCount > 3000);
+  assert.equal(stats.observedCount, OBSERVED_CATALOG_ADDITIONS.filter(r => r.source !== "pillix").length);
   assert.ok(stats.withPhotoCount > 2500);
   assert.ok(stats.totalIndexed >= stats.formularyCount + stats.observedCount + stats.exemplarCount);
 });
