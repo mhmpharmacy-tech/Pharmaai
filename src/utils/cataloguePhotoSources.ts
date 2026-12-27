@@ -21,7 +21,8 @@ const EXACT_EXTERNAL_PACKAGE_PHOTOS = new Map<string, string>([
     "06260349410159"
   ],
   ["https://anoushapharma.com/wp-content/uploads/2025/10/azpin250-1.webp", "06260713900552"],
-  ["https://anoushapharma.com/wp-content/uploads/2025/10/azpin500-1.webp", "06260713900569"]
+  ["https://anoushapharma.com/wp-content/uploads/2025/10/azpin500-1.webp", "06260713900569"],
+  ["https://hannanpharm.com/wp-content/uploads/2021/04/3.jpg", "06260597600289"]
 ]);
 
 export function isSafeCataloguePhotoUrl(url?: string): boolean {

@@ -104,5 +104,22 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://anoushapharma.com/wp-content/uploads/2025/10/azpin500-1.webp",
     "alsoObservedInPhoto": true,
     "reviewNote": "Exact manufacturer-hosted physical carton; printed EAN and IRC 1228221545 manually corroborated, 3 F.C. tablets on same photo. Persian 3-tablet carton https://anoushapharma.com/wp-content/uploads/2022/02/azpin-500-tasnim.jpg ; distinct 3-pack https://pillix.ir/medicine/med-0gh8 versus 6-pack https://pillix.ir/medicine/med-xdvo. Manufacturer page wording 2×3 does not establish GTIN for 6-pack. Only the photographed 3-pack retained; no current MAH/registration or clinical claim."
+  },
+  {
+    "id": "library-manufacturer-hannan-povidone-iodine-10-250",
+    "source": "manufacturer",
+    "sourceUrl": "https://hannanpharm.com/project/povidone-iodine/",
+    "productType": "دارو",
+    "brand": "Povidone Iodine - Hannan",
+    "brandFa": "پوویدون آیداین حنان",
+    "labelCompany": "شرکت داروسازی حنان بروجن (تولیدکننده، چاپ‌شده روی برچسب)",
+    "ingredient": "Povidone iodine",
+    "form": "محلول موضعی",
+    "strength": "10% (10 g/100 mL)",
+    "volumeMl": 250,
+    "gtinOnLabel": "06260597600289",
+    "packagePhotoUrl": "https://hannanpharm.com/wp-content/uploads/2021/04/3.jpg",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Official manufacturer-hosted physical bottle photographed label, printed EAN 6260597600289 manually corroborated (GTIN14 checksum valid), with printed IRC 1228160196, 250 ml, 10 g/100 ml, topical solution and maker. No readable unit-specific data on image. The distinct 60 mL presentation remains HOLD, not inferred. Current MAH/registration and clinical use not independently verified."
   }
 ];
