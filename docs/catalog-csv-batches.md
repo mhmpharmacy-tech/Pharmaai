@@ -29,3 +29,7 @@ The reconciled catalogue reaches 2,250 exact photo-linked GTIN packages across 4
 ## Merged intake through round 399 (2026-12-27)
 
 2,343 unique photo-linked verified GTIN packages across 4,207 references and 4,163 source URLs. 93 new exact packages (92 Darukade retail, one Iranian official importer gallery). Exact importer image provenance for Maximed ExiChek 50 strips does not establish its actual manufacturer. All prior main references preserved. Secondary directory evidence is separate from original printed code evidence. No clinical/regulatory validation is implied; software tests are deferred until catalogue completion.
+
+## Draft intake through round 400 (2026-12-27)
+
+The proposed catalogue reaches 2,349 verified photo-linked GTINs across 4,213 references and 4,169 source URLs. Six additional exact packages since round 399. Secondary directory metadata remains separate from original printed barcode evidence. No clinical or regulatory validation is implied.
