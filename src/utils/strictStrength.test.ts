@@ -122,3 +122,16 @@ test('documented injectable physical forms do not establish a clinical route',()
  }
  assert.ok(PACKAGE_FORM_EVIDENCE.some(e=>e.form==='suspension for injection (route unspecified)'));
 });
+
+import { OBSERVED_CATALOG_ADDITIONS } from '../data/observedCatalogAdditions';
+import { packageFormEvidence, effectivePackageForm } from './dosageFormEvidence';
+test('documented injectable solutions never establish an administration route', () => {
+  for (const id of ['library-darooyab-1228043680','library-darooyab-1228045400','library-darooyab-1228052620','library-darooyab-1228036330']) {
+    const row = OBSERVED_CATALOG_ADDITIONS.find(p=>p.id===id);
+    assert.ok(row, id);
+    assert.equal(packageFormEvidence(row)?.form, 'solution for injection (route unspecified)', id);
+    assert.equal(equivalentDosageForm(effectivePackageForm(row), 'intramuscular solution'), false);
+    assert.equal(equivalentDosageForm(effectivePackageForm(row), effectivePackageForm(row)), false);
+    assert.equal(packageFormEvidence({...row, strength:'999 mg'}), undefined);
+  }
+});
