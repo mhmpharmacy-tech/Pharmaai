@@ -261,3 +261,15 @@ test('every provisional package evidence carries a specific actionable proof gap
   assert.equal(equivalentDosageForm(e.form,e.form),false,e.id);
  }
 });
+
+test('Iranian injection directory evidence verifies physical form only and preserves route review',()=>{
+ for(const [id,source] of [['1228043680','47999'],['1228045400','36689'],['1228052620','48021']]){
+  const e=PACKAGE_FORM_EVIDENCE.find(row=>row.id==='library-darooyab-'+id);
+  assert.ok(e);
+  assert.ok(e.evidenceUrl.endsWith('/DRUG_'+source+'.html'));
+  assert.equal(e.reviewGap?.kind,'route');
+  assert.equal(e.form,'solution for injection (route unspecified)');
+  assert.equal(isProvisionalPackageFormEvidence(e),true);
+  assert.equal(equivalentDosageForm(e.form,e.form),false);
+ }
+});
