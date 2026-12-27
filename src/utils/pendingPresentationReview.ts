@@ -3,18 +3,6 @@
  * Original records, source URLs and unresolved flags remain unchanged. */
 export const PACKAGE_PRESENTATION_REVIEW = [
   {
-    "id": "library-darooyab-1228043680",
-    "name": "Ipiclomin",
-    "strength": "20 mg/2 mL",
-    "observedForm": "آمپول",
-    "referenceForm": "intramuscular solution",
-    "sources": [
-      "https://pillix.ir/medicine/med-hfwn",
-      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e20a1ccf-2f3a-4872-811e-d93fb56b8e83"
-    ],
-    "reason": "Exact Iranian strength and parenteral form confirmed; IM formulation is independently documented, but no brand-specific route leaflet located."
-  },
-  {
     "id": "library-darooyab-1228031977",
     "name": "Hyoscine N-Butyl Bromide Exir",
     "strength": "20 mg/mL",
@@ -27,18 +15,6 @@ export const PACKAGE_PRESENTATION_REVIEW = [
     "reason": "Iranian brand and salt verified; foreign SmPC describes reference formulation, not local full authorized route set."
   },
   {
-    "id": "library-darooyab-1228045400",
-    "name": "Fertigest",
-    "strength": "25 mg",
-    "observedForm": "آمپول",
-    "referenceForm": "intramuscular solution",
-    "sources": [
-      "https://pillix.ir/medicine/med-3sgj",
-      "https://www.vademecum.es/iran/equivalencias/87001886/fertigest-solution-for-injection-50-mg-1-ml"
-    ],
-    "reason": "Exact 25 mg presentation confirmed; IM solution source concerns 50 mg of same brand, not 25 mg."
-  },
-  {
     "id": "library-darooyab-6558450525380265",
     "name": "Ondanil",
     "strength": "4 mg/2 mL",
@@ -49,31 +25,6 @@ export const PACKAGE_PRESENTATION_REVIEW = [
       "https://www.dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=61758670-91ab-4422-8d9d-e8ca87eecae8&type=pdf"
     ],
     "reason": "Local product strength and injection verified; formulation route belongs to a reference label, not an identified local leaflet."
-  },
-  {
-    "id": "library-darooyab-1228052620",
-    "name": "Ipostigmine",
-    "strength": "0.5 mg/mL",
-    "observedForm": "آمپول",
-    "referenceForm": "intravenous or intramuscular or subcutaneous solution",
-    "sources": [
-      "https://pillix.ir/medicine/med-ec8p",
-      "https://www.polifarma.com.tr/media/1968/plantigmin_pil_rev02.pdf"
-    ],
-    "reason": "Local strength confirmed; reference label has three routes, but other jurisdictions restrict IV, so local authorization is unresolved."
-  },
-  {
-    "id": "library-darooyab-1228036330",
-    "name": "Demitron",
-    "strength": "4 mg/2 mL",
-    "observedForm": "آمپول",
-    "referenceForm": "intravenous or intramuscular solution",
-    "sources": [
-      "https://pillix.ir/medicine/med-syv3",
-      "https://brieflands.com/journals/aapm/articles/56179.pdf",
-      "https://www.dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=61758670-91ab-4422-8d9d-e8ca87eecae8&type=pdf"
-    ],
-    "reason": "IV clinical use of matching local brand reported; full manufacturer-specific route set not confirmed."
   },
   {
     "id": "library-photo-lidocaine-spray-10",
