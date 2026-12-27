@@ -25,3 +25,7 @@ The reconciled catalogue contains 2,185 verified photo-linked GTINs across 3,845
 ## Merged intake through round 386 (2026-12-27)
 
 The reconciled catalogue reaches 2,250 exact photo-linked GTIN packages across 4,114 references and 4,070 source URLs. The forward-port adds 65 exact packages, including one in-place seller reference promotion and three manufacturer-labelled presentations. All 205 Pillix browse-only records and 206 secondary GTIN metadata records are retained distinctly, without treating them as physical package evidence. Both AquaGum mappings remain quarantined. No clinical or regulatory validation is implied. Software tests deferred until catalogue completion.
+
+## Draft intake through round 387 (2026-12-27)
+
+The proposed catalogue reaches 2,259 verified photo-linked GTINs across 4,123 references with 4,079 source URLs. Nine additional exact packages since round 386. Disputed AquaGum entries remain browse references only. Secondary directory metadata remains distinct from original printed barcode evidence; no clinical or regulatory validation is implied.
