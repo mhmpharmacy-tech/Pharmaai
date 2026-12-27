@@ -65,6 +65,8 @@ const groups = [
  ['intravenous injection or infusion solution'],
  ['intravenous or intramuscular solution'],
  ['intramuscular solution'],
+ ['deep intramuscular solution'],
+ ['slow intravenous or intramuscular or subcutaneous solution'],
  ['intravenous or intramuscular or subcutaneous solution'],
  ['subcutaneous solution'],
  ['subcutaneous powder for solution'],

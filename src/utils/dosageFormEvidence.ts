@@ -1052,16 +1052,11 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "strength": "20 mg/2 mL",
     "observedForm": "آمپول",
     "observedSourceUrl": "https://www.darooyab.ir/B-1228043680/IPICLOMIN-20MG-2ML-AMP",
-    "form": "solution for injection (route unspecified)",
+    "form": "intramuscular solution",
     "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_47999.html",
-    "evidenceBasis": "recorded-observation",
-    "evidenceNote": "Vidal Iran listing checked 2026-12-27 identifies Ipiclomin 20 mg/2 mL as solution for injection. Route remains unverified. No clinical matching.",
-    "reviewGap": {
-      "kind": "route",
-      "documentedFacts": "Vidal lists Ipiclomin 20 mg/2 mL as solution for injection. Matching Ipiclomin 10 mg/mL 2 mL parenteral registration; external dicyclomine labels cannot authorize the Iranian product.",
-      "requiredProof": "Exact Ipiclomin 20 mg/2 mL carton or approved leaflet identifying all permitted administration routes."
-    },
-    "corroboratingUrl": "https://pillix.ir/medicine/med-bdzs"
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Carton verified 2026-12-27. 20 mg/2 mL IM only. IV explicitly prohibited. Vidal confirms solution for injection. Registry: https://pillix.ir/medicine/med-bdzs",
+    "corroboratingUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/89d48f81-83d5-4ee2-985a-67b36e2cce64_ipiclomin%2020_53_11zon.webp"
   },
 {
     "id": "library-darooyab-1228045400",
@@ -1070,16 +1065,11 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "strength": "25 mg",
     "observedForm": "آمپول",
     "observedSourceUrl": "https://www.darooyab.ir/B-1228045400/FERTIGEST-25MG-AMP",
-    "form": "solution for injection (route unspecified)",
+    "form": "deep intramuscular solution",
     "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_F/DRUG_36689.html",
-    "evidenceBasis": "recorded-observation",
-    "evidenceNote": "Vidal Iran listing checked 2026-12-27 identifies Fertigest 25 mg/1 mL as solution for injection. Route remains unverified. No clinical matching.",
-    "reviewGap": {
-      "kind": "route",
-      "documentedFacts": "Vidal lists Fertigest 25 mg/1 mL as solution for injection. Fertigest 25 mg/1 mL registered parenteral product; suppository brochure not applicable.",
-      "requiredProof": "Exact Fertigest 25 mg/1 mL carton or approved leaflet identifying all permitted administration routes."
-    },
-    "corroboratingUrl": "https://pillix.ir/medicine/med-3sgj"
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Carton verified 2026-12-27. 25 mg/1 mL deep IM only. IV explicitly excluded. Vidal confirms solution for injection. Registry: https://pillix.ir/medicine/med-3sgj",
+    "corroboratingUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/59d37cd0-4619-4599-80f0-4dde4eefe662_Fertigest-25%20ff.webp"
   },
 {
     "id": "library-darooyab-1228052620",
@@ -1088,16 +1078,11 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "strength": "0.5 mg/mL",
     "observedForm": "آمپول",
     "observedSourceUrl": "https://www.darooyab.ir/B-1228052620/IPOSTIGMIN-0-5MG-1ML-AMP",
-    "form": "solution for injection (route unspecified)",
+    "form": "slow intravenous or intramuscular or subcutaneous solution",
     "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_48021.html",
-    "evidenceBasis": "recorded-observation",
-    "evidenceNote": "Vidal Iran listing checked 2026-12-27 identifies Ipostigmine 0.5 mg/1 mL as solution for injection. Route remains unverified. No clinical matching.",
-    "reviewGap": {
-      "kind": "route",
-      "documentedFacts": "Vidal lists Ipostigmine 0.5 mg/1 mL as solution for injection. Ipostigmine 0.5 mg/mL exact product registry identifies injection, not specific route. The 2.5 mg/mL product is separate.",
-      "requiredProof": "Exact Ipostigmine 0.5 mg/1 mL carton or approved leaflet identifying all permitted administration routes."
-    },
-    "corroboratingUrl": "https://www.darooha.com/brands/ipostigmine-0-5-mg-1ml-injection"
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Carton verified 2026-12-27. 0.5 mg/1 mL IM, SC or slow IV. Hospital use only. Vidal confirms solution for injection. Registry: https://www.darooha.com/brands/ipostigmine-0-5-mg-1ml-injection",
+    "corroboratingUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/9e9ccc07-1150-4285-8e95-027ff123e4c7_ipostigmine%205_55_11zon.webp"
   },
 {
     "id": "library-darooyab-1228036330",
