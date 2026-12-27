@@ -103,6 +103,7 @@ export function InteractionMatrixView({
   const moderateCount = interactions.filter((i) => i.severity === 'moderate').length;
   const minorCount = interactions.filter((i) => i.severity === 'minor').length;
   const totalOverlapAlerts = duplicateAlerts.length + multiDrugAlerts.length;
+  const medicationPairCount = (medications.length * (medications.length - 1)) / 2;
 
   return (
     <section
@@ -152,6 +153,35 @@ export function InteractionMatrixView({
           </button>
         </div>
       </div>
+
+      {medications.length > 0 && (
+        <div
+          data-testid="interaction-diagnostic-counts"
+          className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 tabular-nums"
+          aria-label={locale === 'en' ? 'Screening diagnostic counts' : 'شمارش تشخیصی غربالگری'}
+        >
+          <span>
+            {locale === 'en'
+              ? `${fmtDigits(medicationPairCount)} possible medication pairs`
+              : `${fmtDigits(medicationPairCount)} زوج بالقوهٔ دارویی`}
+          </span>
+          <span>
+            {locale === 'en'
+              ? `${fmtDigits(interactions.length)} pairwise findings`
+              : `${fmtDigits(interactions.length)} هشدار زوجی`}
+          </span>
+          <span>
+            {locale === 'en'
+              ? `${fmtDigits(duplicateAlerts.length)} duplicate-therapy findings`
+              : `${fmtDigits(duplicateAlerts.length)} هشدار تکرار درمان`}
+          </span>
+          <span>
+            {locale === 'en'
+              ? `${fmtDigits(multiDrugAlerts.length)} multi-drug findings`
+              : `${fmtDigits(multiDrugAlerts.length)} هشدار چنددارویی`}
+          </span>
+        </div>
+      )}
 
       {medications.length > 0 && (
         <div role="note" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-6 text-amber-950">
