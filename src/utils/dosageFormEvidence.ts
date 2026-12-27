@@ -9,6 +9,8 @@ import {classifyDosageForm} from './strictDosageForm';
 interface PackageFormEvidence {
   id:string; brand:string; ingredient?:string; strength:string|null; observedForm:string;
   observedSourceUrl:string|null; form:string; evidenceUrl:string;
+  evidenceBasis?:'package-label'|'label-plus-reference'|'recorded-observation';
+  evidenceNote?:string; corroboratingUrl?:string;
 }
 interface MonographFormEvidence {
   id:string; genericName:string; strength:string; observedForm:string; form:string;
@@ -854,6 +856,81 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedSourceUrl": "https://www.darooyab.ir/B-1228036330/DEMITRON-4MG-2ML-AMP",
   "form": "solution for injection (route unspecified)",
   "evidenceUrl": "https://accessmedicina.mhmedical.com/data/AccessMedicina/Vidal/drug_D/DRUG_24323.html"
+},
+{
+  "id": "library-darooyab-1228031977",
+  "brand": "Hyoscine N-Butyl Bromide Exir",
+  "ingredient": "Hyoscine N-Butyl Bromide",
+  "strength": "20 mg/mL",
+  "observedForm": "آمپول",
+  "observedSourceUrl": "https://www.darooyab.ir/B-1228031977/HYOSCINE-N-BUTYL-BROMIDE-EXIR-20MG-1ML-AMP",
+  "form": "solution for injection (route unspecified)",
+  "evidenceUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/0d3d5806-18a1-40f7-9fad-899c509ea3b3_HYOSCINE%20AMPOULE.webp",
+  "evidenceBasis": "label-plus-reference",
+  "evidenceNote": "Label confirms 20 mg in 1 mL, IM, slow IV, SC injection and a pediatric warning. Physical solution is corroborated by the reference formulation; the label does not literally name the physical form. Never use for clinical equivalence.",
+  "corroboratingUrl": "https://www.medicines.org.uk/emc/product/13180/smpc"
+},
+{
+  "id": "library-darooyab-1228028816",
+  "brand": "Hyoscine N Butyl Bromide Osve",
+  "ingredient": "Hyoscine N-Butyl Bromide",
+  "strength": "20 mg/1 mL",
+  "observedForm": "آمپول",
+  "observedSourceUrl": "https://www.darooyab.ir/B-1228028816/HYOSCINE-N-BUTYL-BROMIDE-OSVE-20MG-1ML-AMP",
+  "form": "solution for injection (route unspecified)",
+  "evidenceUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/3335e9dc-8692-4248-87b9-8838bd591fae_hyosin.jpg",
+  "evidenceBasis": "label-plus-reference",
+  "evidenceNote": "Exact package states 20 mg in 1 mL and IM, slow IV, SC injection. Physical solution is corroborated by the reference formulation; the label does not literally name the physical form. Never use for clinical equivalence.",
+  "corroboratingUrl": "https://www.medicines.org.uk/emc/product/13180/smpc"
+},
+{
+  "id": "library-darooyab-7689396626313177",
+  "brand": "Naloxone Caspian",
+  "ingredient": "Naloxone",
+  "strength": "0.4 mg/1 mL",
+  "observedForm": "آمپول",
+  "observedSourceUrl": "https://www.darooyab.ir/B-7689396626313177/NALOXONE-CASPIAN-0-4-mg-1mL-AMP",
+  "form": "intravenous or intramuscular or subcutaneous solution",
+  "evidenceUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/c5b2c269-ab51-4bee-8e90-542dd0aff776_naloxone%204_64_11zon.webp",
+  "evidenceBasis": "package-label",
+  "evidenceNote": "Exact label identifies naloxone hydrochloride 0.4 mg in 1 mL, a colorless solution, IM/IV/SC and hospital use only."
+},
+{
+  "id": "library-darooyab-1228070563",
+  "brand": "Dexamethasone Osveh",
+  "ingredient": "Dexamethasone",
+  "strength": "8 mg/2 mL",
+  "observedForm": "آمپول",
+  "observedSourceUrl": "https://www.darooyab.ir/B-1228070563/DEXAMETHASONE-OSVEH-8MG-2ML-AMP",
+  "form": "solution for injection (route unspecified)",
+  "evidenceUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/5d29c15a-bb1f-44fe-bdb7-48aaa3b83ae6_degza.jpg",
+  "evidenceBasis": "label-plus-reference",
+  "evidenceNote": "Exact box identifies dexamethasone phosphate (as sodium phosphate), 8 mg in 2 mL, with injectable routes including IV. Reference confirms 8 mg phosphate per 2 mL solution (6.6 mg base); physical form is corroborated, not explicitly named on box. Do not infer full route set or equivalence.",
+  "corroboratingUrl": "https://www.medicines.org.uk/emc/product/9378/smpc"
+},
+{
+  "id": "library-darooyab-1228039942",
+  "brand": "Progesterone Iranhormone",
+  "ingredient": "Progesterone",
+  "strength": "50 mg/1 mL",
+  "observedForm": "آمپول",
+  "observedSourceUrl": "https://www.darooyab.ir/B-1228039942/PROGESTERONE-IRANHORMONE-50MG-1ML-AMP",
+  "form": "intramuscular solution",
+  "evidenceUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/8b8b509f-cf11-4d32-b8e4-194f3fcdf5cc_rogestrone50.webp",
+  "evidenceBasis": "package-label",
+  "evidenceNote": "Exact Femogex-IH box identifies injectable solution 50 mg per 1 mL for deep IM only. Prefer exact packaging over conflicting Vidal emulsion listing. Do not generalize to other strengths/products."
+},
+{
+  "id": "library-photo-lidocaine-spray-10",
+  "brand": "Lidocaine",
+  "ingredient": "Lidocaine",
+  "strength": "10%",
+  "observedForm": "محلول برای اسپری",
+  "observedSourceUrl": null,
+  "form": "spray solution (route unspecified)",
+  "evidenceUrl": "https://github.com/mhmpharmacy-tech/Pharmaai/blob/ee4cd7123dee018758c09c1576c12199582d3544/src/data/observedCatalogAdditions.ts",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Existing photo-derived catalog observation names the physical form as solution for spray; original photo and route are not independently reverified. Do not infer manufacturer, cutaneous/oromucosal route or matching."
 }
 ];
 export const MONOGRAPH_FORM_EVIDENCE: readonly MonographFormEvidence[] = [
