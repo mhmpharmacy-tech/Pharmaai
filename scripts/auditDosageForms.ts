@@ -46,7 +46,10 @@ const pendingIds=new Set([...pendingPackages,...pendingMonographs].map(p=>p.id))
 console.log(JSON.stringify({packages,monographs,
   sourceConflicts,resolvedSourceConflicts,
   reviewedCoverage:{packages:packages.known+packageReviews.length,monographs:monographs.known+variants.length+monographReviews.length,referenceOnlyPackages:packageReviews.filter(e=>'referenceForm' in e).length,physicalOnlyPackages:packageReviews.filter(e=>'observedPhysicalForm' in e).length,unresolvedMonographReferences:monographReviews.length,packageReviews,monographReviews},
-  packageFormDetail:{routeUnspecified:appliedPackageEvidence.filter(e=>e.form.endsWith('(route unspecified)')).length,clinicalMatchingAllowed:false},
+  packageFormDetail:{routeUnspecified:appliedPackageEvidence.filter(e=>e.form.endsWith('(route unspecified)')).length,clinicalMatchingAllowed:false,
+    directlyVerifiedLabels:appliedPackageEvidence.filter(e=>e.evidenceBasis==='package-label').length,
+    corroboratedPhysicalFormInferences:appliedPackageEvidence.filter(e=>e.evidenceBasis==='label-plus-reference').length,
+    recordedObservationsNotReverified:appliedPackageEvidence.filter(e=>e.evidenceBasis==='recorded-observation').length},
   evidenceApplied:{packages:appliedPackageEvidence.length,monographs:appliedMonographEvidence.length},
   monographVariants:{reviewedRecords:variants.length, strictReferenceRecords:variants.filter(v=>v.strictReference).length, mixedStrengthOrIngredientRecords:variants.filter(v=>v.presentations).length, singleFormBrowseOnlyRecords:appliedMonographEvidence.filter(e=>e.strictReference===false).length, browseOnlyRecords:variants.filter(v=>!v.strictReference).length, exactVariantCount:variants.reduce((n,v)=>n+v.forms.length,0), resolvedRecords:monographs.known+variants.length, pendingRecords:pendingMonographs.length, records:variants},
   pendingPackages,pendingMonographs},null,2));
