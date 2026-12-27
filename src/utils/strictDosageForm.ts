@@ -7,6 +7,8 @@ const groups = [
  ['topical liquid (presentation unspecified)'],
  ['rectal ointment'],
  ['inhalation vapor drops'],
+ ['vaginal irrigation solution'],
+ ['topical gel cream'],
  ['suspension for injection (route unspecified)'],
  ['tablet','قرص','قرص خوراکی'], ['capsule','کپسول','کپسول خوراکی'], ['oral syrup','شربت خوراکی','شربت'],
  ['oral suspension','سوسپانسیون خوراکی'], ['oral solution','محلول خوراکی'],
