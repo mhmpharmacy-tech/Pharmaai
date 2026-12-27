@@ -33,6 +33,7 @@ import {
   initLocalDrugDb,
 } from './utils/localDrugDb';
 import {
+  updateActiveSession,
   evaluateLocalInteractions,
   mergeInteractions,
   mergeScannedMedications,
@@ -111,6 +112,7 @@ function AppShell() {
   const [printMode, setPrintMode] = useState<PrintReportMode>('full');
 
   const [medications, setMedications] = useState<MedicationItem[]>([]);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [patientConditions, setPatientConditions] = useState<PatientCondition[]>([]);
   const [aiInteractions, setAiInteractions] = useState<DrugInteraction[]>([]);
   const [selectedMedicationId, setSelectedMedicationId] = useState<string | null>(null);
@@ -227,6 +229,7 @@ function AppShell() {
       clinicalSummary: summary,
     };
 
+    setActiveSessionId(newSession.id);
     setHistory((prev) => [newSession, ...prev].slice(0, 15));
   };
 
@@ -255,6 +258,7 @@ function AppShell() {
     const combined = mergeInteractions(nextAiInteractions, evaluateLocalInteractions(nextMeds));
 
     setMedications(nextMeds);
+    if (!mergeWithExisting) setPatientConditions([]);
     setAiInteractions(nextAiInteractions);
     setClinicalSummary(payload.clinicalSummary || '');
     setSelectedMedicationId(incomingMeds[0].id);
@@ -272,7 +276,8 @@ function AppShell() {
       combined,
       payload.detectedSourceType,
       payload.clinicalSummary || '',
-      previewUrl
+      previewUrl,
+      mergeWithExisting ? patientConditions : []
     );
   };
 
@@ -572,19 +577,17 @@ function AppShell() {
 
   const handlePatientConditionsChange = (conditions: PatientCondition[]) => {
     setPatientConditions(conditions);
-    setHistory((prev) => {
-      const latest = prev[0];
-      if (!latest || medications.length === 0) return prev;
-      const currentIds = medications.map((med) => med.id).sort().join('|');
-      const latestIds = latest.medications.map((med) => med.id).sort().join('|');
-      if (currentIds !== latestIds) return prev;
-      return [{ ...latest, patientConditions: conditions }, ...prev.slice(1)];
-    });
+    setHistory(prev => updateActiveSession(prev, activeSessionId, session => ({
+      ...session,
+      patientConditions: conditions,
+    })));
   };
 
   const handleRemoveMedication = (id: string) => {
     const remaining = medications.filter((m) => m.id !== id);
     setMedications(remaining);
+    setActiveSessionId(null);
+    if (!remaining.length) setPatientConditions([]);
     if (selectedMedicationId === id) {
       setSelectedMedicationId(remaining[0]?.id ?? null);
     }
@@ -597,24 +600,16 @@ function AppShell() {
   const handleUpdateDosingSchedule = (id: string, schedule: string) => {
     const updatedMeds = updateMedicationDosingSchedule(medications, id, schedule);
     setMedications(updatedMeds);
-    setHistory((prev) => {
-      if (prev.length === 0) return prev;
-      const latest = prev[0];
-      const matchesLatest = latest.medications.some((m) => m.id === id);
-      if (!matchesLatest) return prev;
-      return [
-        {
-          ...latest,
-          medications: updateMedicationDosingSchedule(latest.medications, id, schedule),
-        },
-        ...prev.slice(1),
-      ];
-    });
+    setHistory(prev => updateActiveSession(prev, activeSessionId, session => ({
+      ...session,
+      medications: updateMedicationDosingSchedule(session.medications, id, schedule),
+    })));
   };
 
   const handleStartNewPrescription = () => {
     resetIdentificationInput();
     setMedications([]);
+    setActiveSessionId(null);
     setPatientConditions([]);
     setAiInteractions([]);
     setSelectedMedicationId(null);
@@ -639,6 +634,7 @@ function AppShell() {
   };
 
   const handleReopenSession = (session: ScanSession) => {
+    setActiveSessionId(session.id);
     setMedications(session.medications);
     setPatientConditions(session.patientConditions ?? []);
     setAiInteractions(session.interactions);

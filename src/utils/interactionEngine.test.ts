@@ -4,7 +4,7 @@ import type { DrugInteraction, InteractionRuleEvidence, MedicationItem } from '.
 import { LOCAL_INTERACTION_RULES, type LocalInteractionRule } from './interactionRules';
 import { evaluateDrugDiseaseInteractions } from './drugDiseaseInteractions';
 import {
-  evaluateLocalInteractions, getInteractionScreeningCoverage, getInteractionsForMedication,
+  updateActiveSession, evaluateLocalInteractions, getInteractionScreeningCoverage, getInteractionsForMedication,
   getInteractionRuleCitationCoverage,
   filterInteractionsByActionLevel, mergeInteractions, sortInteractionsByActionUrgency, sortInteractionsBySeverity,
 } from './pharmacyLogic';
@@ -257,4 +257,18 @@ test('rule citation coverage accounts for cited and uncited rules', () => {
   assert.equal(coverage.totalRules, LOCAL_INTERACTION_RULES.length);
   assert.equal(coverage.rulesWithSourceRef + coverage.rulesWithoutSourceRef, coverage.totalRules);
   assert.deepEqual(coverage.sourceRefs, [...new Set(LOCAL_INTERACTION_RULES.flatMap((rule) => rule.sourceRef ? [rule.sourceRef] : []))]);
+});
+
+test('reopened prescriptions with identical drugs keep independent conditions', () => {
+  const row = { id: 'new', title: '', timestamp: '', sourceType: 'manual' as const,
+    medications: [med('Metformin')], interactions: [] };
+  const history = [row, { ...row, id: 'old' }];
+  const updated = updateActiveSession(history, 'old', session => ({ ...session, patientConditions: ['asthma'] }));
+  assert.equal(updated[0], row);
+  assert.deepEqual(updated[1].patientConditions, ['asthma']);
+  for (const id of [null, 'deleted']) {
+    assert.equal(updateActiveSession(history, id, () => assert.fail()), history);
+  }
+  const duplicates = [row, row];
+  assert.equal(updateActiveSession(duplicates, row.id, () => assert.fail()), duplicates);
 });
