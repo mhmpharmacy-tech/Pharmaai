@@ -106,9 +106,10 @@ export function InteractionMatrixView({
     () => searchInteractionRules(ruleQuery, severityFilter, actionFilter),
     [ruleQuery, severityFilter, actionFilter]
   );
-  const majorCount = interactions.filter((i) => i.severity === 'major').length;
-  const moderateCount = interactions.filter((i) => i.severity === 'moderate').length;
-  const minorCount = interactions.filter((i) => i.severity === 'minor').length;
+  const findings = [...interactions, ...diseaseAlerts];
+  const majorCount = findings.filter((i) => i.severity === 'major').length;
+  const moderateCount = findings.filter((i) => i.severity === 'moderate').length;
+  const minorCount = findings.filter((i) => i.severity === 'minor').length;
   const totalOverlapAlerts = duplicateAlerts.length + multiDrugAlerts.length;
   const medicationPairCount = (medications.length * (medications.length - 1)) / 2;
 
@@ -292,7 +293,7 @@ export function InteractionMatrixView({
               viewMode === 'prescription' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            {locale === 'en' ? 'Active Rx' : 'تداخل‌های نسخه فعال'} ({fmtDigits(interactions.length + totalOverlapAlerts)})
+            {locale === 'en' ? 'Active Rx' : 'تداخل‌های نسخه فعال'} ({fmtDigits(findings.length + totalOverlapAlerts)})
           </button>
           <button
             type="button"
@@ -584,9 +585,9 @@ export function InteractionMatrixView({
             <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50/70 px-6 py-10 text-center">
               <AlertTriangle className="h-9 w-9 text-slate-600" aria-hidden="true" />
               <p className="mt-3 text-sm font-bold text-slate-900">
-                {severityFilter === 'all'
-                  ? 'در بررسی محدود فعلی تداخلی گزارش نشد؛ ایمنی ترکیب تأیید نشده است'
-                  : 'موردی با این درجه شدت در نسخه فعلی وجود ندارد'}
+                {severityFilter === 'all' && actionFilter === 'all'
+                  ? 'در غربالگری محدود، تداخل بین دو دارو گزارش نشد. ایمنی نسخه تأیید نشده است.'
+                  : 'تداخل زوجی مطابق فیلترهای انتخابی پیدا نشد'}
               </p>
               <p className="mt-1 text-xs text-slate-700">
                 نتیجهٔ خالی به معنی عدم وجود تداخل نیست؛ بازبینی بالینی داروساز و مرجع جامع ضروری است. تحلیل هوش مصنوعی نیز جایگزین آن نیست.

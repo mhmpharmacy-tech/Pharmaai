@@ -506,7 +506,7 @@ export function getInteractionsForMedication(
 
 export function summarizePrescriptionRisk(
   medications: MedicationItem[],
-  interactions: DrugInteraction[]
+  interactions: ReadonlyArray<Pick<DrugInteraction, 'severity'>>
 ): PrescriptionRiskSummary {
   if (medications.length === 0) {
     return {

@@ -189,13 +189,13 @@ export function PrescriptionBasket({
             </div>
           </div>
 
-          {interactions.length > 0 && (
+          {riskSummary.majorCount + riskSummary.moderateCount + riskSummary.minorCount > 0 && (
             <button
               type="button"
               onClick={onOpenInteractionsTab}
               className="no-print shrink-0 self-start whitespace-nowrap rounded-lg border border-current/20 bg-white/80 px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-white sm:self-center"
             >
-              مشاهده ماتریس تداخل ({formatPersianDigits(interactions.length)})
+              مشاهده ماتریس تداخل ({formatPersianDigits(riskSummary.majorCount + riskSummary.moderateCount + riskSummary.minorCount)})
             </button>
           )}
         </div>

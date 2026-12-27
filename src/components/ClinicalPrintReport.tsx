@@ -92,9 +92,10 @@ export function ClinicalPrintReport({
       ? `مونوگراف بالینی دارو: ${selectedMedication.persianName}`
       : 'گزارش بالینی نسخه، تداخل‌ها و دستور مصرف';
 
-  const reportMajorCount = sortedInteractions.filter((i) => i.severity === 'major').length;
-  const reportModerateCount = sortedInteractions.filter((i) => i.severity === 'moderate').length;
-  const reportMinorCount = sortedInteractions.filter((i) => i.severity === 'minor').length;
+  const findings = [...sortedInteractions, ...diseaseInteractions];
+  const reportMajorCount = findings.filter((i) => i.severity === 'major').length;
+  const reportModerateCount = findings.filter((i) => i.severity === 'moderate').length;
+  const reportMinorCount = findings.filter((i) => i.severity === 'minor').length;
 
   return (
     <div
@@ -135,7 +136,7 @@ export function ClinicalPrintReport({
                 ? `${formatPersianDigits(medications.length)} قلم دارو`
                 : 'نسخه تک‌دارویی'}
               {' · '}
-              {`${formatPersianDigits(sortedInteractions.length)} تداخل ثبت‌شده`}
+              {`${formatPersianDigits(findings.length)} تداخل ثبت‌شده`}
             </p>
           </div>
         </div>
@@ -206,7 +207,7 @@ export function ClinicalPrintReport({
             </thead>
             <tbody>
               {medications.map((med, index) => {
-                const medInts = getInteractionsForMedication(med, interactions);
+                const medInts = [...getInteractionsForMedication(med, interactions), ...evaluateDrugDiseaseInteractions([med], patientConditions)];
                 const hasMajor = medInts.some((i) => i.severity === 'major');
                 const hasMod = medInts.some((i) => i.severity === 'moderate');
                 return (
@@ -278,7 +279,7 @@ export function ClinicalPrintReport({
         </h2>
         {sortedInteractions.length === 0 ? (
           <div className="print-avoid-break mt-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-[10px] leading-5 text-slate-800">
-            در غربالگری محدود فعلی تداخلی گزارش نشد. نتیجهٔ خالی به معنی عدم وجود تداخل یا تأیید ایمنی ترکیب نیست و بازبینی مرجع جامع ضروری است.
+            در غربالگری محدود فعلی تداخل بین دو دارو گزارش نشد. نتیجهٔ خالی به معنی عدم وجود تداخل یا تأیید ایمنی ترکیب نیست و بازبینی مرجع جامع ضروری است.
           </div>
         ) : (
           <div className="mt-2 space-y-2">
