@@ -191,3 +191,40 @@ test('anonymous permethrin candidates never resolve package identity or clinical
   assert.equal(packageFormEvidence(row),undefined);
   assert.equal(equivalentDosageForm(row.form,'shampoo'),false);
 });
+
+
+test('new Darukade presentations are product-scoped and preserve route and vehicle differences',()=>{
+ const expected: Record<string,string> = {
+  "library-darukade-4748": "rectal ointment",
+  "library-darukade-7532": "rectal ointment",
+  "library-darukade-9844": "topical gel",
+  "library-darukade-12128": "topical ointment",
+  "library-darukade-17548": "topical liquid (presentation unspecified)",
+  "library-darukade-21175": "oral spray (route unspecified)",
+  "library-darukade-21176": "inhalation vapor drops",
+  "library-darukade-21735": "topical ointment",
+  "library-darukade-24062": "rectal suppository",
+  "library-darukade-27486": "anorectal ointment (route unspecified)",
+  "library-darukade-30638": "topical ointment",
+  "library-darukade-30809": "topical lotion"
+};
+ for(const [id,form] of Object.entries(expected)){
+  const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id===id);
+  assert.ok(row,id);
+  const e=packageFormEvidence(row);
+  assert.ok(e,id);
+  assert.equal(e.form,form,id);
+  assert.equal(packageFormEvidence({...row,sourceUrl:'https://example.invalid/other'}),undefined,id);
+  assert.equal(packageFormEvidence({...row,ingredient:'unverified'}),undefined,id);
+  assert.equal(packageFormEvidence({...row,form:'unverified'}),undefined,id);
+  if(isProvisionalPackageFormEvidence(e)) assert.equal(equivalentDosageForm(form,form),false,id);
+  else assert.equal(isPackageFormEvidenceConsistent({...e,corroboratingUrl:undefined}),false,id);
+ }
+ for(const [a,b] of [
+  ['topical liquid (presentation unspecified)','shampoo'],['topical liquid (presentation unspecified)','topical lotion'],
+  ['rectal ointment','topical ointment'],['rectal ointment','rectal suppository'],
+  ['anorectal ointment (route unspecified)','rectal ointment'],
+  ['inhalation vapor drops','nebulizer solution'],['inhalation vapor drops','oral drops'],['inhalation vapor drops','nasal drops'],
+  ['oral spray (route unspecified)','oromucosal spray'],['topical gel','topical solution'],['rectal suppository','vaginal suppository']
+ ]) assert.equal(equivalentDosageForm(a,b),false,a+' / '+b);
+});
