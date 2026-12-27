@@ -693,8 +693,12 @@ function buildIndex(): {
   }
 
   let withPhotoCount = 0;
+  let observedCount = 0;
   let withGtinCount = 0;
   for (const row of OBSERVED_CATALOG_ADDITIONS) {
+    // Directory-only GTINs belong in catalogue search, not scanner evidence.
+    if (row.source === 'pillix') continue;
+    observedCount++;
     const src = sourceKindFromObserved(row.source);
     const photoUrl = row.packagePhotoUrl?.trim() || null;
     if (photoUrl) withPhotoCount++;
@@ -861,7 +865,7 @@ function buildIndex(): {
     stats: {
       totalIndexed: records.length,
       formularyCount: LOCAL_DRUG_FORMULARY.length,
-      observedCount: OBSERVED_CATALOG_ADDITIONS.length,
+      observedCount,
       withPhotoCount,
       withGtinCount,
       exemplarCount: IRAN_MARKET_PRODUCT_EXEMPLARS.length,

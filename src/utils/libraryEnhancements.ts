@@ -292,6 +292,8 @@ function matchFormularyDrugByScope(
   cachedIndex?: Map<string, FormularyDrugRecord[]>,
   scope: 'ingredient' | 'presentation' = 'presentation'
 ): FormularyDrugRecord | null {
+  // A directory entry alone does not establish a clinical match.
+  if (pkg.source === 'pillix') return null;
   if (NON_LINKABLE_PRODUCT_TYPES.has(pkg.productType)) return null;
   const rawIng = pkg.ingredient?.trim();
   if (!rawIng) return null;
