@@ -23,6 +23,7 @@ import type {
   AnalyzeResponsePayload,
   DrugInteraction,
   MedicationItem,
+  PatientCondition,
   ScanMode,
   ScanSession,
   SourceType,
@@ -110,6 +111,7 @@ function AppShell() {
   const [printMode, setPrintMode] = useState<PrintReportMode>('full');
 
   const [medications, setMedications] = useState<MedicationItem[]>([]);
+  const [patientConditions, setPatientConditions] = useState<PatientCondition[]>([]);
   const [aiInteractions, setAiInteractions] = useState<DrugInteraction[]>([]);
   const [selectedMedicationId, setSelectedMedicationId] = useState<string | null>(null);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
@@ -204,7 +206,8 @@ function AppShell() {
     combinedInteractions: DrugInteraction[],
     sourceType: SourceType,
     summary: string,
-    previewUrl?: string | null
+    previewUrl?: string | null,
+    conditions: PatientCondition[] = patientConditions
   ) => {
     if (meds.length === 0) return;
     const title = meds
@@ -220,6 +223,7 @@ function AppShell() {
       previewImageUrl: previewUrl && !previewUrl.startsWith('data:') ? previewUrl : undefined,
       medications: meds,
       interactions: combinedInteractions,
+      patientConditions: conditions,
       clinicalSummary: summary,
     };
 
@@ -546,6 +550,7 @@ function AppShell() {
     const combined = mergeInteractions(nextAi, nextLocalInteractions);
 
     setMedications(nextMeds);
+    if (!mergeWithActive) setPatientConditions([]);
     setAiInteractions(nextAi);
     setPreviewImageUrl(sample.previewImageUrl);
     setClinicalSummary(
@@ -560,8 +565,21 @@ function AppShell() {
       combined,
       sample.sourceType,
       sample.clinicalSummary,
-      sample.previewImageUrl
+      sample.previewImageUrl,
+      mergeWithActive ? patientConditions : []
     );
+  };
+
+  const handlePatientConditionsChange = (conditions: PatientCondition[]) => {
+    setPatientConditions(conditions);
+    setHistory((prev) => {
+      const latest = prev[0];
+      if (!latest || medications.length === 0) return prev;
+      const currentIds = medications.map((med) => med.id).sort().join('|');
+      const latestIds = latest.medications.map((med) => med.id).sort().join('|');
+      if (currentIds !== latestIds) return prev;
+      return [{ ...latest, patientConditions: conditions }, ...prev.slice(1)];
+    });
   };
 
   const handleRemoveMedication = (id: string) => {
@@ -597,6 +615,7 @@ function AppShell() {
   const handleStartNewPrescription = () => {
     resetIdentificationInput();
     setMedications([]);
+    setPatientConditions([]);
     setAiInteractions([]);
     setSelectedMedicationId(null);
     setPreviewImageUrl(null);
@@ -621,6 +640,7 @@ function AppShell() {
 
   const handleReopenSession = (session: ScanSession) => {
     setMedications(session.medications);
+    setPatientConditions(session.patientConditions ?? []);
     setAiInteractions(session.interactions);
     setSelectedMedicationId(session.medications[0]?.id ?? null);
     setPreviewImageUrl(session.previewImageUrl ?? null);
@@ -852,6 +872,8 @@ function AppShell() {
             <InteractionMatrixView
               medications={medications}
               interactions={interactions}
+              conditions={patientConditions}
+              onConditionsChange={handlePatientConditionsChange}
               isChecking={isCheckingInteractions}
               onRecheckWithAi={handleRecheckInteractionsWithAi}
               onPrintFullReport={() => handlePrintReport('full')}
@@ -879,6 +901,7 @@ function AppShell() {
         medications={medications}
         selectedMedication={selectedMedication}
         interactions={interactions}
+        patientConditions={patientConditions}
         riskSummary={riskSummary}
         clinicalSummary={clinicalSummary}
       />

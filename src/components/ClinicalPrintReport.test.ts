@@ -326,6 +326,37 @@ test('interaction matrix reports missing local rules even when another pair has 
   assert.match(html, /نبود هشدار به معنی تأیید ایمنی نیست/);
 });
 
+test('interaction matrix evaluates selected patient conditions and exposes disease-specific evidence', () => {
+  const html = renderToStaticMarkup(createElement(InteractionMatrixView, {
+    medications: [metformin],
+    interactions: [],
+    conditions: ['chronic-kidney-disease'],
+    onConditionsChange: () => {},
+    isChecking: false,
+    onRecheckWithAi: async () => {},
+  }));
+  assert.match(html, /بیماری‌های بیمار برای غربالگری/);
+  assert.match(html, /۱ هشدار دارو و بیماری/);
+  assert.match(html, /متفورمین/);
+  assert.match(html, /eGFR/);
+  assert.match(html, /dailymed2026-metformin-er/);
+});
+
+test('full clinical print report includes drug-disease screening findings', () => {
+  const html = renderToStaticMarkup(createElement(ClinicalPrintReport, {
+    mode: 'full',
+    medications: [metformin],
+    selectedMedication: metformin,
+    interactions: [],
+    patientConditions: ['chronic-kidney-disease'],
+    riskSummary: { totalMedications: 1, majorCount: 0, moderateCount: 0, minorCount: 0, highAlertCount: 0, overallLevel: 'unverified' },
+    clinicalSummary: '',
+  }));
+  assert.match(html, /print-drug-disease-interactions/);
+  assert.match(html, /بیماری مزمن کلیه/);
+  assert.match(html, /eGFR/);
+});
+
 test('active prescription view exposes action filters and counts matching pairs', () => {
   const items = [
     { ...interactions[0], actionLevel: 'monitor' as const },

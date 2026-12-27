@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { DrugInteraction, InteractionRuleEvidence, MedicationItem } from '../types/pharmacy';
 import { LOCAL_INTERACTION_RULES, type LocalInteractionRule } from './interactionRules';
+import { evaluateDrugDiseaseInteractions } from './drugDiseaseInteractions';
 import {
   evaluateLocalInteractions, getInteractionScreeningCoverage, getInteractionsForMedication,
   getInteractionRuleCitationCoverage,
@@ -77,6 +78,31 @@ test('combination brand aliases expose each known active ingredient', () => {
   const combination = { ...med('', '', '50/12.5 mg'), brandName: 'Hyzaar' };
   const potassiumRaiser = med('Spironolactone');
   assert.ok(evaluateLocalInteractions([combination, potassiumRaiser]).some((r) => r.ruleId === 'rule-spironolactone-arb-acei'));
+});
+
+test('drug-disease screening flags CKD, active GI bleed and asthma risks with disease-specific guidance', () => {
+  const ckd = evaluateDrugDiseaseInteractions([med('Ibuprofen')], ['chronic-kidney-disease']);
+  const giBleed = evaluateDrugDiseaseInteractions([med('Naproxen')], ['active-gi-ulcer-or-bleeding']);
+  const asthma = evaluateDrugDiseaseInteractions([med('Propranolol')], ['asthma']);
+
+  assert.equal(ckd[0]?.id, 'condition-ckd-systemic-nsaid-ibuprofen');
+  assert.equal(ckd[0]?.severity, 'major');
+  assert.match(ckd[0]?.management ?? '', /eGFR/);
+  assert.equal(giBleed[0]?.actionLevel, 'avoid');
+  assert.equal(asthma[0]?.conditionLabelEn, 'Asthma');
+  assert.equal(asthma[0]?.sourceRef, 'ref-gina-asthma');
+});
+
+test('drug-disease screening is conservative for CKD stage and excludes topical NSAIDs', () => {
+  const topicalDiclofenac = { ...med('Diclofenac'), dosageForm: 'gel' };
+  const metformin = evaluateDrugDiseaseInteractions([med('Metformin')], ['chronic-kidney-disease']);
+
+  assert.equal(evaluateDrugDiseaseInteractions([topicalDiclofenac], ['chronic-kidney-disease']).length, 0);
+  assert.equal(metformin.length, 1);
+  assert.equal(metformin[0]?.actionLevel, 'adjust');
+  assert.match(metformin[0]?.clinicalEffect ?? '', /eGFR/);
+  assert.deepEqual(evaluateDrugDiseaseInteractions([med('Unknown medicine')], ['asthma']), []);
+  assert.deepEqual(evaluateDrugDiseaseInteractions([med('Metformin')], []), []);
 });
 
 test('repeated identical ingredients are handled as duplicate therapy rather than self interaction', () => {

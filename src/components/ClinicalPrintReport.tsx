@@ -2,12 +2,14 @@ import { EVIDENCE_REFERENCES, getClinicalEvidenceForDrug } from '../data/clinica
 import type {
   DrugInteraction,
   MedicationItem,
+  PatientCondition,
   PrescriptionRiskSummary,
 } from '../types/pharmacy';
 import {
   formatPersianDigits,
   getInteractionsForMedication,
 } from '../utils/pharmacyLogic';
+import { evaluateDrugDiseaseInteractions } from '../utils/drugDiseaseInteractions';
 
 export type PrintReportMode = 'full' | 'monograph';
 
@@ -16,6 +18,7 @@ interface ClinicalPrintReportProps {
   medications: MedicationItem[];
   selectedMedication: MedicationItem | null;
   interactions: DrugInteraction[];
+  patientConditions?: PatientCondition[];
   riskSummary: PrescriptionRiskSummary;
   clinicalSummary: string;
   printedAt?: Date;
@@ -63,6 +66,7 @@ export function ClinicalPrintReport({
   medications,
   selectedMedication,
   interactions,
+  patientConditions = [],
   riskSummary,
   clinicalSummary,
   printedAt,
@@ -81,6 +85,7 @@ export function ClinicalPrintReport({
       ? getInteractionsForMedication(selectedMedication, interactions)
       : interactions
   );
+  const diseaseInteractions = evaluateDrugDiseaseInteractions(targetMeds, patientConditions);
   const reportTime = formatPersianTimestamp(printedAt ?? new Date());
   const reportTitle =
     effectiveMode === 'monograph' && selectedMedication
@@ -327,6 +332,33 @@ export function ClinicalPrintReport({
           </div>
         )}
       </section>
+
+      {patientConditions.length > 0 && (
+        <section className="mt-4" data-testid="print-drug-disease-interactions">
+          <h2 className="border-b border-slate-300 pb-1 text-sm font-bold text-slate-900">
+            تداخل دارو با بیماری‌های ثبت‌شده
+          </h2>
+          <p className="mt-1 text-[10px] leading-5 text-slate-600">
+            این غربالگری بر اساس بیماری‌های انتخاب‌شده و قواعد محدود محلی است؛ نبود هشدار، ایمنی را ثابت نمی‌کند.
+          </p>
+          {diseaseInteractions.length === 0 ? (
+            <p className="mt-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-[10px]">
+              در قواعد محلی هشدار دارو و بیماری منطبق پیدا نشد.
+            </p>
+          ) : (
+            <div className="mt-2 space-y-2">
+              {diseaseInteractions.map((alert) => (
+                <article key={alert.id} className="print-avoid-break rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[10px] leading-5">
+                  <strong>{alert.medication} · {alert.conditionLabelFa} · {alert.severity}</strong>
+                  <p>{alert.clinicalEffect}</p>
+                  <p className="font-medium">اقدام: {alert.management}</p>
+                  <p className="text-[9px] text-slate-600">مرجع: {alert.sourceRef}</p>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Detailed Clinical Monographs */}
       <section className={`mt-5 ${effectiveMode === 'full' ? 'print-page-break' : ''}`}>

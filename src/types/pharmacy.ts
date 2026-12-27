@@ -9,6 +9,28 @@ export type InteractionSeverity = 'major' | 'moderate' | 'minor';
 
 export type SeverityFilter = 'all' | InteractionSeverity;
 
+export type PatientCondition =
+  | 'chronic-kidney-disease'
+  | 'hepatic-disease'
+  | 'active-gi-ulcer-or-bleeding'
+  | 'asthma'
+  | 'uncontrolled-hypertension'
+  | 'heart-failure';
+
+export interface DrugDiseaseInteraction {
+  id: string;
+  medication: string;
+  condition: PatientCondition;
+  conditionLabelFa: string;
+  conditionLabelEn: string;
+  severity: InteractionSeverity;
+  actionLevel: 'contraindicated' | 'avoid' | 'adjust' | 'monitor' | 'info';
+  mechanism: string;
+  clinicalEffect: string;
+  management: string;
+  sourceRef: string;
+}
+
 export type WorkspaceTab = 'scanner' | 'identify' | 'formulary' | 'monograph' | 'interactions' | 'guides' | 'history';
 
 export interface MedicationDosing {
@@ -99,6 +121,7 @@ export interface ScanSession {
   previewImageUrl?: string;
   medications: MedicationItem[];
   interactions: DrugInteraction[];
+  patientConditions?: PatientCondition[];
   clinicalSummary?: string;
 }
 
