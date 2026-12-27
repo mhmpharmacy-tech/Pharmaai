@@ -1,4 +1,5 @@
 import pillixBatch001 from '../data/pillixBatch001.json';
+import pillixBatch002 from '../data/pillixBatch002.json';
 import { validGtinCheckDigit } from '../utils/iranRegistryImport';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -117,22 +118,29 @@ test('Pillix permethrin references are searchable without claiming label verific
   }
 });
 
-test('Pillix batch 001 adds 100 distinct searchable references without clinical or photo verification', () => {
-  const ids = new Set(pillixBatch001.map(p => p.id));
-  const batch = rows.filter(r => r.source === 'pillix' && ids.has(r.id));
-  assert.equal(batch.length, 100);
-  const codes = rows.flatMap(r => [r.pillix?.gtin, r.gtinOnLabel].filter(Boolean).map(g => g!.replace(/^0+/, '')));
-  for (const product of batch) {
-    assert.ok(product.pillix);
-    const { gtin, source } = product.pillix;
-    assert.equal(source, 'https://pillix.ir/medicine/med-' + product.id.slice('library-pillix-'.length));
-    assert.equal(product.sourceUrl, source);
-    assert.ok(product.brand && product.brandFa && product.ingredient && product.strength && product.labelCompany);
-    assert.ok(validGtinCheckDigit(gtin));
-    assert.equal(codes.filter(code => code === gtin).length, 1);
-    assert.equal(product.gtinOnLabel, undefined);
-    assert.equal(isVerifiedPackage(product), false);
-    assert.equal(findMatchingFormularyDrug(product, LOCAL_DRUG_FORMULARY), null);
-    assert.deepEqual(filterPackages([product], gtin, 'دارو', 'pillix', false), [product]);
-  }
-});
+for (const [number, entries] of Object.entries({ '001': pillixBatch001, '002': pillixBatch002 })) {
+  test(`Pillix batch ${number} adds 100 distinct searchable references without clinical or photo verification`, () => {
+    assert.equal(entries.length, 100);
+    const ids = new Set(entries.map(p => p.id));
+    const batch = rows.filter(r => r.source === 'pillix' && ids.has(r.id));
+    assert.equal(batch.length, 100);
+    const codes = rows.flatMap(r => [r.pillix?.gtin, r.gtinOnLabel].filter(Boolean).map(g => g!.replace(/^0+/, '')));
+    for (const product of batch) {
+      assert.ok(product.pillix);
+      const { gtin, source } = product.pillix;
+      assert.equal(source, 'https://pillix.ir/medicine/med-' + product.id.slice('library-pillix-'.length));
+      assert.equal(product.sourceUrl, source);
+      assert.ok(product.brand && product.brandFa && product.ingredient && product.strength && product.labelCompany);
+      assert.ok(validGtinCheckDigit(gtin));
+      assert.ok(product.variant?.includes(product.strength));
+      assert.equal(codes.filter(code => code === gtin).length, 1);
+      assert.equal(product.gtinOnLabel, undefined);
+      assert.equal(isVerifiedPackage(product), false);
+      assert.equal(findMatchingFormularyDrug(product, LOCAL_DRUG_FORMULARY), null);
+      for (const code of [gtin, '0' + gtin]) {
+        assert.deepEqual(filterPackages(batch, code, 'دارو', 'pillix', false), [product]);
+      }
+      assert.deepEqual(filterPackages([product], gtin, 'دارو', 'pillix', true), []);
+    }
+  });
+}
