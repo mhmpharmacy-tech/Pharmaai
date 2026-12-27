@@ -4,6 +4,7 @@ import type { DrugInteraction, InteractionRuleEvidence, MedicationItem } from '.
 import { LOCAL_INTERACTION_RULES, type LocalInteractionRule } from './interactionRules';
 import {
   evaluateLocalInteractions, getInteractionScreeningCoverage, getInteractionsForMedication,
+  getInteractionRuleCitationCoverage,
   filterInteractionsByActionLevel, mergeInteractions, sortInteractionsByActionUrgency, sortInteractionsBySeverity,
 } from './pharmacyLogic';
 
@@ -176,4 +177,11 @@ test('rule library has unique identifiers and nonempty actionable content', () =
     assert.ok(rule.mechanism.trim() && rule.clinicalEffect.trim() && rule.management.trim(), rule.id);
     assert.ok(['contraindicated', 'avoid', 'adjust', 'monitor', 'info'].includes(rule.actionLevel), rule.id);
   }
+});
+
+test('rule citation coverage accounts for cited and uncited rules', () => {
+  const coverage = getInteractionRuleCitationCoverage();
+  assert.equal(coverage.totalRules, LOCAL_INTERACTION_RULES.length);
+  assert.equal(coverage.rulesWithSourceRef + coverage.rulesWithoutSourceRef, coverage.totalRules);
+  assert.deepEqual(coverage.sourceRefs, [...new Set(LOCAL_INTERACTION_RULES.flatMap((rule) => rule.sourceRef ? [rule.sourceRef] : []))]);
 });
