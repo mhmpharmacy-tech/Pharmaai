@@ -12,6 +12,7 @@ import { useMemo, useState } from 'react';
 import type {
   DrugInteraction,
   MedicationItem,
+  PatientCondition,
   SeverityFilter,
 } from '../types/pharmacy';
 import type { InteractionActionLevel } from '../utils/interactionRules';
@@ -29,10 +30,13 @@ import {
   sortInteractionsByActionUrgency,
 } from '../utils/pharmacyLogic';
 import { useLanguage } from '../i18n/LanguageContext';
+import { evaluateDrugDiseaseInteractions, PATIENT_CONDITION_OPTIONS } from '../utils/drugDiseaseInteractions';
 
 interface InteractionMatrixViewProps {
   medications: MedicationItem[];
   interactions: DrugInteraction[];
+  conditions?: PatientCondition[];
+  onConditionsChange?: (conditions: PatientCondition[]) => void;
   isChecking: boolean;
   onRecheckWithAi: () => Promise<void>;
   onPrintFullReport?: () => void;
@@ -72,6 +76,8 @@ function getActionBadgeClass(level?: InteractionActionLevel): string {
 export function InteractionMatrixView({
   medications,
   interactions,
+  conditions = [],
+  onConditionsChange,
   isChecking,
   onRecheckWithAi,
   onPrintFullReport,
@@ -91,6 +97,7 @@ export function InteractionMatrixView({
     : filteredByCriteria;
   const duplicateAlerts = useMemo(() => evaluateDuplicateTherapies(medications), [medications]);
   const multiDrugAlerts = useMemo(() => evaluateMultiDrugAlerts(medications), [medications]);
+  const diseaseAlerts = useMemo(() => evaluateDrugDiseaseInteractions(medications, conditions), [medications, conditions]);
   const totalRuleCount = getInteractionRuleCount();
   const coverage = useMemo(() => getInteractionScreeningCoverage(medications), [medications]);
   const actionCounts = useMemo(() => getInteractionRuleActionCounts(), []);
@@ -180,8 +187,65 @@ export function InteractionMatrixView({
               ? `${fmtDigits(multiDrugAlerts.length)} multi-drug findings`
               : `${fmtDigits(multiDrugAlerts.length)} هشدار چنددارویی`}
           </span>
+          <span>
+            {locale === 'en'
+              ? `${fmtDigits(diseaseAlerts.length)} drug-disease findings`
+              : `${fmtDigits(diseaseAlerts.length)} هشدار دارو و بیماری`}
+          </span>
         </div>
       )}
+
+      <fieldset className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+        <legend className="px-1 text-sm font-bold text-slate-800">
+          {locale === 'en' ? 'Patient conditions for screening' : 'بیماری‌های بیمار برای غربالگری'}
+        </legend>
+        <p className="mb-2 text-xs leading-5 text-slate-600">
+          {locale === 'en'
+            ? 'Select conditions reported by the patient or clinician. This is a screening aid, not a diagnosis.'
+            : 'فقط بیماری‌هایی را انتخاب کنید که بیمار یا درمانگر گزارش کرده است؛ این بخش تشخیص بیماری نیست.'}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {PATIENT_CONDITION_OPTIONS.map((option) => {
+            const selected = conditions.includes(option.value);
+            return (
+              <label key={option.value} className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium ${selected ? 'border-teal-700 bg-teal-50 text-teal-900' : 'border-slate-200 bg-white text-slate-700'}`}>
+                <input
+                  type="checkbox"
+                  checked={selected}
+                  onChange={() => onConditionsChange?.(
+                    selected ? conditions.filter((value) => value !== option.value) : [...conditions, option.value]
+                  )}
+                  className="accent-teal-700"
+                />
+                {locale === 'en' ? option.labelEn : option.labelFa}
+              </label>
+            );
+          })}
+        </div>
+        {conditions.length > 0 && (diseaseAlerts.length > 0 ? (
+          <div className="mt-3 space-y-2" data-testid="drug-disease-alerts">
+            {diseaseAlerts.map((alert) => (
+              <article key={alert.id} className={`rounded-lg border p-3 text-xs leading-5 ${alert.severity === 'major' ? 'border-red-300 bg-red-50 text-red-950' : 'border-amber-300 bg-amber-50 text-amber-950'}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <strong>{alert.medication} · {locale === 'en' ? alert.conditionLabelEn : alert.conditionLabelFa}</strong>
+                  <span className="rounded-full border border-current px-2 py-0.5 font-semibold">
+                    {locale === 'en' ? `${alert.severity} · ${alert.actionLevel}` : `${alert.severity === 'major' ? 'شدید' : alert.severity === 'moderate' ? 'متوسط' : 'خفیف'} · ${alert.actionLevel}`}
+                  </span>
+                </div>
+                <p className="mt-1">{alert.clinicalEffect}</p>
+                <p className="mt-1 font-medium">{alert.management}</p>
+                <p className="mt-1 text-[10px] opacity-75">{locale === 'en' ? 'Evidence reference' : 'شناسه مرجع'}: {alert.sourceRef}</p>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-3 rounded-lg border border-slate-200 bg-white p-3 text-xs leading-5 text-slate-600">
+            {locale === 'en'
+              ? 'No matching drug-disease rule was found in the limited local set. This does not establish safety.'
+              : 'در قواعد محدود محلی هشدار منطبق پیدا نشد؛ این نتیجه ایمنی را تأیید نمی‌کند.'}
+          </p>
+        ))}
+      </fieldset>
 
       {medications.length > 0 && (
         <div role="note" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-6 text-amber-950">

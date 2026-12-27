@@ -219,7 +219,7 @@ export function mergeScannedMedications(
   return Array.from(map.values());
 }
 
-function medicationMatchesKeywords(med: MedicationItem, keywords: string[]): boolean {
+export function medicationMatchesKeywords(med: MedicationItem, keywords: string[]): boolean {
   // Keep ingredient tokens distinct. "aspirin" must not match e.g. "aspirinlike"
   // and "metformin" may still match a salt/formulation suffix.
   const names = [med.genericName, med.persianName, med.brandName ?? '']
@@ -801,7 +801,7 @@ const DUPLICATE_THERAPY_CLASSES: Array<{
   },
 ];
 
-function isTopicalOnlyMedication(med: MedicationItem): boolean {
+export function isTopicalOnlyMedication(med: MedicationItem): boolean {
   const form = normalizeDrugName(med.dosageForm || '');
   const isTopical = /(?:^|\s)(?:کرم|پماد|ژل|قطره چشمی|لوسیون|شامپو|cream|ointment|gel|eye drop|shampoo)(?:\s|$)/.test(form);
   const isSystemic = /(?:^|\s)(?:خوراکی|قرص|کپسول|آمپول|تزریقی|tablet|capsule|oral|injection)(?:\s|$)/.test(form);
