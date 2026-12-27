@@ -7,7 +7,7 @@ import {classifyDosageForm, isNonMatchingDosageForm} from './strictDosageForm';
  * The original observed label stays intact. Evidence links describe formulation only.
  */
 type PackageVerificationGap = {
-  kind:'route'|'physical-form'|'route-and-physical-form'|'identity-and-route'|'vehicle-conflict';
+  kind:'strength-and-route'|'route'|'physical-form'|'route-and-physical-form'|'identity-and-route'|'vehicle-conflict';
   documentedFacts:string;
   requiredProof:string;
 };
@@ -1040,9 +1040,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "evidenceBasis": "recorded-observation",
     "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match.",
     "reviewGap": {
-      "kind": "route",
-      "documentedFacts": "Catalog identifies distinct 30 million cells/3 mL injectable suspension. Studies of other presentations or investigational uses do not establish authorized route.",
-      "requiredProof": "Cell Tech Pharmed approved Whartocell 30 million cells/3 mL label/leaflet with exact authorized routes and presentation."
+      "kind": "strength-and-route",
+      "documentedFacts": "Darooyab title and Daroomaroo list 30 million cells/3 mL (10 million/mL). Darooyab narrative reports 1 million/mL. Do not transfer routes across presentations.",
+      "requiredProof": "Cell Tech Pharmed label or approved leaflet for 30 million cells/3 mL confirming concentration, total cell count, volume and authorized routes."
     }
   },
 {
