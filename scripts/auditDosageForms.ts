@@ -28,7 +28,9 @@ const pendingMonographs = LOCAL_DRUG_FORMULARY.flatMap(d => {
   }];
 });
 // Explicit identity/strength conflicts must remain outside exact form claims until the source record is corrected.
-const sourceConflicts: readonly {id:string;kind:string;reason:string}[] = [];
+const sourceConflicts: readonly {id:string;kind:string;reason:string}[] = [
+  {id:'library-darooyab-4463776872458318',kind:'strength-and-route',reason:'Whartocell title implies 10 million cells/mL, narrative states 1 million/mL. Require exact product evidence before resolving.'}
+];
 const resolvedSourceConflicts = [
   {id:'library-darooyab-4272371491210784',reason:'Manufacturer confirms 30 mg/0.6 mL at 50 mg/mL, distinct from 15 mg/0.6 mL at 25 mg/mL; prefilled subcutaneous syringe.',
     evidenceUrl:'https://nanoalvand.com/downloads/trexomaleaflet.pdf'},
@@ -42,7 +44,7 @@ const packageReviews = PACKAGE_PRESENTATION_REVIEW.filter(e=>pendingPackages.som
   p.id===e.id && p.name===e.name && p.strength===e.strength && p.form===e.observedForm));
 const monographReviews = MONOGRAPH_PRESENTATION_REVIEW.filter(e=>pendingMonographs.some(p=>
   p.id===e.id && p.name===e.name && p.strength===e.strength && p.form===e.observedForm));
-const pendingIds=new Set([...pendingPackages,...pendingMonographs].map(p=>p.id));
+const pendingIds=new Set([...appliedPackageEvidence.filter(isProvisionalPackageFormEvidence),...pendingPackages,...pendingMonographs].map(p=>p.id));
 console.log(JSON.stringify({packages,monographs,
   sourceConflicts,resolvedSourceConflicts,
   reviewedCoverage:{packages:packages.known+packageReviews.length,monographs:monographs.known+variants.length+monographReviews.length,referenceOnlyPackages:packageReviews.filter(e=>'referenceForm' in e).length,physicalOnlyPackages:packageReviews.filter(e=>'observedPhysicalForm' in e).length,unresolvedMonographReferences:monographReviews.length,packageReviews,monographReviews},
@@ -65,4 +67,5 @@ if(packages.unclassified || monographs.unclassified ||
   variants.length!==MONOGRAPH_VARIANT_EVIDENCE.length ||
   packageReviews.length!==PACKAGE_PRESENTATION_REVIEW.length || monographReviews.length!==MONOGRAPH_PRESENTATION_REVIEW.length ||
   packageReviews.length!==pendingPackages.length || monographReviews.length!==pendingMonographs.length ||
-  sourceConflicts.some(c=>!pendingIds.has(c.id)) || resolvedSourceConflicts.some(c=>pendingIds.has(c.id))) process.exitCode=1;
+  sourceConflicts.some(c=>!pendingIds.has(c.id) || (c.kind==='strength-and-route' &&
+    !appliedPackageEvidence.some(e=>e.id===c.id && isProvisionalPackageFormEvidence(e) && e.reviewGap?.kind===c.kind))) || resolvedSourceConflicts.some(c=>pendingIds.has(c.id))) process.exitCode=1;

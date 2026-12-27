@@ -278,3 +278,15 @@ test('exact cartons plus directory solutions preserve IM depth and slow IV restr
    assert.equal(equivalentDosageForm(form,other),form===other);
  }
 });
+
+test('Whartocell conflicting concentration cannot supply a route or cover another presentation',()=>{
+ const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id==='library-darooyab-4463776872458318');
+ assert.ok(row);
+ const e=packageFormEvidence(row);
+ assert.ok(e);
+ assert.equal(e.reviewGap?.kind,'strength-and-route');
+ assert.equal(isProvisionalPackageFormEvidence(e),true);
+ assert.equal(equivalentDosageForm(e.form,e.form),false);
+ for(const strength of ['20 million cells/2 mL','1 million cells/mL','3 million cells/3 mL'])
+  assert.equal(packageFormEvidence({...row,strength}),undefined);
+});
