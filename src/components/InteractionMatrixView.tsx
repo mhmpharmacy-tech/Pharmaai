@@ -233,6 +233,13 @@ export function InteractionMatrixView({
                   </span>
                 </div>
                 <p className="mt-1">{alert.clinicalEffect}</p>
+                {alert.formulationReviewRequired && (
+                  <p className="mt-1 font-semibold underline decoration-dotted underline-offset-2">
+                    {locale === 'en'
+                      ? 'Dosage form or route is not documented; confirm it before interpreting this systemic-drug warning.'
+                      : 'شکل یا مسیر مصرف ثبت نشده است؛ پیش از تفسیر هشدار داروی سیستمیک، آن را تأیید کنید.'}
+                  </p>
+                )}
                 <p className="mt-1 font-medium">{alert.management}</p>
                 <p className="mt-1 text-[10px] opacity-75">{locale === 'en' ? 'Evidence reference' : 'شناسه مرجع'}: {alert.sourceRef}</p>
               </article>

@@ -31,6 +31,7 @@ export interface DrugDiseaseInteraction {
   clinicalEffect: string;
   management: string;
   sourceRef: string;
+  formulationReviewRequired?: boolean;
 }
 
 export type WorkspaceTab = 'scanner' | 'identify' | 'formulary' | 'monograph' | 'interactions' | 'guides' | 'history';

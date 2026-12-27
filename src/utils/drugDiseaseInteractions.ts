@@ -123,7 +123,7 @@ export const DRUG_DISEASE_RULES: DrugDiseaseRule[] = [
   {
     id: 'condition-uncontrolled-htn-decongestant', condition: 'uncontrolled-hypertension',
     medicationTerms: ['pseudoephedrine', 'پسودوافدرین', 'phenylephrine', 'فنیل‌افرین', 'فنیل افرین'],
-    severity: 'moderate', actionLevel: 'avoid',
+    severity: 'moderate', actionLevel: 'avoid', systemicOnly: true,
     mechanism: 'اثر سمپاتومیمتیک ضداحتقان‌ها می‌تواند مقاومت عروقی را افزایش دهد.',
     clinicalEffect: 'احتمال افزایش فشار خون یا تپش قلب، به‌ویژه در مصرف سیستمیک و فشار خون کنترل‌نشده.',
     management: 'پیش از مصرف ضداحتقان سیستمیک فشار خون و گزینه‌های موضعی/غیردارویی با پزشک یا داروساز بررسی شود.',
@@ -143,6 +143,11 @@ function medicationLabel(medication: MedicationItem): string {
   return medication.persianName && medication.genericName
     ? `${medication.persianName} (${medication.genericName})`
     : medication.genericName || medication.persianName || medication.brandName || '';
+}
+
+function hasKnownSystemicDosageForm(medication: MedicationItem): boolean {
+  const form = medication.dosageForm.toLowerCase().normalize('NFKC');
+  return /(?:خوراکی|قرص|کپسول|شربت|سوسپانسیون خوراکی|oral|tablet|capsule|syrup|تزریقی|آمپول|ویال|تزریق|injection|infusion|subcutaneous|intravenous|intramuscular)/i.test(form);
 }
 
 export function evaluateDrugDiseaseInteractions(
@@ -177,6 +182,7 @@ export function evaluateDrugDiseaseInteractions(
         clinicalEffect: rule.clinicalEffect,
         management: rule.management,
         sourceRef: rule.sourceRef,
+        formulationReviewRequired: Boolean(rule.systemicOnly && !hasKnownSystemicDosageForm(medication)),
       });
     }
   }

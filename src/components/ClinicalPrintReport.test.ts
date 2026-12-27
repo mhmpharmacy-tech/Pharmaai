@@ -342,6 +342,18 @@ test('interaction matrix evaluates selected patient conditions and exposes disea
   assert.match(html, /dailymed2026-metformin-er/);
 });
 
+test('systemic disease warning asks the user to confirm an undocumented dosage form', () => {
+  const ibuprofen = { ...metformin, id: 'ibuprofen', genericName: 'Ibuprofen', persianName: 'ایبوپروفن', dosageForm: '' };
+  const html = renderToStaticMarkup(createElement(InteractionMatrixView, {
+    medications: [ibuprofen],
+    interactions: [],
+    conditions: ['chronic-kidney-disease'],
+    isChecking: false,
+    onRecheckWithAi: async () => {},
+  }));
+  assert.match(html, /شکل یا مسیر مصرف ثبت نشده است/);
+});
+
 test('full clinical print report includes drug-disease screening findings', () => {
   const html = renderToStaticMarkup(createElement(ClinicalPrintReport, {
     mode: 'full',

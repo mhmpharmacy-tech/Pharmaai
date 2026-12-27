@@ -351,6 +351,11 @@ export function ClinicalPrintReport({
                 <article key={alert.id} className="print-avoid-break rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[10px] leading-5">
                   <strong>{alert.medication} · {alert.conditionLabelFa} · {alert.severity}</strong>
                   <p>{alert.clinicalEffect}</p>
+                  {alert.formulationReviewRequired && (
+                    <p className="font-semibold underline decoration-dotted underline-offset-2">
+                      شکل یا مسیر مصرف ثبت نشده است؛ پیش از تفسیر هشدار، آن را تأیید کنید.
+                    </p>
+                  )}
                   <p className="font-medium">اقدام: {alert.management}</p>
                   <p className="text-[9px] text-slate-600">مرجع: {alert.sourceRef}</p>
                 </article>
