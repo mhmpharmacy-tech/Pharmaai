@@ -125,7 +125,7 @@ test('documented injectable physical forms do not establish a clinical route',()
 
 import { effectivePackageForm } from './dosageFormEvidence';
 test('documented injectable solutions never establish an administration route', () => {
-  for (const id of ['library-darooyab-1228043680','library-darooyab-1228045400','library-darooyab-1228052620']) {
+  for (const id of ['library-darooyab-7243593577479189','library-darooyab-9797294284595313','library-darooyab-6102135852245457']) {
     const row = OBSERVED_CATALOG_ADDITIONS.find(p=>p.id===id);
     assert.ok(row, id);
     assert.equal(packageFormEvidence(row)?.form, 'solution for injection (route unspecified)', id);
@@ -262,14 +262,19 @@ test('every provisional package evidence carries a specific actionable proof gap
  }
 });
 
-test('Iranian injection directory evidence verifies physical form only and preserves route review',()=>{
- for(const [id,source] of [['1228043680','47999'],['1228045400','36689'],['1228052620','48021']]){
-  const e=PACKAGE_FORM_EVIDENCE.find(row=>row.id==='library-darooyab-'+id);
+test('exact cartons plus directory solutions preserve IM depth and slow IV restrictions',()=>{
+ for(const [id,source,form,image] of [["1228043680","47999","intramuscular solution","89d48f81-83d5-4ee2-985a-67b36e2cce64_ipiclomin%2020_53_11zon.webp"],["1228045400","36689","deep intramuscular solution","59d37cd0-4619-4599-80f0-4dde4eefe662_Fertigest-25%20ff.webp"],["1228052620","48021","slow intravenous or intramuscular or subcutaneous solution","9e9ccc07-1150-4285-8e95-027ff123e4c7_ipostigmine%205_55_11zon.webp"]]){
+  const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id==='library-darooyab-'+id);
+  assert.ok(row);
+  const e=packageFormEvidence(row);
   assert.ok(e);
   assert.ok(e.evidenceUrl.endsWith('/DRUG_'+source+'.html'));
-  assert.equal(e.reviewGap?.kind,'route');
-  assert.equal(e.form,'solution for injection (route unspecified)');
-  assert.equal(isProvisionalPackageFormEvidence(e),true);
-  assert.equal(equivalentDosageForm(e.form,e.form),false);
+  assert.ok(e.corroboratingUrl?.endsWith(image));
+  assert.equal(isPackageFormEvidenceConsistent({...e,corroboratingUrl:undefined}),false);
+  assert.equal(packageFormEvidence({...row,strength:'999 mg'}),undefined);
+  assert.equal(e.form,form);
+  assert.equal(isProvisionalPackageFormEvidence(e),false);
+  for(const other of ['intravenous solution','intramuscular solution','deep intramuscular solution','intravenous or intramuscular or subcutaneous solution',form])
+   assert.equal(equivalentDosageForm(form,other),form===other);
  }
 });
