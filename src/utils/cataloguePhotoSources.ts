@@ -19,7 +19,9 @@ const EXACT_EXTERNAL_PACKAGE_PHOTOS = new Map<string, string>([
   [
     "https://www.darooyab.ir/Content/BrandMultimedia/image/00d055ae-04b2-4b45-bd64-75f7d0d1349e_aceta_2_11zon.webp",
     "06260349410159"
-  ]
+  ],
+  ["https://anoushapharma.com/wp-content/uploads/2025/10/azpin250-1.webp", "06260713900552"],
+  ["https://anoushapharma.com/wp-content/uploads/2025/10/azpin500-1.webp", "06260713900569"]
 ]);
 
 export function isSafeCataloguePhotoUrl(url?: string): boolean {
