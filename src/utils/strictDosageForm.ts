@@ -1,6 +1,7 @@
 const normalize = (s:string) => s.normalize('NFKC').toLowerCase().trim().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]+/g,' ');
 const groups = [
  ['solution for injection (route unspecified)'],
+ ['spray solution (route unspecified)'],
  ['suspension for injection (route unspecified)'],
  ['tablet','قرص','قرص خوراکی'], ['capsule','کپسول','کپسول خوراکی'], ['oral syrup','شربت خوراکی','شربت'],
  ['oral suspension','سوسپانسیون خوراکی'], ['oral solution','محلول خوراکی'],
