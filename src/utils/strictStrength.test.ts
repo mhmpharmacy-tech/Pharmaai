@@ -134,3 +134,24 @@ test('documented injectable solutions never establish an administration route', 
     assert.equal(packageFormEvidence({...row, strength:'999 mg'}), undefined);
   }
 });
+
+test('recent package-label and observation evidence stays scoped and preserves clinical gates',()=>{
+  const check=(id:string,form:string,basis:string)=>{
+    const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id===id);
+    assert.ok(row,id);
+    const e=packageFormEvidence(row);
+    assert.equal(e?.form,form,id);
+    assert.equal(e?.evidenceBasis,basis,id);
+    assert.equal(packageFormEvidence({...row,brand:'other brand'}),undefined,id);
+    assert.equal(packageFormEvidence({...row,strength:'wrong strength'}),undefined,id);
+    if(basis!=='package-label') assert.equal(equivalentDosageForm(form,form),false,id);
+  };
+  check("library-darooyab-1228031977","solution for injection (route unspecified)","label-plus-reference");
+  check("library-darooyab-1228028816","solution for injection (route unspecified)","label-plus-reference");
+  check("library-darooyab-7689396626313177","intravenous or intramuscular or subcutaneous solution","package-label");
+  check("library-darooyab-1228070563","solution for injection (route unspecified)","label-plus-reference");
+  check("library-darooyab-1228039942","intramuscular solution","package-label");
+  check("library-photo-lidocaine-spray-10","spray solution (route unspecified)","recorded-observation");
+  assert.equal(equivalentDosageForm('spray solution (route unspecified)','oromucosal spray'),false);
+  assert.equal(equivalentDosageForm('intramuscular solution','intramuscular emulsion'),false);
+});
