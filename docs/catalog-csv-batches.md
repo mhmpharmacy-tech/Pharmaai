@@ -33,3 +33,7 @@ The reconciled catalogue reaches 2,250 exact photo-linked GTIN packages across 4
 ## Draft intake through round 400 (2026-12-27)
 
 The proposed catalogue reaches 2,349 verified photo-linked GTINs across 4,213 references and 4,169 source URLs. Six additional exact packages since round 399. Secondary directory metadata remains separate from original printed barcode evidence. No clinical or regulatory validation is implied.
+
+## Draft intake through round 401 (2026-12-27)
+
+The proposed catalogue reaches 2,355 verified photo-linked GTINs across 4,219 references and 4,175 source URLs. Six additional exact retail packages since round 400. Secondary directory metadata remains separate from original printed barcode evidence. No clinical or regulatory validation is implied.
