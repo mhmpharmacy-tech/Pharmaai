@@ -107,7 +107,7 @@ const reviewGroups: readonly [ReviewKind, string, readonly string[]][] = [
   [
     "underspecified",
     "retail label lacks a validated clinical presentation mapping",
-    ["ژل مو", "پماد رکتال", "لوسیون", "قطره بخور", "اسپری دهانی"]
+    ["ژل مو", "پماد رکتال", "لوسیون", "قطره بخور", "اسپری دهانی", "کرم", "محلول واژینال", "کرم ژل موضعی"]
   ],
   [
     "underspecified",
