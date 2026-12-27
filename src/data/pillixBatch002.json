@@ -1105,18 +1105,6 @@
     "sourceUrl": "https://pillix.ir/medicine/med-e54c"
   },
   {
-    "id": "library-pillix-ghaf",
-    "brand": "SPIRONOLACTONE",
-    "brandFa": "اسپیرونولاکتون",
-    "labelCompany": "داروسازی ابوریحان",
-    "ingredient": "SPIRONOLACTONE",
-    "form": "قرص",
-    "strength": "25 mg",
-    "variant": "اسپیرونولاکتون قرص خوراکی 25 mg",
-    "gtin": "6260164655445",
-    "sourceUrl": "https://pillix.ir/medicine/med-ghaf"
-  },
-  {
     "id": "library-pillix-lb3i",
     "brand": "METRONIDAZOLE",
     "brandFa": "مترونیدازول",
@@ -1199,5 +1187,17 @@
     "variant": "فولیک اسید قرص خوراکی 5 mg",
     "gtin": "6260165030821",
     "sourceUrl": "https://pillix.ir/medicine/med-t36o"
+  },
+  {
+    "id": "library-pillix-0csg",
+    "brand": "CARVEDILOL-JALINOUS",
+    "brandFa": "کارودیلول-جالینوس",
+    "labelCompany": "داروسازی جالینوس",
+    "ingredient": "CARVEDILOL",
+    "form": "قرص",
+    "strength": "12.5 mg",
+    "variant": "کارودیلول قرص خوراکی 12.5 mg",
+    "gtin": "6260164714289",
+    "sourceUrl": "https://pillix.ir/medicine/med-0csg"
   }
 ]
