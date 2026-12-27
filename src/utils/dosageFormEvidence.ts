@@ -8,6 +8,7 @@ import {classifyDosageForm, isNonMatchingDosageForm} from './strictDosageForm';
  */
 type PackageVerificationGap = {
   kind:'strength-and-route'|'route'|'physical-form'|'route-and-physical-form'|'identity-and-route'|'vehicle-conflict';
+  cartonObservation?:{routes:readonly ('IM'|'slow IV'|'SC')[];complete:boolean;warning?:string};
   documentedFacts:string;
   requiredProof:string;
 };
@@ -1112,7 +1113,8 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "pharmacopoeiaUrl": "https://www.gov.br/anvisa/pt-br/assuntos/farmacopeia/farmacopeia-brasileira/insumos-farmaceuticos-e-especialidades_ingles.pdf/%40%40download/file/Insumos%20Farmac%C3%AAuticos%20e%20Especialidades_Ingl%C3%AAs.pdf#page=290",
     "reviewGap": {
       "kind": "physical-form",
-      "documentedFacts": "Prior retained label observation documents IM, slow IV and SC; physical solution is reference-based, not literal on observed label.",
+      "cartonObservation": {"routes":["IM","slow IV","SC"],"complete":true,"warning":"Do not use in children"},
+      "documentedFacts": "Rechecked carton on 2026-12-27. Label observation documents IM, slow IV and SC; physical solution is reference-based, not literal on observed label.",
       "requiredProof": "Exir 20 mg/mL Iranian product-specific label/leaflet explicitly identifying solution for injection."
     }
   },
@@ -1131,7 +1133,8 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "pharmacopoeiaUrl": "https://www.gov.br/anvisa/pt-br/assuntos/farmacopeia/farmacopeia-brasileira/insumos-farmaceuticos-e-especialidades_ingles.pdf/%40%40download/file/Insumos%20Farmac%C3%AAuticos%20e%20Especialidades_Ingl%C3%AAs.pdf#page=290",
     "reviewGap": {
       "kind": "physical-form",
-      "documentedFacts": "Prior retained label observation documents IM, slow IV and SC; physical solution is reference-based, not literal on observed label.",
+      "cartonObservation": {"routes":["IM","slow IV","SC"],"complete":true},
+      "documentedFacts": "Rechecked carton on 2026-12-27. Label observation documents IM, slow IV and SC; physical solution is reference-based, not literal on observed label.",
       "requiredProof": "Osveh 20 mg/1 mL Iranian product-specific label/leaflet explicitly identifying solution for injection."
     }
   },
@@ -1162,7 +1165,8 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "pharmacopoeiaUrl": "https://doi.usp.org/USPNF/USPNF_M23490_04_01.html",
     "reviewGap": {
       "kind": "route-and-physical-form",
-      "documentedFacts": "Retained Osveh carton observation includes IV but does not establish the complete route set or expressly name solution.",
+      "cartonObservation": {"routes":["IM","slow IV"],"complete":false},
+      "documentedFacts": "Rechecked Osveh carton on 2026-12-27. Legible subset includes IM and slow IV but does not establish the complete route set or expressly name solution.",
       "requiredProof": "Osveh 8 mg/2 mL dexamethasone phosphate exact product leaflet naming solution, salt basis and complete route set."
     }
   },

@@ -290,3 +290,17 @@ test('Whartocell conflicting concentration cannot supply a route or cover anothe
  for(const strength of ['20 million cells/2 mL','1 million cells/mL','3 million cells/3 mL'])
   assert.equal(packageFormEvidence({...row,strength}),undefined);
 });
+
+test('carton route observations stay separate from approved forms and warnings are product scoped',()=>{
+ for(const id of ['1228031977','1228028816','1228070563']){
+  const e=PACKAGE_FORM_EVIDENCE.find(p=>p.id==='library-darooyab-'+id);
+  assert.ok(e);
+  const obs=e.reviewGap?.cartonObservation;
+  assert.ok(obs);
+  assert.equal(obs.complete,id!=='1228070563');
+  assert.deepEqual(obs.routes,obs.complete?['IM','slow IV','SC']:['IM','slow IV']);
+  assert.equal(obs.warning,id==='1228031977'?'Do not use in children':undefined);
+  assert.equal(isProvisionalPackageFormEvidence(e),true);
+  assert.equal(equivalentDosageForm(e.form,e.form),false);
+ }
+});
