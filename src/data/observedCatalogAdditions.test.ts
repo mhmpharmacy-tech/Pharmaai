@@ -10,9 +10,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer','pillix'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1004, darukade:2926, photo:43, manufacturer:4, pillix:205 });
+  ])), { darooyab:1004, darukade:2933, photo:43, manufacturer:5, pillix:205 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4138);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4146);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -158,6 +158,7 @@ test('queued oral solids preserve distinct strengths without assuming missing st
 
 // Fixed evidence fixtures are data, outside the test's control-flow graph.
 const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
+    ["library-manufacturer-safamed-maximed-exichek-strips50", 50],
     ["library-manufacturer-tasnim-azpin-250-6", 6],
     ["library-manufacturer-tasnim-azpin-500-3", 3],
     ["library-manufacturer-hannan-povidone-iodine-10-250", undefined],
@@ -2472,6 +2473,13 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
     ['library-darukade-32258', undefined],
     ['library-darukade-32435', undefined],
     ['library-darukade-32844', undefined],
+    ['library-darukade-18029', 1],
+    ['library-darukade-23072', 1],
+    ['library-darukade-23077', 1],
+    ['library-darukade-23080', 1],
+    ['library-darukade-23130', 1],
+    ['library-darukade-24829', 1],
+    ['library-darukade-32629', 1],
 ]);
 
 const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
@@ -3530,6 +3538,13 @@ const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
   ['library-darukade-31552', 30],
   ['library-darukade-32258', 40],
   ['library-darukade-32435', 50],
+  ['library-darukade-18029', 120],
+  ['library-darukade-23072', 50],
+  ['library-darukade-23077', 50],
+  ['library-darukade-23080', 40],
+  ['library-darukade-23130', 200],
+  ['library-darukade-24829', 350],
+  ['library-darukade-32629', 250],
 ];
 
 test('GTIN package photos retain the exact pack count and original credited image', () => {
@@ -3555,6 +3570,7 @@ test('GTIN package photos retain the exact pack count and original credited imag
     else if (r.id === "library-manufacturer-tasnim-azpin-250-6") assert.equal(r.packagePhotoUrl, "https://anoushapharma.com/wp-content/uploads/2025/10/azpin250-1.webp");
     else if (r.id === "library-manufacturer-tasnim-azpin-500-3") assert.equal(r.packagePhotoUrl, "https://anoushapharma.com/wp-content/uploads/2025/10/azpin500-1.webp");
     else if (r.id === "library-manufacturer-hannan-povidone-iodine-10-250") assert.equal(r.packagePhotoUrl, "https://hannanpharm.com/wp-content/uploads/2021/04/3.jpg");
+    else if (r.id === "library-manufacturer-safamed-maximed-exichek-strips50") assert.equal(r.packagePhotoUrl, "https://safamed.ir/wp-content/uploads/2024/02/DSCF7247_1-copy1-1.jpg");
     else assert.match(r.packagePhotoUrl!, /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/);
     assert.ok(r.alsoObservedInPhoto);
   }
