@@ -10,9 +10,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer','pillix'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1004, darukade:2797, photo:43, manufacturer:1, pillix:205 });
+  ])), { darooyab:1004, darukade:2858, photo:43, manufacturer:4, pillix:205 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4007);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4070);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -158,6 +158,9 @@ test('queued oral solids preserve distinct strengths without assuming missing st
 
 // Fixed evidence fixtures are data, outside the test's control-flow graph.
 const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
+    ["library-manufacturer-tasnim-azpin-250-6", 6],
+    ["library-manufacturer-tasnim-azpin-500-3", 3],
+    ["library-manufacturer-hannan-povidone-iodine-10-250", undefined],
     ['library-darukade-27025', 100],
     ['library-darukade-21024', 30],
     ['library-darukade-34803', undefined],
@@ -2339,6 +2342,68 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
     ['library-darukade-29033', undefined],
     ['library-darukade-34052', undefined],
     ['library-darukade-35286', undefined],
+    ['library-darukade-13706', 60],
+    ['library-darukade-23076', undefined],
+    ['library-darukade-27289', undefined],
+    ['library-darukade-28989', undefined],
+    ['library-darukade-33493', undefined],
+    ['library-darukade-33494', undefined],
+    ['library-darukade-23128', undefined],
+    ['library-darukade-21656', undefined],
+    ['library-darukade-33832', undefined],
+    ['library-darukade-35238', undefined],
+    ['library-darukade-7401', 1],
+    ['library-darukade-35287', undefined],
+    ['library-darukade-35278', undefined],
+    ['library-darukade-35276', undefined],
+    ['library-darukade-33607', undefined],
+    ['library-darukade-21008', 25],
+    ['library-darukade-28466', undefined],
+    ['library-darukade-34230', undefined],
+    ['library-darukade-34519', undefined],
+    ['library-darukade-34750', undefined],
+    ['library-darukade-35280', undefined],
+    ['library-darukade-35288', undefined],
+    ['library-darukade-10628', undefined],
+    ['library-darukade-11288', undefined],
+    ['library-darukade-28470', undefined],
+    ['library-darukade-28473', undefined],
+    ['library-darukade-28474', undefined],
+    ['library-darukade-28475', undefined],
+    ['library-darukade-35279', undefined],
+    ['library-darukade-15615', 60],
+    ['library-darukade-23086', undefined],
+    ['library-darukade-23087', undefined],
+    ['library-darukade-23098', undefined],
+    ['library-darukade-28462', undefined],
+    ['library-darukade-28471', undefined],
+    ['library-darukade-28477', undefined],
+    ['library-darukade-33828', undefined],
+    ['library-darukade-26807', undefined],
+    ['library-darukade-27288', undefined],
+    ['library-darukade-28458', undefined],
+    ['library-darukade-28459', undefined],
+    ['library-darukade-28472', undefined],
+    ['library-darukade-28476', undefined],
+    ['library-darukade-29756', 5],
+    ['library-darukade-34745', undefined],
+    ['library-darukade-30001', 25],
+    ['library-darukade-23089', undefined],
+    ['library-darukade-23093', undefined],
+    ['library-darukade-23094', undefined],
+    ['library-darukade-23095', undefined],
+    ['library-darukade-27283', undefined],
+    ['library-darukade-27461', 40],
+    ['library-darukade-32430', 1],
+    ['library-darukade-34619', undefined],
+    ['library-darukade-19012', undefined],
+    ['library-darukade-23082', undefined],
+    ['library-darukade-26889', undefined],
+    ['library-darukade-28460', undefined],
+    ['library-darukade-34235', undefined],
+    ['library-darukade-34624', 100],
+    ['library-darukade-35237', undefined],
+    ['library-darukade-35277', undefined],
 ]);
 
 const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
@@ -3292,6 +3357,56 @@ const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
   ['library-darukade-29033', 50],
   ['library-darukade-34052', 30],
   ['library-darukade-35286', 15],
+  ['library-darukade-23076', 40],
+  ['library-darukade-27289', 40],
+  ['library-darukade-28989', 30],
+  ['library-darukade-33493', 30],
+  ['library-darukade-33494', 30],
+  ['library-darukade-33832', 200],
+  ['library-darukade-35238', 30],
+  ['library-darukade-35287', 30],
+  ['library-darukade-35278', 30],
+  ['library-darukade-35276', 30],
+  ['library-darukade-33607', 100],
+  ['library-darukade-28466', 30],
+  ['library-darukade-34230', 100],
+  ['library-darukade-34519', 30],
+  ['library-darukade-34750', 30],
+  ['library-darukade-35280', 30],
+  ['library-darukade-35288', 30],
+  ['library-darukade-10628', 30],
+  ['library-darukade-28470', 40],
+  ['library-darukade-28473', 30],
+  ['library-darukade-28474', 30],
+  ['library-darukade-28475', 40],
+  ['library-darukade-35279', 15],
+  ['library-darukade-23086', 30],
+  ['library-darukade-23087', 30],
+  ['library-darukade-23098', 30],
+  ['library-darukade-28462', 5],
+  ['library-darukade-28471', 15],
+  ['library-darukade-28477', 50],
+  ['library-darukade-33828', 50],
+  ['library-darukade-26807', 200],
+  ['library-darukade-27288', 20],
+  ['library-darukade-28458', 150],
+  ['library-darukade-28459', 100],
+  ['library-darukade-28472', 15],
+  ['library-darukade-28476', 15],
+  ['library-darukade-29756', 140],
+  ['library-darukade-34745', 30],
+  ['library-darukade-23089', 50],
+  ['library-darukade-23093', 20],
+  ['library-darukade-23094', 20],
+  ['library-darukade-23095', 20],
+  ['library-darukade-27283', 50],
+  ['library-darukade-34619', 150],
+  ['library-darukade-19012', 15],
+  ['library-darukade-23082', 40],
+  ['library-darukade-28460', 50],
+  ['library-darukade-34235', 30],
+  ['library-darukade-35237', 30],
+  ['library-darukade-35277', 15],
 ];
 
 test('GTIN package photos retain the exact pack count and original credited image', () => {
@@ -3314,6 +3429,9 @@ test('GTIN package photos retain the exact pack count and original credited imag
     else if (r.id === 'library-darooyab-1228152177') assert.equal(r.packagePhotoUrl, "https://www.darooyab.ir/Content/BrandMultimedia/image/4e7c1366-5019-439b-8824-37eb43d431a6_metronid_33_11zon.webp");
     else if (r.id === 'library-darooyab-1228079801') assert.equal(r.packagePhotoUrl, "https://www.darooyab.ir/Content/BrandMultimedia/image/a91cacc7-f67e-4c56-bbb5-fc0d900dfc3d_ibop_28_11zon.webp");
     else if (r.id === 'library-darooyab-1228079818') assert.equal(r.packagePhotoUrl, "https://www.darooyab.ir/Content/BrandMultimedia/image/00d055ae-04b2-4b45-bd64-75f7d0d1349e_aceta_2_11zon.webp");
+    else if (r.id === "library-manufacturer-tasnim-azpin-250-6") assert.equal(r.packagePhotoUrl, "https://anoushapharma.com/wp-content/uploads/2025/10/azpin250-1.webp");
+    else if (r.id === "library-manufacturer-tasnim-azpin-500-3") assert.equal(r.packagePhotoUrl, "https://anoushapharma.com/wp-content/uploads/2025/10/azpin500-1.webp");
+    else if (r.id === "library-manufacturer-hannan-povidone-iodine-10-250") assert.equal(r.packagePhotoUrl, "https://hannanpharm.com/wp-content/uploads/2021/04/3.jpg");
     else assert.match(r.packagePhotoUrl!, /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/);
     assert.ok(r.alsoObservedInPhoto);
   }
