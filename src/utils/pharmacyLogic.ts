@@ -283,7 +283,27 @@ function containsDrugTerm(name: string, term: string): boolean {
 }
 
 function medicationIdentity(med: MedicationItem): string {
-  return normalizeDrugName(med.genericName) || normalizeDrugName(med.persianName) || normalizeDrugName(med.brandName ?? '');
+  const names = [med.genericName, med.persianName, med.brandName ?? '']
+    .map(normalizeDrugName)
+    .filter(Boolean);
+  const primary = names[0] ?? '';
+  if (!primary) return '';
+
+  // Keep local finding IDs stable when a known brand-only scan is later
+  // replaced by its generic name. Only exact ingredient aliases are canonicalized;
+  // combination brands stay distinct from their individual ingredients.
+  const alias = INTERACTION_BRAND_ALIASES.find((candidate) =>
+    candidate.brands.some((brand) => names.some((name) => containsDrugTerm(name, normalizeDrugName(brand)))) ||
+    candidate.ingredients.some((ingredient) =>
+      /^[a-z]/i.test(ingredient) && candidate.ingredients.filter((value) => /^[a-z]/i.test(value)).length === 1 &&
+      names.includes(normalizeDrugName(ingredient))
+    )
+  );
+  if (!alias) return primary;
+  const canonicalIngredients = alias.ingredients
+    .map(normalizeDrugName)
+    .filter((ingredient) => /^[a-z0-9 ]+$/.test(ingredient));
+  return canonicalIngredients.join(' + ') || primary;
 }
 
 function medicationLabel(med: MedicationItem): string {

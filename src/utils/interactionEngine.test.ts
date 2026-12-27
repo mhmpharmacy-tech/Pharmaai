@@ -63,6 +63,16 @@ test('brand-only medication names resolve to exact active ingredients for intera
   assert.equal(evaluateLocalInteractions([lookalike, cipro]).length, 0);
 });
 
+test('known brand and generic names produce stable local interaction identities', () => {
+  const genericPair = evaluateLocalInteractions([med('Warfarin'), med('Aspirin')]);
+  const brandPair = evaluateLocalInteractions([
+    { ...med('', '', '5 mg'), brandName: 'Coumadin' },
+    med('Aspirin'),
+  ]);
+
+  assert.deepEqual(brandPair.map((item) => item.id), genericPair.map((item) => item.id));
+});
+
 test('combination brand aliases expose each known active ingredient', () => {
   const combination = { ...med('', '', '50/12.5 mg'), brandName: 'Hyzaar' };
   const potassiumRaiser = med('Spironolactone');
