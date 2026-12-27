@@ -18,6 +18,44 @@ interface MonographFormEvidence {
 }
 export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   {
+    "id": "library-darukade-11288",
+    "brand": "Psosram",
+    "strength": null,
+    "observedForm": "کرم",
+    "observedSourceUrl": "https://darukade.com/products/supplement-eczema-and-psoriasis-and-dermatitis-1382/cream-psosram-cream-11288",
+    "form": "topical cream",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/15345611288201811741.jpg",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "80 g Psosram with product-specific cutaneous application and matching pack size.",
+    "corroboratingUrl": "https://darukade.com/products/supplement-eczema-and-psoriasis-and-dermatitis-1382/cream-psosram-cream-11288"
+  },
+  {
+    "id": "library-darukade-29756",
+    "brand": "Aseptine SeptiBody",
+    "ingredient": "Chlorhexidine digluconate",
+    "strength": "0.5%",
+    "observedForm": "محلول واژینال",
+    "observedSourceUrl": "https://darukade.com/products/cosmetic-vaginal-hygiene-1386/solution-septibody-vaginal-solution-5-29756",
+    "form": "vaginal irrigation solution",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/16414229756202692911.jpg",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Same 0.5% chlorhexidine 140 mL single-use vaginal irrigation applicators; not a skin solution or vaginal gel.",
+    "corroboratingUrl": "https://darunet.com/product/%D8%AF%D9%88%D8%B4-%D9%88%D8%A7%DA%98%DB%8C%D9%86%D8%A7%D9%84-%D8%B3%D9%BE%D8%AA%DB%8C-%D8%A8%D8%A7%D8%AF%DB%8C/"
+  },
+  {
+    "id": "library-darukade-34745",
+    "brand": "Deo Drug",
+    "ingredient": "Natamycin",
+    "strength": null,
+    "observedForm": "کرم ژل موضعی",
+    "observedSourceUrl": "https://darukade.com/products/cosmetic-women-personal-hygiene--838/gel-cream-deo-drug-natamycin-anti-fungal-gel-34745",
+    "form": "topical gel cream",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/16384434745202611211.jpg",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Exact 30 mL natamycin gel-cream for cutaneous application, not vaginal or ophthalmic; no concentration inferred.",
+    "corroboratingUrl": "https://mer30daru.com/product/476906/deo-drug-natamycin-gel-cream/"
+  },
+  {
     "id": "library-darukade-4748",
     "brand": "Vanta",
     "ingredient": "Allium ampeloprasum extract",
@@ -941,7 +979,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedForm": "آمپول",
   "observedSourceUrl": "https://www.darooyab.ir/B-7243593577479189/FAMOTIDINE-RASTA-GENE-20-mg-2-ml-Amp",
   "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://pillix.ir/medicine/med-wyt0"
+  "evidenceUrl": "https://pillix.ir/medicine/med-wyt0",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
 },
 {
   "id": "library-darooyab-9797294284595313",
@@ -951,7 +991,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedForm": "محلول تزریقی",
   "observedSourceUrl": "https://www.darooyab.ir/B-9797294284595313/METAIODOBENZYL-GUANIDINE-(I-131)-0-5-mCi-Solution-For-Injection",
   "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://pillix.ir/medicine/med-i1is"
+  "evidenceUrl": "https://pillix.ir/medicine/med-i1is",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
 },
 {
   "id": "library-darooyab-6102135852245457",
@@ -961,7 +1003,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedForm": "محلول تزریقی",
   "observedSourceUrl": "https://www.darooyab.ir/B-6102135852245457/METAIODOBENZYL-GUANIDINE-(I-131)-50-mCi-Solution-For-Injection",
   "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://pillix.ir/medicine/med-ovfu"
+  "evidenceUrl": "https://pillix.ir/medicine/med-ovfu",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
 },
 {
   "id": "library-darooyab-4463776872458318",
@@ -971,7 +1015,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedForm": "سوسپانسیون تزریقی",
   "observedSourceUrl": "https://www.darooyab.ir/B-4463776872458318/WHARTOCELL-30000000-cells-3ml-Suspension-For-Injection",
   "form": "suspension for injection (route unspecified)",
-  "evidenceUrl": "https://daroomaroo.com/product/سوسپانسیون-برای-تزریق-وارتوسل-30-میلیون/"
+  "evidenceUrl": "https://daroomaroo.com/product/سوسپانسیون-برای-تزریق-وارتوسل-30-میلیون/",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
 },
 {
   "id": "library-darooyab-1228043680",
@@ -981,7 +1027,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedForm": "آمپول",
   "observedSourceUrl": "https://www.darooyab.ir/B-1228043680/IPICLOMIN-20MG-2ML-AMP",
   "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_47999.html"
+  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_47999.html",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
 },
 {
   "id": "library-darooyab-1228045400",
@@ -991,7 +1039,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedForm": "آمپول",
   "observedSourceUrl": "https://www.darooyab.ir/B-1228045400/FERTIGEST-25MG-AMP",
   "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_F/DRUG_36689.html"
+  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_F/DRUG_36689.html",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
 },
 {
   "id": "library-darooyab-1228052620",
@@ -1001,7 +1051,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedForm": "آمپول",
   "observedSourceUrl": "https://www.darooyab.ir/B-1228052620/IPOSTIGMIN-0-5MG-1ML-AMP",
   "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_48070.html"
+  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_48070.html",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
 },
 {
   "id": "library-darooyab-1228036330",
@@ -1011,7 +1063,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedForm": "آمپول",
   "observedSourceUrl": "https://www.darooyab.ir/B-1228036330/DEMITRON-4MG-2ML-AMP",
   "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/AccessMedicina/Vidal/drug_D/DRUG_24323.html"
+  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/AccessMedicina/Vidal/drug_D/DRUG_24323.html",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
 },
 {
   "id": "library-darooyab-1228031977",
