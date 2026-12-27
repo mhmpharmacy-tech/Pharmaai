@@ -29,3 +29,7 @@ The reconciled catalogue reaches 2,250 exact photo-linked GTIN packages across 4
 ## Draft intake through round 387 (2026-12-27)
 
 The proposed catalogue reaches 2,259 verified photo-linked GTINs across 4,123 references with 4,079 source URLs. Nine additional exact packages since round 386. Disputed AquaGum entries remain browse references only. Secondary directory metadata remains distinct from original printed barcode evidence; no clinical or regulatory validation is implied.
+
+## Draft intake through round 388 (2026-12-27)
+
+The proposed catalogue reaches 2,265 verified photo-linked GTINs across 4,129 references and 4,085 source URLs. Six additional exact packages since round 387. Secondary directory metadata remains separate from original printed barcode evidence. No clinical or regulatory validation is implied.
