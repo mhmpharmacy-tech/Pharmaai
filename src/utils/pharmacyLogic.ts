@@ -639,6 +639,17 @@ export function buildCounselingText(
   return lines.join('\n');
 }
 
+export function updateActiveSession(
+  history: ScanSession[],
+  activeId: string | null,
+  update: (session: ScanSession) => ScanSession
+): ScanSession[] {
+  if (!activeId) return history;
+  const index = history.findIndex(session => session.id === activeId);
+  if (index < 0 || history.some((session, i) => i !== index && session.id === activeId)) return history;
+  return history.map((session, i) => i === index ? update(session) : session);
+}
+
 export function parseScanHistory(raw: string | null): ScanSession[] {
   if (!raw) return [];
   try {
