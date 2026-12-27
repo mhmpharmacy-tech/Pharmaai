@@ -121,5 +121,21 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://hannanpharm.com/wp-content/uploads/2021/04/3.jpg",
     "alsoObservedInPhoto": true,
     "reviewNote": "Official manufacturer-hosted physical bottle photographed label, printed EAN 6260597600289 manually corroborated (GTIN14 checksum valid), with printed IRC 1228160196, 250 ml, 10 g/100 ml, topical solution and maker. No readable unit-specific data on image. The distinct 60 mL presentation remains HOLD, not inferred. Current MAH/registration and clinical use not independently verified."
+  },
+  {
+    "id": "library-manufacturer-safamed-maximed-exichek-strips50",
+    "source": "manufacturer",
+    "sourceUrl": "https://safamed.ir/portfolio/دستگاه-اندازه-گیری-قند-خون-گویا-اکسی-چک/",
+    "productType": "تجهیزات پزشکی",
+    "brand": "Maximed ExiChek",
+    "brandFa": "ماکسیمد اکسی چک",
+    "labelCompany": "صفامد (میزبان تصویر رسمی و واردکننده/توزیع‌کننده طبق سایت؛ سازنده روی بسته تأیید نشده)",
+    "form": "نوار تست قند خون",
+    "variant": "For ExiChek TD-3217 & TD-4224 monitor only",
+    "packCount": 50,
+    "gtinOnLabel": "04710636640186",
+    "packagePhotoUrl": "https://safamed.ir/wp-content/uploads/2024/02/DSCF7247_1-copy1-1.jpg",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Official Iranian importer gallery of ExiChek meter includes separate exact strip carton; original printed EAN 4710636640186 manually corroborated on same image as front showing 50 strips and compatible TD-3217/TD-4224 models. Not a meter GTIN. No readable unit-specific identifiers; importer-site evidence only, actual manufacturer and current regulatory status not confirmed."
   }
 ];
