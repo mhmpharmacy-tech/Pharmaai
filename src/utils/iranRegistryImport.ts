@@ -60,9 +60,7 @@ export function normalizeIranCode(code: string): string {
 function canonical(value: string): string {
   return value.normalize('NFKC').toLowerCase()
     .replace(/[يى]/g,'ی').replace(/ك/g,'ک')
-    .replace(/[۰-۹٠-٩]/g, (c) => LATIN[c] ?? c)
-    .replace(/٫/g, '.')
-    .replace(/[\u200c\u200d\s]+/g,'')
+    .replace(/[\u200c\u200d\s\-_/().]+/g,'')
     .trim();
 }
 
@@ -117,8 +115,7 @@ export function stageIranRegistry(
   const conflicts: string[] = [];
   const duplicateIRC: string[] = [];
   const sourceProblems = validateBatchProvenance(provenance);
-  const ircs = new Map<string, { record: RegistryProductInput; row: number }>();
-  const quarantinedIrcs = new Set<string>();
+  const ircs = new Map<string, RegistryProductInput>();
   if (!Array.isArray(records)) throw new Error('Registry records must be an array');
 
   for (let idx=0; idx<records.length; idx++) {
@@ -142,21 +139,13 @@ export function stageIranRegistry(
 
     if (ircs.has(irc)) {
       duplicateIRC.push(irc);
-      const previous = ircs.get(irc)!;
-      const fields = ['genericName','brandName','manufacturerName','strength','dosageForm','route','regulatoryStatus','gtin'] as const;
-      if (fields.some((k) => canonical(String(previous.record[k] ?? '')) !== canonical(String(record[k] ?? '')))) {
-        if (!quarantinedIrcs.has(irc)) {
-          quarantinedIrcs.add(irc);
-          conflicts.push('IRC تکراری با مشخصات ناسازگار: ' + irc);
-          const reason = 'به علت وجود رکورد ناسازگار، همهٔ ردیف‌های این IRC نیازمند بررسی‌اند.';
-          const firstRejected = rejected.find((entry) => entry.row === previous.row);
-          if (firstRejected) firstRejected.reasons.push(reason);
-          else rejected.push({ row: previous.row, reasons: [reason] });
-        }
-      }
+      const prev = ircs.get(irc)!;
+      const fields = ['genericName','brandName','manufacturerName','strength','dosageForm','route'] as const;
+      if (fields.some((k) => canonical(String(prev[k])) !== canonical(String(record[k]))))
+        conflicts.push('IRC تکراری با مشخصات ناسازگار: ' + irc);
       reasons.push('IRC تکراری در همان فایل.');
     } else if (/^\d{16}$/.test(irc)) {
-      ircs.set(irc, { record, row: idx + 1 });
+      ircs.set(irc, record);
     }
     if (reasons.length) {
       rejected.push({row:idx+1,reasons});
@@ -171,9 +160,7 @@ export function stageIranRegistry(
     });
   }
   return {
-    accepted: accepted.filter((product) => !quarantinedIrcs.has(product.irc)),
-    rejected: rejected.sort((a, b) => a.row - b.row),
-    conflicts,
+    accepted, rejected, conflicts,
     duplicateIRC: [...new Set(duplicateIRC)],
     inputCount: records.length,
     verifiedCount: 0,

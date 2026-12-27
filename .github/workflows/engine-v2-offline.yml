@@ -1,0 +1,27 @@
+name: Engine V2 validation
+on:
+  pull_request:
+  push:
+    branches: [feat/engine-v2-foundation]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GEMINI_API_KEY: ''
+      PHARMAAI_ENABLE_CLOUD_AI: 'false'
+      PHARMAAI_ENABLE_LOCAL_OCR: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run audit:formulary

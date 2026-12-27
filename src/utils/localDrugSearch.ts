@@ -25,12 +25,16 @@ const PERSIAN_TO_LATIN_DIGITS: Record<string, string> = {
 };
 
 export function normalizeSearchText(input: string): string {
-  return input
+  return (input ?? '')
+    .normalize('NFKC')
     .toLowerCase()
     .replace(/[۰-۹٠-٩]/g, (ch) => PERSIAN_TO_LATIN_DIGITS[ch] ?? ch)
-    .replace(/ي/g, 'ی')
+    .replace(/[يى]/g, 'ی')
     .replace(/ك/g, 'ک')
-    .replace(/[\u200c\u064b-\u065f]/g, ' ')
+    .replace(/[أإ]/g, 'ا')
+    .replace(/ؤ/g, 'و')
+    .replace(/ة/g, 'ه')
+    .replace(/[\u200c\u200d\u064b-\u065f]/g, ' ')
     .replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();

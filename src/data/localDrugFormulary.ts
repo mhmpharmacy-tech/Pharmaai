@@ -6,6 +6,15 @@ import { EXTRA_ANTI_INFECTIVE_DRUGS } from './formulary/antiInfectiveDrugs';
 import { EXTRA_ENDOCRINE_GI_DRUGS } from './formulary/endocrineGiDrugs';
 import { EXTRA_PAIN_NEURO_DRUGS } from './formulary/painNeuroDrugs';
 import { EXTRA_RESP_URO_DERM_DRUGS } from './formulary/respUroDermDrugs';
+import { ESSENTIAL_EXPANSION_A } from './formulary/essentialExpansionA';
+import { ESSENTIAL_EXPANSION_B } from './formulary/essentialExpansionB';
+import { ESSENTIAL_EXPANSION_C } from './formulary/essentialExpansionC';
+import { ESSENTIAL_EXPANSION_D } from './formulary/essentialExpansionD';
+import { IRAN_MARKET_EXPANSION_A } from './formulary/iranMarketExpansionA';
+import { IRAN_MARKET_EXPANSION_B } from './formulary/iranMarketExpansionB';
+import { IRAN_MARKET_EXPANSION_C } from './formulary/iranMarketExpansionC';
+import { IRAN_MARKET_EXPANSION_D } from './formulary/iranMarketExpansionD';
+import { applyMonographEnrichments } from './formulary/monographEnrichments';
 
 export { FORMULARY_CATEGORIES, type FormularyCategory, type FormularyDrugRecord } from './formulary/types';
 
@@ -36,7 +45,7 @@ function fromSample(
   };
 }
 
-export const LOCAL_DRUG_FORMULARY: FormularyDrugRecord[] = [
+export const LOCAL_DRUG_FORMULARY: FormularyDrugRecord[] = applyMonographEnrichments([
   // --- Cardio & Anticoagulants ---
   fromSample('sample-atorvastatin-20', 'db-atorvastatin-20', 'cardio', ['lipitor', 'statin', 'لیپیتور', 'چربی']),
   fromSample('sample-losartan-50', 'db-losartan-50', 'cardio', ['cozaar', 'arb', 'فشار خون', 'کوزار']),
@@ -1260,4 +1269,12 @@ export const LOCAL_DRUG_FORMULARY: FormularyDrugRecord[] = [
   ...EXTRA_ENDOCRINE_GI_DRUGS,
   ...EXTRA_PAIN_NEURO_DRUGS,
   ...EXTRA_RESP_URO_DERM_DRUGS,
-];
+  ...ESSENTIAL_EXPANSION_A,
+  ...ESSENTIAL_EXPANSION_B,
+  ...ESSENTIAL_EXPANSION_C,
+  ...ESSENTIAL_EXPANSION_D,
+  ...IRAN_MARKET_EXPANSION_A,
+  ...IRAN_MARKET_EXPANSION_B,
+  ...IRAN_MARKET_EXPANSION_C,
+  ...IRAN_MARKET_EXPANSION_D,
+]);

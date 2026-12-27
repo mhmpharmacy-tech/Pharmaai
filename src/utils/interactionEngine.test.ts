@@ -1,0 +1,226 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import type { DrugInteraction, InteractionRuleEvidence, MedicationItem } from '../types/pharmacy';
+import { LOCAL_INTERACTION_RULES, type LocalInteractionRule } from './interactionRules';
+import { evaluateDrugDiseaseInteractions } from './drugDiseaseInteractions';
+import {
+  evaluateLocalInteractions, getInteractionScreeningCoverage, getInteractionsForMedication,
+  getInteractionRuleCitationCoverage,
+  filterInteractionsByActionLevel, mergeInteractions, sortInteractionsByActionUrgency, sortInteractionsBySeverity,
+} from './pharmacyLogic';
+
+function med(genericName: string, persianName = '', strength = ''): MedicationItem {
+  return {
+    id: `${genericName}-${persianName}-${strength}`, genericName, persianName, strength,
+    dosageForm: '', therapeuticClass: '', sourceType: 'manual',
+    dosing: { adultDose: '', pediatricDose: '', maxDailyDose: '', renalHepaticAdjustment: '' },
+    safety: { criticalWarnings: [], pregnancyLactation: '', commonSideEffects: [], monitoring: [] },
+    usage: { withFood: '', timing: '', dosageFormsAndVariations: [], patientCounseling: [], missedDose: '' },
+  };
+}
+
+function finding(overrides: Partial<DrugInteraction> = {}): DrugInteraction {
+  return {
+    id: 'rule-a-pair', ruleId: 'rule-a', drugA: 'وارفارین (Warfarin)', drugB: 'آسپرین (Aspirin)',
+    severity: 'major', actionLevel: 'monitor', mechanism: 'mechanism A', clinicalEffect: 'effect A',
+    management: 'management A', source: 'clinical-rule', sourceRef: 'reference A', ...overrides,
+  };
+}
+
+test('local findings have stable rule identity regardless of basket order or repeated strengths', () => {
+  const a = med('Warfarin', 'وارفارین', '5 mg');
+  const b = med('Aspirin', 'آسپرین', '80 mg');
+  const original = evaluateLocalInteractions([a, b]);
+  assert.ok(original.length > 0);
+  assert.deepEqual(original.map((r: DrugInteraction) => r.id).sort(), evaluateLocalInteractions([b, a]).map((r: DrugInteraction) => r.id).sort());
+  assert.deepEqual(original.map((r: DrugInteraction) => r.id).sort(), evaluateLocalInteractions([a, b, { ...a, strength: '2 mg' }]).map((r: DrugInteraction) => r.id).sort());
+  assert.ok(original.every((r: DrugInteraction) => LOCAL_INTERACTION_RULES.some((rule: LocalInteractionRule) => rule.id === r.ruleId)));
+});
+
+test('Persian-only names identify separate pairs without empty-generic collisions', () => {
+  const results = evaluateLocalInteractions([med('', 'وارفارین'), med('', 'آسپرین'), med('', 'ایبوپروفن')]);
+  assert.ok(results.some((r: DrugInteraction) => r.ruleId === 'rule-warfarin-aspirin'));
+  assert.ok(results.some((r: DrugInteraction) => r.ruleId === 'rule-warfarin-nsaid'));
+  assert.equal(new Set(results.map((r: DrugInteraction) => r.id)).size, results.length);
+});
+
+test('combination ingredients and Arabic spelling match, substring lookalikes do not', () => {
+  assert.ok(evaluateLocalInteractions([med('Losartan / Hydrochlorothiazide'), med('Ibuprofen')]).some((r: DrugInteraction) => r.ruleId === 'rule-arb-acei-nsaid'));
+  assert.ok(evaluateLocalInteractions([med('', 'وارفارين'), med('', 'آسپرین')]).length > 0);
+  assert.equal(evaluateLocalInteractions([med('warfarinlike'), med('aspirinlike')]).length, 0);
+  assert.equal(evaluateLocalInteractions([med(''), med('')]).length, 0);
+});
+
+test('brand-only medication names resolve to exact active ingredients for interaction screening', () => {
+  const coumadin = { ...med('', '', '5 mg'), brandName: 'Coumadin' };
+  const cipro = { ...med('', '', '500 mg'), brandName: 'Cipro' };
+  assert.ok(evaluateLocalInteractions([coumadin, cipro]).some((r) => r.ruleId === 'rule-warfarin-antibiotics'));
+
+  const norvasc = { ...med('', '', '5 mg'), brandName: 'Norvasc' };
+  const klacid = { ...med('', '', '500 mg'), brandName: 'Klacid' };
+  assert.ok(evaluateLocalInteractions([norvasc, klacid]).some((r) => r.ruleId === 'rule-clarithromycin-amlodipine'));
+
+  const lookalike = { ...med('', '', '5 mg'), brandName: 'NotCoumadin' };
+  assert.equal(evaluateLocalInteractions([lookalike, cipro]).length, 0);
+});
+
+test('known brand and generic names produce stable local interaction identities', () => {
+  const genericPair = evaluateLocalInteractions([med('Warfarin'), med('Aspirin')]);
+  const brandPair = evaluateLocalInteractions([
+    { ...med('', '', '5 mg'), brandName: 'Coumadin' },
+    med('Aspirin'),
+  ]);
+
+  assert.deepEqual(brandPair.map((item) => item.id), genericPair.map((item) => item.id));
+});
+
+test('combination brand aliases expose each known active ingredient', () => {
+  const combination = { ...med('', '', '50/12.5 mg'), brandName: 'Hyzaar' };
+  const potassiumRaiser = med('Spironolactone');
+  assert.ok(evaluateLocalInteractions([combination, potassiumRaiser]).some((r) => r.ruleId === 'rule-spironolactone-arb-acei'));
+});
+
+test('drug-disease screening flags CKD, active GI bleed and asthma risks with disease-specific guidance', () => {
+  const ckd = evaluateDrugDiseaseInteractions([med('Ibuprofen')], ['chronic-kidney-disease']);
+  const giBleed = evaluateDrugDiseaseInteractions([med('Naproxen')], ['active-gi-ulcer-or-bleeding']);
+  const asthma = evaluateDrugDiseaseInteractions([med('Propranolol')], ['asthma']);
+
+  assert.equal(ckd[0]?.id, 'condition-ckd-systemic-nsaid-ibuprofen');
+  assert.equal(ckd[0]?.severity, 'major');
+  assert.match(ckd[0]?.management ?? '', /eGFR/);
+  assert.equal(giBleed[0]?.actionLevel, 'avoid');
+  assert.equal(asthma[0]?.conditionLabelEn, 'Asthma');
+  assert.equal(asthma[0]?.sourceRef, 'ref-gina-asthma');
+});
+
+test('drug-disease screening is conservative for CKD stage and excludes topical NSAIDs', () => {
+  const topicalDiclofenac = { ...med('Diclofenac'), dosageForm: 'gel' };
+  const metformin = evaluateDrugDiseaseInteractions([med('Metformin')], ['chronic-kidney-disease']);
+
+  assert.equal(evaluateDrugDiseaseInteractions([topicalDiclofenac], ['chronic-kidney-disease']).length, 0);
+  assert.equal(metformin.length, 1);
+  assert.equal(metformin[0]?.actionLevel, 'adjust');
+  assert.match(metformin[0]?.clinicalEffect ?? '', /eGFR/);
+  assert.deepEqual(evaluateDrugDiseaseInteractions([med('Unknown medicine')], ['asthma']), []);
+  assert.deepEqual(evaluateDrugDiseaseInteractions([med('Metformin')], []), []);
+});
+
+test('repeated identical ingredients are handled as duplicate therapy rather than self interaction', () => {
+  assert.equal(evaluateLocalInteractions([med('Amiodarone', '', '100 mg'), med('Amiodarone', '', '200 mg')]).length, 0);
+});
+
+test('merging retains every local mechanism, management, citation and strongest action', () => {
+  const a = finding();
+  const b = finding({ id: 'rule-b-pair', ruleId: 'rule-b', severity: 'moderate', actionLevel: 'contraindicated', mechanism: 'mechanism B', clinicalEffect: 'effect B', management: 'management B', sourceRef: 'reference B' });
+  const merged = mergeInteractions([], [a, b]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].severity, 'major');
+  assert.equal(merged[0].actionLevel, 'contraindicated');
+  assert.deepEqual(merged[0].ruleEvidence?.map((r: InteractionRuleEvidence) => r.ruleId), ['rule-a', 'rule-b']);
+  for (const field of ['mechanism', 'clinicalEffect', 'management', 'sourceRef'] as const) {
+    assert.ok(merged[0][field]?.includes(a[field]!));
+    assert.ok(merged[0][field]?.includes(b[field]!));
+  }
+  assert.equal(a.ruleEvidence, undefined, 'inputs remain unchanged');
+});
+
+test('merging is idempotent when saved session summaries are combined with local findings', () => {
+  const rules = [finding(), finding({ id: 'rule-b-pair', ruleId: 'rule-b', mechanism: 'mechanism B', management: 'management B' })];
+  const first = mergeInteractions([], rules);
+  assert.deepEqual(mergeInteractions(first, rules), first);
+  assert.deepEqual(mergeInteractions(first, first), first);
+});
+
+test('overlapping real rules survive the same merge used by the prescription workspace', () => {
+  const local = evaluateLocalInteractions([med('Losartan / Hydrochlorothiazide'), med('Ibuprofen')]);
+  assert.ok(local.length > 1, 'fixture must exercise overlapping clinical rules');
+  const merged = mergeInteractions([], local);
+  assert.equal(merged.length, 1);
+  assert.deepEqual(new Set(merged[0].ruleEvidence?.map((r: InteractionRuleEvidence) => r.ruleId)), new Set(local.map((r: DrugInteraction) => r.ruleId)));
+  assert.ok(local.every((r: DrugInteraction) => merged[0].management.includes(r.management)));
+});
+
+test('exact bilingual aliases deduplicate reversed Persian and English AI pairs', () => {
+  for (const [drugA, drugB] of [['Aspirin', 'Warfarin'], ['آسپرین', 'وارفارین']]) {
+    const ai = finding({ id: 'ai', ruleId: undefined, drugA, drugB, source: 'ai', severity: 'minor' });
+    const result = mergeInteractions([ai], [finding()]);
+    assert.equal(result.length, 1);
+    assert.equal(result[0].source, 'clinical-rule');
+    assert.deepEqual(result[0].sources, ['clinical-rule', 'ai']);
+    assert.equal(result[0].severity, 'major');
+  }
+});
+
+test('different generic ingredients sharing a Persian display label remain distinct', () => {
+  const results = mergeInteractions([], [
+    finding({ drugA: 'داروی نمونه (Warfarin)' }),
+    finding({ id: 'other', drugA: 'داروی نمونه (Clopidogrel)' }),
+  ]);
+  assert.equal(results.length, 2);
+});
+
+test('active interaction action filters preserve severity order', () => {
+  const interactions = [
+    finding({ id: 'monitor', severity: 'moderate', actionLevel: 'monitor' }),
+    finding({ id: 'contraindicated', severity: 'minor', actionLevel: 'contraindicated' }),
+    finding({ id: 'unclassified', severity: 'major', actionLevel: undefined }),
+  ];
+  assert.deepEqual(filterInteractionsByActionLevel(interactions, 'all').map((item) => item.id), ['unclassified', 'monitor', 'contraindicated']);
+  assert.deepEqual(filterInteractionsByActionLevel(interactions, 'monitor').map((item) => item.id), ['monitor']);
+  assert.deepEqual(filterInteractionsByActionLevel(interactions, 'contraindicated').map((item) => item.id), ['contraindicated']);
+});
+
+test('action urgency sorting prioritizes contraindications, then severity, without mutating input', () => {
+  const interactions = [
+    finding({ id: 'moderate-monitor', severity: 'moderate', actionLevel: 'monitor' }),
+    finding({ id: 'minor-contraindicated', severity: 'minor', actionLevel: 'contraindicated' }),
+    finding({ id: 'major-adjust', severity: 'major', actionLevel: 'adjust' }),
+    finding({ id: 'major-no-action', severity: 'major', actionLevel: undefined }),
+  ];
+  const sorted = sortInteractionsByActionUrgency(interactions);
+  assert.deepEqual(sorted.map((item) => item.id), [
+    'minor-contraindicated', 'major-adjust', 'moderate-monitor', 'major-no-action',
+  ]);
+  assert.equal(interactions[0].id, 'moderate-monitor');
+});
+
+test('medication detail filtering respects ingredient boundaries', () => {
+  const results = [finding(), finding({ id: 'lookalike', drugA: 'Warfarinlike', drugB: 'Unknown' })];
+  assert.deepEqual(getInteractionsForMedication(med('Warfarin'), results).map((r: DrugInteraction) => r.id), ['rule-a-pair']);
+});
+
+test('coverage distinguishes missing rules without declaring safety for known drugs', () => {
+  const unknownBase = med('unlisted ingredient');
+  const unknown = { ...unknownBase, safety: { ...unknownBase.safety, highAlert: true } };
+  const coverage = getInteractionScreeningCoverage([med('Warfarin'), unknown]);
+  assert.equal(coverage.status, 'limited-screening');
+  assert.equal(coverage.matchedMedicationCount, 1);
+  assert.deepEqual(coverage.unmatchedMedications, [unknown]);
+  assert.deepEqual(coverage.unmatchedHighAlertMedications, [unknown]);
+  assert.equal(getInteractionScreeningCoverage([]).status, 'insufficient-medications');
+  assert.equal(getInteractionScreeningCoverage([med('Warfarin')]).status, 'insufficient-medications');
+  assert.equal(getInteractionScreeningCoverage([med('Warfarin'), med('Aspirin')]).status, 'limited-screening');
+});
+
+test('equal-severity findings put contraindications before monitoring', () => {
+  const input = [finding(), finding({ id: 'contra', actionLevel: 'contraindicated' })];
+  assert.equal(sortInteractionsBySeverity(input)[0].id, 'contra');
+  assert.equal(input[0].id, 'rule-a-pair');
+});
+
+test('rule library has unique identifiers and nonempty actionable content', () => {
+  assert.equal(new Set(LOCAL_INTERACTION_RULES.map((r: LocalInteractionRule) => r.id)).size, LOCAL_INTERACTION_RULES.length);
+  for (const rule of LOCAL_INTERACTION_RULES) {
+    assert.ok(rule.groupA.length && rule.groupB.length, rule.id);
+    assert.ok(rule.groupA.every((s: string) => s.trim()) && rule.groupB.every((s: string) => s.trim()), rule.id);
+    assert.ok(rule.mechanism.trim() && rule.clinicalEffect.trim() && rule.management.trim(), rule.id);
+    assert.ok(['contraindicated', 'avoid', 'adjust', 'monitor', 'info'].includes(rule.actionLevel), rule.id);
+  }
+});
+
+test('rule citation coverage accounts for cited and uncited rules', () => {
+  const coverage = getInteractionRuleCitationCoverage();
+  assert.equal(coverage.totalRules, LOCAL_INTERACTION_RULES.length);
+  assert.equal(coverage.rulesWithSourceRef + coverage.rulesWithoutSourceRef, coverage.totalRules);
+  assert.deepEqual(coverage.sourceRefs, [...new Set(LOCAL_INTERACTION_RULES.flatMap((rule) => rule.sourceRef ? [rule.sourceRef] : []))]);
+});

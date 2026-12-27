@@ -9,7 +9,29 @@ export type InteractionSeverity = 'major' | 'moderate' | 'minor';
 
 export type SeverityFilter = 'all' | InteractionSeverity;
 
-export type WorkspaceTab = 'scanner' | 'formulary' | 'monograph' | 'interactions' | 'history';
+export type PatientCondition =
+  | 'chronic-kidney-disease'
+  | 'hepatic-disease'
+  | 'active-gi-ulcer-or-bleeding'
+  | 'asthma'
+  | 'uncontrolled-hypertension'
+  | 'heart-failure';
+
+export interface DrugDiseaseInteraction {
+  id: string;
+  medication: string;
+  condition: PatientCondition;
+  conditionLabelFa: string;
+  conditionLabelEn: string;
+  severity: InteractionSeverity;
+  actionLevel: 'contraindicated' | 'avoid' | 'adjust' | 'monitor' | 'info';
+  mechanism: string;
+  clinicalEffect: string;
+  management: string;
+  sourceRef: string;
+}
+
+export type WorkspaceTab = 'scanner' | 'identify' | 'formulary' | 'monograph' | 'interactions' | 'guides' | 'history';
 
 export interface MedicationDosing {
   adultDose: string;
@@ -62,14 +84,25 @@ export interface MedicationItem {
 
 export interface DrugInteraction {
   id: string;
+  /** Stable local rule identifier; independent of display names and basket order. */
+  ruleId?: string;
   drugA: string;
   drugB: string;
   severity: InteractionSeverity;
+  actionLevel?: 'contraindicated' | 'avoid' | 'adjust' | 'monitor' | 'info';
   mechanism: string;
   clinicalEffect: string;
   management: string;
   source?: 'ai' | 'clinical-rule';
+  /** Distinct analysis sources represented by this summarized finding. */
+  sources?: Array<'ai' | 'clinical-rule'>;
+  sourceRef?: string;
+  /** All local findings for this pair, retained when the pair is summarized. */
+  ruleEvidence?: InteractionRuleEvidence[];
 }
+
+export type InteractionRuleEvidence = Pick<DrugInteraction,
+  'id' | 'ruleId' | 'severity' | 'actionLevel' | 'mechanism' | 'clinicalEffect' | 'management' | 'sourceRef'>;
 
 export interface PrescriptionRiskSummary {
   totalMedications: number;
@@ -88,6 +121,7 @@ export interface ScanSession {
   previewImageUrl?: string;
   medications: MedicationItem[];
   interactions: DrugInteraction[];
+  patientConditions?: PatientCondition[];
   clinicalSummary?: string;
 }
 

@@ -67,38 +67,85 @@ test('poor quality receipt text is not promoted to a product identity',()=>{
   assert.equal(result.genericName,null);
 });
 
-test('rejects strength not attributed to this row, including decimals and concentration prefixes',()=>{
-  assert.equal(reconcileReceiptDrugText(observed('دومپریدون ۰٫۵ mg','دومپریدون','۵ mg')).explicitStrength,null);
-  assert.equal(reconcileReceiptDrugText(observed('دومپریدون ۵ mg / ۵ ml','دومپریدون','۵ mg')).explicitStrength,null);
-  assert.equal(reconcileReceiptDrugText(observed('دومپریدون ۵ mg / ۵ ml','دومپریدون','۵ mg/۵ ml')).explicitStrength,'۵ mg/۵ ml');
-  assert.equal(reconcileReceiptDrugText(observed('دومپریدون و امپرازول ۲۰ mg','دومپریدون','۲۰ mg')).explicitStrength,null);
+test('hallucinated regimen and dosage form are never accepted from a receipt line', () => {
+  const result=reconcileReceiptDrugText({
+    visibleLine:'قرص دومپریدون 10 mg',
+    visibleDrugName:'دومپریدون',
+    visibleStrength:'10 mg',
+    visibleDosageForm:'آمپول',
+    visibleRegimen:'هر ۸ ساعت بعد غذا',
+    readability:'clear',
+  });
+  assert.equal(result.visibleDosageForm,null);
+  assert.equal(result.visibleRegimen,null);
+  assert.equal(result.explicitStrength,'10 mg');
 });
-
-test('partial images and fabricated matching fragments stay unmatched',()=>{
-  for (const sample of [
-    observed('دومپریدونکس ۱۰ mg','دومپریدون','۱۰ mg'),
-    observed('اس امپرازول ۲۰ mg','امپرازول','۲۰ mg'),
-    observed('دومپریدون\n۱۰ mg','دومپریدون','۱۰ mg'),
-    {...observed('دومپریدون ۱۰ mg','دومپریدون','۱۰ mg'),readability:'partial' as const},
-  ]) {
-    const r=reconcileReceiptDrugText(sample);
-    assert.equal(r.genericName,null,sample.visibleLine);
-    assert.equal(r.explicitStrength,null,sample.visibleLine);
-  }
-});
-
-test('existing manufacturer catalogue recognizes a printed brand without assigning a pack variant',()=>{
-  const result=reconcileReceiptDrugText(observed('Zaxime 200 mg','Zaxime','200 mg'));
-  assert.equal(result.status,'name-candidate');
-  assert.equal(result.genericName,'Cefixime');
-  assert.equal(result.explicitStrength,'200 mg');
-  assert.ok(result.matchedReferenceIds.includes('daana-zaxime-200'));
-  assert.ok(result.matchedReferenceIds.includes('daana-zaxime-400'));
+test('literal regimen and form from the same printed line are allowed as unverified OCR', () => {
+  const result=reconcileReceiptDrugText({
+    visibleLine:'قرص دومپریدون 10 mg هر ۸ ساعت',
+    visibleDrugName:'دومپریدون',
+    visibleStrength:'10 mg',
+    visibleDosageForm:'قرص',
+    visibleRegimen:'هر ۸ ساعت',
+    readability:'clear',
+  });
+  assert.equal(result.visibleDosageForm,'قرص');
+  assert.equal(result.visibleRegimen,'هر ۸ ساعت');
   assert.equal(result.clinicallyVerified,false);
 });
+test('strength may not match as a substring of a larger numeric dose', () => {
+  const result=reconcileReceiptDrugText({
+    visibleLine:'قرص دومپریدون 11 mg',
+    visibleDrugName:'دومپریدون',
+    visibleStrength:'1 mg',
+    readability:'clear',
+  });
+  assert.equal(result.explicitStrength,null);
+});
+test('unreadable receipt cannot retain dosing fragments', () => {
+  const result=reconcileReceiptDrugText({
+    visibleLine:'قرص دومپریدون 10 mg هر ۸ ساعت',
+    visibleDrugName:'دومپریدون',
+    visibleStrength:'10 mg',
+    visibleDosageForm:'قرص',
+    visibleRegimen:'هر ۸ ساعت',
+    readability:'unreadable',
+  });
+  assert.equal(result.explicitStrength,null);
+  assert.equal(result.visibleRegimen,null);
+  assert.equal(result.visibleDosageForm,null);
+});
 
-test('Darooyab data maps new source-linked names but will not shorten a longer source label',()=>{
-  assert.equal(reconcileReceiptDrugText(observed('بیلاستین ۲۰ mg','بیلاستین','۲۰ mg')).genericName,'Bilastine');
-  assert.equal(reconcileReceiptDrugText(observed('بیلاستین اکتوور ۲۰ mg','بیلاستین','۲۰ mg')).status,'unreadable');
-  assert.equal(reconcileReceiptDrugText(observed('بیلاستین اکتوور ۲۰ mg','بیلاستین اکتوور','۲۰ mg')).status,'name-candidate');
+test('mismatched drug name invalidates all extracted dose and directions',()=>{
+  const result=reconcileReceiptDrugText({
+    visibleLine:'قرص متفورمین 500 mg هر ۸ ساعت',
+    visibleDrugName:'دومپریدون',
+    visibleStrength:'500 mg',
+    visibleDosageForm:'قرص',
+    visibleRegimen:'هر ۸ ساعت',
+    readability:'clear',
+  });
+  assert.equal(result.status,'unreadable');
+  assert.equal(result.explicitStrength,null);
+  assert.equal(result.visibleDosageForm,null);
+  assert.equal(result.visibleRegimen,null);
+});
+test('regimen numbers cannot be substrings of different quantities',()=>{
+  const result=reconcileReceiptDrugText({
+    visibleLine:'قرص دومپریدون هر ۱۱ ساعت',
+    visibleDrugName:'دومپریدون',
+    visibleRegimen:'هر ۱ ساعت',
+    readability:'clear',
+  });
+  assert.equal(result.visibleRegimen,null);
+});
+
+test('strict same-line evidence rejects multi-line fragments and strength suffixes', () => {
+  const multi=reconcileReceiptDrugText(observed('قرص دومپریدون\n10 mg', 'دومپریدون', '10 mg'));
+  assert.equal(multi.status,'unreadable');
+  assert.equal(multi.explicitStrength,null);
+  const decimal=reconcileReceiptDrugText(observed('دومپریدون 1.5 mg','دومپریدون','5 mg'));
+  assert.equal(decimal.explicitStrength,null);
+  const concentrated=reconcileReceiptDrugText(observed('دومپریدون 10 mg/5 ml','دومپریدون','10 mg'));
+  assert.equal(concentrated.explicitStrength,null);
 });

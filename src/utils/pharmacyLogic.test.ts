@@ -1,15 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { InteractionMatrixView } from '../components/InteractionMatrixView';
 import {
   buildCounselingText,
+  evaluateDuplicateTherapies,
   evaluateLocalInteractions,
+  evaluateMultiDrugAlerts,
   filterInteractionsBySeverity,
   formatPersianDigits,
   getInteractionsForMedication,
+  getInteractionRuleCount,
+  getKnownRuleInteractionsForMedication,
   mergeInteractions,
   mergeScannedMedications,
   normalizeDrugName,
   parseScanHistory,
+  searchInteractionRules,
   summarizePrescriptionRisk,
   updateMedicationDosingSchedule,
   validateCustomDosingSchedule,
@@ -22,6 +30,7 @@ function makeMed(overrides: Partial<MedicationItem>): MedicationItem {
     id: overrides.id ?? 'med-1',
     persianName: overrides.persianName ?? 'داروی نمونه',
     genericName: overrides.genericName ?? 'SampleDrug',
+    brandName: overrides.brandName,
     strength: overrides.strength ?? '500 mg',
     dosageForm: overrides.dosageForm ?? 'قرص',
     therapeuticClass: overrides.therapeuticClass ?? 'عمومی',
@@ -51,7 +60,7 @@ function makeMed(overrides: Partial<MedicationItem>): MedicationItem {
 
 test('normalizeDrugName strips punctuation and normalizes whitespace', () => {
   assert.equal(normalizeDrugName('  Atorvastatin-20mg!! '), 'atorvastatin 20mg');
-  assert.equal(normalizeDrugName('آتورواستاتین\u200c۲۰'), 'آتورواستاتین ۲۰');
+  assert.equal(normalizeDrugName('آتورواستاتین\u200c۲۰'), 'آتورواستاتین 20');
 });
 
 test('mergeScannedMedications deduplicates identical drug + strength while keeping prescribed regimen', () => {
@@ -93,6 +102,15 @@ test('mergeScannedMedications deduplicates identical drug + strength while keepi
   assert.equal(merged[0].id, 'existing-1');
   assert.equal(merged[0].dosing.prescribedRegimen, 'شبی یک عدد');
   assert.equal(merged[1].genericName, 'Azithromycin');
+});
+
+test('brand-only scan keys keep different same-strength medications separate', () => {
+  const coumadin = makeMed({ id: 'brand-1', genericName: '', persianName: '', brandName: 'Coumadin', strength: '5 mg' });
+  const lipitor = makeMed({ id: 'brand-2', genericName: '', persianName: '', brandName: 'Lipitor', strength: '5 mg' });
+  const sameBrandRescan = { ...coumadin, id: 'brand-3' };
+
+  assert.deepEqual(mergeScannedMedications([], [coumadin, lipitor]).map((medication) => medication.brandName), ['Coumadin', 'Lipitor']);
+  assert.equal(mergeScannedMedications([], [coumadin, sameBrandRescan]).length, 1);
 });
 
 test('evaluateLocalInteractions detects major Warfarin + Aspirin and moderate Warfarin + Omeprazole', () => {
@@ -315,4 +333,202 @@ test('routine aspirin plus atorvastatin does not generate a fabricated minor int
   const asa = makeMed({ id: 'a', genericName: 'Aspirin', persianName: 'آسپرین' });
   const atorva = makeMed({ id: 's', genericName: 'Atorvastatin', persianName: 'آتورواستاتین' });
   assert.equal(evaluateLocalInteractions([asa, atorva]).length, 0);
+});
+
+test('expanded interaction rules catch critical cross-class pairs and power rule browsing', () => {
+  assert.ok(getInteractionRuleCount() >= 140, `Expected >= 140 rules, got ${getInteractionRuleCount()}`);
+
+  const pairs: Array<[string, string, string, string]> = [
+    ['Sodium Valproate', 'والپروات', 'Meropenem', 'مروپنم'],
+    ['Sodium Valproate', 'والپروات', 'Lamotrigine', 'لاموتریژین'],
+    ['Methotrexate', 'متوترکسات', 'Sulfamethoxazole / Trimethoprim', 'کوتریموکسازول'],
+    ['Sacubitril / Valsartan', 'ساکوبیتریل / والزارتان', 'Enalapril', 'انالاپریل'],
+    ['Lithium Carbonate', 'کربنات لیتیوم', 'Ibuprofen', 'ایبوپروفن'],
+    ['Ciprofloxacin', 'سیپروفلوکساسین', 'Prednisolone', 'پردنیزولون'],
+    ['Digoxin', 'دیگوکسین', 'Furosemide', 'فروزماید'],
+    ['Metoprolol', 'متوپرولول', 'Verapamil', 'وراپامیل'],
+    ['Warfarin Sodium', 'وارفارین', 'Amiodarone', 'آمیودارون'],
+    ['Alendronate Sodium', 'آلندرونات', 'Calcium Carbonate', 'کلسیم کربنات'],
+    ['Itraconazole', 'ایتراکونازول', 'Omeprazole', 'امپرازول'],
+    ['Rifampin', 'ریفامپین', 'Levothyroxine Sodium', 'لووتیروکسین'],
+    ['Ivabradine', 'ایوابرادین', 'Clarithromycin', 'کلاریترومایسین'],
+    ['Ergotamine / Caffeine', 'ارگوتامین-C', 'Sumatriptan', 'سوماتریپتان'],
+    ['Ethinylestradiol / Levonorgestrel', 'قرص ترکیبی ضدبارداری', 'Lamotrigine', 'لاموتریژین'],
+    ['Piperacillin / Tazobactam', 'پیپراسیلین / تازوباکتام', 'Vancomycin', 'وانکومایسین'],
+    ['Haloperidol', 'هالوپریدول', 'Levodopa / Carbidopa', 'لوودوپا / کاربی‌دوپا'],
+    ['Bupropion SR / XL', 'بوپروپیون آهسته‌رهش', 'Tramadol', 'ترامادول'],
+    ['Levetiracetam', 'لوتیراستام', 'Methotrexate', 'متوترکسات'],
+    ['Terbinafine', 'تربینافین', 'Metoprolol', 'متوپرولول'],
+    ['Linezolid', 'لاینزولید', 'Sertraline', 'سرترالین'],
+    ['Tamoxifen', 'تاموکسیفن', 'Paroxetine', 'پاروکستین'],
+    ['Azathioprine', 'آزاتیوپرین', 'Allopurinol', 'آلوپورینول'],
+    ['Fluvoxamine', 'فلووکسامین', 'Tizanidine', 'تیزانیدین'],
+    ['Tacrolimus', 'تاکرولیموس', 'Clarithromycin', 'کلاریترومایسین'],
+    ['Cyclosporine', 'سیکلوسپورین', 'Rifampin', 'ریفامپین'],
+    ['Eplerenone', 'اپلرنون', 'Itraconazole', 'ایتراکونازول'],
+  ];
+
+  for (const [gA, pA, gB, pB] of pairs) {
+    const res = evaluateLocalInteractions([
+      makeMed({ id: 'x', genericName: gA, persianName: pA }),
+      makeMed({ id: 'y', genericName: gB, persianName: pB }),
+    ]);
+    assert.ok(
+      res.some((i) => i.severity === 'major'),
+      `Expected major interaction for ${gA} + ${gB}`
+    );
+  }
+
+  const ergotSumatriptan = evaluateLocalInteractions([
+    makeMed({ id: 'e', genericName: 'Ergotamine / Caffeine', persianName: 'ارگوتامین-C' }),
+    makeMed({ id: 's', genericName: 'Sumatriptan', persianName: 'سوماتریپتان' }),
+  ]);
+  assert.equal(ergotSumatriptan[0]?.actionLevel, 'contraindicated');
+
+  const clindaAzithro = evaluateLocalInteractions([
+    makeMed({ id: 'cl', genericName: 'Clindamycin', persianName: 'کلیندامایسین' }),
+    makeMed({ id: 'az', genericName: 'Azithromycin', persianName: 'آزیترومایسین' }),
+  ]);
+  assert.ok(clindaAzithro.some((i) => i.actionLevel === 'avoid'));
+
+  const cefuroximeOmeprazole = evaluateLocalInteractions([
+    makeMed({ id: 'cf', genericName: 'Cefuroxime Axetil', persianName: 'سفوروکسیم' }),
+    makeMed({ id: 'om', genericName: 'Omeprazole', persianName: 'امپرازول' }),
+  ]);
+  assert.ok(cefuroximeOmeprazole.some((i) => i.actionLevel === 'adjust'));
+
+  const warfarin = makeMed({ id: 'w', genericName: 'Warfarin Sodium', persianName: 'وارفارین' });
+  const known = getKnownRuleInteractionsForMedication(warfarin);
+  assert.ok(known.length >= 10, `Expected >= 10 known rules for Warfarin, got ${known.length}`);
+
+  const searchedMajor = searchInteractionRules('وارفارین', 'major');
+  assert.ok(searchedMajor.length >= 4);
+  assert.ok(searchedMajor.every((r) => r.severity === 'major'));
+
+  const allRules = searchInteractionRules('');
+  assert.ok(allRules.every((r) => Boolean(r.actionLevel)));
+
+  const contraindicatedOnly = searchInteractionRules('', 'all', 'contraindicated');
+  assert.ok(contraindicatedOnly.length >= 8);
+  assert.ok(contraindicatedOnly.every((r) => r.actionLevel === 'contraindicated'));
+});
+
+test('normalizeDrugName normalizes Arabic letters and Persian/Arabic digits', () => {
+  assert.equal(normalizeDrugName('أمينوكابروييك كأبسولة ٥٠٠'), 'امینوکابروییک کابسوله 500');
+  assert.equal(normalizeDrugName('إيبوبروفين يي ك ؤ ة ۰۱۲۳٤٥'), 'ایبوبروفین یی ک و ه 012345');
+  assert.equal(normalizeDrugName('وارفارين ٥'), normalizeDrugName('وارفارین ۵'));
+});
+
+test('ketorolac standard spelling and legacy alias both match major bleeding rule with warfarin', () => {
+  const warfarin = makeMed({ id: 'w', genericName: 'Warfarin', persianName: 'وارفارین' });
+  const ketorolacStandard = makeMed({ id: 'k1', genericName: 'Ketorolac', persianName: 'کتورولاک' });
+  const ketorolacLegacy = makeMed({ id: 'k2', genericName: 'Sample', persianName: 'کتوورولاک' });
+
+  const stdRes = evaluateLocalInteractions([warfarin, ketorolacStandard]);
+  assert.ok(stdRes.some((r) => r.severity === 'major'));
+
+  const legacyRes = evaluateLocalInteractions([warfarin, ketorolacLegacy]);
+  assert.ok(legacyRes.some((r) => r.severity === 'major'));
+});
+
+test('newly added clinical interaction rules cover expanded formulary medications', () => {
+  assert.ok(getInteractionRuleCount() >= 158, `Expected >= 158 rules, got ${getInteractionRuleCount()}`);
+
+  const newPairs: Array<[string, string, string, string]> = [
+    ['Betahistine', 'بتاهیستین', 'Loratadine', 'لوراتادین'],
+    ['Bisacodyl', 'بیزاکودیل', 'Omeprazole', 'امپرازول'],
+    ['Liraglutide', 'لیراگلوتاید', 'Insulin Glargine', 'انسولین گلارژین'],
+    ['Hydralazine', 'هیدرالازین', 'Nitroglycerin', 'نیتروگلیسیرین'],
+    ['N-Acetylcysteine', 'ان‌استیل‌سیستئین', 'Amoxicillin', 'آموکسی‌سیلین'],
+    ['Polyethylene Glycol 3350', 'پلی‌اتیلن گلیکول', 'Levothyroxine Sodium', 'لووتیروکسین'],
+    ['Phenazopyridine', 'فنازوپیریدین', 'Nitrofurantoin', 'نیتروفورانتوئین'],
+    ['Adapalene', 'آداپالن', 'Isotretinoin', 'ایزوترتینوئین'],
+  ];
+
+  for (const [gA, pA, gB, pB] of newPairs) {
+    const res = evaluateLocalInteractions([
+      makeMed({ id: 'a', genericName: gA, persianName: pA }),
+      makeMed({ id: 'b', genericName: gB, persianName: pB }),
+    ]);
+    assert.ok(res.length >= 1, `Expected interaction rule for ${gA} + ${gB}`);
+  }
+});
+
+test('evaluateDuplicateTherapies catches high-risk duplicates and skips topical NSAID gels', () => {
+  const oralIbuprofen = makeMed({
+    id: 'ibu',
+    genericName: 'Ibuprofen',
+    persianName: 'ایبوپروفن',
+    dosageForm: 'قرص',
+  });
+  const oralNaproxen = makeMed({
+    id: 'nap',
+    genericName: 'Naproxen',
+    persianName: 'ناپروکسن',
+    dosageForm: 'قرص',
+  });
+  const topicalDiclofenac = makeMed({
+    id: 'dic-gel',
+    genericName: 'Diclofenac Gel',
+    persianName: 'ژل دیکلوفناک',
+    dosageForm: 'ژل موضعی',
+  });
+
+  // Oral + topical should NOT trigger duplicate systemic NSAID
+  assert.equal(evaluateDuplicateTherapies([oralIbuprofen, topicalDiclofenac]).length, 0);
+  // Two oral NSAIDs SHOULD trigger duplicate NSAID
+  assert.ok(
+    evaluateDuplicateTherapies([oralIbuprofen, oralNaproxen]).some((d) => d.id.includes('nsaid'))
+  );
+
+  // Acetaminophen + Novafen
+  const apap = makeMed({ id: 'apap', genericName: 'Acetaminophen', persianName: 'استامینوفن' });
+  const novafen = makeMed({
+    id: 'nov',
+    genericName: 'Acetaminophen / Ibuprofen / Caffeine',
+    persianName: 'نوافن',
+  });
+  assert.ok(
+    evaluateDuplicateTherapies([apap, novafen]).some((d) => d.id.includes('acetaminophen'))
+  );
+
+  // Dual RAAS, duplicate PPI, duplicate Statin
+  const losartan = makeMed({ id: 'los', genericName: 'Losartan', persianName: 'لوزارتان' });
+  const enalapril = makeMed({ id: 'ena', genericName: 'Enalapril', persianName: 'انالاپریل' });
+  assert.ok(evaluateDuplicateTherapies([losartan, enalapril]).length >= 1);
+
+  const omep = makeMed({ id: 'om', genericName: 'Omeprazole', persianName: 'امپرازول' });
+  const panto = makeMed({ id: 'pa', genericName: 'Pantoprazole', persianName: 'پنتوپرازول' });
+  assert.ok(evaluateDuplicateTherapies([omep, panto]).length >= 1);
+
+  const atorva = makeMed({ id: 'at', genericName: 'Atorvastatin', persianName: 'آتورواستاتین' });
+  const rosuva = makeMed({ id: 'ro', genericName: 'Rosuvastatin', persianName: 'روزوواستاتین' });
+  assert.ok(evaluateDuplicateTherapies([atorva, rosuva]).length >= 1);
+});
+
+test('evaluateMultiDrugAlerts flags Triple Whammy AKI and cumulative CNS depressant triad', () => {
+  const losartan = makeMed({ id: 'l', genericName: 'Losartan', persianName: 'لوزارتان' });
+  const furosemide = makeMed({ id: 'f', genericName: 'Furosemide', persianName: 'فروزماید' });
+  const ibuprofen = makeMed({ id: 'i', genericName: 'Ibuprofen', persianName: 'ایبوپروفن' });
+
+  const tripleAlerts = evaluateMultiDrugAlerts([losartan, furosemide, ibuprofen]);
+  assert.ok(tripleAlerts.some((a) => a.id.includes('triple-whammy')));
+
+  const alprazolam = makeMed({ id: 'a', genericName: 'Alprazolam', persianName: 'آلپرازولام' });
+  const tramadol = makeMed({ id: 't', genericName: 'Tramadol', persianName: 'ترامادول' });
+  const gabapentin = makeMed({ id: 'g', genericName: 'Gabapentin', persianName: 'گاباپنتین' });
+
+  const cnsAlerts = evaluateMultiDrugAlerts([alprazolam, tramadol, gabapentin]);
+  assert.ok(cnsAlerts.some((a) => a.id.includes('cns-depressant')));
+
+  // SSR render of InteractionMatrixView includes overlap-syndrome-alerts for Triple Whammy
+  const html = renderToStaticMarkup(
+    createElement(InteractionMatrixView, {
+      medications: [losartan, furosemide, ibuprofen],
+      interactions: evaluateLocalInteractions([losartan, furosemide, ibuprofen]),
+      isChecking: false,
+      onRecheckWithAi: async () => {},
+    })
+  );
+  assert.match(html, /data-testid="overlap-syndrome-alerts"/);
 });

@@ -31,6 +31,7 @@ interface PrescriptionBasketProps {
   onRemoveMedication: (id: string) => void;
   onUpdateDosingSchedule: (id: string, schedule: string) => void;
   onOpenInteractionsTab: () => void;
+  onPrintFullReport?: () => void;
 }
 
 const SOURCE_LABELS = {
@@ -49,6 +50,7 @@ export function PrescriptionBasket({
   onRemoveMedication,
   onUpdateDosingSchedule,
   onOpenInteractionsTab,
+  onPrintFullReport,
 }: PrescriptionBasketProps) {
   const [copied, setCopied] = useState(false);
   const [editingMedId, setEditingMedId] = useState<string | null>(null);
@@ -98,7 +100,11 @@ export function PrescriptionBasket({
   };
 
   const handlePrint = () => {
-    window.print();
+    if (onPrintFullReport) {
+      onPrintFullReport();
+    } else {
+      window.print();
+    }
   };
 
   return (
@@ -137,10 +143,11 @@ export function PrescriptionBasket({
             <button
               type="button"
               onClick={handlePrint}
-              aria-label="چاپ خلاصه مشاوره دارویی"
-              className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+              aria-label="چاپ گزارش کامل نسخه، تداخل‌ها و دستور مصرف"
+              className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-teal-700/30 bg-teal-50/70 px-3 py-1.5 text-xs font-semibold text-teal-900 transition-colors hover:bg-teal-100"
             >
-              <Printer className="h-4 w-4" aria-hidden="true" />
+              <Printer className="h-3.5 w-3.5 text-teal-800" aria-hidden="true" />
+              <span>چاپ گزارش کامل</span>
             </button>
           </div>
         )}

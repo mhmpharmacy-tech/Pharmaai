@@ -1,0 +1,1966 @@
+[
+  {
+    "cardIndex": 33,
+    "name": "قطره ویتامین آ د آدسول خوارزمی (۳۰ میلی‌لیتر)",
+    "category": "supplement",
+    "strength": "",
+    "recordKeys": [
+      "base:kharazmi-adsol"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 76,
+    "name": "شیر خشک آپتامیل ۱ نوتریشیا (۴۰۰ گرم)",
+    "category": "formula",
+    "strength": "",
+    "recordKeys": [
+      "base:aptamil-1"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 79,
+    "name": "شیر خشک آپتامیل پپتی ۱ نوتریشیا (۴۰۰ گرم)",
+    "category": "special_formula",
+    "strength": "",
+    "recordKeys": [
+      "base:aptamil-pepti-1"
+    ],
+    "state": "held_or_specific_pack_only",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 80,
+    "name": "شیر خشک آپتامیل پپتی ۲ نوتریشیا",
+    "category": "formula",
+    "strength": "",
+    "recordKeys": [
+      "base:aptamil-pepti-2"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 85,
+    "name": "شیر خشک نان AL 110 نستله (بدون لاکتوز)",
+    "category": "formula",
+    "strength": "",
+    "recordKeys": [
+      "base:nan-al110"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 88,
+    "name": "شیر خشک ببلاک ۳ میلوپا (۴۰۰ گرم)",
+    "category": "formula",
+    "strength": "",
+    "recordKeys": [
+      "base:bebelac-3"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 89,
+    "name": "شیر خشک ببلاک AR (آنتی‌رفلاکس) میلوپا (۴۰۰ گرم)",
+    "category": "formula",
+    "strength": "",
+    "recordKeys": [
+      "base:bebelac-ar"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 90,
+    "name": "شیر خشک ببلاک LF (بدون لاکتوز) میلوپا (۴۰۰ گرم)",
+    "category": "formula",
+    "strength": "",
+    "recordKeys": [
+      "base:bebelac-lf"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 91,
+    "name": "شیر خشک ببلاک کامفورت میلوپا (۴۰۰ گرم)",
+    "category": "formula",
+    "strength": "",
+    "recordKeys": [
+      "base:bebelac-comfort"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 93,
+    "name": "شیر خشک بیومیل ۲ فاسکا (۴۰۰ گرم)",
+    "category": "formula",
+    "strength": "",
+    "recordKeys": [
+      "base:biomil-2"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 106,
+    "name": "استامینوفن (سوسپانسیون خوراکی)",
+    "category": "medicine",
+    "strength": "120 mg/5mL",
+    "recordKeys": [
+      "family:tylofen-exir",
+      "family:acetaminophen-soha",
+      "family:acetaminophen-emad",
+      "family:acetaminophen-kharazmi-susp",
+      "family:sasfen-pharmachemi",
+      "family:novafen-children-alhavi",
+      "family:acetaminophen-hakim"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 107,
+    "name": "استامینوفن (محلول خوراکی)",
+    "category": "medicine",
+    "strength": "120 mg/5mL",
+    "recordKeys": [
+      "family:minophen-minoo",
+      "family:volotil-kharazmi",
+      "family:acetaminophen-shafa"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 114,
+    "name": "پماد ب ب کلد ۳۰ گرم",
+    "category": "cough",
+    "strength": "",
+    "recordKeys": [
+      "family:bb-cold-goldaru"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 118,
+    "name": "سرلاک گندم و میوه همراه شیر ۴۰۰ گرم",
+    "category": "food",
+    "strength": "",
+    "recordKeys": [
+      "family:cerelac-wheat-fruit-milk"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 127,
+    "name": "آموکسی‌سیلین (پودر تهیه سوسپانسیون خوراکی)",
+    "category": "medicine",
+    "strength": "250 mg/5 mL",
+    "recordKeys": [
+      "family:amoxicillin-kowsar",
+      "family:amoxicillin-farabi",
+      "family:amoxicillin-loghman",
+      "family:amorax-dana",
+      "family:afamox-afachemi",
+      "family:amoxil-jaber"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 127,
+    "name": "آموکسی‌سیلین (پودر تهیه سوسپانسیون خوراکی)",
+    "category": "medicine",
+    "strength": "125 mg/5 mL",
+    "recordKeys": [
+      "family:amorax-dana-125",
+      "family:amoxicillin-tehranchemie-125",
+      "family:amoxicillin-loghman-125"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 127,
+    "name": "آموکسی‌سیلین (پودر تهیه سوسپانسیون خوراکی)",
+    "category": "medicine",
+    "strength": "200 mg/5 mL",
+    "recordKeys": [
+      "family:faramox-bd-200"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 129,
+    "name": "آموکسی‌سیلین + کلاوولانات (پودر تهیه سوسپانسیون خوراکی)",
+    "category": "medicine",
+    "strength": "400 mg + 57 mg/5 mL",
+    "recordKeys": [
+      "family:clavicillin-kowsar",
+      "family:clavonate-arad",
+      "family:coamoxiclav-jaber"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 129,
+    "name": "آموکسی‌سیلین + کلاوولانات (پودر تهیه سوسپانسیون خوراکی)",
+    "category": "medicine",
+    "strength": "125 mg + 31.25 mg/5 mL",
+    "recordKeys": [
+      "family:coamoxiclav-tehranchemie-125",
+      "family:coamoxiclav-shafa-125",
+      "family:coamoxiclav-afachemi-125"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 130,
+    "name": "آزیترومایسین (پودر تهیه سوسپانسیون خوراکی)",
+    "category": "medicine",
+    "strength": "200 mg/5 mL",
+    "recordKeys": [
+      "family:zimexir-exir",
+      "family:azithromycin-toliddaru",
+      "family:azithromycin-farabi"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 131,
+    "name": "اندانسترون (محلول خوراکی)",
+    "category": "medicine",
+    "strength": "4 mg/5 mL",
+    "recordKeys": [
+      "family:ondansetron-exir",
+      "family:ondansetron-asa",
+      "family:ondansetron-daroupakhsh"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 132,
+    "name": "سایمتیکون (سوسپانسیون قطره خوراکی)",
+    "category": "medicine",
+    "strength": "40 mg/mL",
+    "recordKeys": [
+      "family:simethicone-amin",
+      "family:dimetin-toliddaru",
+      "family:dimetimax-shahrdaru",
+      "family:dicolic-kharazmi",
+      "family:salinal-sehat"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 133,
+    "name": "سایمتیکون (سوسپانسیون قطره خوراکی)",
+    "category": "medicine",
+    "strength": "40 mg/mL",
+    "recordKeys": [
+      "family:dicolic-gut-kharazmi"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 135,
+    "name": "فاموتیدین (پودر تهیه سوسپانسیون خوراکی)",
+    "category": "medicine",
+    "strength": "40 mg/5 mL",
+    "recordKeys": [
+      "family:famotidine-shayegan"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 168,
+    "name": "شیر خشک سیمیلاک نئوشور ۴۰۰ گرم؛ بازار و بسته نیازمند تطبیق",
+    "category": "special_formula",
+    "strength": "",
+    "recordKeys": [
+      "family:similac-neosure-400"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 169,
+    "name": "شیر خشک سیمیلاک توتال کامفورت ۱، ۴۰۰ گرم",
+    "category": "special_formula",
+    "strength": "",
+    "recordKeys": [
+      "family:similac-total-comfort-1-400"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 170,
+    "name": "شیر خشک سیمیلاک توتال کامفورت ۲، ۴۰۰ گرم",
+    "category": "special_formula",
+    "strength": "",
+    "recordKeys": [
+      "family:similac-total-comfort-2-400"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 207,
+    "name": "لوراتادین (شربت خوراکی)",
+    "category": "medicine",
+    "strength": "5 mg/5 mL",
+    "recordKeys": [
+      "family:loratadine-tehranchemie-60",
+      "family:loratadine-nixada-60"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 208,
+    "name": "دومپریدون (سوسپانسیون خوراکی)",
+    "category": "medicine",
+    "strength": "1 mg/mL",
+    "recordKeys": [
+      "family:domperidone-sinapishgam-120",
+      "family:domperidone-nona-100",
+      "family:motilomid-omid-100",
+      "family:domperidone-ofogh-200"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 209,
+    "name": "متوکلوپرامید هیدروکلراید (قطره خوراکی)",
+    "category": "medicine",
+    "strength": "4 mg/mL",
+    "recordKeys": [
+      "family:metoclopramide-daroupakhsh-15",
+      "family:metoclopramide-amin-15",
+      "family:metoclopramide-behsa-15",
+      "family:metoclopramide-hakim-15",
+      "family:plazilin-zahravi-15"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 210,
+    "name": "متوکلوپرامید هیدروکلراید (قطره خوراکی)",
+    "category": "medicine",
+    "strength": "4 mg/mL",
+    "recordKeys": [
+      "family:plamid-gut-kharazmi-15"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 211,
+    "name": "سدیم پیکوسولفات (قطره خوراکی)",
+    "category": "medicine",
+    "strength": "7.5 mg/mL",
+    "recordKeys": [
+      "family:picolaxin-behsa-15",
+      "family:picodrop-nona-15"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 212,
+    "name": "سالبوتامول (به صورت سولفات) (شربت خوراکی)",
+    "category": "medicine",
+    "strength": "2 mg/5 mL",
+    "recordKeys": [
+      "family:salbutamol-daroupakhsh-120",
+      "family:salbutamol-kharazmi-120",
+      "family:salbudic-caspian-120",
+      "family:salbutamol-emad-120"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 213,
+    "name": "برم هگزین هیدروکلراید (محلول خوراکی)",
+    "category": "medicine",
+    "strength": "4 mg/5 mL",
+    "recordKeys": [
+      "family:bromhexine-kharazmi-60",
+      "family:bromhexine-kharazmi-120",
+      "family:bromhexine-ramo-60",
+      "family:mucolin-toliddaru-60",
+      "family:bromosil-daroupakhsh-60"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 214,
+    "name": "دکسترومتورفان هیدروبروماید (شربت خوراکی)",
+    "category": "medicine",
+    "strength": "15 mg/5 mL",
+    "recordKeys": [
+      "family:dextromethorphan-exir-60",
+      "family:dextromethorphan-exir-120",
+      "family:dextromethorphan-amin-60",
+      "family:dex-debet-alhavi-60",
+      "family:dex-debet-alhavi-120"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 215,
+    "name": "گایافنزین (شربت خوراکی)",
+    "category": "medicine",
+    "strength": "100 mg/5 mL",
+    "recordKeys": [
+      "family:guaiaphax-kharazmi-60",
+      "family:guaifenesin-amin-60",
+      "family:guaifenesin-ramo-60",
+      "family:guaifenesin-shahrdaru-60"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 216,
+    "name": "استامینوفن + گایافنزین + فنیل افرین (شربت خوراکی)",
+    "category": "medicine",
+    "strength": "125 mg + 50 mg + 2.5 mg/5 mL",
+    "recordKeys": [
+      "family:stadin-g-raha-200",
+      "family:tidiflu-toliddaru-120"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 218,
+    "name": "سالبوتامول (به صورت سولفات) (محلول استنشاقی نبولایزر)",
+    "category": "medicine",
+    "strength": "2.5 mg/2.5 mL",
+    "recordKeys": [
+      "family:salbutamol-ghazi-neb-2p5",
+      "family:astalin-rayan-neb-2p5"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 219,
+    "name": "بودزوناید (سوسپانسیون استنشاقی نبولایزر)",
+    "category": "medicine",
+    "strength": "0.5 mg/mL",
+    "recordKeys": [
+      "family:pulmicort-cobel-neb-05",
+      "family:budecort-koushan-neb-05"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 219,
+    "name": "بودزوناید (سوسپانسیون استنشاقی نبولایزر)",
+    "category": "medicine",
+    "strength": "0.25 mg/mL",
+    "recordKeys": [
+      "family:pulmicort-cobel-neb-025"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 220,
+    "name": "ایپراتروپیوم برماید + سالبوتامول (به صورت سولفات) (محلول استنشاقی نبولایزر)",
+    "category": "medicine",
+    "strength": "200 µg + 1 mg/mL",
+    "recordKeys": [
+      "family:combiprasal-pars-neb-2p5"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 222,
+    "name": "استامینوفن + دیفن هیدرامین + فنیل افرین (شربت خوراکی)",
+    "category": "medicine",
+    "strength": "160 mg + 12.5 mg + 2.5 mg/5 mL",
+    "recordKeys": [
+      "family:stadin-d-raha-200"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 225,
+    "name": "مونته لوکاست (به صورت سدیم) (قرص جویدنی خوراکی)",
+    "category": "medicine",
+    "strength": "5 mg",
+    "recordKeys": [
+      "family:montelukast-daroupakhsh-5-chew",
+      "family:montex-aburaihan-5-chew",
+      "family:actolukast-5-chew",
+      "family:airokast-abidi-5-chew"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 227,
+    "name": "فلوتیکازون پروپیونات (اسپری بینی)",
+    "category": "medicine",
+    "strength": "50 µg/puff",
+    "recordKeys": [
+      "family:fluticomax-nasal-200",
+      "family:apo-fluticasone-osveh-nasal-120"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 228,
+    "name": "فلوتیکازون پروپیونات (اسپری استنشاقی با دوز اندازه‌گیری‌شده)",
+    "category": "medicine",
+    "strength": "50 µg/dose",
+    "recordKeys": [
+      "family:flutizox-jaber-mdi-50"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 228,
+    "name": "فلوتیکازون پروپیونات (اسپری استنشاقی با دوز اندازه‌گیری‌شده)",
+    "category": "medicine",
+    "strength": "125 µg/dose",
+    "recordKeys": [
+      "family:flixotide-armad-mdi-125"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 229,
+    "name": "سالمترول (به صورت زینافوات) + فلوتیکازون پروپیونات (اسپری استنشاقی با دوز اندازه‌گیری‌شده)",
+    "category": "medicine",
+    "strength": "25 µg + 125 µg/dose",
+    "recordKeys": [
+      "family:catosin-plus-sina-mdi-25-125"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 230,
+    "name": "سالمترول (به صورت زینافوات) + فلوتیکازون پروپیونات (اسپری استنشاقی با دوز اندازه‌گیری‌شده)",
+    "category": "medicine",
+    "strength": "25 µg + 125 µg/dose",
+    "recordKeys": [
+      "family:seroflo-koushan-mdi-25-125"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 231,
+    "name": "کلرامفنیکل (محلول قطره چشمی)",
+    "category": "medicine",
+    "strength": "0.5%",
+    "recordKeys": [
+      "family:clobiotic-sina-5",
+      "family:clobiotic-sina-10"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 232,
+    "name": "سیپروفلوکساسین (به صورت هیدروکلراید) (محلول قطره چشمی)",
+    "category": "medicine",
+    "strength": "0.3%",
+    "recordKeys": [
+      "family:ciplex-sina-5",
+      "family:ciplex-sina-10",
+      "family:ciprofloxacin-dana-unitdose-05"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 233,
+    "name": "کتوتیفن (به صورت فومارات) (محلول قطره چشمی)",
+    "category": "medicine",
+    "strength": "0.025%",
+    "recordKeys": [
+      "family:ketoftalmic-sina-5",
+      "family:ketozifen-behvazan-5",
+      "family:ketson-toliddaru-5"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 235,
+    "name": "پلی وینیل الکل (محلول قطره چشمی)",
+    "category": "medicine",
+    "strength": "14 mg/mL",
+    "recordKeys": [
+      "family:sinatears-sina-10"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 236,
+    "name": "کربومر (ژل چشمی)",
+    "category": "medicine",
+    "strength": "0.2%",
+    "recordKeys": [
+      "family:carbomer-sina-gel-10"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 237,
+    "name": "توبرامایسین + دگزامتازون (سوسپانسیون قطره چشمی)",
+    "category": "medicine",
+    "strength": "0.3% + 0.1%",
+    "recordKeys": [
+      "family:tobradex-reza-5"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 238,
+    "name": "فنل + گلیسرین (محلول قطره گوشی)",
+    "category": "medicine",
+    "strength": "6.4 g / 93.6 g",
+    "recordKeys": [
+      "family:phenolglycerin-kimiagar-10",
+      "family:phenolglycerin-hannan-10"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 239,
+    "name": "پلی‌میکسین B + نئومایسین سولفات + هیدروکورتیزون (سوسپانسیون قطره گوشی)",
+    "category": "medicine",
+    "strength": "10000 IU + 5 mg + 10 mg/mL",
+    "recordKeys": [
+      "family:mixacort-sina-5"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 240,
+    "name": "هیدروکورتیزون + استیک اسید (محلول قطره گوشی)",
+    "category": "medicine",
+    "strength": "1% + 2%",
+    "recordKeys": [
+      "family:otisept-sina-10"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 241,
+    "name": "سیپروفلوکساسین + دگزامتازون (سوسپانسیون قطره گوشی)",
+    "category": "medicine",
+    "strength": "0.3% + 0.1%",
+    "recordKeys": [
+      "family:ciprosonate-sina-otic"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 242,
+    "name": "هیدروکورتیزون استات (کرم موضعی)",
+    "category": "medicine",
+    "strength": "1%",
+    "recordKeys": [
+      "family:hydrocortisone-irandarou-cream-15",
+      "family:hydrocortisone-toliddaru-cream-15",
+      "family:dermid-pouber-cream-15"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 244,
+    "name": "بتامتازون والرات (کرم موضعی)",
+    "category": "medicine",
+    "strength": "0.1%",
+    "recordKeys": [
+      "family:betamethasone-aburaihan-cream-15",
+      "family:betamethasone-behsa-cream-15"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 245,
+    "name": "بتامتازون والرات (پماد موضعی)",
+    "category": "medicine",
+    "strength": "0.1%",
+    "recordKeys": [
+      "family:betazone-caspian-oint-15",
+      "family:betamethasone-behsa-oint-15"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 246,
+    "name": "مومتازون فوروآت (کرم موضعی)",
+    "category": "medicine",
+    "strength": "0.1%",
+    "recordKeys": [
+      "family:mometasone-irandarou-cream-15"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 247,
+    "name": "تریامسینولون استوناید (پماد موضعی)",
+    "category": "medicine",
+    "strength": "0.1%",
+    "recordKeys": [
+      "family:triamcinolone-irandarou-oint-15",
+      "family:trimizan-behvazan-oint-15"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 248,
+    "name": "کلوتریمازول (کرم موضعی)",
+    "category": "medicine",
+    "strength": "1%",
+    "recordKeys": [
+      "family:clotrimazole-tehranchemie-cream-15",
+      "family:clotrimazole-parsdaru-cream-15"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 249,
+    "name": "کلوتریمازول (محلول موضعی)",
+    "category": "medicine",
+    "strength": "1%",
+    "recordKeys": [
+      "family:clotrimazole-pakdaru-sol-20"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 250,
+    "name": "کلوتریمازول + هیدروکورتیزون استات (کرم موضعی)",
+    "category": "medicine",
+    "strength": "1% + 1%",
+    "recordKeys": [
+      "family:clotrimazole-hydrocortisone-tolid-15"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 251,
+    "name": "کلوتریمازول + بتامتازون دی‌پروپیونات (کرم موضعی)",
+    "category": "medicine",
+    "strength": "1% + 0.05%",
+    "recordKeys": [
+      "family:clotrimazole-betamethasone-caspian-15"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 254,
+    "name": "کتوکونازول (لوسیون موضعی)",
+    "category": "medicine",
+    "strength": "2%",
+    "recordKeys": [
+      "family:ketoconazole-daroupakhsh-lotion-20"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 257,
+    "name": "پیمکرولیموس (کرم موضعی)",
+    "category": "medicine",
+    "strength": "1%",
+    "recordKeys": [
+      "family:exidel-aburaihan-cream-30",
+      "family:pimoderm-tehranchemie-cream-15",
+      "family:pimoderm-tehranchemie-cream-30"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 259,
+    "name": "مبندازول (قرص جویدنی خوراکی)",
+    "category": "medicine",
+    "strength": "100 mg",
+    "recordKeys": [
+      "family:mebendazole-mehr-100",
+      "family:mebendazole-rouz-100",
+      "family:mebendazole-modava-100",
+      "family:mebendazole-nikan-100"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 260,
+    "name": "آلبندازول (قرص جویدنی خوراکی)",
+    "category": "medicine",
+    "strength": "400 mg",
+    "recordKeys": [
+      "family:albendazole-cipla-400",
+      "family:alenda-sina-400",
+      "family:kingazole-rayan-400"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 261,
+    "name": "آسیکلوویر (سوسپانسیون خوراکی)",
+    "category": "medicine",
+    "strength": "200 mg/5 mL",
+    "recordKeys": [
+      "family:cloviraz-razan-120"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 262,
+    "name": "آسیکلوویر (پودر تهیه سوسپانسیون خوراکی)",
+    "category": "medicine",
+    "strength": "200 mg/5 mL",
+    "recordKeys": [
+      "family:zoviramin-amin-120"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 263,
+    "name": "اسلتامیویر (به صورت فسفات) (کپسول خوراکی)",
+    "category": "medicine",
+    "strength": "30 mg",
+    "recordKeys": [
+      "family:tamiflu-rojin-30",
+      "family:flubaan-tehrandaru-30",
+      "family:mahbaflu-30"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 264,
+    "name": "اسلتامیویر (به صورت فسفات) (پودر تهیه محلول خوراکی)",
+    "category": "medicine",
+    "strength": "30 mg/5 mL",
+    "recordKeys": [
+      "family:oseltamivir-mahhakim-60"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 277,
+    "name": "آپتامیل HA ۲ — ۴۰۰ گرم؛ پودر فرمول تخصصی",
+    "category": "special_formula",
+    "strength": "",
+    "recordKeys": [
+      "family:aptamil-ha2-400"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 280,
+    "name": "بیومیل LF — ۴۰۰ گرم؛ پودر فرمول تخصصی",
+    "category": "special_formula",
+    "strength": "",
+    "recordKeys": [
+      "family:biomil-lf-400"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 282,
+    "name": "ببجونیور — ۴۰۰ گرم؛ پودر شیر کودکان در حال رشد",
+    "category": "food",
+    "strength": "",
+    "recordKeys": [
+      "family:bebjunior-400"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 283,
+    "name": "پری نان نستله — ۴۰۰ گرم",
+    "category": "special_formula",
+    "strength": "",
+    "recordKeys": [
+      "family:pre-nan-400"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 284,
+    "name": "پره آپتامیل — ۴۰۰ گرم",
+    "category": "special_formula",
+    "strength": "",
+    "recordKeys": [
+      "family:pre-aptamil-400"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 286,
+    "name": "اس ام ای پرو ۱ — ۴۰۰ گرم",
+    "category": "formula",
+    "strength": "",
+    "recordKeys": [
+      "family:sma-pro-1-400"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 290,
+    "name": "آپتامیل FMS — هویت دقیق بسته نیازمند تطبیق",
+    "category": "special_nutrition",
+    "strength": "",
+    "recordKeys": [
+      "family:aptamil-fms"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 291,
+    "name": "نان HA2 — بسته نامشخص",
+    "category": "special_formula",
+    "strength": "",
+    "recordKeys": [
+      "family:nan-ha-2"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 292,
+    "name": "تروویتال AR — بسته نامشخص",
+    "category": "special_formula",
+    "strength": "",
+    "recordKeys": [
+      "family:truvital-ar"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 293,
+    "name": "آلفامینو ۴۰۰ گرم — سابقه فراخوان سری ساخت؛ بررسی شماره سری و اطلاعیه جاری الزامی",
+    "category": "special_formula",
+    "strength": "",
+    "recordKeys": [
+      "family:alfamino-400-recall-review"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 294,
+    "name": "ببلاک HA — ۴۰۰ گرم",
+    "category": "special_formula",
+    "strength": "",
+    "recordKeys": [
+      "family:bebelac-ha-400"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 295,
+    "name": "آپتامیل HA ۱ — ۴۰۰ گرم",
+    "category": "special_formula",
+    "strength": "",
+    "recordKeys": [
+      "family:aptamil-ha1-400"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 351,
+    "name": "سفالکسین (پودر تهیه سوسپانسیون خوراکی)",
+    "category": "medicine",
+    "strength": "125 mg/5 mL",
+    "recordKeys": [
+      "family:cephalexin-dana-125",
+      "family:cephalexin-jaber-125",
+      "family:cephalexin-loghman-125",
+      "family:cephalexin-kowsar-125"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 351,
+    "name": "سفالکسین (پودر تهیه سوسپانسیون خوراکی)",
+    "category": "medicine",
+    "strength": "250 mg/5 mL",
+    "recordKeys": [
+      "family:cephalexin-dana-250",
+      "family:cephalexin-jaber-250",
+      "family:cephalexin-loghman-250",
+      "family:cephalexin-kowsar-250"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 371,
+    "name": "شیرخشک NAN Expertpro LF بدون لاکتوز — مستقل از AL 110",
+    "category": "special_formula",
+    "strength": "",
+    "recordKeys": [
+      "family:nan-expertpro-lf"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 378,
+    "name": "شیرخشک نان AR نستله — ۳۷۰ گرم",
+    "category": "special_formula",
+    "strength": "",
+    "recordKeys": [
+      "family:nan-ar-iran-370"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 380,
+    "name": "استامینوفن (قطره خوراکی)",
+    "category": "medicine",
+    "strength": "100 mg/mL",
+    "recordKeys": [
+      "family:acetagrophen-drops-100"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 381,
+    "name": "استامینوفن (شیاف مقعدی)",
+    "category": "medicine",
+    "strength": "125 mg",
+    "recordKeys": [
+      "family:acetaminophen-pharmachemi-rectal-125"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  },
+  {
+    "cardIndex": 381,
+    "name": "استامینوفن (شیاف مقعدی)",
+    "category": "medicine",
+    "strength": "325 mg",
+    "recordKeys": [
+      "family:acetaminophen-pharmachemi-rectal-325"
+    ],
+    "state": "no_recovered_reference",
+    "photoApproved": false,
+    "labelVerified": false,
+    "clinicalApproved": false,
+    "runtimeImported": false,
+    "productionDisplayAllowed": false,
+    "disposition": "no_file_in_reviewed_archives",
+    "holds": [
+      "source_recovery_needed"
+    ],
+    "reference": null
+  }
+]

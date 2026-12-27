@@ -2,7 +2,7 @@ import { parseCsvWithHeaders } from '../utils/iranRegistryImport';
 
 export const PACKAGE_BATCH_SIZE = 5_000;
 export const INTAKE_HEADERS = ['source', 'source_record_id', 'package_id', 'review_status'] as const;
-const sourcePattern = /^(pharmaai|darooyab|darukade|photo)$/;
+const sourcePattern = /^(pharmaai|darooyab|darukade|photo|manufacturer)$/;
 const recordPattern = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,159}$/;
 const packagePattern = /^pkg:[a-z0-9][a-z0-9._-]{0,95}$/;
 
