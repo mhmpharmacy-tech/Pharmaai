@@ -1055,11 +1055,11 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "form": "solution for injection (route unspecified)",
     "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_47999.html",
     "evidenceBasis": "recorded-observation",
-    "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match.",
+    "evidenceNote": "Vidal Iran listing checked 2026-12-27 identifies Ipiclomin 20 mg/2 mL as solution for injection. Route remains unverified. No clinical matching.",
     "reviewGap": {
-      "kind": "route-and-physical-form",
-      "documentedFacts": "Matching Ipiclomin 10 mg/mL 2 mL parenteral registration; external dicyclomine labels cannot authorize the Iranian product.",
-      "requiredProof": "Caspian Tamin Ipiclomin 20 mg/2 mL exact package or manufacturer leaflet explicitly naming physical form and route."
+      "kind": "route",
+      "documentedFacts": "Vidal lists Ipiclomin 20 mg/2 mL as solution for injection. Matching Ipiclomin 10 mg/mL 2 mL parenteral registration; external dicyclomine labels cannot authorize the Iranian product.",
+      "requiredProof": "Exact Ipiclomin 20 mg/2 mL carton or approved leaflet identifying all permitted administration routes."
     },
     "corroboratingUrl": "https://pillix.ir/medicine/med-bdzs"
   },
@@ -1073,11 +1073,11 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "form": "solution for injection (route unspecified)",
     "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_F/DRUG_36689.html",
     "evidenceBasis": "recorded-observation",
-    "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match.",
+    "evidenceNote": "Vidal Iran listing checked 2026-12-27 identifies Fertigest 25 mg/1 mL as solution for injection. Route remains unverified. No clinical matching.",
     "reviewGap": {
-      "kind": "route-and-physical-form",
-      "documentedFacts": "Fertigest 25 mg/1 mL registered parenteral product; suppository brochure not applicable.",
-      "requiredProof": "Aburaihan 25 mg/1 mL injection-specific leaflet or label explicitly naming physical form and route."
+      "kind": "route",
+      "documentedFacts": "Vidal lists Fertigest 25 mg/1 mL as solution for injection. Fertigest 25 mg/1 mL registered parenteral product; suppository brochure not applicable.",
+      "requiredProof": "Exact Fertigest 25 mg/1 mL carton or approved leaflet identifying all permitted administration routes."
     },
     "corroboratingUrl": "https://pillix.ir/medicine/med-3sgj"
   },
@@ -1089,13 +1089,13 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "observedForm": "آمپول",
     "observedSourceUrl": "https://www.darooyab.ir/B-1228052620/IPOSTIGMIN-0-5MG-1ML-AMP",
     "form": "solution for injection (route unspecified)",
-    "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_48070.html",
+    "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_48021.html",
     "evidenceBasis": "recorded-observation",
-    "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match.",
+    "evidenceNote": "Vidal Iran listing checked 2026-12-27 identifies Ipostigmine 0.5 mg/1 mL as solution for injection. Route remains unverified. No clinical matching.",
     "reviewGap": {
-      "kind": "route-and-physical-form",
-      "documentedFacts": "Ipostigmine 0.5 mg/mL exact product registry identifies injection, not specific route. The 2.5 mg/mL product is separate.",
-      "requiredProof": "Caspian Tamin Ipostigmine 0.5 mg/mL package or leaflet explicitly naming solution and permitted routes."
+      "kind": "route",
+      "documentedFacts": "Vidal lists Ipostigmine 0.5 mg/1 mL as solution for injection. Ipostigmine 0.5 mg/mL exact product registry identifies injection, not specific route. The 2.5 mg/mL product is separate.",
+      "requiredProof": "Exact Ipostigmine 0.5 mg/1 mL carton or approved leaflet identifying all permitted administration routes."
     },
     "corroboratingUrl": "https://www.darooha.com/brands/ipostigmine-0-5-mg-1ml-injection"
   },
