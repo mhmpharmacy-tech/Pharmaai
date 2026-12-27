@@ -3,18 +3,6 @@
  * Original records, source URLs and unresolved flags remain unchanged. */
 export const PACKAGE_PRESENTATION_REVIEW = [
   {
-    "id": "library-darooyab-6558450525380265",
-    "name": "Ondanil",
-    "strength": "4 mg/2 mL",
-    "observedForm": "آمپول",
-    "referenceForm": "intravenous or intramuscular solution",
-    "sources": [
-      "https://www.darooha.com/brands/ondanil",
-      "https://www.dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=61758670-91ab-4422-8d9d-e8ca87eecae8&type=pdf"
-    ],
-    "reason": "Exact local product and ampoule confirmed by Darooyab and Darooha; no exact package image or leaflet explicitly establishes physical solution or full route. Reference formulation remains non-matching."
-  },
-  {
     "id": "library-photo-permethrin-topical-1-60",
     "name": "Permethrin",
     "strength": "1%",
@@ -23,10 +11,65 @@ export const PACKAGE_PRESENTATION_REVIEW = [
     "sources": [
       "https://iranavandfarpharma.com/wp-content/uploads/file/Permethrin%20Irox.pdf",
       "https://pillix.ir/medicine/med-h6hm",
-      "https://pillix.ir/medicine/med-0785"
+      "https://pillix.ir/medicine/med-0785",
+      "https://pillix.ir/medicine/med-8cm8",
+      "https://pillix.ir/medicine/med-ej83",
+      "https://pillix.ir/medicine/med-dpsc",
+      "https://pillix.ir/medicine/med-07fp"
     ],
-    "reason": "Several Iranian 1% 60 mL shampoos are documented, but the legacy photo record has no manufacturer or original image; these sources do not prove that it is one of them.",
-    "referenceForm": "shampoo"
+    "reason": "Multiple distinct Iranian 1% 60 mL shampoo registrations and an Irox manufacturer brochure corroborate the likely market form. The original anonymous photograph, manufacturer and vehicle are still unverified. No candidate is an identity crosswalk or strict clinical match.",
+    "referenceForm": "shampoo",
+    "candidatePackages": [
+      {
+        "name": "Permethrin Irox",
+        "manufacturer": "Iran Avandfar",
+        "form": "shampoo",
+        "strength": "1%",
+        "volumeMl": 60,
+        "source": "https://pillix.ir/medicine/med-07fp"
+      },
+      {
+        "name": "Permizan",
+        "manufacturer": "Behvazan",
+        "form": "shampoo",
+        "strength": "1%",
+        "volumeMl": 60,
+        "source": "https://pillix.ir/medicine/med-0785"
+      },
+      {
+        "name": "Nixetrin",
+        "manufacturer": "Gilaranco",
+        "form": "shampoo",
+        "strength": "1%",
+        "volumeMl": 60,
+        "source": "https://pillix.ir/medicine/med-8cm8"
+      },
+      {
+        "name": "Permethrin",
+        "manufacturer": "Saponin Iran",
+        "form": "shampoo",
+        "strength": "1%",
+        "volumeMl": 60,
+        "source": "https://pillix.ir/medicine/med-h6hm"
+      },
+      {
+        "name": "Permethra",
+        "manufacturer": "Kimia Kalaye Razi",
+        "form": "shampoo",
+        "strength": "1%",
+        "volumeMl": 60,
+        "source": "https://pillix.ir/medicine/med-ej83"
+      },
+      {
+        "name": "Permethrin Najo",
+        "manufacturer": "Iran Najo",
+        "form": "shampoo",
+        "strength": "1%",
+        "volumeMl": 60,
+        "source": "https://pillix.ir/medicine/med-dpsc"
+      }
+    ],
+    "requiredProof": "Original photo with legible form and manufacturer/brand, or uniquely linked product registration; candidate sources cannot identify the legacy photo."
   }
 ] as const;
 export const MONOGRAPH_PRESENTATION_REVIEW: readonly {
