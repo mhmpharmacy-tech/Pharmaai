@@ -320,6 +320,9 @@ test('interaction matrix reports missing local rules even when another pair has 
   assert.match(html, /داروی ناشناخته/);
   assert.match(html, /۲ از ۳ قلم دارو/);
   assert.match(html, /۱ قلم داروی پرخطر در نسخه، قاعده تداخل محلیِ منطبق ندارد/);
+  assert.match(html, /۳ زوج بالقوهٔ دارویی/);
+  assert.match(html, /۳ هشدار زوجی/);
+  assert.match(html, /۰ هشدار چنددارویی/);
   assert.match(html, /نبود هشدار به معنی تأیید ایمنی نیست/);
 });
 
