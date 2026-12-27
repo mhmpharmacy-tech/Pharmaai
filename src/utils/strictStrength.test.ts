@@ -30,3 +30,164 @@ test('combination matching binds strength to ingredient identity',()=>{
  assert.equal(equivalentCombination(a,[a[0],a[0]]),false);
  assert.equal(equivalentCombination(a,[a[0]]),false);
 });
+
+import { equivalentDosageForm } from './strictDosageForm';
+test('dosage forms preserve route and release',()=>{
+ assert.equal(equivalentDosageForm('eye drops','قطره چشمی'),true);
+ assert.equal(equivalentDosageForm('eye drops','ear drops'),false);
+ assert.equal(equivalentDosageForm('tablet','extended release tablet'),false);
+ assert.equal(equivalentDosageForm('intravenous solution','intramuscular injection'),false);
+ assert.equal(equivalentDosageForm('unknown','unknown'),false);
+ assert.equal(equivalentDosageForm('rectal suppository','vaginal suppository'),false);
+});
+
+import {LOCAL_DRUG_FORMULARY} from '../data/localDrugFormulary';
+import {MONOGRAPH_VARIANT_EVIDENCE, monographVariantEvidence, monographPresentationMatches} from './monographVariantEvidence';
+
+test('exact variants are bound to the original monograph and strength',()=>{
+ for(const e of MONOGRAPH_VARIANT_EVIDENCE){
+  const row=LOCAL_DRUG_FORMULARY.find(d=>d.id===e.id);
+  assert.ok(row,e.id);
+  assert.equal(monographVariantEvidence(row),e,e.id);
+  assert.equal(monographVariantEvidence({...row,strength:'999 mg'}),undefined);
+  assert.equal(monographVariantEvidence({...row,dosageForm:'قرص'}),undefined);
+  for(const form of e.forms) assert.equal(monographPresentationMatches(row,form),e.strictReference,e.id+' '+form);
+  assert.equal(monographPresentationMatches(row,'unknown'),false);
+ }
+});
+test('multi-form references never conflate release or route',()=>{
+ const find=(id:string)=>LOCAL_DRUG_FORMULARY.find(d=>d.id===id)!;
+ const ibu=find('db-ibuprofen-400');
+ assert.equal(monographPresentationMatches(ibu,'tablet'),true);
+ assert.equal(monographPresentationMatches(ibu,'softgel capsule'),true);
+ assert.equal(monographPresentationMatches(ibu,'extended release tablet'),false);
+ const carb=find('db-carbamazepine-200');
+ assert.deepEqual(monographVariantEvidence(carb)?.forms,['tablet','controlled release tablet']);
+ assert.equal(monographPresentationMatches(carb,'tablet'),false);
+ assert.equal(monographPresentationMatches(carb,'controlled release tablet'),false);
+ const bis=find('db-bisacodyl-5');
+ assert.equal(monographPresentationMatches(bis,'rectal suppository'),false);
+ assert.equal(monographPresentationMatches(bis,'enteric coated tablet'),false);
+ assert.equal(equivalentDosageForm('intravenous or intramuscular solution','intramuscular solution'),false);
+ assert.equal(equivalentDosageForm('intravenous concentrate for infusion','intravenous infusion solution'),false);
+});
+
+import {PACKAGE_FORM_EVIDENCE,MONOGRAPH_FORM_EVIDENCE,monographFormEvidence,packageFormEvidence} from './dosageFormEvidence';
+import {OBSERVED_CATALOG_ADDITIONS} from '../data/observedCatalogAdditions';
+import {PACKAGE_PRESENTATION_REVIEW,MONOGRAPH_PRESENTATION_REVIEW} from './pendingPresentationReview';
+
+test('single-form browse-only references cannot establish strict matching',()=>{
+ for(const e of MONOGRAPH_FORM_EVIDENCE.filter(e=>e.strictReference===false)){
+  const row=LOCAL_DRUG_FORMULARY.find(d=>d.id===e.id)!;
+  assert.ok(row,e.id);
+  assert.equal(monographFormEvidence(row),e);
+  assert.equal(monographPresentationMatches(row,e.form),false,e.id);
+ }
+ for(const e of MONOGRAPH_VARIANT_EVIDENCE.filter(e=>e.presentations)){
+  assert.equal(e.strictReference,false,e.id);
+  const row=LOCAL_DRUG_FORMULARY.find(d=>d.id===e.id)!;
+  assert.ok(monographVariantEvidence(row),e.id);
+  for(const p of e.presentations!) assert.equal(monographPresentationMatches(row,p.form),false,e.id);
+ }
+});
+test('manufacturer Trexoma 30 mg and 15 mg syringes remain distinct',()=>{
+ const a=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id==='library-darooyab-4272371491210784')!;
+ const b=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id==='library-darooyab-4134108925724615')!;
+ assert.equal(packageFormEvidence(a)?.form,'subcutaneous solution in prefilled syringe');
+ assert.equal(packageFormEvidence(b)?.form,'subcutaneous solution in prefilled syringe');
+ assert.equal(equivalentStrength(a.strength??'',b.strength??''),false);
+ assert.equal(packageFormEvidence({...a,strength:b.strength}),undefined);
+});
+test('unresolved references never silently enter strict presentation evidence',()=>{
+ for(const e of PACKAGE_PRESENTATION_REVIEW){
+  const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id===e.id)!;
+  assert.ok(row,e.id);
+  assert.equal(packageFormEvidence(row),undefined,e.id);
+ }
+ for(const e of MONOGRAPH_PRESENTATION_REVIEW){
+  const row=LOCAL_DRUG_FORMULARY.find(d=>d.id===e.id)!;
+  assert.ok(row,e.id);
+  assert.equal(monographFormEvidence(row),undefined,e.id);
+  assert.equal(monographVariantEvidence(row),undefined,e.id);
+ }
+});
+
+test('documented injectable physical forms do not establish a clinical route',()=>{
+ for(const e of PACKAGE_FORM_EVIDENCE.filter(e=>e.form.endsWith('(route unspecified)'))){
+  const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id===e.id)!;
+  assert.ok(row,e.id);
+  assert.equal(packageFormEvidence(row),e);
+  assert.equal(equivalentDosageForm(e.form,e.form),false,e.id);
+  assert.equal(packageFormEvidence({...row,strength:'unverified'}),undefined);
+ }
+ assert.ok(PACKAGE_FORM_EVIDENCE.some(e=>e.form==='suspension for injection (route unspecified)'));
+});
+
+import { effectivePackageForm } from './dosageFormEvidence';
+test('documented injectable solutions never establish an administration route', () => {
+  for (const id of ['library-darooyab-1228043680','library-darooyab-1228045400','library-darooyab-1228052620','library-darooyab-1228036330']) {
+    const row = OBSERVED_CATALOG_ADDITIONS.find(p=>p.id===id);
+    assert.ok(row, id);
+    assert.equal(packageFormEvidence(row)?.form, 'solution for injection (route unspecified)', id);
+    assert.equal(equivalentDosageForm(effectivePackageForm(row), 'intramuscular solution'), false);
+    assert.equal(equivalentDosageForm(effectivePackageForm(row), effectivePackageForm(row)), false);
+    assert.equal(packageFormEvidence({...row, strength:'999 mg'}), undefined);
+  }
+});
+
+test('recent package-label and observation evidence stays scoped and preserves clinical gates',()=>{
+  const check=(id:string,form:string,basis:string)=>{
+    const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id===id);
+    assert.ok(row,id);
+    const e=packageFormEvidence(row);
+    assert.equal(e?.form,form,id);
+    assert.equal(e?.evidenceBasis,basis,id);
+    assert.equal(packageFormEvidence({...row,brand:'other brand'}),undefined,id);
+    assert.equal(packageFormEvidence({...row,strength:'wrong strength'}),undefined,id);
+    if(basis!=='package-label') assert.equal(equivalentDosageForm(form,form),false,id);
+  };
+  check("library-darooyab-1228031977","solution for injection (route unspecified)","label-plus-reference");
+  check("library-darooyab-1228028816","solution for injection (route unspecified)","label-plus-reference");
+  check("library-darooyab-7689396626313177","intravenous or intramuscular or subcutaneous solution","package-label");
+  check("library-darooyab-1228070563","solution for injection (route unspecified)","label-plus-reference");
+  check("library-darooyab-1228039942","intramuscular solution","package-label");
+  check("library-photo-lidocaine-spray-10","spray solution (route unspecified)","recorded-observation");
+  assert.equal(equivalentDosageForm('spray solution (route unspecified)','oromucosal spray'),false);
+  assert.equal(equivalentDosageForm('intramuscular solution','intramuscular emulsion'),false);
+});
+
+import { isProvisionalPackageFormEvidence, isPackageFormEvidenceConsistent } from './dosageFormEvidence';
+test('pharmacopoeial corroboration preserves provisional status and fails closed',()=>{
+  const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id==='library-darooyab-6558450525380265');
+  assert.ok(row);
+  const evidence=packageFormEvidence(row);
+  assert.ok(evidence);
+  assert.equal(evidence.evidenceBasis,'registry-plus-pharmacopoeia');
+  assert.equal(evidence.form,'solution for injection (route unspecified)');
+  assert.equal(equivalentDosageForm(evidence.form,evidence.form),false);
+  assert.equal(packageFormEvidence({...row,ingredient:'other ingredient'}),undefined);
+  assert.equal(isPackageFormEvidenceConsistent({...evidence,pharmacopoeiaUrl:undefined}),false);
+  const provisional=PACKAGE_FORM_EVIDENCE.filter(isProvisionalPackageFormEvidence);
+  assert.ok(provisional.length>=5);
+  for(const e of provisional){
+    assert.equal(isPackageFormEvidenceConsistent(e),true,e.id);
+    assert.equal(isPackageFormEvidenceConsistent({...e,form:'intravenous solution'}),false,e.id);
+    assert.equal(isPackageFormEvidenceConsistent({...e,evidenceNote:undefined}),false,e.id);
+    assert.equal(equivalentDosageForm(e.form,e.form),false,e.id);
+  }
+});
+test('anonymous permethrin candidates never resolve package identity or clinical form',()=>{
+  const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id==='library-photo-permethrin-topical-1-60');
+  assert.ok(row);
+  const review=PACKAGE_PRESENTATION_REVIEW.find(p=>p.id===row.id);
+  assert.ok(review && 'candidatePackages' in review);
+  assert.ok(review.candidatePackages.length>=6);
+  assert.equal(new Set(review.candidatePackages.map(c=>c.source)).size,review.candidatePackages.length);
+  for(const c of review.candidatePackages){
+    assert.equal(c.strength,'1%');
+    assert.equal(c.volumeMl,60);
+    assert.equal(c.form,'shampoo');
+  }
+  assert.equal(packageFormEvidence(row),undefined);
+  assert.equal(equivalentDosageForm(row.form,'shampoo'),false);
+});

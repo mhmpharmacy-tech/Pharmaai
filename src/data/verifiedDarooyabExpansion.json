@@ -758,11 +758,11 @@
     "martindaleGroup": 12,
     "brand": "Hyoscine N Butyl Bromide Osve",
     "brandFa": "هیوسین ان بوتیل بروماید اسوه",
-    "ingredient": "Hyoscine",
+    "ingredient": "Hyoscine N-Butyl Bromide",
     "form": "آمپول",
     "strength": "20 mg/1 mL",
     "labelCompany": "داروسازی اسوه",
-    "reviewNote": "طبقه‌بندی AHFS دارویاب: داروهای اتونومیک › مهارکننده های کلینرژیک (  آنتی کلینرژیک) › داروهای آنتی موسکارینیک ها - ضد اسپاسم ها"
+    "reviewNote": "طبقه‌بندی AHFS دارویاب: داروهای اتونومیک › مهارکننده های کلینرژیک (  آنتی کلینرژیک) › داروهای آنتی موسکارینیک ها - ضد اسپاسم ها | اصلاح هویت: بروشور ثبتی پیلیکس med-ohi8، ماده Hyoscine N-Butyl Bromide (به‌جای Hyoscine)؛ https://pillix.ir/medicine/med-ohi8"
   },
   {
     "id": "library-darooyab-1228049590",
@@ -773,11 +773,11 @@
     "martindaleGroup": 12,
     "brand": "Hyocidic",
     "brandFa": "هیوسیدیک",
-    "ingredient": "Hyoscine",
+    "ingredient": "Hyoscine N-Butyl Bromide",
     "form": "آمپول",
-    "strength": "20 mg",
+    "strength": "20 mg/1 mL",
     "labelCompany": "داروسازی کاسپین تامین",
-    "reviewNote": "طبقه‌بندی AHFS دارویاب: داروهای اتونومیک › مهارکننده های کلینرژیک (  آنتی کلینرژیک) › داروهای آنتی موسکارینیک ها - ضد اسپاسم ها"
+    "reviewNote": "طبقه‌بندی AHFS دارویاب: داروهای اتونومیک › مهارکننده های کلینرژیک (  آنتی کلینرژیک) › داروهای آنتی موسکارینیک ها - ضد اسپاسم ها | اصلاح هویت و واحد: رکورد شرکت کاسپین/هیوسیدیک 20 mg/1 mL؛ فرم محلول و هویت در https://www.vademecum.es/iran/medicamento/87002627/hyocidic-solution-for-injection-20-mg-1-ml و https://pillix.ir/medicine/med-ablo ؛ مقدار قبلی 20 mg و ماده Hyoscine."
   },
   {
     "id": "library-darooyab-1228118326",

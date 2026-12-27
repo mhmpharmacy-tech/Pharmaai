@@ -1,7 +1,8 @@
 import type { FormularyDrugRecord } from '../data/localDrugFormulary';
 import type { ObservedCatalogAddition } from '../data/observedCatalogAdditions';
+import { effectivePackageForm } from './dosageFormEvidence';
+import {monographPresentationMatches} from './monographVariantEvidence';
 import { isVerifiedCataloguePhotoUrl } from './cataloguePhotoSources';
-import { equivalentDosageForm } from './strictDosageForm';
 import { equivalentStrength } from './strictStrength';
 import { normalizeSearchText } from './localDrugSearch';
 
@@ -76,7 +77,19 @@ const SALT_WORDS = new Set([
   'cr',
 ]);
 
+function exactIngredientAlias(raw: string): string | undefined {
+  const key = normalizeSearchText(raw);
+  // These identities must never lose their chemically meaningful modifiers.
+  if (/^(?:hyoscine|scopolamine) (?:n )?butyl ?bromide$/.test(key)) return 'hyoscine butylbromide';
+  if (key === 'hyoscine' || key === 'scopolamine') return 'scopolamine';
+  if (/^sodium chloride(?: inf)?$/.test(key)) return 'sodium chloride';
+  if (key === 'potassium chloride') return 'potassium chloride';
+  return undefined;
+}
+
 function normalizeIngredientCore(raw: string): string {
+  const exact = exactIngredientAlias(raw);
+  if (exact) return exact;
   const cleaned = normalizeSearchText(raw)
     .replace(/\([^)]*\)/g, ' ')
     .replace(/\bvalaciclovir\b/g, 'valacyclovir')
@@ -87,9 +100,6 @@ function normalizeIngredientCore(raw: string): string {
     .replace(/\blevodopa c\b/g, 'levodopa carbidopa')
     .replace(/\beye drops\b/g, ' ')
     .replace(/\btopical\b/g, ' ')
-    .replace(/\bbutylbromide\b/g, ' ')
-    .replace(/\bn butyl bromide\b/g, ' ')
-    .replace(/\bbromide\b/g, ' ')
     .replace(/\bmr\b/g, ' ')
     .replace(/\bchlorhexidine gluconate\b/g, 'chlorhexidine')
     .replace(/\bmometasone furoate\b/g, 'mometasone')
@@ -303,7 +313,7 @@ function matchFormularyDrugByScope(
   if (!candidates || candidates.length === 0) return null;
   if (scope === 'presentation') {
     // Preserve salts and release modifiers in strict matching.
-    const strictName = (value: string) => value.normalize('NFKC').toLowerCase().trim()
+    const strictName = (value: string) => exactIngredientAlias(value) ?? value.normalize('NFKC').toLowerCase().trim()
       .replace(/\bparacetamol\b/g, 'acetaminophen')
       .replace(/\bvalaciclovir\b/g, 'valacyclovir')
       .replace(/\balbuterol\b/g, 'salbutamol')
@@ -312,7 +322,7 @@ function matchFormularyDrugByScope(
     candidates = candidates.filter(c =>
       strictName(c.genericName) === strictName(rawIng) &&
       !!pkg.form.trim() && !!c.dosageForm.trim() &&
-      equivalentDosageForm(pkg.form,c.dosageForm)
+      monographPresentationMatches(c,effectivePackageForm(pkg))
     );
     if (candidates.length === 0) return null;
   }
@@ -362,13 +372,15 @@ export function buildPackageIndexForFormulary(
   const firstQueryByDrugId: Record<string, string> = {};
 
   for (const pkg of packages) {
-    const matched = findMatchingFormularyDrug(pkg, catalog, index);
+    // Browse counts may include ingredient references; verified counts require strict presentation agreement.
+    const strict = findMatchingFormularyDrug(pkg, catalog, index);
+    const matched = strict ?? findIngredientReference(pkg, catalog, index)?.record;
     if (!matched) continue;
     countByDrugId[matched.id] = (countByDrugId[matched.id] ?? 0) + 1;
     if (pkg.packagePhotoUrl) {
       photoCountByDrugId[matched.id] = (photoCountByDrugId[matched.id] ?? 0) + 1;
     }
-    if (isGtinVerifiedPackage(pkg)) {
+    if (strict && isGtinVerifiedPackage(pkg)) {
       verifiedCountByDrugId[matched.id] = (verifiedCountByDrugId[matched.id] ?? 0) + 1;
     }
     if (!firstQueryByDrugId[matched.id] && pkg.ingredient) {

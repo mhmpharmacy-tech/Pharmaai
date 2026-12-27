@@ -18,6 +18,9 @@ import {
 import { getCuratedAdrDrugIds } from '../data/formulary/adverseReactions';
 import { getCuratedOrganRuleIds } from './renalHepaticDosing';
 import { findMatchingFormularyDrug, findIngredientReference } from './libraryEnhancements';
+import { equivalentDosageForm, classifyDosageForm, auditDosageForms } from './strictDosageForm';
+import { PACKAGE_FORM_EVIDENCE, MONOGRAPH_FORM_EVIDENCE, packageFormEvidence, monographFormEvidence, effectivePackageForm, effectiveMonographForm } from './dosageFormEvidence';
+import { equivalentCombination } from './combinationStrength';
 import { OBSERVED_CATALOG_ADDITIONS, type ObservedCatalogAddition } from '../data/observedCatalogAdditions';
 
 function expectIngredientReference(packageId: string, expectedId: string) {
@@ -195,6 +198,16 @@ test('expanded Iran market drug bank reaches 254+ monographs, 172+ rules, 64+ AD
     ]).some((a) => a.id.includes('triple-whammy'))
   );
 
+  // British spelling provides a browse reference; the observed tablet lacks coating evidence.
+  const valaPkg = OBSERVED_CATALOG_ADDITIONS.find(
+    (r) => r.productType === 'دارو' && r.ingredient?.toLowerCase() === 'valaciclovir'
+  );
+  assert.ok(valaPkg, 'Expected Valaciclovir package in catalog');
+  assert.equal(findIngredientReference(valaPkg, LOCAL_DRUG_FORMULARY)?.record.id, 'db-valacyclovir-500');
+  assert.equal(findMatchingFormularyDrug(valaPkg, LOCAL_DRUG_FORMULARY), null);
+  const verifiedPresentation = {...valaPkg, form: 'قرص روکش‌دار', strength: '500 mg'};
+  assert.equal(findMatchingFormularyDrug(verifiedPresentation, LOCAL_DRUG_FORMULARY)?.id, 'db-valacyclovir-500');
+  assert.equal(findMatchingFormularyDrug({...verifiedPresentation, strength: '1000 mg'}, LOCAL_DRUG_FORMULARY), null);
   // British spelling resolves for browsing. The observed plain-tablet label
   // does not establish the coated-tablet presentation in the monograph.
   expectIngredientReference('library-darooyab-1228210761', 'db-valacyclovir-500');
@@ -330,7 +343,8 @@ test('Drug Bank Wave 3 reaches 300 monographs, 200 interaction rules, and 100% h
   expectIngredientReference('library-darooyab-1228026911', 'db-albumin-20');
   expectIngredientReference('library-darukade-29096', 'db-povidone-iodine-10');
   expectIngredientReference('library-darooyab-1228040962', 'db-normal-saline-09');
-  const hyoscine = OBSERVED_CATALOG_ADDITIONS.find((pkg) => pkg.id === 'library-darooyab-1228028816');
+  expectIngredientReference('library-darooyab-1228028816', 'db-hyoscine-10');
+  const hyoscine = OBSERVED_CATALOG_ADDITIONS.find((pkg) => pkg.id === 'library-darooyab-1228118326');
   assert.ok(hyoscine);
   // "Hyoscine" alone does not establish the butylbromide ingredient/formulation.
   assert.equal(findIngredientReference(hyoscine, LOCAL_DRUG_FORMULARY), null);
@@ -378,4 +392,98 @@ test('strict presentation candidates require matching ingredient, known form and
   ]) {
     assert.equal(findMatchingFormularyDrug({ ...observed, ...conflict }, LOCAL_DRUG_FORMULARY), null);
   }
+});
+
+test('ingredient references cannot verify a conflicting strength or package', () => {
+  const drug = LOCAL_DRUG_FORMULARY.find(d => d.id === 'db-valacyclovir-500');
+  const pkg = OBSERVED_CATALOG_ADDITIONS.find(p => ['valacyclovir','valaciclovir'].includes(p.ingredient?.toLowerCase() ?? ''));
+  assert.ok(drug);
+  assert.ok(pkg);
+  const conflict = {...pkg, strength: '999999 mg'};
+  assert.equal(findMatchingFormularyDrug(conflict, [drug]), null);
+  const reference = findIngredientReference(conflict, [drug]);
+  assert.equal(reference?.record.id, drug.id);
+  assert.equal(reference?.scope, 'ingredient');
+  assert.equal(reference?.clinicalDoseVerified, false);
+  assert.equal(reference?.packageVerified, false);
+});
+
+
+test('strict form and ingredient matching preserves exact presentation and electrolyte identity', () => {
+  assert.equal(equivalentDosageForm('قرص روکش‌دار','coated tablet'), true);
+  assert.equal(equivalentDosageForm('قرص روکش‌دار','قرص'), false);
+  assert.equal(equivalentDosageForm('قرص روکش‌دار','قرص انتریک کوتد'), false);
+  assert.equal(equivalentDosageForm('آمپول','آمپول'), false);
+  assert.equal(equivalentDosageForm('اسپری استنشاقی','metered dose inhaler'), false);
+  assert.equal(equivalentDosageForm('کپسول نرم','کپسول'), false);
+  const saline = LOCAL_DRUG_FORMULARY.find(d => d.id === 'db-normal-saline-09');
+  const hyoscine = LOCAL_DRUG_FORMULARY.find(d => d.id === 'db-hyoscine-10');
+  const pkg = OBSERVED_CATALOG_ADDITIONS.find(r => r.ingredient === 'Hyoscine N-Butyl Bromide');
+  assert.ok(saline && hyoscine && pkg);
+  assert.equal(findIngredientReference({...pkg, ingredient: 'Potassium Chloride'}, [saline]), null);
+  assert.equal(findIngredientReference({...pkg, ingredient: 'Sodium Chloride Inf'}, [saline])?.record.id, saline.id);
+  assert.equal(findMatchingFormularyDrug({...pkg, ingredient:'Sodium Chloride Inf', strength:'0.45%', form:saline.dosageForm}, [saline]), null);
+  assert.equal(findIngredientReference({...pkg, ingredient:'Scopolamine'}, [hyoscine]), null);
+  assert.equal(findMatchingFormularyDrug({...pkg, ingredient:'Hyoscine N-Butyl Bromide', form:'قرص روکش‌دار', strength:'10 mg'}, [hyoscine])?.id, hyoscine.id);
+});
+
+test('combination strength is keyed by ingredient, not position or combined totals', () => {
+  const a = [{ingredientId:'a', strength:'500 mg'}, {ingredientId:'b', strength:'125 mg'}];
+  assert.equal(equivalentCombination(a, [{ingredientId:'b', strength:'0.125 g'}, {ingredientId:'a', strength:'0.5 g'}]), true);
+  assert.equal(equivalentCombination(a, [{ingredientId:'a', strength:'125 mg'}, {ingredientId:'b', strength:'500 mg'}]), false);
+  assert.equal(equivalentCombination(a, [{ingredientId:'a', strength:'500 mg'}, {ingredientId:'a', strength:'125 mg'}]), false);
+  assert.equal(equivalentCombination(a, [{ingredientId:'a', strength:'500 mg'}, {ingredientId:'c', strength:'125 mg'}]), false);
+});
+
+test('all current package and monograph dosage-form labels are classified without weakening strict matching', () => {
+  const packages = OBSERVED_CATALOG_ADDITIONS.filter(p=>p.productType==='دارو').map(p=>p.form);
+  const monographs = LOCAL_DRUG_FORMULARY.map(d=>d.dosageForm);
+  for (const rows of [packages, monographs]) {
+    const audit = auditDosageForms(rows);
+    assert.equal(audit.classified, rows.length);
+    assert.equal(audit.unclassified, 0);
+    assert.equal(audit.known + audit.multiple + audit.underspecified, rows.length);
+    for(const form of rows) {
+      assert.equal(equivalentDosageForm(form,form), classifyDosageForm(form).kind==='exact', form);
+    }
+  }
+  assert.equal(classifyDosageForm('قرص / آمپول').kind,'multiple');
+  assert.equal(classifyDosageForm('محلول تزریقی').kind,'underspecified');
+  assert.equal(classifyDosageForm('شیاف').kind,'underspecified');
+  assert.equal(classifyDosageForm('unknown future product').kind,'unclassified');
+  assert.equal(equivalentDosageForm('قرص / آمپول','قرص'),false);
+  assert.equal(equivalentDosageForm('محلول تزریقی','محلول وریدی'),false);
+  assert.equal(equivalentDosageForm('شیاف','شیاف مقعدی'),false);
+  assert.equal(equivalentDosageForm('کپسول آهسته رهش','کپسول پیوسته رهش'),true);
+  assert.equal(equivalentDosageForm('کپسول حاوی گرانول های انتریک کوتد','کپسول'),false);
+  assert.equal(equivalentDosageForm('محلول استنشاقی','محلول نبولایزر'),false);
+});
+
+test('source-specific presentation evidence is current, exact, and cannot spill over to changed records', () => {
+  for(const e of PACKAGE_FORM_EVIDENCE) {
+    const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id===e.id);
+    assert.ok(row,e.id);
+    assert.equal(packageFormEvidence(row)?.form,e.form,e.id);
+    assert.equal(classifyDosageForm(effectivePackageForm(row)).kind,'exact',e.id);
+    assert.equal(packageFormEvidence({...row,id:row.id+'-other'}),undefined);
+    assert.equal(packageFormEvidence({...row,strength:'123456 mg'}),undefined);
+    assert.equal(packageFormEvidence({...row,sourceUrl:'https://example.invalid'}),undefined);
+  }
+  for(const e of MONOGRAPH_FORM_EVIDENCE) {
+    const row=LOCAL_DRUG_FORMULARY.find(d=>d.id===e.id);
+    assert.ok(row,e.id);
+    assert.equal(monographFormEvidence(row)?.form,e.form,e.id);
+    assert.equal(classifyDosageForm(effectiveMonographForm(row)).kind,'exact',e.id);
+    assert.equal(monographFormEvidence({...row,strength:'123456 mg'}),undefined);
+  }
+  const frenolyn=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id==='library-darooyab-1228201295');
+  assert.ok(frenolyn);
+  assert.equal(effectivePackageForm(frenolyn),'dry powder inhaler');
+  assert.equal(equivalentDosageForm(effectivePackageForm(frenolyn),'metered dose inhaler'),false);
+  assert.equal(equivalentDosageForm('oral or vaginal softgel capsule','softgel capsule'),false);
+  assert.equal(equivalentDosageForm('intravenous or intramuscular powder for injection','intravenous powder for solution'),false);
+  const m=LOCAL_DRUG_FORMULARY.find(d=>d.id==='db-dexamethasone-05');
+  assert.ok(m);
+  assert.equal(effectiveMonographForm(m),'tablet');
+  assert.equal(equivalentDosageForm(effectiveMonographForm(m),'intravenous solution'),false);
 });
