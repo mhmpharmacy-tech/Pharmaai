@@ -1,7 +1,7 @@
 import { OBSERVED_CATALOG_ADDITIONS } from '../src/data/observedCatalogAdditions';
 import { LOCAL_DRUG_FORMULARY } from '../src/data/localDrugFormulary';
 import { auditDosageForms, classifyDosageForm } from '../src/utils/strictDosageForm';
-import {PACKAGE_FORM_EVIDENCE, MONOGRAPH_FORM_EVIDENCE, packageFormEvidence, monographFormEvidence, effectivePackageForm, effectiveMonographForm} from '../src/utils/dosageFormEvidence';
+import {PACKAGE_FORM_EVIDENCE, MONOGRAPH_FORM_EVIDENCE, packageFormEvidence, monographFormEvidence, effectivePackageForm, effectiveMonographForm, isProvisionalPackageFormEvidence} from '../src/utils/dosageFormEvidence';
 
 import {MONOGRAPH_VARIANT_EVIDENCE, monographVariantEvidence} from '../src/utils/monographVariantEvidence';
 
@@ -49,7 +49,10 @@ console.log(JSON.stringify({packages,monographs,
   packageFormDetail:{routeUnspecified:appliedPackageEvidence.filter(e=>e.form.endsWith('(route unspecified)')).length,clinicalMatchingAllowed:false,
     directlyVerifiedLabels:appliedPackageEvidence.filter(e=>e.evidenceBasis==='package-label').length,
     corroboratedPhysicalFormInferences:appliedPackageEvidence.filter(e=>e.evidenceBasis==='label-plus-reference').length,
-    recordedObservationsNotReverified:appliedPackageEvidence.filter(e=>e.evidenceBasis==='recorded-observation').length},
+    recordedObservationsNotReverified:appliedPackageEvidence.filter(e=>e.evidenceBasis==='recorded-observation').length,
+    registryPlusPharmacopoeiaInferences:appliedPackageEvidence.filter(e=>e.evidenceBasis==='registry-plus-pharmacopoeia').length,
+    provisionalPhysicalFormRecords:appliedPackageEvidence.filter(isProvisionalPackageFormEvidence).map(e=>({id:e.id,form:e.form,basis:e.evidenceBasis,clinicalMatch:false})),
+    classifiedExcludingExplicitlyProvisional:packages.known-appliedPackageEvidence.filter(isProvisionalPackageFormEvidence).length},
   evidenceApplied:{packages:appliedPackageEvidence.length,monographs:appliedMonographEvidence.length},
   monographVariants:{reviewedRecords:variants.length, strictReferenceRecords:variants.filter(v=>v.strictReference).length, mixedStrengthOrIngredientRecords:variants.filter(v=>v.presentations).length, singleFormBrowseOnlyRecords:appliedMonographEvidence.filter(e=>e.strictReference===false).length, browseOnlyRecords:variants.filter(v=>!v.strictReference).length, exactVariantCount:variants.reduce((n,v)=>n+v.forms.length,0), resolvedRecords:monographs.known+variants.length, pendingRecords:pendingMonographs.length, records:variants},
   pendingPackages,pendingMonographs},null,2));
