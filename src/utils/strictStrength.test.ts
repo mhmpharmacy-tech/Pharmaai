@@ -155,3 +155,39 @@ test('recent package-label and observation evidence stays scoped and preserves c
   assert.equal(equivalentDosageForm('spray solution (route unspecified)','oromucosal spray'),false);
   assert.equal(equivalentDosageForm('intramuscular solution','intramuscular emulsion'),false);
 });
+
+import { isProvisionalPackageFormEvidence, isPackageFormEvidenceConsistent } from './dosageFormEvidence';
+test('pharmacopoeial corroboration preserves provisional status and fails closed',()=>{
+  const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id==='library-darooyab-6558450525380265');
+  assert.ok(row);
+  const evidence=packageFormEvidence(row);
+  assert.ok(evidence);
+  assert.equal(evidence.evidenceBasis,'registry-plus-pharmacopoeia');
+  assert.equal(evidence.form,'solution for injection (route unspecified)');
+  assert.equal(equivalentDosageForm(evidence.form,evidence.form),false);
+  assert.equal(packageFormEvidence({...row,ingredient:'other ingredient'}),undefined);
+  assert.equal(isPackageFormEvidenceConsistent({...evidence,pharmacopoeiaUrl:undefined}),false);
+  const provisional=PACKAGE_FORM_EVIDENCE.filter(isProvisionalPackageFormEvidence);
+  assert.ok(provisional.length>=5);
+  for(const e of provisional){
+    assert.equal(isPackageFormEvidenceConsistent(e),true,e.id);
+    assert.equal(isPackageFormEvidenceConsistent({...e,form:'intravenous solution'}),false,e.id);
+    assert.equal(isPackageFormEvidenceConsistent({...e,evidenceNote:undefined}),false,e.id);
+    assert.equal(equivalentDosageForm(e.form,e.form),false,e.id);
+  }
+});
+test('anonymous permethrin candidates never resolve package identity or clinical form',()=>{
+  const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id==='library-photo-permethrin-topical-1-60');
+  assert.ok(row);
+  const review=PACKAGE_PRESENTATION_REVIEW.find(p=>p.id===row.id);
+  assert.ok(review);
+  assert.ok(review.candidatePackages.length>=6);
+  assert.equal(new Set(review.candidatePackages.map(c=>c.source)).size,review.candidatePackages.length);
+  for(const c of review.candidatePackages){
+    assert.equal(c.strength,'1%');
+    assert.equal(c.volumeMl,60);
+    assert.equal(c.form,'shampoo');
+  }
+  assert.equal(packageFormEvidence(row),undefined);
+  assert.equal(equivalentDosageForm(row.form,'shampoo'),false);
+});
