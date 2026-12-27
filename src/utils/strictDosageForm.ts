@@ -26,7 +26,7 @@ const groups = [
  ,['extended release capsule','کپسول پیوسته رهش','کپسول آهسته رهش'], ['powder for oral suspension','برای تهیهٔ سوسپانسیون خوراکی','پودر برای سوسپانسیون خوراکی','پودر برای تهیه سوسپانسیون خوراکی'],
  ['shampoo','شامپو'], ['topical solution','محلول موضعی'], ['vaginal cream','کرم واژینال'],
  ['inhalation capsule','کپسول استنشاقی','کپسول استنشاقی پودری (dpi)'], ['oral elixir','الگزیر'], ['mouthwash','دهان شویه'],
- ['vaginal tablet','قرص واژینال'], ['topical lotion','لوسیون موضعی'],
+ ['vaginal tablet','قرص واژینال'], ['topical lotion','لوسیون موضعی'], ['vaginal solution','محلول واژینال'],
  ['vaginal gel','ژل واژینال'], ['inhalation powder','پودر استنشاقی'],
  ['nebulizer solution','محلول نبولایزر'], ['oral powder for solution','پودر برای تهیه محلول خوراکی'],
  ['topical spray','اسپری موضعی'], ['oral gel','ژل دهانی'], ['medicated chewing gum','آدامس دارویی'],
@@ -99,6 +99,16 @@ export function equivalentDosageForm(a:string,b:string):boolean {
  * Raw labels are retained. No strength/route is inferred from a family or multi-form monograph. */
 type ReviewKind = 'multiple' | 'underspecified';
 const reviewGroups: readonly [ReviewKind, string, readonly string[]][] = [
+  [
+    "underspecified",
+    "topical cream label does not identify site or formulation details",
+    ["کرم"]
+  ],
+  [
+    "multiple",
+    "topical cream and gel are both listed; presentation needs review",
+    ["کرم ژل موضعی"]
+  ],
   [
     "multiple",
     "shampoo and lotion labels require product-specific review",
