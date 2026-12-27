@@ -48,7 +48,13 @@ const pendingIds=new Set([...appliedPackageEvidence.filter(isProvisionalPackageF
 console.log(JSON.stringify({packages,monographs,
   sourceConflicts,resolvedSourceConflicts,
   reviewedCoverage:{packages:packages.known+packageReviews.length,monographs:monographs.known+variants.length+monographReviews.length,referenceOnlyPackages:packageReviews.filter(e=>'referenceForm' in e).length,physicalOnlyPackages:packageReviews.filter(e=>'observedPhysicalForm' in e).length,unresolvedMonographReferences:monographReviews.length,packageReviews,monographReviews},
-  packageFormDetail:{routeUnspecified:appliedPackageEvidence.filter(e=>e.form.endsWith('(route unspecified)')).length,presentationUnspecified:appliedPackageEvidence.filter(e=>e.form.endsWith('(presentation unspecified)')).length, clinicalMatchingAllowed:false,
+  packageFormDetail:{
+    unresolvedEvidence:[
+      ...appliedPackageEvidence.filter(isProvisionalPackageFormEvidence).map(e=>({id:e.id,name:e.brand,strength:e.strength,source:e.evidenceUrl,gap:e.reviewGap,clinicalMatch:false})),
+      ...pendingPackages.map(p=>({id:p.id,name:p.name,strength:p.strength,source:p.sourceUrl,gap:p.classification,clinicalMatch:false}))
+    ],
+    completeCartonRoutesPendingPhysicalForm:appliedPackageEvidence.filter(e=>e.reviewGap?.kind==='physical-form' && e.reviewGap.cartonObservation?.complete).length,
+    routeUnspecified:appliedPackageEvidence.filter(e=>e.form.endsWith('(route unspecified)') && !e.reviewGap?.cartonObservation?.complete).length,presentationUnspecified:appliedPackageEvidence.filter(e=>e.form.endsWith('(presentation unspecified)')).length, clinicalMatchingAllowed:false,
     directlyVerifiedLabels:appliedPackageEvidence.filter(e=>e.evidenceBasis==='package-label').length,
     catalogLabelPlusProductReferences:appliedPackageEvidence.filter(e=>e.evidenceBasis==='catalog-label-plus-product-reference').length,
     labelDirectoryConflicts:appliedPackageEvidence.filter(e=>e.evidenceBasis==='label-directory-conflict').length,
