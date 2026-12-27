@@ -1,0 +1,31 @@
+/** Reviewed external URLs are explicit, not a new wildcard domain permission. */
+const ALLOWED_PHOTO_PATTERNS = [
+  /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/,
+  /^https:\/\/www\.darooyab\.ir\/Content\/BrandMultimedia\/image\/[A-Za-z0-9._%()-]+\.(?:webp|jpg|jpeg|png)$/i,
+];
+const EXACT_EXTERNAL_PACKAGE_PHOTOS = new Map<string, string>([
+  [
+    "https://www.tosandarou.com/wp-content/uploads/2026/08/Brimonidin-1-464x1024.png",
+    "06260783900636"
+  ],
+  [
+    "https://www.darooyab.ir/Content/BrandMultimedia/image/4e7c1366-5019-439b-8824-37eb43d431a6_metronid_33_11zon.webp",
+    "06260349410470"
+  ],
+  [
+    "https://www.darooyab.ir/Content/BrandMultimedia/image/a91cacc7-f67e-4c56-bbb5-fc0d900dfc3d_ibop_28_11zon.webp",
+    "06260349400150"
+  ],
+  [
+    "https://www.darooyab.ir/Content/BrandMultimedia/image/00d055ae-04b2-4b45-bd64-75f7d0d1349e_aceta_2_11zon.webp",
+    "06260349410159"
+  ]
+]);
+
+export function isSafeCataloguePhotoUrl(url?: string): boolean {
+  return Boolean(url && (ALLOWED_PHOTO_PATTERNS.some(pattern => pattern.test(url)) || EXACT_EXTERNAL_PACKAGE_PHOTOS.has(url)));
+}
+
+export function isVerifiedCataloguePhotoUrl(url?: string, gtin?: string): boolean {
+  return Boolean(url && (/^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/.test(url) || (!!gtin && EXACT_EXTERNAL_PACKAGE_PHOTOS.get(url) === gtin)));
+}

@@ -1,14 +1,11 @@
 import { useState } from 'react';
 
-const ALLOWED_PACKAGE_PHOTO_PATTERNS = [
-  /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/,
-  /^https:\/\/www\.darooyab\.ir\/Content\/BrandMultimedia\/image\/[A-Za-z0-9._%()-]+\.(?:webp|jpg|jpeg|png)$/i,
-];
+import { isSafeCataloguePhotoUrl } from '../utils/cataloguePhotoSources';
 
 /** A source-hosted photo from an authorized public source, without copying a binary or sending a referring URL. */
 export function CataloguePackagePhoto({ name, url }: { name: string; url?: string }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  if (!url || !ALLOWED_PACKAGE_PHOTO_PATTERNS.some((pattern) => pattern.test(url))) return null;
+  if (!url || !isSafeCataloguePhotoUrl(url)) return null;
   return (
     <div className="mt-2">
       <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`مشاهدهٔ عکس منبع ${name}`}>

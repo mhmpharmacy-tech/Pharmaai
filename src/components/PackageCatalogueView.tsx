@@ -39,6 +39,7 @@ import { CataloguePackagePhoto } from './CataloguePackagePhoto';
 export const PACKAGE_SOURCES: Record<CatalogEvidenceSource, string> = {
   darooyab: 'دارویاب',
   darukade: 'داروکده',
+  manufacturer: 'سایت رسمی تولیدکننده',
   photo: 'مشاهدهٔ بسته',
 };
 
@@ -51,14 +52,7 @@ const TYPES: ObservedCatalogAddition['productType'][] = [
 ];
 const PAGE = 24;
 
-const ALLOWED_PHOTO_PATTERNS = [
-  /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/,
-  /^https:\/\/www\.darooyab\.ir\/Content\/BrandMultimedia\/image\/[A-Za-z0-9._%()-]+\.(?:webp|jpg|jpeg|png)$/i,
-];
-
-function isSafePhotoUrl(url?: string): boolean {
-  return Boolean(url && ALLOWED_PHOTO_PATTERNS.some((pattern) => pattern.test(url)));
-}
+import { isSafeCataloguePhotoUrl as isSafePhotoUrl, isVerifiedCataloguePhotoUrl } from '../utils/cataloguePhotoSources';
 
 export interface PackageFilterExtras {
   categoryId?: string;
@@ -76,7 +70,7 @@ export function isVerifiedPackage(row: ObservedCatalogAddition): boolean {
     /^\d{14}$/.test(gtin) &&
     [...gtin].reverse().reduce((s, d, i) => s + Number(d) * (i % 2 ? 3 : 1), 0) % 10 === 0 &&
     !!row.alsoObservedInPhoto &&
-    /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/.test(row.packagePhotoUrl ?? '')
+    isVerifiedCataloguePhotoUrl(row.packagePhotoUrl, gtin)
   );
 }
 
