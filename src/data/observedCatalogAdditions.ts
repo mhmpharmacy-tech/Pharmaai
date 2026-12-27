@@ -1,3 +1,4 @@
+import { PERMETHRIN_REFERENCES } from './permethrinReferences';
 /** Browse-only identity observations. These records are not imported by the scanner. */
 import { SOURCE_CATEGORY_FOLLOWUP } from './sourceCategoryFollowup';
 import { SOURCE_CATEGORY_GAP_BATCH } from './sourceCategoryGapBatch';
@@ -13,7 +14,7 @@ const RECOVERED_DARUKADE_PHOTOS: Record<string, string> = darukadeRecoveredPhoto
 const RECOVERED_DAROOYAB_PHOTOS: Record<string, string> = darooyabRecoveredPhotos;
 const CROSS_SOURCE_RECOVERED_PHOTOS: Record<string, string> = crossSourceRecoveredPhotos;
 import { VERIFIED_EXTERNAL_PACKAGES } from './verifiedExternalPackages';
-export type CatalogEvidenceSource = 'photo' | 'darooyab' | 'darukade' | 'manufacturer';
+export type CatalogEvidenceSource = 'photo' | 'darooyab' | 'darukade' | 'manufacturer' | 'pillix';
 
 export interface ObservedCatalogAddition {
   id: string;
@@ -24,6 +25,8 @@ export interface ObservedCatalogAddition {
   packagePhotoUrl?: string;
   /** From the photographed package label, not a regulator lookup. */
   gtinOnLabel?: string;
+  /** Directory-only evidence, excluded from verified barcode matching. */
+  pillix?: { gtin: string; source: string };
   packCount?: number;
   productType: 'دارو' | 'مکمل' | 'بهداشتی' | 'تجهیزات پزشکی' | 'غذایی';
   directorySection?: 'care' | 'nutrition' | 'sports' | 'children' | 'devices';
@@ -2613,6 +2616,17 @@ const GTIN_PHOTO_VERIFIED_LABELS = [
   supplement("cosmetic-moisturizing-for-all-skin-types-1371/serum-hyaluronic-acid-eye-serum-35286", {"brand": "SP Derma", "brandFa": "اس پی درما", "labelCompany": "پوبر (نام شرکت روی بسته)", "form": "سرم", "variant": "Hyaluronic Acid Eye Serum with EGCG and Ceramide", "directorySection": "care", "gtinOnLabel": "06260304205486", "reviewNote": "Exact product front and printed package size/count, rear linear GTIN manually corroborated; retailer package evidence only, not current official market registration. Printed original linear EAN matches Iranian GTIN field; clean front selected.", "packagePhotoUrl": "https://statics.darukade.com/Images/Products/16037352862026121911.jpg", "alsoObservedInPhoto": true, "volumeMl": 15}, "بهداشتی"),
 ];
 
+const pillixById = new Map<string, { gtin: string; source: string }>(
+  PERMETHRIN_REFERENCES.map(({ catalogId, gtin, source }) => [catalogId, { gtin, source }])
+);
+const pillixRows = PERMETHRIN_REFERENCES
+  .filter(p => p.catalogId.startsWith('library-pillix-'))
+  .map((p): ObservedCatalogAddition => ({
+    id: p.catalogId, source: 'pillix', sourceUrl: p.source, productType: 'دارو',
+    brand: p.name, brandFa: p.brandFa, labelCompany: p.companyFa,
+    ingredient: 'Permethrin', form: 'شامپو', strength: p.strength, volumeMl: p.volumeMl,
+  }));
+
 export const OBSERVED_CATALOG_ADDITIONS: readonly ObservedCatalogAddition[] = [
   ...VERIFIED_EXTERNAL_PACKAGES,
   ...GTIN_PHOTO_VERIFIED_LABELS,
@@ -2628,9 +2642,12 @@ export const OBSERVED_CATALOG_ADDITIONS: readonly ObservedCatalogAddition[] = [
     return extra ? { ...row, ...extra, alsoObservedInPhoto: true } : row;
   }),
   ...secondPhotos,
+  ...pillixRows,
   ...(verifiedDarooyabExpansion as ObservedCatalogAddition[]),
   ...(verifiedDarukadeExpansion as ObservedCatalogAddition[]),
 ].map((row) => {
+  const pillix = pillixById.get(row.id);
+  if (pillix) row = { ...row, pillix };
   const links = RETAILER_FORM_LISTING_NODES[row.id];
   const recoveredPhoto = RECOVERED_DARUKADE_PHOTOS[row.id] ?? RECOVERED_DAROOYAB_PHOTOS[row.id] ?? CROSS_SOURCE_RECOVERED_PHOTOS[row.id];
   const withLinks = links ? { ...row, publicListingNodes: [...new Set([...(row.publicListingNodes ?? []), ...links])] } : row;

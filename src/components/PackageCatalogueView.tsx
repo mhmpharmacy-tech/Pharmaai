@@ -37,6 +37,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { CataloguePackagePhoto } from './CataloguePackagePhoto';
 
 export const PACKAGE_SOURCES: Record<CatalogEvidenceSource, string> = {
+  pillix: 'پیلیکس',
   darooyab: 'دارویاب',
   darukade: 'داروکده',
   manufacturer: 'سایت رسمی تولیدکننده',
@@ -78,6 +79,10 @@ export function verifiedPackageCount(rows: readonly ObservedCatalogAddition[]): 
   return new Set(rows.filter(isVerifiedPackage).map((r) => r.gtinOnLabel)).size;
 }
 
+function matchesSource(row: ObservedCatalogAddition, source: string) {
+  return source === 'all' || row.source === source || (source === 'pillix' && !!row.pillix);
+}
+
 export function filterPackages(
   rows: readonly ObservedCatalogAddition[],
   query: string,
@@ -97,7 +102,7 @@ export function filterPackages(
 
   const filtered = rows.filter((r) => {
     if (type !== 'all' && r.productType !== type) return false;
-    if (source !== 'all' && r.source !== source) return false;
+    if (!matchesSource(r, source)) return false;
     if (verifiedOnly && !isVerifiedPackage(r)) return false;
     if (categoryId !== 'all' && getPrimaryCategory(r).id !== categoryId) return false;
     if (formGroup !== 'all' && getFormGroup(r) !== formGroup) return false;
@@ -119,6 +124,9 @@ export function filterPackages(
         r.packCount,
         r.variant,
         r.gtinOnLabel,
+        r.pillix && '0' + r.pillix.gtin,
+        r.pillix && PACKAGE_SOURCES.pillix,
+        r.ingredient === 'Permethrin' && 'پرمترین',
         r.productType,
         category.label,
         getAhfsSummary(r),
@@ -238,7 +246,7 @@ export function PackageCatalogueView({
       all.filter(
         (r) =>
           (type === 'all' || r.productType === type) &&
-          (source === 'all' || r.source === source)
+          matchesSource(r, source)
       ),
     [all, type, source]
   );
@@ -744,6 +752,12 @@ export function PackageCatalogueView({
                       : 'مرجع هویت؛ نیازمند تطبیق بسته'}
                 </p>
 
+                {r.pillix && (
+                  <a className="block text-xs text-teal-800 underline" target="_blank" rel="noopener noreferrer"
+                    href={r.pillix.source}>
+                    {isEn ? 'Pillix GTIN (label unverified)' : 'شناسهٔ پیلیکس (تأییدنشده روی بسته)'} <bdi>{r.pillix.gtin}</bdi>
+                  </a>
+                )}
                 {r.gtinOnLabel && (
                   <div className="mt-1 flex items-center gap-2 text-xs text-slate-600">
                     <span>
@@ -913,6 +927,13 @@ export function PackageCatalogueView({
                       .filter(Boolean)
                       .join(' · ')}
                   </dd>
+                </div>
+              )}
+              {inspectedPkg.pillix && (
+                <div className="rounded-lg bg-slate-50 p-2.5 sm:col-span-2">
+                  <dt>{isEn ? 'Pillix GTIN (label unverified)' : 'شناسهٔ پیلیکس (تأییدنشده روی بسته)'}</dt>
+                  <dd><a className="text-teal-800 underline" target="_blank" rel="noopener noreferrer"
+                    href={inspectedPkg.pillix.source}><bdi>{inspectedPkg.pillix.gtin}</bdi></a></dd>
                 </div>
               )}
               {inspectedPkg.gtinOnLabel && (
