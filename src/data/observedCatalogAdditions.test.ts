@@ -10,9 +10,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1004, darukade:2842, photo:43, manufacturer:4 });
+  ])), { darooyab:1004, darukade:2850, photo:43, manufacturer:4 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 3849);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 3857);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -2388,6 +2388,14 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
     ['library-darukade-29756', 5],
     ['library-darukade-34745', undefined],
     ['library-darukade-30001', 25],
+    ['library-darukade-23089', undefined],
+    ['library-darukade-23093', undefined],
+    ['library-darukade-23094', undefined],
+    ['library-darukade-23095', undefined],
+    ['library-darukade-27283', undefined],
+    ['library-darukade-27461', 40],
+    ['library-darukade-32430', 1],
+    ['library-darukade-34619', undefined],
 ]);
 
 const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
@@ -3379,6 +3387,12 @@ const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
   ['library-darukade-28476', 15],
   ['library-darukade-29756', 140],
   ['library-darukade-34745', 30],
+  ['library-darukade-23089', 50],
+  ['library-darukade-23093', 20],
+  ['library-darukade-23094', 20],
+  ['library-darukade-23095', 20],
+  ['library-darukade-27283', 50],
+  ['library-darukade-34619', 150],
 ];
 
 test('GTIN package photos retain the exact pack count and original credited image', () => {
