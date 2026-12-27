@@ -9,8 +9,8 @@ import {classifyDosageForm} from './strictDosageForm';
 interface PackageFormEvidence {
   id:string; brand:string; ingredient?:string; strength:string|null; observedForm:string;
   observedSourceUrl:string|null; form:string; evidenceUrl:string;
-  evidenceBasis?:'package-label'|'label-plus-reference'|'recorded-observation';
-  evidenceNote?:string; corroboratingUrl?:string;
+  evidenceBasis?:'package-label'|'label-plus-reference'|'recorded-observation'|'registry-plus-pharmacopoeia';
+  evidenceNote?:string; corroboratingUrl?:string; pharmacopoeiaUrl?:string; relatedRegistryUrl?:string;
 }
 interface MonographFormEvidence {
   id:string; genericName:string; strength:string; observedForm:string; form:string;
@@ -867,8 +867,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "form": "solution for injection (route unspecified)",
   "evidenceUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/0d3d5806-18a1-40f7-9fad-899c509ea3b3_HYOSCINE%20AMPOULE.webp",
   "evidenceBasis": "label-plus-reference",
-  "evidenceNote": "Label confirms 20 mg in 1 mL, IM, slow IV, SC injection and a pediatric warning. Physical solution is corroborated by the reference formulation; the label does not literally name the physical form. Never use for clinical equivalence.",
-  "corroboratingUrl": "https://www.medicines.org.uk/emc/product/13180/smpc"
+  "evidenceNote": "Label confirms 20 mg in 1 mL, IM, slow IV, SC injection and a pediatric warning. Physical solution is corroborated by the reference formulation; the label does not literally name the physical form. Never use for clinical equivalence. An independent pharmacopoeial monograph corroborates the solution dosage-form definition; compliance of this specific Iranian product with that edition is not asserted.",
+  "corroboratingUrl": "https://www.medicines.org.uk/emc/product/13180/smpc",
+  "pharmacopoeiaUrl": "https://www.gov.br/anvisa/pt-br/assuntos/farmacopeia/farmacopeia-brasileira/insumos-farmaceuticos-e-especialidades_ingles.pdf/%40%40download/file/Insumos%20Farmac%C3%AAuticos%20e%20Especialidades_Ingl%C3%AAs.pdf#page=290"
 },
 {
   "id": "library-darooyab-1228028816",
@@ -880,8 +881,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "form": "solution for injection (route unspecified)",
   "evidenceUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/3335e9dc-8692-4248-87b9-8838bd591fae_hyosin.jpg",
   "evidenceBasis": "label-plus-reference",
-  "evidenceNote": "Exact package states 20 mg in 1 mL and IM, slow IV, SC injection. Physical solution is corroborated by the reference formulation; the label does not literally name the physical form. Never use for clinical equivalence.",
-  "corroboratingUrl": "https://www.medicines.org.uk/emc/product/13180/smpc"
+  "evidenceNote": "Exact package states 20 mg in 1 mL and IM, slow IV, SC injection. Physical solution is corroborated by the reference formulation; the label does not literally name the physical form. Never use for clinical equivalence. An independent pharmacopoeial monograph corroborates the solution dosage-form definition; compliance of this specific Iranian product with that edition is not asserted.",
+  "corroboratingUrl": "https://www.medicines.org.uk/emc/product/13180/smpc",
+  "pharmacopoeiaUrl": "https://www.gov.br/anvisa/pt-br/assuntos/farmacopeia/farmacopeia-brasileira/insumos-farmaceuticos-e-especialidades_ingles.pdf/%40%40download/file/Insumos%20Farmac%C3%AAuticos%20e%20Especialidades_Ingl%C3%AAs.pdf#page=290"
 },
 {
   "id": "library-darooyab-7689396626313177",
@@ -905,8 +907,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "form": "solution for injection (route unspecified)",
   "evidenceUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/5d29c15a-bb1f-44fe-bdb7-48aaa3b83ae6_degza.jpg",
   "evidenceBasis": "label-plus-reference",
-  "evidenceNote": "Exact box identifies dexamethasone phosphate (as sodium phosphate), 8 mg in 2 mL, with injectable routes including IV. Reference confirms 8 mg phosphate per 2 mL solution (6.6 mg base); physical form is corroborated, not explicitly named on box. Do not infer full route set or equivalence.",
-  "corroboratingUrl": "https://www.medicines.org.uk/emc/product/9378/smpc"
+  "evidenceNote": "Exact box identifies dexamethasone phosphate (as sodium phosphate), 8 mg in 2 mL, with injectable routes including IV. Reference confirms 8 mg phosphate per 2 mL solution (6.6 mg base); physical form is corroborated, not explicitly named on box. Do not infer full route set or equivalence. An independent pharmacopoeial monograph corroborates the solution dosage-form definition; compliance of this specific Iranian product with that edition is not asserted.",
+  "corroboratingUrl": "https://www.medicines.org.uk/emc/product/9378/smpc",
+  "pharmacopoeiaUrl": "https://doi.usp.org/USPNF/USPNF_M23490_04_01.html"
 },
 {
   "id": "library-darooyab-1228039942",
@@ -931,6 +934,20 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "evidenceUrl": "https://github.com/mhmpharmacy-tech/Pharmaai/blob/ee4cd7123dee018758c09c1576c12199582d3544/src/data/observedCatalogAdditions.ts",
   "evidenceBasis": "recorded-observation",
   "evidenceNote": "Existing photo-derived catalog observation names the physical form as solution for spray; original photo and route are not independently reverified. Do not infer manufacturer, cutaneous/oromucosal route or matching."
+},
+{
+  "id": "library-darooyab-6558450525380265",
+  "brand": "Ondanil",
+  "ingredient": "Ondansetron",
+  "strength": "4 mg/2 mL",
+  "observedForm": "آمپول",
+  "observedSourceUrl": "https://www.darooyab.ir/B-6558450525380265/ONDANIL-4-mg-2-mL-Amp",
+  "form": "solution for injection (route unspecified)",
+  "evidenceUrl": "https://www.darooha.com/brands/ondanil",
+  "evidenceBasis": "registry-plus-pharmacopoeia",
+  "evidenceNote": "Exact Iranian brand, manufacturer Aburaihan, injectable presentation and ondansetron hydrochloride 2 mg/mL are documented; a related same-manufacturer record independently lists 4 mg/2 mL parenteral injection but is not proven to be the same registered pack. USP defines Ondansetron Injection as a sterile solution. Physical form is pharmacopoeia-supported inference only; no exact package or leaflet, USP compliance, authorized route, or clinical equivalence is asserted.",
+  "pharmacopoeiaUrl": "https://doi.usp.org/USPNF/USPNF_M58652_07_01.html",
+  "relatedRegistryUrl": "https://pillix.ir/medicine/med-b8r7"
 }
 ];
 export const MONOGRAPH_FORM_EVIDENCE: readonly MonographFormEvidence[] = [
@@ -1489,11 +1506,23 @@ export const MONOGRAPH_FORM_EVIDENCE: readonly MonographFormEvidence[] = [
 const packageIndex = new Map(PACKAGE_FORM_EVIDENCE.map(e=>[e.id,e]));
 const monoIndex = new Map(MONOGRAPH_FORM_EVIDENCE.map(e=>[e.id,e]));
 function exact(form:string):boolean {return classifyDosageForm(form).kind==='exact';}
+/** A provisional package physical form must remain structurally unable to match a clinical route. */
+export function isProvisionalPackageFormEvidence(e:PackageFormEvidence):boolean {
+  return e.evidenceBasis==='label-plus-reference' || e.evidenceBasis==='registry-plus-pharmacopoeia' || e.evidenceBasis==='recorded-observation';
+}
+export function isPackageFormEvidenceConsistent(e:PackageFormEvidence):boolean {
+  if(!exact(e.form)) return false;
+  if(!isProvisionalPackageFormEvidence(e)) return true;
+  if(!e.form.endsWith('(route unspecified)') || !e.evidenceNote?.trim()) return false;
+  if(e.evidenceBasis==='registry-plus-pharmacopoeia') return !!e.pharmacopoeiaUrl && !!e.relatedRegistryUrl;
+  if(e.evidenceBasis==='label-plus-reference') return !!e.corroboratingUrl && !!e.pharmacopoeiaUrl;
+  return true;
+}
 export function packageFormEvidence(row:ObservedCatalogAddition):PackageFormEvidence|undefined {
   const e=packageIndex.get(row.id);
   return e && row.productType==='دارو' && row.brand===e.brand && row.ingredient===e.ingredient &&
     (row.strength??null)===e.strength && row.form===e.observedForm &&
-    (row.sourceUrl??null)===e.observedSourceUrl && exact(e.form) ? e : undefined;
+    (row.sourceUrl??null)===e.observedSourceUrl && isPackageFormEvidenceConsistent(e) ? e : undefined;
 }
 export function monographFormEvidence(row:FormularyDrugRecord):MonographFormEvidence|undefined {
   const e=monoIndex.get(row.id);
