@@ -195,6 +195,9 @@ test('anonymous permethrin candidates never resolve package identity or clinical
 
 test('new Darukade presentations are product-scoped and preserve route and vehicle differences',()=>{
  const expected: Record<string,string> = {
+  "library-darukade-11288": "topical cream",
+  "library-darukade-29756": "vaginal irrigation solution",
+  "library-darukade-34745": "topical gel cream",
   "library-darukade-4748": "rectal ointment",
   "library-darukade-7532": "rectal ointment",
   "library-darukade-9844": "topical gel",
@@ -225,6 +228,6 @@ test('new Darukade presentations are product-scoped and preserve route and vehic
   ['rectal ointment','topical ointment'],['rectal ointment','rectal suppository'],
   ['anorectal ointment (route unspecified)','rectal ointment'],
   ['inhalation vapor drops','nebulizer solution'],['inhalation vapor drops','oral drops'],['inhalation vapor drops','nasal drops'],
-  ['oral spray (route unspecified)','oromucosal spray'],['topical gel','topical solution'],['rectal suppository','vaginal suppository']
+  ['oral spray (route unspecified)','oromucosal spray'],['topical gel','topical solution'],['rectal suppository','vaginal suppository'],['vaginal irrigation solution','topical solution'],['vaginal irrigation solution','vaginal gel'],['topical gel cream','topical gel'],['topical gel cream','topical cream']
  ]) assert.equal(equivalentDosageForm(a,b),false,a+' / '+b);
 });
