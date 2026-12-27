@@ -2,6 +2,13 @@ const normalize = (s:string) => s.normalize('NFKC').toLowerCase().trim().replace
 const groups = [
  ['solution for injection (route unspecified)'],
  ['spray solution (route unspecified)'],
+ ['oral spray (route unspecified)'],
+ ['anorectal ointment (route unspecified)'],
+ ['topical liquid (presentation unspecified)'],
+ ['rectal ointment'],
+ ['inhalation vapor drops'],
+ ['vaginal irrigation solution'],
+ ['topical gel cream'],
  ['suspension for injection (route unspecified)'],
  ['tablet','قرص','قرص خوراکی'], ['capsule','کپسول','کپسول خوراکی'], ['oral syrup','شربت خوراکی','شربت'],
  ['oral suspension','سوسپانسیون خوراکی'], ['oral solution','محلول خوراکی'],
@@ -79,9 +86,13 @@ const groups = [
 ] as const;
 const vocabulary = new Map<string,string>();
 for (const group of groups) for (const alias of group) vocabulary.set(normalize(alias),group[0]);
+/** Physical-only and conflicting presentations are never strict equivalents, even to themselves. */
+export function isNonMatchingDosageForm(form:string):boolean {
+ return form.endsWith('(route unspecified)') || form.endsWith('(presentation unspecified)');
+}
 export function equivalentDosageForm(a:string,b:string):boolean {
  const x=vocabulary.get(normalize(a)), y=vocabulary.get(normalize(b));
- return x !== undefined && x === y && !x.endsWith('(route unspecified)');
+ return x !== undefined && x === y && !isNonMatchingDosageForm(x);
 }
 
 /** Reviewed descriptions that are categorized but not safe for strict presentation equivalence.
@@ -96,7 +107,7 @@ const reviewGroups: readonly [ReviewKind, string, readonly string[]][] = [
   [
     "underspecified",
     "retail label lacks a validated clinical presentation mapping",
-    ["ژل مو", "پماد رکتال", "لوسیون", "قطره بخور", "اسپری دهانی"]
+    ["ژل مو", "پماد رکتال", "لوسیون", "قطره بخور", "اسپری دهانی", "کرم", "محلول واژینال", "کرم ژل موضعی"]
   ],
   [
     "underspecified",

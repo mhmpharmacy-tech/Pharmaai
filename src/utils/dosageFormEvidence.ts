@@ -1,6 +1,6 @@
 import type {ObservedCatalogAddition} from '../data/observedCatalogAdditions';
 import type {FormularyDrugRecord} from '../data/localDrugFormulary';
-import {classifyDosageForm} from './strictDosageForm';
+import {classifyDosageForm, isNonMatchingDosageForm} from './strictDosageForm';
 
 /** Per-record presentation corrections, distinct from regulatory status and clinical verification.
  * Never propagate a correction to other strengths, brands, containers, or records.
@@ -9,7 +9,7 @@ import {classifyDosageForm} from './strictDosageForm';
 interface PackageFormEvidence {
   id:string; brand:string; ingredient?:string; strength:string|null; observedForm:string;
   observedSourceUrl:string|null; form:string; evidenceUrl:string;
-  evidenceBasis?:'package-label'|'label-plus-reference'|'recorded-observation'|'registry-plus-pharmacopoeia';
+  evidenceBasis?:'package-label'|'label-plus-reference'|'recorded-observation'|'registry-plus-pharmacopoeia'|'catalog-label-plus-product-reference'|'label-directory-conflict';
   evidenceNote?:string; corroboratingUrl?:string; pharmacopoeiaUrl?:string; relatedRegistryUrl?:string;
 }
 interface MonographFormEvidence {
@@ -17,6 +17,200 @@ interface MonographFormEvidence {
   evidencePath:string; reviewBasis:string; evidenceUrl?:string; strictReference?:boolean;
 }
 export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
+  {
+    "id": "library-darukade-11288",
+    "brand": "Psosram",
+    "strength": null,
+    "observedForm": "کرم",
+    "observedSourceUrl": "https://darukade.com/products/supplement-eczema-and-psoriasis-and-dermatitis-1382/cream-psosram-cream-11288",
+    "form": "topical cream",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/15345611288201811741.jpg",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "80 g Psosram with product-specific cutaneous application and matching pack size.",
+    "corroboratingUrl": "https://darukade.com/products/supplement-eczema-and-psoriasis-and-dermatitis-1382/cream-psosram-cream-11288"
+  },
+  {
+    "id": "library-darukade-29756",
+    "brand": "Aseptine SeptiBody",
+    "ingredient": "Chlorhexidine digluconate",
+    "strength": "0.5%",
+    "observedForm": "محلول واژینال",
+    "observedSourceUrl": "https://darukade.com/products/cosmetic-vaginal-hygiene-1386/solution-septibody-vaginal-solution-5-29756",
+    "form": "vaginal irrigation solution",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/16414229756202692911.jpg",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Same 0.5% chlorhexidine 140 mL single-use vaginal irrigation applicators; not a skin solution or vaginal gel.",
+    "corroboratingUrl": "https://darunet.com/product/%D8%AF%D9%88%D8%B4-%D9%88%D8%A7%DA%98%DB%8C%D9%86%D8%A7%D9%84-%D8%B3%D9%BE%D8%AA%DB%8C-%D8%A8%D8%A7%D8%AF%DB%8C/"
+  },
+  {
+    "id": "library-darukade-34745",
+    "brand": "Deo Drug",
+    "ingredient": "Natamycin",
+    "strength": null,
+    "observedForm": "کرم ژل موضعی",
+    "observedSourceUrl": "https://darukade.com/products/cosmetic-women-personal-hygiene--838/gel-cream-deo-drug-natamycin-anti-fungal-gel-34745",
+    "form": "topical gel cream",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/16384434745202611211.jpg",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Exact 30 mL natamycin gel-cream for cutaneous application, not vaginal or ophthalmic; no concentration inferred.",
+    "corroboratingUrl": "https://mer30daru.com/product/476906/deo-drug-natamycin-gel-cream/"
+  },
+  {
+    "id": "library-darukade-4748",
+    "brand": "Vanta",
+    "ingredient": "Allium ampeloprasum extract",
+    "strength": null,
+    "observedForm": "پماد",
+    "observedSourceUrl": "https://darukade.com/products/cosmetic-repair-of-hemorrhoid-and-varicose--1377/ointment-anti-hemorrhoid-ointment-4748",
+    "form": "rectal ointment",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/16481747482026111411.jpg",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Same 45 mL package with eight applicators; product-specific directions include internal rectal application.",
+    "corroboratingUrl": "https://darukade.com/products/cosmetic-repair-of-hemorrhoid-and-varicose--1377/ointment-anti-hemorrhoid-ointment-4748"
+  },
+  {
+    "id": "library-darukade-7532",
+    "brand": "Rektus Rectal Ointment",
+    "ingredient": "Myrtus communis + Matricaria chamomilla",
+    "strength": "Standardized to at least 60 mg 1,8-cineole per gram as printed",
+    "observedForm": "پماد رکتال",
+    "observedSourceUrl": "https://darukade.com/products/cosmetic-repair-of-hemorrhoid-and-varicose--1377/ointment-rectus-ointment-7532",
+    "form": "rectal ointment",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/8415775322023122611.jpg",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Recorded rectal ointment and six applicators; same product directions explicitly describe rectal administration.",
+    "corroboratingUrl": "https://darukade.com/products/cosmetic-repair-of-hemorrhoid-and-varicose--1377/ointment-rectus-ointment-7532"
+  },
+  {
+    "id": "library-darukade-9844",
+    "brand": "Alopexcin",
+    "ingredient": "Minoxidil",
+    "strength": "1%",
+    "observedForm": "ژل مو",
+    "observedSourceUrl": "https://darukade.com/products/cosmetic-anti-hair-loss-29/gel-alopexcin-minoxidil-1-hair-style-gel-9844",
+    "form": "topical gel",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/1347139844201762911.jpg",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Exact 1% 150 mL hair-style gel observation, not interchangeable with other minoxidil vehicles.",
+    "corroboratingUrl": "https://darukade.com/products/cosmetic-anti-hair-loss-29/gel-alopexcin-minoxidil-1-hair-style-gel-9844"
+  },
+  {
+    "id": "library-darukade-12128",
+    "brand": "Adib Derm Burn and Wound Repair Ointment",
+    "ingredient": "Rose extract + beeswax + black nightshade + allantoin + vitamin E + chamomile",
+    "strength": "Not specified for individual ingredients",
+    "observedForm": "پماد",
+    "observedSourceUrl": "https://darukade.com/products/cosmetic-scar-repair-8/ointment-adib-derm-burn-and-wound-ointment-12128",
+    "form": "topical ointment",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/17222612128202661411.jpg",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Exact 25 g burn/wound ointment for cutaneous application; individual ingredient strength remains unspecified.",
+    "corroboratingUrl": "https://darukade.com/products/cosmetic-scar-repair-8/ointment-adib-derm-burn-and-wound-ointment-12128"
+  },
+  {
+    "id": "library-darukade-17548",
+    "brand": "Selenium Sulfide Shahre Daru",
+    "ingredient": "Selenium sulfide",
+    "strength": "2.5%",
+    "observedForm": "شامپو (لوسیون)",
+    "observedSourceUrl": "https://darukade.com/products/cosmetic-anti-dandruff-26/shampoo-selenium-sulfide-25-anti-dandruff-shampoo-17548",
+    "form": "topical liquid (presentation unspecified)",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/1001617548202372411.jpg",
+    "evidenceBasis": "label-directory-conflict",
+    "evidenceNote": "Retained label review records a medicinal lotion while the matching manufacturer/strength/volume directory calls it shampoo. Neither label is silently discarded; clinical equivalence is blocked.",
+    "corroboratingUrl": "https://pillix.ir/medicine/med-1ef8"
+  },
+  {
+    "id": "library-darukade-21175",
+    "brand": "SaliraVira Oral",
+    "ingredient": "Echinacea purpurea, Glycyrrhiza glabra, Hyssopus officinalis, Rheum palmatum, Rosmarinus officinale, Panax ginseng (as labeled)",
+    "strength": null,
+    "observedForm": "اسپری دهانی",
+    "observedSourceUrl": "https://darukade.com/products/supplement-safety-system-954/spray-saliravira-oral-spray-21175",
+    "form": "oral spray (route unspecified)",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/1658482117520216811.jpg",
+    "evidenceBasis": "recorded-observation",
+    "evidenceNote": "Exact oral spray; precise mucosal versus swallowed administration is not established. No clinical efficacy or indication inferred.",
+    "corroboratingUrl": "https://daroomaroo.com/product/%D8%A7%D8%B3%D9%BE%D8%B1%DB%8C-%D8%AF%D9%87%D8%A7%D9%86%DB%8C-%D8%B3%D8%A7%D9%84%DB%8C%D8%B1%D8%A7%D9%88%DB%8C%D8%B1%D8%A7-saliravira-oral-spray/"
+  },
+  {
+    "id": "library-darukade-21176",
+    "brand": "SaliraVira",
+    "ingredient": "Echinacea purpurea, Glycyrrhiza glabra, Hyssopus officinalis, Rheum palmatum, Rosmarinus officinale, Panax ginseng (as labeled)",
+    "strength": null,
+    "observedForm": "قطره بخور",
+    "observedSourceUrl": "https://darukade.com/products/supplement-safety-system-954/drops-saliravira-aromatherapy-21176",
+    "form": "inhalation vapor drops",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/175452117620216841.jpg",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Aromatherapy drops specified as non-oral for vapor inhalation, never a nebulizer solution, oral or nasal drops. Therapeutic claims not verified.",
+    "corroboratingUrl": "https://mosbatesabz.com/product/mim-darou-saliravira-aromatherapy-drop/"
+  },
+  {
+    "id": "library-darukade-21735",
+    "brand": "Valy Burn Ointment",
+    "ingredient": "Almond oil + Sesame oil + Olive oil + Camphor",
+    "strength": null,
+    "observedForm": "پماد",
+    "observedSourceUrl": "https://darukade.com/products/cosmetic-scar-repair-8/ointment-valy-burn-ointment-21735",
+    "form": "topical ointment",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/14353621735202173141.jpg",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Exact Valy 30 g burn ointment and matching product reference for cutaneous burns; no numerical ingredient strength inferred.",
+    "corroboratingUrl": "https://mer30daru.com/product/26519/atra-darou-sadr-azma-valy-burn-ointment/"
+  },
+  {
+    "id": "library-darukade-24062",
+    "brand": "Hemomelis",
+    "ingredient": "Hamamelis virginiana",
+    "strength": "2% as labeled; standardized to yield 2.5mg total tannin per 2.5g suppository",
+    "observedForm": "شیاف",
+    "observedSourceUrl": "https://darukade.com/products/cosmetic-repair-of-hemorrhoid-and-varicose--1377/suppository-hemomelis-24062",
+    "form": "rectal suppository",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/1057532406220224941.jpg",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Same seven-count anti-hemorrhoid suppository with matching tannin standardization and product-specific anorectal directions.",
+    "corroboratingUrl": "https://darukade.com/products/cosmetic-repair-of-hemorrhoid-and-varicose--1377/suppository-hemomelis-24062"
+  },
+  {
+    "id": "library-darukade-27486",
+    "brand": "Shifar Anti-Fissure Ointment",
+    "ingredient": "Arnebia euchroma extract",
+    "strength": null,
+    "observedForm": "پماد",
+    "observedSourceUrl": "https://darukade.com/products/cosmetic-repair-of-hemorrhoid-and-varicose--1377/ointment-shifar-anti-fissure-ointment--27486",
+    "form": "anorectal ointment (route unspecified)",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/15234627486202382611.jpg",
+    "evidenceBasis": "recorded-observation",
+    "evidenceNote": "Exact 30 g anti-fissure ointment; external versus internal anorectal administration is not established by available documentation.",
+    "corroboratingUrl": "https://darunet.com/product/%D9%BE%D9%85%D8%A7%D8%AF-%D8%B4%D9%82%D8%A7%D9%82-%D8%B4%DB%8C%D9%81%D8%A7%D8%B1-%D8%AF%D8%A7%D8%B1%D9%88-%D8%AF%D8%B1%D9%85%D8%A7%D9%86-%D8%B3%D9%84%D9%81%DA%86%DA%AF%D8%A7%D9%86/"
+  },
+  {
+    "id": "library-darukade-30638",
+    "brand": "Delta Herbal Pain Killer Ointment",
+    "ingredient": "Clove leaf essential oil + Menthol + Camphor",
+    "strength": "5% + 4% + 4%",
+    "observedForm": "پماد",
+    "observedSourceUrl": "https://darukade.com/products/cosmetic-massage-and-pain-relief-1339/ointment-delta-pain-killer-30638",
+    "form": "topical ointment",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/1012306382024111211.jpg",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Exact 60 g clove/menthol/camphor ointment; product-specific directions specify external skin application.",
+    "corroboratingUrl": "https://darukade.com/products/cosmetic-massage-and-pain-relief-1339/ointment-delta-pain-killer-30638"
+  },
+  {
+    "id": "library-darukade-30809",
+    "brand": "Dinolice Dimethicone 4% Lotion",
+    "ingredient": "Dimethicone",
+    "strength": "4% (4 g/100 mL)",
+    "observedForm": "لوسیون",
+    "observedSourceUrl": "https://darukade.com/products/cosmetic-anti-lice-1232/lotion-dimethicone-4-topical-lotion-30809",
+    "form": "topical lotion",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/15312530809202412441.jpg",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceNote": "Exact 4% 100 mL topical scalp/hair lotion, not a shampoo or oral formulation.",
+    "corroboratingUrl": "https://darukade.com/products/cosmetic-anti-lice-1232/lotion-dimethicone-4-topical-lotion-30809"
+  },
   {
     "id": "library-darooyab-1228172069",
     "brand": "Ventolin Evohaler",
@@ -785,7 +979,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedForm": "آمپول",
   "observedSourceUrl": "https://www.darooyab.ir/B-7243593577479189/FAMOTIDINE-RASTA-GENE-20-mg-2-ml-Amp",
   "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://pillix.ir/medicine/med-wyt0"
+  "evidenceUrl": "https://pillix.ir/medicine/med-wyt0",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
 },
 {
   "id": "library-darooyab-9797294284595313",
@@ -795,7 +991,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedForm": "محلول تزریقی",
   "observedSourceUrl": "https://www.darooyab.ir/B-9797294284595313/METAIODOBENZYL-GUANIDINE-(I-131)-0-5-mCi-Solution-For-Injection",
   "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://pillix.ir/medicine/med-i1is"
+  "evidenceUrl": "https://pillix.ir/medicine/med-i1is",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
 },
 {
   "id": "library-darooyab-6102135852245457",
@@ -805,7 +1003,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedForm": "محلول تزریقی",
   "observedSourceUrl": "https://www.darooyab.ir/B-6102135852245457/METAIODOBENZYL-GUANIDINE-(I-131)-50-mCi-Solution-For-Injection",
   "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://pillix.ir/medicine/med-ovfu"
+  "evidenceUrl": "https://pillix.ir/medicine/med-ovfu",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
 },
 {
   "id": "library-darooyab-4463776872458318",
@@ -815,7 +1015,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedForm": "سوسپانسیون تزریقی",
   "observedSourceUrl": "https://www.darooyab.ir/B-4463776872458318/WHARTOCELL-30000000-cells-3ml-Suspension-For-Injection",
   "form": "suspension for injection (route unspecified)",
-  "evidenceUrl": "https://daroomaroo.com/product/سوسپانسیون-برای-تزریق-وارتوسل-30-میلیون/"
+  "evidenceUrl": "https://daroomaroo.com/product/سوسپانسیون-برای-تزریق-وارتوسل-30-میلیون/",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
 },
 {
   "id": "library-darooyab-1228043680",
@@ -825,7 +1027,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedForm": "آمپول",
   "observedSourceUrl": "https://www.darooyab.ir/B-1228043680/IPICLOMIN-20MG-2ML-AMP",
   "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_47999.html"
+  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_47999.html",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
 },
 {
   "id": "library-darooyab-1228045400",
@@ -835,7 +1039,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedForm": "آمپول",
   "observedSourceUrl": "https://www.darooyab.ir/B-1228045400/FERTIGEST-25MG-AMP",
   "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_F/DRUG_36689.html"
+  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_F/DRUG_36689.html",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
 },
 {
   "id": "library-darooyab-1228052620",
@@ -845,7 +1051,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedForm": "آمپول",
   "observedSourceUrl": "https://www.darooyab.ir/B-1228052620/IPOSTIGMIN-0-5MG-1ML-AMP",
   "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_48070.html"
+  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/drug_I/DRUG_48070.html",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
 },
 {
   "id": "library-darooyab-1228036330",
@@ -855,7 +1063,9 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "observedForm": "آمپول",
   "observedSourceUrl": "https://www.darooyab.ir/B-1228036330/DEMITRON-4MG-2ML-AMP",
   "form": "solution for injection (route unspecified)",
-  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/AccessMedicina/Vidal/drug_D/DRUG_24323.html"
+  "evidenceUrl": "https://accessmedicina.mhmedical.com/data/AccessMedicina/Vidal/drug_D/DRUG_24323.html",
+  "evidenceBasis": "recorded-observation",
+  "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match."
 },
 {
   "id": "library-darooyab-1228031977",
@@ -1508,12 +1718,16 @@ const monoIndex = new Map(MONOGRAPH_FORM_EVIDENCE.map(e=>[e.id,e]));
 function exact(form:string):boolean {return classifyDosageForm(form).kind==='exact';}
 /** A provisional package physical form must remain structurally unable to match a clinical route. */
 export function isProvisionalPackageFormEvidence(e:PackageFormEvidence):boolean {
-  return e.evidenceBasis==='label-plus-reference' || e.evidenceBasis==='registry-plus-pharmacopoeia' || e.evidenceBasis==='recorded-observation';
+  return e.evidenceBasis==='label-plus-reference' || e.evidenceBasis==='registry-plus-pharmacopoeia' || e.evidenceBasis==='recorded-observation' || e.evidenceBasis==='label-directory-conflict';
 }
 export function isPackageFormEvidenceConsistent(e:PackageFormEvidence):boolean {
   if(!exact(e.form)) return false;
-  if(!isProvisionalPackageFormEvidence(e)) return true;
-  if(!e.form.endsWith('(route unspecified)') || !e.evidenceNote?.trim()) return false;
+  if(!isProvisionalPackageFormEvidence(e)) {
+    if(isNonMatchingDosageForm(e.form)) return false;
+    return e.evidenceBasis!=='catalog-label-plus-product-reference' || (!!e.corroboratingUrl && !!e.evidenceNote?.trim());
+  }
+  if(!isNonMatchingDosageForm(e.form) || !e.evidenceNote?.trim()) return false;
+  if(e.evidenceBasis==='label-directory-conflict') return e.form.endsWith('(presentation unspecified)') && !!e.corroboratingUrl;
   if(e.evidenceBasis==='registry-plus-pharmacopoeia') return !!e.pharmacopoeiaUrl && !!e.relatedRegistryUrl;
   if(e.evidenceBasis==='label-plus-reference') return !!e.corroboratingUrl && !!e.pharmacopoeiaUrl;
   return true;
