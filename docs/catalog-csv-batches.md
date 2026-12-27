@@ -49,3 +49,7 @@ The proposed catalogue reaches 2,286 verified photo-linked GTINs across 4,150 re
 ## Draft intake through round 392 (2026-12-27)
 
 The proposed catalogue reaches 2,291 verified photo-linked GTINs across 4,155 references and 4,111 source URLs. Five additional exact packages since round 391. Secondary directory metadata remains separate from original printed barcode evidence. No clinical or regulatory validation is implied.
+
+## Draft intake through round 393 (2026-12-27)
+
+The proposed catalogue reaches 2,299 verified photo-linked GTINs across 4,163 references and 4,119 source URLs. Eight additional exact packages since round 392, including Drosil with Honey children's syrup and Beurer BM53. Secondary directory metadata remains separate from original printed barcode evidence. No clinical or regulatory validation is implied.
