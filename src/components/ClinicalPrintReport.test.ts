@@ -13,6 +13,8 @@ import {
   sortInteractionsBySeverity,
 } from './ClinicalPrintReport';
 import { InteractionMatrixView } from './InteractionMatrixView';
+import { summarizePrescriptionRisk } from '../utils/pharmacyLogic';
+import { evaluateDrugDiseaseInteractions } from '../utils/drugDiseaseInteractions';
 import { PrescriptionBasket } from './PrescriptionBasket';
 
 const warfarin: MedicationItem = {
@@ -410,4 +412,19 @@ test('active interaction cards expose each preserved local rule and source', () 
   assert.match(html, /مرجع الف/);
   assert.match(html, /مرجع ب/);
   assert.match(html, /ارجاع منبع ثبت نشده/);
+});
+
+test('one medication can have a critical disease finding without a drug pair', () => {
+  const alerts = evaluateDrugDiseaseInteractions([metformin], ['advanced-kidney-disease']);
+  const summary = summarizePrescriptionRisk([metformin], alerts);
+  assert.equal(summary.overallLevel, 'critical');
+  assert.equal(summary.majorCount, 1);
+  const html = renderToStaticMarkup(createElement(ClinicalPrintReport, {
+    mode: 'full', medications: [metformin], selectedMedication: metformin, interactions: [],
+    patientConditions: ['advanced-kidney-disease'], riskSummary: summary, clinicalSummary: '',
+  }));
+  assert.match(html, /۱ تداخل ثبت‌شده/);
+  assert.match(html, /دارای تداخل شدید/);
+  assert.match(html, /تداخل بین دو دارو گزارش نشد/);
+  assert.equal(summarizePrescriptionRisk([metformin], [...alerts, interactions[1]]).majorCount, 2);
 });

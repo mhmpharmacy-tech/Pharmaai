@@ -10,6 +10,7 @@ import {
 } from './components/ClinicalPrintReport';
 import { DrugIdentificationView } from './components/DrugIdentificationView';
 import { HistoryView } from './components/HistoryView';
+import { evaluateDrugDiseaseInteractions } from './utils/drugDiseaseInteractions';
 import { InteractionMatrixView } from './components/InteractionMatrixView';
 import { LocalFormularyView } from './components/LocalFormularyView';
 import { PrescriptionBasket } from './components/PrescriptionBasket';
@@ -194,8 +195,11 @@ function AppShell() {
   }, [medications, aiInteractions]);
 
   const riskSummary = useMemo(
-    () => summarizePrescriptionRisk(medications, interactions),
-    [medications, interactions]
+    () => summarizePrescriptionRisk(medications, [
+      ...interactions,
+      ...evaluateDrugDiseaseInteractions(medications, patientConditions),
+    ]),
+    [medications, interactions, patientConditions]
   );
 
   const selectedMedication = useMemo(
