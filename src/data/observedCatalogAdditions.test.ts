@@ -173,8 +173,6 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
     ['library-darukade-26806', undefined],
     ['library-darukade-35284', undefined],
     ['library-darukade-35283', undefined],
-    ['library-darukade-34265', 1],
-    ['library-darukade-34269', 1],
     ['library-manufacturer-tosan-brimonidine-033-30g', undefined],
     ['library-darooyab-1228152177', undefined],
     ['library-darooyab-1228079801', undefined],
@@ -3319,6 +3317,17 @@ test('GTIN package photos retain the exact pack count and original credited imag
     else assert.match(r.packagePhotoUrl!, /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/);
     assert.ok(r.alsoObservedInPhoto);
   }
+});
+
+test('conflicting AquaGum model mappings remain browse references only', () => {
+  for (const id of ['library-darukade-34265', 'library-darukade-34269']) {
+    const row = rows.find(r => r.id === id);
+    assert.match(row?.reviewNote ?? '', /Conflicting printed GTIN/);
+    assert.equal(row?.gtinOnLabel, undefined);
+    assert.equal(row?.alsoObservedInPhoto, false);
+    assert.ok(row?.packagePhotoUrl && row?.sourceUrl);
+  }
+  assert.ok(!rows.some(r => ['06269474300359', '06269474300472'].includes(r.gtinOnLabel ?? '')));
 });
 
 test('catalogue photo UI renders the source photo and suppresses unrelated URLs', () => {
