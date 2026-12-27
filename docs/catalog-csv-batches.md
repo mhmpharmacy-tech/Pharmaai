@@ -21,3 +21,7 @@ Staging keeps each canonical package once across sources, excludes packages alre
 ## Merged intake through round 378
 
 The reconciled catalogue contains 2,185 verified photo-linked GTINs across 3,845 browse-only references with 3,802 source URLs. Rounds 377–378 add 15 exact packages; two AquaGum presentations remain unverified browse references with their conflicting GTIN mappings quarantined and excluded from exact GTIN recognition. Existing verified records are retained once.
+
+## Draft intake through round 379 (2026-12-27)
+
+The proposed catalogue reaches 2,192 verified photo-linked GTINs across 3,852 browse-only references with 3,809 source URLs. Seven additional exact packages compared with reconciled main; the two disputed AquaGum entries remain browse references only. No clinical or regulatory validation is implied.
