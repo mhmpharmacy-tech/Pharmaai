@@ -12,23 +12,31 @@ import { useMemo, useState } from 'react';
 import type {
   DrugInteraction,
   MedicationItem,
+  PatientCondition,
   SeverityFilter,
 } from '../types/pharmacy';
 import type { InteractionActionLevel } from '../utils/interactionRules';
 import {
   evaluateDuplicateTherapies,
   evaluateMultiDrugAlerts,
+  filterInteractionsByActionLevel,
   filterInteractionsBySeverity,
   getActionLevelLabelFa,
   getInteractionRuleActionCounts,
+  getInteractionRuleCitationCoverage,
   getInteractionRuleCount,
+  getInteractionScreeningCoverage,
   searchInteractionRules,
+  sortInteractionsByActionUrgency,
 } from '../utils/pharmacyLogic';
 import { useLanguage } from '../i18n/LanguageContext';
+import { evaluateDrugDiseaseInteractions, PATIENT_CONDITION_OPTIONS } from '../utils/drugDiseaseInteractions';
 
 interface InteractionMatrixViewProps {
   medications: MedicationItem[];
   interactions: DrugInteraction[];
+  conditions?: PatientCondition[];
+  onConditionsChange?: (conditions: PatientCondition[]) => void;
   isChecking: boolean;
   onRecheckWithAi: () => Promise<void>;
   onPrintFullReport?: () => void;
@@ -68,6 +76,8 @@ function getActionBadgeClass(level?: InteractionActionLevel): string {
 export function InteractionMatrixView({
   medications,
   interactions,
+  conditions = [],
+  onConditionsChange,
   isChecking,
   onRecheckWithAi,
   onPrintFullReport,
@@ -76,13 +86,22 @@ export function InteractionMatrixView({
   const [viewMode, setViewMode] = useState<'prescription' | 'library'>('prescription');
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>('all');
   const [actionFilter, setActionFilter] = useState<InteractionActionLevel | 'all'>('all');
+  const [sortMode, setSortMode] = useState<'severity' | 'action'>('severity');
   const [ruleQuery, setRuleQuery] = useState('');
 
-  const filtered = filterInteractionsBySeverity(interactions, severityFilter);
+  const filteredByCriteria = filterInteractionsByActionLevel(
+    filterInteractionsBySeverity(interactions, severityFilter), actionFilter
+  );
+  const filtered = sortMode === 'action'
+    ? sortInteractionsByActionUrgency(filteredByCriteria)
+    : filteredByCriteria;
   const duplicateAlerts = useMemo(() => evaluateDuplicateTherapies(medications), [medications]);
   const multiDrugAlerts = useMemo(() => evaluateMultiDrugAlerts(medications), [medications]);
+  const diseaseAlerts = useMemo(() => evaluateDrugDiseaseInteractions(medications, conditions), [medications, conditions]);
   const totalRuleCount = getInteractionRuleCount();
+  const coverage = useMemo(() => getInteractionScreeningCoverage(medications), [medications]);
   const actionCounts = useMemo(() => getInteractionRuleActionCounts(), []);
+  const citationCoverage = useMemo(() => getInteractionRuleCitationCoverage(), []);
   const libraryRules = useMemo(
     () => searchInteractionRules(ruleQuery, severityFilter, actionFilter),
     [ruleQuery, severityFilter, actionFilter]
@@ -91,6 +110,7 @@ export function InteractionMatrixView({
   const moderateCount = interactions.filter((i) => i.severity === 'moderate').length;
   const minorCount = interactions.filter((i) => i.severity === 'minor').length;
   const totalOverlapAlerts = duplicateAlerts.length + multiDrugAlerts.length;
+  const medicationPairCount = (medications.length * (medications.length - 1)) / 2;
 
   return (
     <section
@@ -140,6 +160,118 @@ export function InteractionMatrixView({
           </button>
         </div>
       </div>
+
+      {medications.length > 0 && (
+        <div
+          data-testid="interaction-diagnostic-counts"
+          className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 tabular-nums"
+          aria-label={locale === 'en' ? 'Screening diagnostic counts' : 'شمارش تشخیصی غربالگری'}
+        >
+          <span>
+            {locale === 'en'
+              ? `${fmtDigits(medicationPairCount)} possible medication pairs`
+              : `${fmtDigits(medicationPairCount)} زوج بالقوهٔ دارویی`}
+          </span>
+          <span>
+            {locale === 'en'
+              ? `${fmtDigits(interactions.length)} pairwise findings`
+              : `${fmtDigits(interactions.length)} هشدار زوجی`}
+          </span>
+          <span>
+            {locale === 'en'
+              ? `${fmtDigits(duplicateAlerts.length)} duplicate-therapy findings`
+              : `${fmtDigits(duplicateAlerts.length)} هشدار تکرار درمان`}
+          </span>
+          <span>
+            {locale === 'en'
+              ? `${fmtDigits(multiDrugAlerts.length)} multi-drug findings`
+              : `${fmtDigits(multiDrugAlerts.length)} هشدار چنددارویی`}
+          </span>
+          <span>
+            {locale === 'en'
+              ? `${fmtDigits(diseaseAlerts.length)} drug-disease findings`
+              : `${fmtDigits(diseaseAlerts.length)} هشدار دارو و بیماری`}
+          </span>
+        </div>
+      )}
+
+      <fieldset className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+        <legend className="px-1 text-sm font-bold text-slate-800">
+          {locale === 'en' ? 'Patient conditions for screening' : 'بیماری‌های بیمار برای غربالگری'}
+        </legend>
+        <p className="mb-2 text-xs leading-5 text-slate-600">
+          {locale === 'en'
+            ? 'Select conditions reported by the patient or clinician. This is a screening aid, not a diagnosis.'
+            : 'فقط بیماری‌هایی را انتخاب کنید که بیمار یا درمانگر گزارش کرده است؛ این بخش تشخیص بیماری نیست.'}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {PATIENT_CONDITION_OPTIONS.map((option) => {
+            const selected = conditions.includes(option.value);
+            return (
+              <label key={option.value} className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium ${selected ? 'border-teal-700 bg-teal-50 text-teal-900' : 'border-slate-200 bg-white text-slate-700'}`}>
+                <input
+                  type="checkbox"
+                  checked={selected}
+                  onChange={() => onConditionsChange?.(
+                    selected ? conditions.filter((value) => value !== option.value) : [...conditions, option.value]
+                  )}
+                  className="accent-teal-700"
+                />
+                {locale === 'en' ? option.labelEn : option.labelFa}
+              </label>
+            );
+          })}
+        </div>
+        {conditions.length > 0 && (diseaseAlerts.length > 0 ? (
+          <div className="mt-3 space-y-2" data-testid="drug-disease-alerts">
+            {diseaseAlerts.map((alert) => (
+              <article key={alert.id} className={`rounded-lg border p-3 text-xs leading-5 ${alert.severity === 'major' ? 'border-red-300 bg-red-50 text-red-950' : 'border-amber-300 bg-amber-50 text-amber-950'}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <strong>{alert.medication} · {locale === 'en' ? alert.conditionLabelEn : alert.conditionLabelFa}</strong>
+                  <span className="rounded-full border border-current px-2 py-0.5 font-semibold">
+                    {locale === 'en' ? `${alert.severity} · ${alert.actionLevel}` : `${alert.severity === 'major' ? 'شدید' : alert.severity === 'moderate' ? 'متوسط' : 'خفیف'} · ${alert.actionLevel}`}
+                  </span>
+                </div>
+                <p className="mt-1">{alert.clinicalEffect}</p>
+                <p className="mt-1 font-medium">{alert.management}</p>
+                <p className="mt-1 text-[10px] opacity-75">{locale === 'en' ? 'Evidence reference' : 'شناسه مرجع'}: {alert.sourceRef}</p>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-3 rounded-lg border border-slate-200 bg-white p-3 text-xs leading-5 text-slate-600">
+            {locale === 'en'
+              ? 'No matching drug-disease rule was found in the limited local set. This does not establish safety.'
+              : 'در قواعد محدود محلی هشدار منطبق پیدا نشد؛ این نتیجه ایمنی را تأیید نمی‌کند.'}
+          </p>
+        ))}
+      </fieldset>
+
+      {medications.length > 0 && (
+        <div role="note" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-6 text-amber-950">
+          {locale === 'en'
+            ? 'Screening uses a limited local ruleset. Every result requires pharmacist review; a missing alert does not establish safety.'
+            : 'غربالگری بر پایه قواعد محدود محلی است. همه نتایج نیازمند بازبینی داروساز هستند؛ نبود هشدار به معنی تأیید ایمنی نیست.'}
+          <p className="mt-1">
+            {locale === 'en'
+              ? `Local rule names match ${fmtDigits(coverage.matchedMedicationCount)} of ${fmtDigits(medications.length)} medication entries. This does not show complete pair coverage.`
+              : `نام ${fmtDigits(coverage.matchedMedicationCount)} از ${fmtDigits(medications.length)} قلم دارو با دست‌کم یک قاعده محلی تطبیق دارد؛ این به معنی پوشش کامل همه زوج‌ها نیست.`}
+          </p>
+          {coverage.unmatchedHighAlertMedications.length > 0 && (
+            <p className="mt-1 font-bold text-red-900">
+              {locale === 'en'
+                ? `${fmtDigits(coverage.unmatchedHighAlertMedications.length)} high-alert medication(s) have no matching local interaction rule.`
+                : `${fmtDigits(coverage.unmatchedHighAlertMedications.length)} قلم داروی پرخطر در نسخه، قاعده تداخل محلیِ منطبق ندارد.`}
+            </p>
+          )}
+          {coverage.unmatchedMedications.length > 0 && (
+            <p className="mt-1 font-semibold">
+              {locale === 'en' ? 'No local rule found for: ' : 'داروهای فاقد قاعده در بانک محلی: '}
+              {coverage.unmatchedMedications.map((med) => med.persianName || med.genericName || med.brandName || (locale === 'en' ? 'Unnamed drug' : 'داروی بدون نام')).join('، ')}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Mode Switch & Filter Bar */}
       <div className="no-print mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -222,6 +354,58 @@ export function InteractionMatrixView({
         </span>
       </div>
 
+      {viewMode === 'prescription' && (
+        <div className="no-print mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="group"
+            aria-label="فیلتر سطح اقدام تداخل‌های نسخه فعال"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {ACTION_FILTER_OPTIONS.map((opt) => {
+              const active = actionFilter === opt.value;
+              const severityFiltered = filterInteractionsBySeverity(interactions, severityFilter);
+              const count = opt.value === 'all'
+                ? severityFiltered.length
+                : filterInteractionsByActionLevel(severityFiltered, opt.value).length;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setActionFilter(opt.value)}
+                  className={`min-h-[32px] whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors tabular-nums ${
+                    active
+                      ? 'border-teal-700 bg-teal-700 text-white'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {opt.label} ({fmtDigits(count)})
+                </button>
+              );
+            })}
+          </div>
+          <div role="group" aria-label="مرتب‌سازی هشدارهای تداخل" className="flex items-center gap-1.5 text-[11px]">
+            <span className="text-slate-500">مرتب‌سازی:</span>
+            <button
+              type="button"
+              aria-pressed={sortMode === 'severity'}
+              onClick={() => setSortMode('severity')}
+              className={`min-h-[32px] rounded-lg border px-2.5 py-1 font-semibold ${sortMode === 'severity' ? 'border-slate-700 bg-slate-700 text-white' : 'border-slate-200 bg-white text-slate-700'}`}
+            >
+              شدت تداخل
+            </button>
+            <button
+              type="button"
+              aria-pressed={sortMode === 'action'}
+              onClick={() => setSortMode('action')}
+              className={`min-h-[32px] rounded-lg border px-2.5 py-1 font-semibold ${sortMode === 'action' ? 'border-slate-700 bg-slate-700 text-white' : 'border-slate-200 bg-white text-slate-700'}`}
+            >
+              فوریت اقدام
+            </button>
+          </div>
+        </div>
+      )}
+
       {viewMode === 'library' && (
         <div
           role="group"
@@ -250,6 +434,14 @@ export function InteractionMatrixView({
         </div>
       )}
 
+      {viewMode === 'library' && (
+        <p role="note" className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-6 text-slate-700">
+          {locale === 'en'
+            ? `${fmtDigits(citationCoverage.rulesWithSourceRef)} of ${fmtDigits(citationCoverage.totalRules)} rules have a recorded source citation. Recorded citations may be historical and should be checked against current references.`
+            : `برای ${fmtDigits(citationCoverage.totalRules)} قاعده، ${fmtDigits(citationCoverage.rulesWithSourceRef)} ارجاع منبع ثبت شده است. ارجاع‌های موجود ممکن است تاریخی باشند و باید با منابع روز بررسی شوند.`}
+        </p>
+      )}
+
       {/* Results */}
       {viewMode === 'library' ? (
         <div className="mt-6 space-y-3" data-testid="interaction-library-list">
@@ -275,6 +467,18 @@ export function InteractionMatrixView({
                       {labelA} <span className="mx-1 text-slate-400">+</span> {labelB}
                     </h2>
                     <div className="flex flex-wrap items-center gap-2">
+                      {rule.sourceRef && (
+                        <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                          {locale === 'en'
+                            ? `Source: ${rule.sourceRef} (verify current ref)`
+                            : `مرجع: ${rule.sourceRef} (تاریخی — تطبیق با مرجع روز)`}
+                        </span>
+                      )}
+                      {!rule.sourceRef && (
+                        <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
+                          {locale === 'en' ? 'No source citation recorded' : 'ارجاع منبع ثبت نشده'}
+                        </span>
+                      )}
                       {rule.actionLevel && (
                         <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${getActionBadgeClass(rule.actionLevel)}`}>
                           {getActionLevelLabelFa(rule.actionLevel)}
@@ -407,6 +611,13 @@ export function InteractionMatrixView({
                   </h2>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {item.sourceRef && (
+                      <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                        {locale === 'en'
+                          ? `Source: ${item.sourceRef} (verify current ref)`
+                          : `مرجع: ${item.sourceRef} (تاریخی — تطبیق با مرجع روز)`}
+                      </span>
+                    )}
                     {item.actionLevel && (
                       <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${getActionBadgeClass(item.actionLevel)}`}>
                         {getActionLevelLabelFa(item.actionLevel)}
@@ -455,6 +666,37 @@ export function InteractionMatrixView({
                     </dd>
                   </div>
                 </dl>
+                {(item.sources?.length || item.source) && (
+                  <div className="mt-3 flex flex-wrap gap-2" aria-label="منبع تحلیل تداخل">
+                    {(item.sources ?? [item.source!]).map((source) => (
+                      <span key={source} className="rounded-full border border-slate-200 bg-white/70 px-2.5 py-1 text-[11px] font-medium text-slate-600">
+                        {source === 'clinical-rule' ? 'ارزیابی قواعد محلی' : 'ارزیابی هوش مصنوعی'}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {item.ruleEvidence && item.ruleEvidence.length > 0 && (
+                  <details className="mt-4 rounded-lg border border-slate-200 bg-white/75 px-3 py-2.5">
+                    <summary className="cursor-pointer text-xs font-semibold text-slate-700">
+                      شواهد قواعد محلی ({fmtDigits(item.ruleEvidence.length)})
+                    </summary>
+                    <ol className="mt-3 space-y-3 border-r-2 border-teal-100 pr-3">
+                      {item.ruleEvidence.map((evidence) => (
+                        <li key={evidence.ruleId ?? evidence.id} className="space-y-1 text-xs leading-6">
+                          <p className="font-semibold text-slate-800">
+                            {evidence.ruleId ?? evidence.id}
+                            {evidence.sourceRef
+                              ? <span className="mr-2 font-normal text-slate-500">· مرجع: {evidence.sourceRef}</span>
+                              : <span className="mr-2 font-medium text-amber-800">· ارجاع منبع ثبت نشده</span>}
+                          </p>
+                          <p className="text-slate-700">{evidence.mechanism}</p>
+                          <p className="text-slate-700">{evidence.clinicalEffect}</p>
+                          <p className="text-slate-800">{evidence.management}</p>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                )}
               </article>
             );
           })}

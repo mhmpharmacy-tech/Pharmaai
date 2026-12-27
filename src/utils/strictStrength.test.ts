@@ -180,7 +180,7 @@ test('anonymous permethrin candidates never resolve package identity or clinical
   const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id==='library-photo-permethrin-topical-1-60');
   assert.ok(row);
   const review=PACKAGE_PRESENTATION_REVIEW.find(p=>p.id===row.id);
-  assert.ok(review);
+  assert.ok(review && 'candidatePackages' in review);
   assert.ok(review.candidatePackages.length>=6);
   assert.equal(new Set(review.candidatePackages.map(c=>c.source)).size,review.candidatePackages.length);
   for(const c of review.candidatePackages){

@@ -289,6 +289,15 @@ export const PEDIATRIC_DRUG_RULES: PediatricDrugRule[] = [
         unitLabelFa: 'قرص',
       },
       {
+        id: 'ibu-drops-40',
+        labelFa: 'قطره خوراکی اطفال ۴۰ میلی‌گرم در ۱ سی‌سی (40 mg/mL)',
+        type: 'liquid',
+        mgAmount: 40,
+        perMl: 1,
+        unitLabelFa: 'سی‌سی (mL)',
+        isConcentratedDrops: true,
+      },
+      {
         id: 'ibu-tab-400',
         labelFa: 'قرص ۴۰۰ میلی‌گرم',
         type: 'solid',
@@ -1114,6 +1123,296 @@ export const PEDIATRIC_DRUG_RULES: PediatricDrugRule[] = [
       'با یا بدون غذا قابل مصرف است.',
     ],
   },
+  // ======================== PEDIATRIC DOSING 5TH EDITION ADDITIONS ========================
+  {
+    drugKey: 'erythromycin',
+    status: 'supported',
+    displayNameFa: 'اریترومایسین',
+    displayNameEn: 'Erythromycin',
+    indications: [
+      {
+        id: 'standard',
+        labelFa: 'عفونت‌های باکتریایی حساس (ویرایش ۵ اطفال)',
+        mode: 'weight-per-day',
+        minMgPerKg: 30,
+        maxMgPerKg: 40,
+        dosesPerDayMin: 4,
+        dosesPerDayMax: 4,
+        intervalLabelFa: 'منقسم هر ۶ ساعت (QID)',
+        maxSingleMg: 500,
+        maxDailyMg: 2000,
+        minAgeMonths: 1,
+        underAgeWarningFa:
+          'در نوزادان زیر ۱ ماه، مصرف اریترومایسین با خطر تنگی پیلور همراه است و نیازمند ارزیابی متخصص است (REQUIRE_REVIEW).',
+        clinicalNotesFa: [
+          'بر اساس Pediatric Dosing 5th Edition: سوسپانسیون ۲۰۰ mg/5mL ≈ ۰.۲۵ × وزن (mL) QID.',
+        ],
+        referenceLabelFa: 'Pediatric Dosing 5th Edition (دکتر فرشاد عابدی) — نیازمند تطبیق داروساز',
+      },
+    ],
+    formulations: [
+      {
+        id: 'ery-susp-200',
+        labelFa: 'سوسپانسیون ۲۰۰ میلی‌گرم در ۵ سی‌سی (40 mg/mL)',
+        type: 'liquid',
+        mgAmount: 200,
+        perMl: 5,
+        unitLabelFa: 'سی‌سی (mL)',
+      },
+    ],
+    generalWarningsFa: [
+      'مهارکننده قوی CYP3A4 و طولانی‌کننده QT است؛ تداخل‌های دارویی بررسی شود.',
+    ],
+  },
+  {
+    drugKey: 'clindamycin',
+    status: 'supported',
+    displayNameFa: 'کلیندامایسین',
+    displayNameEn: 'Clindamycin',
+    indications: [
+      {
+        id: 'standard',
+        labelFa: 'عفونت‌های پوست/بافت نرم یا بی‌هوازی',
+        mode: 'weight-per-day',
+        minMgPerKg: 20,
+        maxMgPerKg: 40,
+        dosesPerDayMin: 3,
+        dosesPerDayMax: 4,
+        intervalLabelFa: 'منقسم هر ۶ تا ۸ ساعت (TDS یا QID)',
+        maxSingleMg: 450,
+        maxDailyMg: 1800,
+        minAgeMonths: 1,
+        underAgeWarningFa:
+          'در نوزادان زیر ۱ ماه، دوز کلیندامایسین نیازمند پروتکل تخصصی نوزادان است (REQUIRE_REVIEW).',
+        clinicalNotesFa: [
+          'بر اساس Pediatric Dosing 5th Edition: سوسپانسیون ۷۵ mg/5mL ≈ ۰.۳۳ تا ۰.۶۶ × وزن (mL) در هر نوبت TDS/QID.',
+        ],
+        referenceLabelFa: 'Pediatric Dosing 5th Edition (دکتر فرشاد عابدی) — نیازمند تطبیق داروساز',
+      },
+    ],
+    formulations: [
+      {
+        id: 'clinda-susp-75',
+        labelFa: 'سوسپانسیون ۷۵ میلی‌گرم در ۵ سی‌سی (15 mg/mL)',
+        type: 'liquid',
+        mgAmount: 75,
+        perMl: 5,
+        unitLabelFa: 'سی‌سی (mL)',
+      },
+      {
+        id: 'clinda-cap-150',
+        labelFa: 'کپسول ۱۵۰ میلی‌گرم',
+        type: 'solid',
+        mgAmount: 150,
+        unitLabelFa: 'کپسول',
+      },
+    ],
+    generalWarningsFa: [
+      'در صورت بروز اسهال شدید یا خونی، خطر کولیت ناشی از کلستریدیوئیدس دیفیسیل ارزیابی شود.',
+    ],
+  },
+  {
+    drugKey: 'tmp-smx',
+    status: 'supported',
+    displayNameFa: 'کوتریموکسازول (TMP-SMX)',
+    displayNameEn: 'Sulfamethoxazole / Trimethoprim',
+    componentNoteFa: 'تمام محاسبات بر اساس «جزء تریمتوپریم (TMP)» انجام می‌شود.',
+    indications: [
+      {
+        id: 'standard',
+        labelFa: 'عفونت ادراری یا حساس معمول (جزء TMP)',
+        mode: 'weight-per-day',
+        minMgPerKg: 8,
+        maxMgPerKg: 8,
+        dosesPerDayMin: 2,
+        dosesPerDayMax: 2,
+        intervalLabelFa: 'منقسم هر ۱۲ ساعت (BD)',
+        maxSingleMg: 160,
+        maxDailyMg: 320,
+        minAgeMonths: 2,
+        underAgeWarningFa:
+          'کوتریموکسازول در زیر ۲ ماه به دلیل خطر کرن‌ایکتروس منع مصرف دارد (REQUIRE_REVIEW).',
+        clinicalNotesFa: [
+          'بر اساس Pediatric Dosing 5th Edition: سوسپانسیون ۴۰/۲۰۰ mg/5mL ≈ ۰.۵ × وزن (mL) BD.',
+        ],
+        referenceLabelFa: 'Pediatric Dosing 5th Edition (دکتر فرشاد عابدی) — نیازمند تطبیق داروساز',
+      },
+    ],
+    formulations: [
+      {
+        id: 'tmpsmx-susp-40',
+        labelFa: 'سوسپانسیون ۴۰/۲۰۰ (۴۰ میلی‌گرم TMP در ۵ سی‌سی)',
+        type: 'liquid',
+        mgAmount: 40,
+        perMl: 5,
+        unitLabelFa: 'سی‌سی (mL)',
+      },
+    ],
+    generalWarningsFa: [
+      'پیش از مصرف سابقه کمبود G6PD و حساسیت سولفونامیدی بررسی شود و مایعات کافی توصیه گردد.',
+    ],
+  },
+  {
+    drugKey: 'nitrofurantoin',
+    status: 'supported',
+    displayNameFa: 'نیتروفورانتوئین',
+    displayNameEn: 'Nitrofurantoin',
+    indications: [
+      {
+        id: 'uti-tx',
+        labelFa: 'عفونت ادراری پایین (درمان)',
+        mode: 'weight-per-day',
+        minMgPerKg: 5,
+        maxMgPerKg: 7,
+        dosesPerDayMin: 4,
+        dosesPerDayMax: 4,
+        intervalLabelFa: 'منقسم هر ۶ ساعت (QID)',
+        maxSingleMg: 100,
+        maxDailyMg: 400,
+        minAgeMonths: 1,
+        underAgeWarningFa:
+          'در نوزادان زیر ۱ ماه به دلیل خطر آنمی همولیتیک منع مصرف دارد (REQUIRE_REVIEW).',
+        clinicalNotesFa: [
+          'بر اساس Pediatric Dosing 5th Edition: سوسپانسیون ۵۰ mg/5mL ≈ ۰.۱۵ × وزن (mL) QID.',
+          'در پیلونفریت (عفونت کلیه) کاربرد ندارد و باید همراه غذا مصرف شود.',
+        ],
+        referenceLabelFa: 'Pediatric Dosing 5th Edition (دکتر فرشاد عابدی) — نیازمند تطبیق داروساز',
+      },
+    ],
+    formulations: [
+      {
+        id: 'nitro-susp-50',
+        labelFa: 'سوسپانسیون ۵۰ میلی‌گرم در ۵ سی‌سی (10 mg/mL)',
+        type: 'liquid',
+        mgAmount: 50,
+        perMl: 5,
+        unitLabelFa: 'سی‌سی (mL)',
+      },
+    ],
+    generalWarningsFa: [
+      'در کمبود G6PD و نارسایی قابل‌توجه کلیه احتیاط یا منع مصرف دارد.',
+    ],
+  },
+  {
+    drugKey: 'hydroxyzine',
+    status: 'supported',
+    displayNameFa: 'هیدروکسی‌زین',
+    displayNameEn: 'Hydroxyzine',
+    indications: [
+      {
+        id: 'pruritus',
+        labelFa: 'خارش / آلرژی (با احتیاط خواب‌آلودگی)',
+        mode: 'weight-per-day',
+        minMgPerKg: 1.5,
+        maxMgPerKg: 2,
+        dosesPerDayMin: 3,
+        dosesPerDayMax: 4,
+        intervalLabelFa: 'منقسم هر ۶ تا ۸ ساعت (TDS/QID)',
+        maxSingleMg: 25,
+        maxDailyMg: 100,
+        minAgeMonths: 12,
+        underAgeWarningFa:
+          'در کودکان زیر ۱ سال نیازمند ارزیابی مستقیم پزشک است (REQUIRE_REVIEW).',
+        clinicalNotesFa: [
+          'بر اساس Pediatric Dosing 5th Edition: شربت ۱۰ mg/5mL ≈ ۰.۲۵ × وزن (mL) TDS.',
+        ],
+        referenceLabelFa: 'Pediatric Dosing 5th Edition (دکتر فرشاد عابدی) — نیازمند تطبیق داروساز',
+      },
+    ],
+    formulations: [
+      {
+        id: 'hyd-syrup-10',
+        labelFa: 'شربت ۱۰ میلی‌گرم در ۵ سی‌سی (2 mg/mL)',
+        type: 'liquid',
+        mgAmount: 10,
+        perMl: 5,
+        unitLabelFa: 'سی‌سی (mL)',
+      },
+    ],
+    generalWarningsFa: [
+      'باعث خواب‌آلودگی می‌شود و در مصرف هم‌زمان با داروهای طولانی‌کننده QT احتیاط لازم است.',
+    ],
+  },
+  {
+    drugKey: 'domperidone',
+    status: 'supported',
+    displayNameFa: 'دومپریدون',
+    displayNameEn: 'Domperidone',
+    indications: [
+      {
+        id: 'nausea',
+        labelFa: 'تهوع و استفراغ (فقط با تجویز پزشک)',
+        mode: 'weight-per-dose',
+        minMgPerKg: 0.25,
+        maxMgPerKg: 0.25,
+        dosesPerDayMin: 1,
+        dosesPerDayMax: 3,
+        intervalLabelFa: 'یک تا سه نوبت در روز پیش از غذا',
+        maxSingleMg: 10,
+        maxDailyMg: 30,
+        minAgeMonths: 12,
+        underAgeWarningFa:
+          'به دلیل شواهد محدود اثربخشی و هشدار ایمنی QT، مصرف در زیر ۱ سال محاسبه نمی‌شود (REQUIRE_REVIEW).',
+        clinicalNotesFa: [
+          'بر اساس Pediatric Dosing 5th Edition: سوسپانسیون ۵ mg/5mL ≈ ۰.۲۵ × وزن (mL).',
+        ],
+        referenceLabelFa: 'Pediatric Dosing 5th Edition (دکتر فرشاد عابدی) — نیازمند بازبینی ایمنی QT',
+      },
+    ],
+    formulations: [
+      {
+        id: 'domp-susp-5',
+        labelFa: 'سوسپانسیون ۵ میلی‌گرم در ۵ سی‌سی (1 mg/mL)',
+        type: 'liquid',
+        mgAmount: 5,
+        perMl: 5,
+        unitLabelFa: 'سی‌سی (mL)',
+      },
+    ],
+    generalWarningsFa: [
+      'هشدار جدید: خطر طولانی‌شدن فاصله QT و محدودیت مصرف در کودکان؛ کمترین دوز مؤثر و کوتاه‌ترین مدت.',
+    ],
+  },
+  {
+    drugKey: 'oseltamivir',
+    status: 'supported',
+    displayNameFa: 'اسلتامیویر',
+    displayNameEn: 'Oseltamivir',
+    indications: [
+      {
+        id: 'treatment-bd',
+        labelFa: 'درمان آنفلوآنزا (BD — ۲ نوبت در روز به مدت ۵ روز)',
+        mode: 'age-band',
+        minAgeMonths: 1,
+        underAgeWarningFa:
+          'در نوزادان زیر ۱ ماه دوز اسلتامیویر نیازمند پروتکل تخصصی نوزادان است (REQUIRE_REVIEW).',
+        steps: [
+          { minAgeMonths: 1, maxAgeMonths: 2.99, minDailyMg: 30, maxDailyMg: 30, intervalLabelFa: '۲.۵ سی‌سی BD (پیشگیری: QD) — معادل ۱۵ mg هر نوبت' },
+          { minAgeMonths: 3, maxAgeMonths: 5.99, minDailyMg: 36, maxDailyMg: 36, intervalLabelFa: '۳ سی‌سی BD (پیشگیری: QD) — معادل ۱۸ mg هر نوبت' },
+          { minAgeMonths: 6, maxAgeMonths: 11.99, minDailyMg: 48, maxDailyMg: 48, intervalLabelFa: '۴ سی‌سی BD (پیشگیری: QD) — معادل ۲۴ mg هر نوبت' },
+          { minAgeMonths: 12, maxAgeMonths: 47.99, minDailyMg: 60, maxDailyMg: 60, intervalLabelFa: 'در زیر ۱۵kg: ۵ سی‌سی (۳۰ mg) BD | ۱۵–۲۴kg: ۷.۵ سی‌سی (۴۵ mg) BD | ۲۴–۴۰kg: ۱۰ سی‌سی (۶۰ mg) BD' },
+          { minAgeMonths: 48, minDailyMg: 90, maxDailyMg: 120, intervalLabelFa: 'تطبیق با وزن: <۱۵kg: ۳۰mg | ۱۵–۲۴kg: ۴۵mg | ۲۴–۴۰kg: ۶۰mg (BD)' },
+        ],
+        clinicalNotesFa: [
+          'در کودکان بالای ۱ سال انتخاب دوز نهایی حتماً بر اساس وزن واقعی کودک (مطابق جدول ویرایش ۵) تأیید شود.',
+        ],
+        referenceLabelFa: 'Pediatric Dosing 5th Edition (دکتر فرشاد عابدی) — نیازمند تطبیق با وزن و بروشور',
+      },
+    ],
+    formulations: [
+      {
+        id: 'osel-susp-30',
+        labelFa: 'سوسپانسیون ۳۰ میلی‌گرم در ۵ سی‌سی (6 mg/mL)',
+        type: 'liquid',
+        mgAmount: 30,
+        perMl: 5,
+        unitLabelFa: 'سی‌سی (mL)',
+      },
+    ],
+    generalWarningsFa: [
+      'بهترین اثربخشی در صورت شروع طی ۴۸ ساعت اول علائم آنفلوآنزا؛ برای کاهش تهوع همراه غذا مصرف شود.',
+    ],
+  },
   // Contraindicated / High-risk pediatric drugs (never auto-calculate a dose)
   {
     drugKey: 'aspirin',
@@ -1216,6 +1515,15 @@ export function resolvePediatricDrugKey(genericName: string): string | null {
   if (/\btramadol\b/.test(name)) return 'tramadol';
   if (/\bciprofloxacin\b/.test(name)) return 'ciprofloxacin';
   if (/\bdextromethorphan\b/.test(name)) return 'dextromethorphan';
+  if (/\berythromycin\b/.test(name)) return 'erythromycin';
+  if (/\bclindamycin\b/.test(name)) return 'clindamycin';
+  if ((name.includes('sulfamethoxazole') && name.includes('trimethoprim')) || /\btmp[\s-]?smx\b/.test(name) || name.includes('cotrimoxazole') || name.includes('co-trimoxazole')) {
+    return 'tmp-smx';
+  }
+  if (/\bnitrofurantoin\b/.test(name)) return 'nitrofurantoin';
+  if (/\bhydroxyzine\b/.test(name)) return 'hydroxyzine';
+  if (/\bdomperidone\b/.test(name)) return 'domperidone';
+  if (/\boseltamivir\b/.test(name)) return 'oseltamivir';
   return null;
 }
 

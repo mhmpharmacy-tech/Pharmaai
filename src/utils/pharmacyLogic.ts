@@ -1,6 +1,7 @@
 import type {
   DrugInteraction,
   InteractionSeverity,
+  InteractionRuleEvidence,
   MedicationItem,
   PrescriptionRiskSummary,
   ScanSession,
@@ -27,6 +28,31 @@ export const QUICK_DOSING_SCHEDULE_PRESETS: string[] = [
 
 export function getInteractionRuleCount(): number {
   return LOCAL_INTERACTION_RULES.length;
+}
+
+export function getInteractionRuleCitationCoverage() {
+  const rulesWithSourceRef = LOCAL_INTERACTION_RULES.filter((rule) => Boolean(rule.sourceRef)).length;
+  return {
+    totalRules: LOCAL_INTERACTION_RULES.length,
+    rulesWithSourceRef,
+    rulesWithoutSourceRef: LOCAL_INTERACTION_RULES.length - rulesWithSourceRef,
+    sourceRefs: [...new Set(LOCAL_INTERACTION_RULES.flatMap((rule) => rule.sourceRef ? [rule.sourceRef] : []))],
+  };
+}
+
+/** A finite ruleset can report matches, but can never certify safety. */
+export function getInteractionScreeningCoverage(medications: MedicationItem[]) {
+  const unmatchedMedications = medications.filter((med) => !LOCAL_INTERACTION_RULES.some((rule) =>
+    medicationMatchesKeywords(med, rule.groupA) || medicationMatchesKeywords(med, rule.groupB)
+  ));
+  const unmatchedHighAlertMedications = unmatchedMedications.filter((med) => med.safety.highAlert);
+  return {
+    status: medications.length < 2 ? 'insufficient-medications' as const : 'limited-screening' as const,
+    ruleCount: LOCAL_INTERACTION_RULES.length,
+    matchedMedicationCount: medications.length - unmatchedMedications.length,
+    unmatchedMedications,
+    unmatchedHighAlertMedications,
+  };
 }
 
 export interface KnownDrugRuleSummary {
@@ -152,8 +178,10 @@ export function normalizeDrugName(name: string): string {
     .trim();
 }
 
-export function getMedicationKey(med: Pick<MedicationItem, 'genericName' | 'persianName' | 'strength'>): string {
-  const base = normalizeDrugName(med.genericName || med.persianName);
+export function getMedicationKey(med: Pick<MedicationItem, 'genericName' | 'persianName' | 'brandName' | 'strength'>): string {
+  const base = normalizeDrugName(med.genericName)
+    || normalizeDrugName(med.persianName)
+    || normalizeDrugName(med.brandName ?? '');
   const strength = normalizeDrugName(med.strength || '');
   return `${base}::${strength}`;
 }
@@ -191,56 +219,143 @@ export function mergeScannedMedications(
   return Array.from(map.values());
 }
 
-function medicationMatchesKeywords(med: MedicationItem, keywords: string[]): boolean {
+export function medicationMatchesKeywords(med: MedicationItem, keywords: string[]): boolean {
   // Keep ingredient tokens distinct. "aspirin" must not match e.g. "aspirinlike"
   // and "metformin" may still match a salt/formulation suffix.
   const names = [med.genericName, med.persianName, med.brandName ?? '']
     .map(normalizeDrugName)
     .filter(Boolean);
+  const resolvedNames = [...names];
+  for (const alias of INTERACTION_BRAND_ALIASES) {
+    if (names.some((name) => alias.brands.some((brand) => containsDrugTerm(name, normalizeDrugName(brand))))) {
+      resolvedNames.push(...alias.ingredients.map(normalizeDrugName));
+    }
+  }
   return keywords.some((keyword) => {
     const term = normalizeDrugName(keyword);
     if (!term) return false;
-    return names.some((name) =>
-      name === term ||
-      name.startsWith(`${term} `) ||
-      name.endsWith(` ${term}`) ||
-      name.includes(` ${term} `)
-    );
+    return resolvedNames.some((name) => containsDrugTerm(name, term));
   });
+}
+
+/** Exact commercial-name aliases for common high-risk ingredients. */
+const INTERACTION_BRAND_ALIASES: Array<{ brands: string[]; ingredients: string[] }> = [
+  { brands: ['Coumadin', 'Jantoven', 'کومادین'], ingredients: ['warfarin', 'وارفارین'] },
+  { brands: ['Lipitor', 'لیپیتور'], ingredients: ['atorvastatin', 'آتورواستاتین'] },
+  { brands: ['Zocor', 'زوکور'], ingredients: ['simvastatin', 'سیمواستاتین'] },
+  { brands: ['Crestor', 'کرستور'], ingredients: ['rosuvastatin', 'روزوواستاتین'] },
+  { brands: ['Norvasc', 'آملوپرس'], ingredients: ['amlodipine', 'آملودیپین'] },
+  { brands: ['Cozaar', 'کوزار'], ingredients: ['losartan', 'لوزارتان'] },
+  { brands: ['Hyzaar', 'Cozaar Comp'], ingredients: ['losartan', 'hydrochlorothiazide', 'لوزارتان', 'هیدروکلروتیازید'] },
+  { brands: ['Diovan', 'دیوان'], ingredients: ['valsartan', 'والزارتان'] },
+  { brands: ['Renitec', 'Vasotec', 'رینیتک'], ingredients: ['enalapril', 'انالاپریل'] },
+  { brands: ['Aldactone', 'آلداکتون'], ingredients: ['spironolactone', 'اسپیرونولاکتون'] },
+  { brands: ['Lasix', 'لازیکس'], ingredients: ['furosemide', 'فروزماید'] },
+  { brands: ['Lanoxin', 'لانوکسین'], ingredients: ['digoxin', 'دیگوکسین'] },
+  { brands: ['Cordarone', 'Pacerone', 'کوردارون'], ingredients: ['amiodarone', 'آمیودارون'] },
+  { brands: ['Betaloc', 'Lopressor', 'Metoral', 'متورال'], ingredients: ['metoprolol', 'متوپرولول'] },
+  { brands: ['Concor', 'Zebeta', 'کونکور'], ingredients: ['bisoprolol', 'بیزوپرولول'] },
+  { brands: ['Plavix', 'پلاویکس'], ingredients: ['clopidogrel', 'کلوپیدوگرل'] },
+  { brands: ['Zoloft', 'Asentra', 'آسنترا'], ingredients: ['sertraline', 'سرترالین'] },
+  { brands: ['Prozac', 'پروزاک'], ingredients: ['fluoxetine', 'فلوکستین'] },
+  { brands: ['Klacid', 'کلاسید'], ingredients: ['clarithromycin', 'کلاریترومایسین'] },
+  { brands: ['Cipro', 'Ciprobay', 'سیپرو'], ingredients: ['ciprofloxacin', 'سیپروفلوکساسین'] },
+  { brands: ['Flagyl', 'فلاژیل'], ingredients: ['metronidazole', 'مترونیدازول'] },
+  { brands: ['Euthyrox', 'Levoxin', 'لووکسین'], ingredients: ['levothyroxine', 'لووتیروکسین'] },
+  { brands: ['Glucophage', 'گلوکوفاژ'], ingredients: ['metformin', 'متفورمین'] },
+  { brands: ['Tegretol', 'تگرتول'], ingredients: ['carbamazepine', 'کاربامازپین'] },
+  { brands: ['Depakine', 'Epilim', 'دپاکین'], ingredients: ['valproate', 'valproic acid', 'والپروات', 'والپروئیک اسید'] },
+  { brands: ['Eliquis', 'الیکوئیس'], ingredients: ['apixaban', 'آپیکسابان'] },
+  { brands: ['Xarelto', 'زارلتو'], ingredients: ['rivaroxaban', 'ریواروکسابان'] },
+  { brands: ['Cialis', 'سیالیس'], ingredients: ['tadalafil', 'تادالافیل'] },
+  { brands: ['Viagra', 'ویاگرا'], ingredients: ['sildenafil', 'سیلدنافیل'] },
+  { brands: ['Effexor', 'افکسور'], ingredients: ['venlafaxine', 'ونلافاکسین'] },
+  { brands: ['Cipralex', 'Lexapro', 'سیپرالکس'], ingredients: ['escitalopram', 'اس‌سیتالوپرام'] },
+  { brands: ['Cymbalta', 'سیمبالتا'], ingredients: ['duloxetine', 'دولوکستین'] },
+  { brands: ['Ultram', 'اولترام'], ingredients: ['tramadol', 'ترامادول'] },
+  { brands: ['Xanax', 'زاناکس'], ingredients: ['alprazolam', 'آلپرازولام'] },
+  { brands: ['Valium', 'والیوم'], ingredients: ['diazepam', 'دیازپام'] },
+  { brands: ['Klonopin', 'Rivotril', 'ریوتریل'], ingredients: ['clonazepam', 'کلونازپام'] },
+];
+
+function containsDrugTerm(name: string, term: string): boolean {
+  return Boolean(term) && ` ${name} `.includes(` ${term} `);
+}
+
+function medicationIdentity(med: MedicationItem): string {
+  const names = [med.genericName, med.persianName, med.brandName ?? '']
+    .map(normalizeDrugName)
+    .filter(Boolean);
+  const primary = names[0] ?? '';
+  if (!primary) return '';
+
+  // Keep local finding IDs stable when a known brand-only scan is later
+  // replaced by its generic name. Only exact ingredient aliases are canonicalized;
+  // combination brands stay distinct from their individual ingredients.
+  const alias = INTERACTION_BRAND_ALIASES.find((candidate) =>
+    candidate.brands.some((brand) => names.some((name) => containsDrugTerm(name, normalizeDrugName(brand)))) ||
+    candidate.ingredients.some((ingredient) =>
+      /^[a-z]/i.test(ingredient) && candidate.ingredients.filter((value) => /^[a-z]/i.test(value)).length === 1 &&
+      names.includes(normalizeDrugName(ingredient))
+    )
+  );
+  if (!alias) return primary;
+  const canonicalIngredients = alias.ingredients
+    .map(normalizeDrugName)
+    .filter((ingredient) => /^[a-z0-9 ]+$/.test(ingredient));
+  return canonicalIngredients.join(' + ') || primary;
+}
+
+function medicationLabel(med: MedicationItem): string {
+  return med.persianName && med.genericName
+    ? `${med.persianName} (${med.genericName})`
+    : med.genericName || med.persianName || med.brandName || '';
 }
 
 export function evaluateLocalInteractions(medications: MedicationItem[]): DrugInteraction[] {
   const found: DrugInteraction[] = [];
-  // Review every matching clinical rule; the downstream merge keeps the highest
-  // severity for each pair rather than stopping at the first matching rule.
+  const seen = new Set<string>();
+  const matches = medications.map((med) => LOCAL_INTERACTION_RULES.map((rule) => ({
+    a: medicationMatchesKeywords(med, rule.groupA),
+    b: medicationMatchesKeywords(med, rule.groupB),
+  })));
+  // Review every matching clinical rule. The downstream merge summarizes each
+  // pair while preserving its local evidence rather than stopping at one rule.
 
   for (let i = 0; i < medications.length; i++) {
     for (let j = i + 1; j < medications.length; j++) {
       const med1 = medications[i];
       const med2 = medications[j];
+      const identity1 = medicationIdentity(med1);
+      const identity2 = medicationIdentity(med2);
+      // Repeated strengths/rows are a duplicate-therapy concern, not a DDI
+      // between an ingredient and itself. Missing names cannot identify a pair.
+      if (!identity1 || !identity2 || identity1 === identity2) continue;
 
-      for (const rule of LOCAL_INTERACTION_RULES) {
+      for (const [ruleIndex, rule] of LOCAL_INTERACTION_RULES.entries()) {
         const directMatch =
-          medicationMatchesKeywords(med1, rule.groupA) && medicationMatchesKeywords(med2, rule.groupB);
+          matches[i][ruleIndex].a && matches[j][ruleIndex].b;
         const reverseMatch =
-          medicationMatchesKeywords(med1, rule.groupB) && medicationMatchesKeywords(med2, rule.groupA);
+          matches[i][ruleIndex].b && matches[j][ruleIndex].a;
 
         if (directMatch || reverseMatch) {
-          const pairKey = [normalizeDrugName(med1.genericName), normalizeDrugName(med2.genericName)]
-            .sort()
-            .join('::');
+          const pairKey = JSON.stringify([identity1, identity2].sort());
+          const id = `${rule.id}-${pairKey}`;
 
-          if (pairKey) {
+          if (!seen.has(id)) {
+            seen.add(id);
             found.push({
-              id: `${rule.id}-${pairKey}`,
-              drugA: `${med1.persianName} (${med1.genericName})`,
-              drugB: `${med2.persianName} (${med2.genericName})`,
+              id,
+              ruleId: rule.id,
+              drugA: medicationLabel(med1),
+              drugB: medicationLabel(med2),
               severity: rule.severity,
               actionLevel: rule.actionLevel,
               mechanism: rule.mechanism,
               clinicalEffect: rule.clinicalEffect,
               management: rule.management,
               source: 'clinical-rule',
+              sourceRef: rule.sourceRef,
             });
           }
         }
@@ -252,13 +367,20 @@ export function evaluateLocalInteractions(medications: MedicationItem[]): DrugIn
 }
 
 export function sortInteractionsBySeverity(interactions: DrugInteraction[]): DrugInteraction[] {
-  return [...interactions].sort((a, b) => SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity]);
+  return [...interactions].sort((a, b) =>
+    SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity] ||
+    actionRank(b.actionLevel) - actionRank(a.actionLevel)
+  );
 }
 
-function interactionPairSignature(item: Pick<DrugInteraction, 'drugA' | 'drugB'>): string {
-  const a = normalizeDrugName(item.drugA.split('(')[0] || item.drugA);
-  const b = normalizeDrugName(item.drugB.split('(')[0] || item.drugB);
-  return [a, b].sort().join('<>');
+function actionRank(action?: InteractionActionLevel): number {
+  return action ? { contraindicated: 5, avoid: 4, adjust: 3, monitor: 2, info: 1 }[action] : 0;
+}
+
+function interactionNameParts(label: string): { identity: string; aliases: string[] } {
+  const bilingual = label.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+  const identity = normalizeDrugName(bilingual?.[2] || label);
+  return { identity, aliases: [identity, normalizeDrugName(bilingual?.[1] || label)].filter(Boolean) };
 }
 
 export function mergeInteractions(
@@ -266,13 +388,64 @@ export function mergeInteractions(
   localInteractions: DrugInteraction[]
 ): DrugInteraction[] {
   const byPair = new Map<string, DrugInteraction>();
-
-  for (const item of [...localInteractions, ...aiInteractions]) {
-    const sig = interactionPairSignature(item);
-    const prev = byPair.get(sig);
-    if (!prev || SEVERITY_RANK[item.severity] > SEVERITY_RANK[prev.severity]) {
-      byPair.set(sig, item);
+  const all = [...localInteractions, ...aiInteractions];
+  // Resolve bilingual labels using exact aliases observed in this result set.
+  // Ambiguous shared display names must never collapse different ingredients.
+  const aliases = new Map<string, Set<string>>();
+  for (const item of all) {
+    for (const label of [item.drugA, item.drugB]) {
+      const parts = interactionNameParts(label);
+      if (parts.aliases.length < 2 || parts.aliases[0] === parts.aliases[1]) continue;
+      for (const alias of parts.aliases) {
+        const identities = aliases.get(alias) ?? new Set<string>();
+        identities.add(parts.identity);
+        aliases.set(alias, identities);
+      }
     }
+  }
+  const resolve = (label: string) => {
+    const { identity } = interactionNameParts(label);
+    const candidates = aliases.get(identity);
+    return candidates?.size === 1 ? [...candidates][0] : identity;
+  };
+
+  for (const item of all) {
+    const sig = JSON.stringify([resolve(item.drugA), resolve(item.drugB)].sort());
+    const prev = byPair.get(sig);
+    if (!prev) {
+      byPair.set(sig, { ...item });
+      continue;
+    }
+    const primary = sortInteractionsBySeverity([prev, item])[0];
+    const evidence = new Map<string, InteractionRuleEvidence>();
+    for (const finding of [prev, item]) {
+      const rules = finding.ruleEvidence ?? (finding.source === 'clinical-rule' ? [finding] : []);
+      for (const rule of rules) {
+        const { id, ruleId, severity, actionLevel, mechanism, clinicalEffect, management, sourceRef } = rule;
+        evidence.set(ruleId ?? id, { id, ruleId, severity, actionLevel, mechanism, clinicalEffect, management, sourceRef });
+      }
+    }
+    const rules = [...evidence.values()];
+    const actionLevel = [prev.actionLevel, item.actionLevel]
+      .sort((a, b) => actionRank(b) - actionRank(a))[0];
+    const sources = [...new Set([
+      ...(prev.sources ?? (prev.source ? [prev.source] : [])),
+      ...(item.sources ?? (item.source ? [item.source] : [])),
+    ])];
+    const text = (field: 'mechanism' | 'clinicalEffect' | 'management') =>
+      [...new Set([primary[field], ...rules.map((rule) => rule[field])]
+        .flatMap((value) => value.split('\n\n')).filter(Boolean))].join('\n\n');
+    byPair.set(sig, {
+      ...primary,
+      sources: sources.length ? sources : undefined,
+      actionLevel,
+      mechanism: text('mechanism'),
+      clinicalEffect: text('clinicalEffect'),
+      management: text('management'),
+      sourceRef: [...new Set([primary.sourceRef, ...rules.map((rule) => rule.sourceRef)]
+        .flatMap((value) => value?.split('؛ ') ?? []))].join('؛ ') || undefined,
+      ruleEvidence: rules.length ? rules : undefined,
+    });
   }
 
   return sortInteractionsBySeverity(Array.from(byPair.values()));
@@ -288,6 +461,30 @@ export function filterInteractionsBySeverity(
   return sortInteractionsBySeverity(interactions.filter((item) => item.severity === filter));
 }
 
+export function filterInteractionsByActionLevel(
+  interactions: DrugInteraction[],
+  filter: InteractionActionLevel | 'all'
+): DrugInteraction[] {
+  if (filter === 'all') return sortInteractionsBySeverity(interactions);
+  return sortInteractionsBySeverity(interactions.filter((item) => item.actionLevel === filter));
+}
+
+const ACTION_URGENCY_RANK: Record<InteractionActionLevel, number> = {
+  contraindicated: 5,
+  avoid: 4,
+  adjust: 3,
+  monitor: 2,
+  info: 1,
+};
+
+export function sortInteractionsByActionUrgency(interactions: DrugInteraction[]): DrugInteraction[] {
+  return [...interactions].sort((a, b) => {
+    const urgencyDifference = (b.actionLevel ? ACTION_URGENCY_RANK[b.actionLevel] : 0)
+      - (a.actionLevel ? ACTION_URGENCY_RANK[a.actionLevel] : 0);
+    return urgencyDifference || SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity];
+  });
+}
+
 export function getInteractionsForMedication(
   medication: MedicationItem,
   interactions: DrugInteraction[]
@@ -300,8 +497,8 @@ export function getInteractionsForMedication(
       const a = normalizeDrugName(item.drugA);
       const b = normalizeDrugName(item.drugB);
       return (
-        (genericNorm.length > 2 && (a.includes(genericNorm) || b.includes(genericNorm))) ||
-        (persianNorm.length > 2 && (a.includes(persianNorm) || b.includes(persianNorm)))
+        (genericNorm.length > 2 && (containsDrugTerm(a, genericNorm) || containsDrugTerm(b, genericNorm))) ||
+        (persianNorm.length > 2 && (containsDrugTerm(a, persianNorm) || containsDrugTerm(b, persianNorm)))
       );
     })
   );
@@ -604,7 +801,7 @@ const DUPLICATE_THERAPY_CLASSES: Array<{
   },
 ];
 
-function isTopicalOnlyMedication(med: MedicationItem): boolean {
+export function isTopicalOnlyMedication(med: MedicationItem): boolean {
   const form = normalizeDrugName(med.dosageForm || '');
   const isTopical = /(?:^|\s)(?:کرم|پماد|ژل|قطره چشمی|لوسیون|شامپو|cream|ointment|gel|eye drop|shampoo)(?:\s|$)/.test(form);
   const isSystemic = /(?:^|\s)(?:خوراکی|قرص|کپسول|آمپول|تزریقی|tablet|capsule|oral|injection)(?:\s|$)/.test(form);

@@ -40,6 +40,10 @@ import { formatPersianDigits } from '../utils/pharmacyLogic';
 interface DrugIdentificationViewProps {
   initialQuery?: string;
   initialBarcode?: string;
+  initialBatch?: string;
+  initialNotice?: string;
+  localOcrEnabled?: boolean;
+  accessToken?: string;
   activeMedications?: MedicationItem[];
   onAddFormularyDrug: (drug: FormularyDrugRecord) => void;
   onAddMultipleFormularyDrugs?: (drugs: FormularyDrugRecord[]) => void;
@@ -158,6 +162,10 @@ function CandidatePhoto({
 export function DrugIdentificationView({
   initialQuery = '',
   initialBarcode = '',
+  initialBatch = '',
+  initialNotice = '',
+  localOcrEnabled = false,
+  accessToken = '',
   activeMedications = [],
   onAddFormularyDrug,
   onAddMultipleFormularyDrugs,
@@ -167,7 +175,7 @@ export function DrugIdentificationView({
 
   const [mode, setMode] = useState<IdentificationMode>(initialBarcode ? 'barcode' : initialQuery ? 'smart' : 'batch');
   const [smartQuery, setSmartQuery] = useState(initialQuery);
-  const [batchInput, setBatchInput] = useState('');
+  const [batchInput, setBatchInput] = useState(initialBatch);
   const [barcodeInput, setBarcodeInput] = useState(initialBarcode);
   const [pkgBrand, setPkgBrand] = useState('');
   const [pkgGeneric, setPkgGeneric] = useState('');
@@ -179,6 +187,7 @@ export function DrugIdentificationView({
   const [ocrBusy, setOcrBusy] = useState(false);
   const [ocrNotice, setOcrNotice] = useState('');
   const importLocalReceipt = async (file: File) => {
+    if (!localOcrEnabled) { setOcrNotice("استخراج آزمایشی متن محلی غیرفعال است."); return; }
     if (!['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)) {
       setOcrNotice('OCR فقط در نصب محلی قابل استفاده است.');
       return;
@@ -198,7 +207,7 @@ export function DrugIdentificationView({
       });
       const response = await fetch('/api/ocr-local', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', 'x-pharmaai-access-token': accessToken},
         body: JSON.stringify({imageBase64: dataUrl, mimeType: file.type}),
         redirect: 'error',
         cache: 'no-store',
@@ -240,7 +249,7 @@ export function DrugIdentificationView({
       if (item.selectedCandidateId) {
         nextSelected[item.id] = item.selectedCandidateId;
       }
-      nextChecked[item.id] = item.autoSelected;
+      nextChecked[item.id] = initialBatch ? false : item.autoSelected;
     }
     setSelectedBatchCandidateIds(nextSelected);
     setCheckedBatchItemIds(nextChecked);
@@ -550,6 +559,7 @@ export function DrugIdentificationView({
 
   return (
     <div className="space-y-6">
+      {initialNotice && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">{initialNotice}</p>}
       <section
         aria-label="موتور شناسایی دارو"
         className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-7"
@@ -889,8 +899,9 @@ export function DrugIdentificationView({
             {typeof window !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname) && (
               <div className="space-y-2">
                 <label className="block text-xs font-semibold">استخراج متن تصویر روی سرور محلی (اختیاری)</label>
-                <input type="file" accept="image/png,image/jpeg,image/webp" disabled={ocrBusy}
+                <input type="file" accept="image/png,image/jpeg,image/webp" disabled={!localOcrEnabled || ocrBusy}
                   onChange={e => { const file = e.target.files?.[0]; if (file) void importLocalReceipt(file); e.target.value = ''; }} />
+                {!localOcrEnabled && <p role="status">استخراج آزمایشی متن محلی غیرفعال است؛ متن را دستی وارد کنید.</p>}
                 {ocrBusy && <p role="status">در حال استخراج متن محلی…</p>}
                 {ocrNotice && <p role="status" className="text-xs">{ocrNotice}</p>}
               </div>

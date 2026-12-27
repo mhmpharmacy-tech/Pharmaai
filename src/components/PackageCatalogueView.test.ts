@@ -37,7 +37,7 @@ test('package bank displays the verified-package count separately from clinical 
   assert.ok(!html.includes('افزودن به نسخه'));
   const nav = renderToStaticMarkup(createElement(TopBar, { activeTab:'formulary', onSelectTab:()=>{},
     onStartNewPrescription:()=>{}, medicationCount:0, majorInteractionCount:0, historyCount:0, formularyCount:LOCAL_DRUG_FORMULARY.length }));
-  assert.equal(nav.split(fa(count)+' بسته').length - 1, 2); // desktop and mobile
+  assert.equal(nav.split(fa(count)+' بسته').length - 1, 1); // desktop nav (mobile 7-tab nav omits text suffix to prevent overflow)
 });
 test('catalogue search uses exact package GTIN, source and category; only verified filter is safe', () => {
   const first = rows.find(isVerifiedPackage)!;

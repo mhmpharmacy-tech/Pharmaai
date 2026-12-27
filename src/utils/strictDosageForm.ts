@@ -89,6 +89,16 @@ export function equivalentDosageForm(a:string,b:string):boolean {
 type ReviewKind = 'multiple' | 'underspecified';
 const reviewGroups: readonly [ReviewKind, string, readonly string[]][] = [
   [
+    "multiple",
+    "shampoo and lotion labels require product-specific review",
+    ["شامپو (لوسیون)"]
+  ],
+  [
+    "underspecified",
+    "retail label lacks a validated clinical presentation mapping",
+    ["ژل مو", "پماد رکتال", "لوسیون", "قطره بخور", "اسپری دهانی"]
+  ],
+  [
     "underspecified",
     "injection; route or physical form missing",
     [

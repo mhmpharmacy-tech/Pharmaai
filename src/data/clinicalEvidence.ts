@@ -30,7 +30,12 @@ export type EvidenceReferenceId =
   | 'ref-acr-dmard'
   | 'ref-ada-standards'
   | 'ref-fda-labels-gi-pain'
-  | 'ref-gina-asthma';
+  | 'ref-gina-asthma'
+  | 'ref-rakhshani-ophthalmic-1405'
+  | 'ref-uptodate-glucocorticoid-2013'
+  | 'ref-abedi-pediatric-5th'
+  | 'ref-iran-inhalers-guide'
+  | 'ref-medfacts-2004';
 
 export interface EvidenceReference {
   id: EvidenceReferenceId;
@@ -208,6 +213,41 @@ export const EVIDENCE_REFERENCES: Record<EvidenceReferenceId, EvidenceReference>
     edition: 'Clinical Practice Reference',
     year: 2025,
     location: 'Inhaler Technique, Controller vs Reliever Use & Neuropsychiatric Safety Review',
+  },
+  'ref-rakhshani-ophthalmic-1405': {
+    id: 'ref-rakhshani-ophthalmic-1405',
+    book: 'داروهای چشمی: روش‌های تهیه و استفاده در داروخانه (دکتر صالح رخشانی)',
+    edition: 'ویراست ۰۱ (ISICOPharm / مشهد)',
+    year: 2026,
+    location: 'بخش نخست، تاریخ ۱۴۰۵/۱/۲۷، صفحات ۱ تا ۱۹ (جدول ۳، نگهداری و چک‌لیست مصرف)',
+  },
+  'ref-uptodate-glucocorticoid-2013': {
+    id: 'ref-uptodate-glucocorticoid-2013',
+    book: 'UpToDate — Comparison of systemic glucocorticoid preparations',
+    edition: 'Graphic 64138 Version 24.0',
+    year: 2013,
+    location: 'Oral/IV equivalent anti-inflammatory doses & mineralocorticoid activity footnotes',
+  },
+  'ref-abedi-pediatric-5th': {
+    id: 'ref-abedi-pediatric-5th',
+    book: 'Pediatric Dosing (گردآوری: دکتر فرشاد عابدی، علوم پزشکی مشهد)',
+    edition: 'ویرایش پنجم',
+    year: 2025,
+    location: 'صفحات ۱ تا ۴ (آموکسی‌سیلین/کوآموکسی‌کلاو، آنتی‌بیوتیک‌ها، داروهای عمومی، شربت‌های سنی)',
+  },
+  'ref-iran-inhalers-guide': {
+    id: 'ref-iran-inhalers-guide',
+    book: 'راهنمای اسپری‌های استنشاقی و بینی ایران',
+    edition: 'فایل پیوست ۵ جدوله',
+    year: 2025,
+    location: 'اسپری‌های ترکیبی، کورتیکواستروئید دهانی/بینی، آنتی‌کولینرژیک، بتا-۲ آگونیست و ماست‌سل',
+  },
+  'ref-medfacts-2004': {
+    id: 'ref-medfacts-2004',
+    book: 'MedFacts Pocket Guide of Drug Interactions (NPA: Bailie, Johnson, Mason, St. Peter)',
+    edition: '2nd Edition (مرجع تاریخی ۲۰۰۴)',
+    year: 2004,
+    location: 'Pages 9–60 (based on Drug Interaction Facts 2004 & Stockley 5th ed.; verify current labels)',
   },
 };
 

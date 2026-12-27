@@ -1,4 +1,4 @@
-import { BookOpen, Camera, FileText, Globe, History, Plus, ScanSearch, ShieldAlert } from 'lucide-react';
+import { BookMarked, BookOpen, Camera, FileText, Globe, History, Plus, ScanSearch, ShieldAlert } from 'lucide-react';
 import type { WorkspaceTab } from '../types/pharmacy';
 import { OBSERVED_CATALOG_ADDITIONS } from '../data/observedCatalogAdditions';
 import { verifiedPackageCount } from './PackageCatalogueView';
@@ -22,6 +22,7 @@ const NAV_ORDER: WorkspaceTab[] = [
   'formulary',
   'monograph',
   'interactions',
+  'guides',
   'history',
 ];
 
@@ -71,7 +72,7 @@ export function TopBar({
 
           <nav
             aria-label={t.mainNavAria}
-            className="hidden items-center gap-5 md:flex"
+            className="hidden items-center gap-3 md:flex lg:gap-5"
           >
             {NAV_ORDER.map((id) => {
               const item = t.nav[id];
@@ -83,7 +84,7 @@ export function TopBar({
                   type="button"
                   onClick={() => onSelectTab(id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative shrink-0 whitespace-nowrap py-4 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+                  className={`relative shrink-0 whitespace-nowrap py-4 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 lg:text-sm ${
                     isActive
                       ? 'text-teal-800'
                       : 'text-slate-600 hover:text-slate-900'
@@ -92,7 +93,7 @@ export function TopBar({
                   <span>{item.label}</span>
                   {countHint && (
                     <span
-                      className={`mx-1.5 text-xs tabular-nums ${
+                      className={`mx-1 hidden text-xs tabular-nums xl:inline ${
                         id === 'interactions' && majorInteractionCount > 0
                           ? 'font-bold text-red-700'
                           : 'text-slate-400'
@@ -162,7 +163,7 @@ export function TopBar({
         aria-label={t.mobileNavAria}
         className="no-print fixed inset-x-0 bottom-0 z-40 h-14 border-t border-slate-200 bg-white/95 backdrop-blur-md md:hidden"
       >
-        <div className="grid h-full grid-cols-6">
+        <div className="grid h-full grid-cols-7">
           {NAV_ORDER.map((id) => {
             const item = t.nav[id];
             const isActive = activeTab === id;
@@ -177,22 +178,40 @@ export function TopBar({
                       ? FileText
                       : id === 'interactions'
                         ? ShieldAlert
-                        : History;
-            const countHint = getCountHint(id);
+                        : id === 'guides'
+                          ? BookMarked
+                          : History;
+            const badgeCount =
+              id === 'interactions' && majorInteractionCount > 0
+                ? fmtDigits(majorInteractionCount)
+                : id === 'monograph' && medicationCount > 0
+                  ? fmtDigits(medicationCount)
+                  : null;
             return (
               <button
                 key={id}
                 type="button"
                 onClick={() => onSelectTab(id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
+                aria-label={item.label}
+                className={`relative flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-[10px] font-medium transition-colors ${
                   isActive ? 'text-teal-700' : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
-                <Icon className="h-5 w-5" aria-hidden="true" />
-                <span className="whitespace-nowrap">
+                <span className="relative">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  {badgeCount && (
+                    <span
+                      className={`absolute -top-1 -left-2 flex h-3.5 min-w-[14px] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none text-white tabular-nums ${
+                        id === 'interactions' ? 'bg-red-700' : 'bg-teal-700'
+                      }`}
+                    >
+                      {badgeCount}
+                    </span>
+                  )}
+                </span>
+                <span className="max-w-full truncate whitespace-nowrap">
                   {item.shortLabel}
-                  {countHint ? ` (${countHint})` : ''}
                 </span>
               </button>
             );

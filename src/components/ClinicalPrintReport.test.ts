@@ -302,3 +302,100 @@ test('Print action buttons render in PrescriptionBasket, ClinicalMonographView, 
   );
   assert.match(matrixHtml, /چاپ گزارش تداخل‌ها/);
 });
+
+test('interaction matrix reports missing local rules even when another pair has an alert', () => {
+  const html = renderToStaticMarkup(createElement(InteractionMatrixView, {
+    medications: [warfarin, aspirin, {
+      ...aspirin,
+      id: 'unknown',
+      genericName: 'Unlisted ingredient',
+      persianName: 'داروی ناشناخته',
+      safety: { ...aspirin.safety, highAlert: true },
+    }],
+    interactions,
+    isChecking: false,
+    onRecheckWithAi: async () => {},
+  }));
+  assert.match(html, /داروهای فاقد قاعده در بانک محلی/);
+  assert.match(html, /داروی ناشناخته/);
+  assert.match(html, /۲ از ۳ قلم دارو/);
+  assert.match(html, /۱ قلم داروی پرخطر در نسخه، قاعده تداخل محلیِ منطبق ندارد/);
+  assert.match(html, /۳ زوج بالقوهٔ دارویی/);
+  assert.match(html, /۳ هشدار زوجی/);
+  assert.match(html, /۰ هشدار چنددارویی/);
+  assert.match(html, /نبود هشدار به معنی تأیید ایمنی نیست/);
+});
+
+test('interaction matrix evaluates selected patient conditions and exposes disease-specific evidence', () => {
+  const html = renderToStaticMarkup(createElement(InteractionMatrixView, {
+    medications: [metformin],
+    interactions: [],
+    conditions: ['chronic-kidney-disease'],
+    onConditionsChange: () => {},
+    isChecking: false,
+    onRecheckWithAi: async () => {},
+  }));
+  assert.match(html, /بیماری‌های بیمار برای غربالگری/);
+  assert.match(html, /۱ هشدار دارو و بیماری/);
+  assert.match(html, /متفورمین/);
+  assert.match(html, /eGFR/);
+  assert.match(html, /dailymed2026-metformin-er/);
+});
+
+test('full clinical print report includes drug-disease screening findings', () => {
+  const html = renderToStaticMarkup(createElement(ClinicalPrintReport, {
+    mode: 'full',
+    medications: [metformin],
+    selectedMedication: metformin,
+    interactions: [],
+    patientConditions: ['chronic-kidney-disease'],
+    riskSummary: { totalMedications: 1, majorCount: 0, moderateCount: 0, minorCount: 0, highAlertCount: 0, overallLevel: 'unverified' },
+    clinicalSummary: '',
+  }));
+  assert.match(html, /print-drug-disease-interactions/);
+  assert.match(html, /بیماری مزمن کلیه/);
+  assert.match(html, /eGFR/);
+});
+
+test('active prescription view exposes action filters and counts matching pairs', () => {
+  const items = [
+    { ...interactions[0], actionLevel: 'monitor' as const },
+    { ...interactions[1], actionLevel: 'contraindicated' as const },
+    { ...interactions[2], actionLevel: 'avoid' as const },
+  ];
+  const html = renderToStaticMarkup(createElement(InteractionMatrixView, {
+    medications: [warfarin, aspirin],
+    interactions: items,
+    isChecking: false,
+    onRecheckWithAi: async () => {},
+  }));
+  assert.match(html, /فیلتر سطح اقدام تداخل‌های نسخه فعال/);
+  assert.match(html, /منع مصرف \(۱\)/);
+  assert.match(html, /پرهیز هم‌زمان \(۱\)/);
+  assert.match(html, /نیازمند پایش \(۱\)/);
+  assert.match(html, /همه اقدام‌ها \(۳\)/);
+});
+
+test('active interaction cards expose each preserved local rule and source', () => {
+  const interaction: DrugInteraction = {
+    ...interactions[1],
+    actionLevel: 'contraindicated',
+    ruleEvidence: [
+      { id: 'one', ruleId: 'rule-clopidogrel-ppi', severity: 'major', actionLevel: 'avoid', mechanism: 'مهار آنزیم یک', clinicalEffect: 'کاهش اثر', management: 'پایش INR', sourceRef: 'مرجع الف' },
+      { id: 'two', ruleId: 'rule-cyp-interaction', severity: 'moderate', actionLevel: 'monitor', mechanism: 'افزایش غلظت دو', clinicalEffect: 'افزایش خطر', management: 'بررسی علائم', sourceRef: 'مرجع ب' },
+      { id: 'three', ruleId: 'rule-without-citation', severity: 'minor', mechanism: 'مکانیسم سوم', clinicalEffect: 'اثر سوم', management: 'اقدام سوم' },
+    ],
+  };
+  const html = renderToStaticMarkup(createElement(InteractionMatrixView, {
+    medications: [warfarin, aspirin],
+    interactions: [interaction],
+    isChecking: false,
+    onRecheckWithAi: async () => {},
+  }));
+  assert.match(html, /شواهد قواعد محلی \(۳\)/);
+  assert.match(html, /rule-clopidogrel-ppi/);
+  assert.match(html, /rule-cyp-interaction/);
+  assert.match(html, /مرجع الف/);
+  assert.match(html, /مرجع ب/);
+  assert.match(html, /ارجاع منبع ثبت نشده/);
+});

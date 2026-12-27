@@ -2,6 +2,7 @@ import type { FormularyDrugRecord } from '../data/localDrugFormulary';
 import type { ObservedCatalogAddition } from '../data/observedCatalogAdditions';
 import { effectivePackageForm } from './dosageFormEvidence';
 import {monographPresentationMatches} from './monographVariantEvidence';
+import { isVerifiedCataloguePhotoUrl } from './cataloguePhotoSources';
 import { equivalentStrength } from './strictStrength';
 import { normalizeSearchText } from './localDrugSearch';
 
@@ -109,6 +110,11 @@ function normalizeIngredientCore(raw: string): string {
     .replace(/\s+/g, ' ')
     .trim();
   if (!cleaned) return '';
+  // These ions are the active electrolyte, not removable salt modifiers of
+  // another ingredient. Dropping them conflates sodium and potassium chloride.
+  if (/^(sodium|potassium|calcium|magnesium) (chloride|bicarbonate|carbonate|citrate|phosphate|sulfate)$/.test(cleaned)) {
+    return cleaned;
+  }
   return cleaned
     .split(' ')
     .filter((token) => token.length > 0 && !SALT_WORDS.has(token))
@@ -121,7 +127,7 @@ function isGtinVerifiedPackage(row: ObservedCatalogAddition): boolean {
     /^\d{14}$/.test(gtin) &&
     [...gtin].reverse().reduce((s, d, i) => s + Number(d) * (i % 2 ? 3 : 1), 0) % 10 === 0 &&
     !!row.alsoObservedInPhoto &&
-    /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/.test(row.packagePhotoUrl ?? '')
+    isVerifiedCataloguePhotoUrl(row.packagePhotoUrl, gtin)
   );
 }
 

@@ -71,6 +71,7 @@ export type IdentificationSourceKind =
   | 'observed-darooyab'
   | 'observed-darukade'
   | 'observed-photo'
+  | 'observed-manufacturer'
   | 'exemplar'
   | 'darooyab-fact';
 
@@ -237,6 +238,7 @@ const SOURCE_LABELS: Record<IdentificationSourceKind, string> = {
   'observed-darooyab': 'کاتالوگ دارویاب',
   'observed-darukade': 'کاتالوگ داروکده',
   'observed-photo': 'تصویر مرجع داروخانه',
+  'observed-manufacturer': 'سایت رسمی تولیدکننده',
   exemplar: 'کاتالوگ تولیدکننده',
   'darooyab-fact': 'برگه عمومی دارویاب',
 };
@@ -625,6 +627,7 @@ function buildFormularyLinkMap(formulary: readonly FormularyDrugRecord[]): Map<s
 function sourceKindFromObserved(source: ObservedCatalogAddition['source']): IdentificationSourceKind {
   if (source === 'darooyab') return 'observed-darooyab';
   if (source === 'darukade') return 'observed-darukade';
+  if (source === 'manufacturer') return 'observed-manufacturer';
   return 'observed-photo';
 }
 

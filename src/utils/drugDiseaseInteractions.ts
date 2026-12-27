@@ -1,0 +1,141 @@
+import type { DrugDiseaseInteraction, MedicationItem, PatientCondition } from '../types/pharmacy';
+import { isTopicalOnlyMedication, medicationMatchesKeywords, normalizeDrugName } from './pharmacyLogic';
+
+export interface PatientConditionOption {
+  value: PatientCondition;
+  labelFa: string;
+  labelEn: string;
+}
+
+export const PATIENT_CONDITION_OPTIONS: PatientConditionOption[] = [
+  { value: 'chronic-kidney-disease', labelFa: 'بیماری مزمن کلیه', labelEn: 'Chronic kidney disease' },
+  { value: 'hepatic-disease', labelFa: 'بیماری کبدی', labelEn: 'Liver disease' },
+  { value: 'active-gi-ulcer-or-bleeding', labelFa: 'زخم فعال یا خونریزی گوارشی', labelEn: 'Active GI ulcer or bleeding' },
+  { value: 'asthma', labelFa: 'آسم', labelEn: 'Asthma' },
+  { value: 'uncontrolled-hypertension', labelFa: 'فشار خون کنترل‌نشده', labelEn: 'Uncontrolled hypertension' },
+  { value: 'heart-failure', labelFa: 'نارسایی قلبی', labelEn: 'Heart failure' },
+];
+
+interface DrugDiseaseRule {
+  id: string;
+  condition: PatientCondition;
+  medicationTerms: string[];
+  severity: DrugDiseaseInteraction['severity'];
+  actionLevel: DrugDiseaseInteraction['actionLevel'];
+  mechanism: string;
+  clinicalEffect: string;
+  management: string;
+  sourceRef: string;
+  systemicOnly?: boolean;
+}
+
+const SYSTEMIC_NSAIDS = [
+  'ibuprofen', 'ایبوپروفن', 'naproxen', 'ناپروکسن', 'diclofenac', 'دیکلوفناک',
+  'mefenamic acid', 'مفنامیک', 'celecoxib', 'سلکوکسیب', 'indomethacin', 'ایندومتاسین',
+  'meloxicam', 'ملوکسیکام', 'piroxicam', 'پیروکسیکام', 'ketorolac', 'کتورولاک', 'کتوورولاک',
+];
+
+/**
+ * Conservative disease-specific checks. These rules raise review prompts and
+ * never infer disease severity, lab values, or a patient-specific dose.
+ */
+export const DRUG_DISEASE_RULES: DrugDiseaseRule[] = [
+  {
+    id: 'condition-ckd-systemic-nsaid', condition: 'chronic-kidney-disease', medicationTerms: SYSTEMIC_NSAIDS,
+    severity: 'major', actionLevel: 'avoid', systemicOnly: true,
+    mechanism: 'NSAIDها می‌توانند جریان خون کلیه را کاهش دهند و عملکرد کلیوی را بدتر کنند.',
+    clinicalEffect: 'احتمال افت بیشتر عملکرد کلیه، احتباس مایع و افزایش فشار خون؛ ریسک به دوز، مدت مصرف و مرحله بیماری وابسته است.',
+    management: 'از مصرف خودسرانه NSAID سیستمیک پرهیز شود؛ eGFR، مدت مصرف و گزینه جایگزین با پزشک/داروساز بررسی شود.',
+    sourceRef: 'ref-fda-labels-gi-pain',
+  },
+  {
+    id: 'condition-ckd-metformin', condition: 'chronic-kidney-disease', medicationTerms: ['metformin', 'متفورمین'],
+    severity: 'moderate', actionLevel: 'adjust',
+    mechanism: 'کاهش دفع کلیوی متفورمین می‌تواند مواجهه دارویی را افزایش دهد.',
+    clinicalEffect: 'در اختلال شدید کلیه خطر اسیدوز لاکتیک بیشتر می‌شود؛ تشخیص CKD به‌تنهایی مرحله یا eGFR را مشخص نمی‌کند.',
+    management: 'eGFR و برچسب فرآورده بررسی شود؛ شروع یا ادامه درمان در eGFR پایین نیازمند تصمیم پزشک است.',
+    sourceRef: 'dailymed2026-metformin-er',
+  },
+  {
+    id: 'condition-liver-metformin', condition: 'hepatic-disease', medicationTerms: ['metformin', 'متفورمین'],
+    severity: 'moderate', actionLevel: 'monitor',
+    mechanism: 'بیماری مهم کبدی می‌تواند پاکسازی لاکتات را مختل کند.',
+    clinicalEffect: 'در اختلال شدید کبدی، خطر اسیدوز لاکتیک مرتبط با متفورمین افزایش می‌یابد.',
+    management: 'شدت بیماری کبدی و سایر عوامل خطر با پزشک بررسی شود؛ این هشدار به‌تنهایی تشخیص منع مصرف قطعی نیست.',
+    sourceRef: 'dailymed2026-metformin-er',
+  },
+  {
+    id: 'condition-active-gi-ulcer-systemic-nsaid', condition: 'active-gi-ulcer-or-bleeding', medicationTerms: SYSTEMIC_NSAIDS,
+    severity: 'major', actionLevel: 'avoid', systemicOnly: true,
+    mechanism: 'مهار پروستاگلاندین‌های محافظ مخاط و اثر بر عملکرد پلاکتی توسط NSAIDها.',
+    clinicalEffect: 'افزایش خطر تشدید زخم و خونریزی گوارشی فعال.',
+    management: 'NSAID سیستمیک تا ارزیابی پزشک مصرف نشود؛ در صورت خونریزی فعال ارزیابی فوری پزشکی لازم است.',
+    sourceRef: 'ref-fda-labels-gi-pain',
+  },
+  {
+    id: 'condition-asthma-nonselective-beta-blocker', condition: 'asthma',
+    medicationTerms: ['propranolol', 'پروپرانولول', 'nadolol', 'نادولول', 'timolol', 'تیمولول'],
+    severity: 'moderate', actionLevel: 'avoid',
+    mechanism: 'مهار گیرنده‌های بتا می‌تواند باعث تنگی برونش شود و پاسخ به آگونیست بتا-۲ را کاهش دهد.',
+    clinicalEffect: 'احتمال تشدید خس‌خس یا برونکواسپاسم؛ خطر با نوع دارو و شدت آسم متفاوت است.',
+    management: 'انتخاب بتابلوکر و پایش تنفسی با پزشک بررسی شود؛ قطره چشمی تیمولول نیز می‌تواند جذب سیستمیک داشته باشد.',
+    sourceRef: 'ref-gina-asthma',
+  },
+  {
+    id: 'condition-uncontrolled-htn-decongestant', condition: 'uncontrolled-hypertension',
+    medicationTerms: ['pseudoephedrine', 'پسودوافدرین', 'phenylephrine', 'فنیل‌افرین', 'فنیل افرین'],
+    severity: 'moderate', actionLevel: 'avoid',
+    mechanism: 'اثر سمپاتومیمتیک ضداحتقان‌ها می‌تواند مقاومت عروقی را افزایش دهد.',
+    clinicalEffect: 'احتمال افزایش فشار خون یا تپش قلب، به‌ویژه در مصرف سیستمیک و فشار خون کنترل‌نشده.',
+    management: 'پیش از مصرف ضداحتقان سیستمیک فشار خون و گزینه‌های موضعی/غیردارویی با پزشک یا داروساز بررسی شود.',
+    sourceRef: 'ref-fda-labels-cardio',
+  },
+  {
+    id: 'condition-heart-failure-systemic-nsaid', condition: 'heart-failure', medicationTerms: SYSTEMIC_NSAIDS,
+    severity: 'major', actionLevel: 'avoid', systemicOnly: true,
+    mechanism: 'NSAIDها می‌توانند احتباس سدیم و آب ایجاد کنند و پاسخ به دیورتیک را کاهش دهند.',
+    clinicalEffect: 'احتمال بدترشدن احتقان و نارسایی قلبی؛ شدت خطر با وضعیت بیمار و مدت مصرف تغییر می‌کند.',
+    management: 'از مصرف خودسرانه NSAID سیستمیک پرهیز شود؛ علائم احتقان و برنامه دارویی با تیم درمان بررسی شود.',
+    sourceRef: 'ref-fda-labels-cardio',
+  },
+];
+
+function medicationLabel(medication: MedicationItem): string {
+  return medication.persianName && medication.genericName
+    ? `${medication.persianName} (${medication.genericName})`
+    : medication.genericName || medication.persianName || medication.brandName || '';
+}
+
+export function evaluateDrugDiseaseInteractions(
+  medications: MedicationItem[],
+  conditions: PatientCondition[]
+): DrugDiseaseInteraction[] {
+  if (medications.length === 0 || conditions.length === 0) return [];
+  const selectedConditions = new Set(conditions);
+  const results: DrugDiseaseInteraction[] = [];
+
+  for (const rule of DRUG_DISEASE_RULES) {
+    if (!selectedConditions.has(rule.condition)) continue;
+    const conditionOption = PATIENT_CONDITION_OPTIONS.find((option) => option.value === rule.condition)!;
+    for (const medication of medications) {
+      if (rule.systemicOnly && isTopicalOnlyMedication(medication)) continue;
+      if (!medicationMatchesKeywords(medication, rule.medicationTerms)) continue;
+      const medicationKey = normalizeDrugName(medication.genericName || medication.persianName || medication.brandName || '');
+      results.push({
+        id: `${rule.id}-${medicationKey}`,
+        medication: medicationLabel(medication),
+        condition: rule.condition,
+        conditionLabelFa: conditionOption.labelFa,
+        conditionLabelEn: conditionOption.labelEn,
+        severity: rule.severity,
+        actionLevel: rule.actionLevel,
+        mechanism: rule.mechanism,
+        clinicalEffect: rule.clinicalEffect,
+        management: rule.management,
+        sourceRef: rule.sourceRef,
+      });
+    }
+  }
+
+  return results;
+}
