@@ -126,6 +126,19 @@ test('drug-disease screening is conservative for CKD stage and excludes topical 
   );
 });
 
+test('systemic-only disease warnings exclude eye drops and mark missing route evidence', () => {
+  const unspecifiedRoute = evaluateDrugDiseaseInteractions([med('Ibuprofen')], ['chronic-kidney-disease']);
+  const oralNsaid = evaluateDrugDiseaseInteractions([{ ...med('Ibuprofen'), dosageForm: 'قرص خوراکی' }], ['chronic-kidney-disease']);
+  const eyeDropPhenylephrine = evaluateDrugDiseaseInteractions(
+    [{ ...med('Phenylephrine'), dosageForm: 'قطره چشمی' }],
+    ['uncontrolled-hypertension']
+  );
+
+  assert.equal(unspecifiedRoute[0]?.formulationReviewRequired, true);
+  assert.equal(oralNsaid[0]?.formulationReviewRequired, false);
+  assert.deepEqual(eyeDropPhenylephrine, []);
+});
+
 test('repeated identical ingredients are handled as duplicate therapy rather than self interaction', () => {
   assert.equal(evaluateLocalInteractions([med('Amiodarone', '', '100 mg'), med('Amiodarone', '', '200 mg')]).length, 0);
 });
