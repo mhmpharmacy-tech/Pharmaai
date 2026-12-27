@@ -1,3 +1,4 @@
+import { validGtinCheckDigit } from '../utils/iranRegistryImport';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
@@ -94,4 +95,23 @@ test('library enhancements: company filter, sorting, bookmarks, Arabic search no
   const pkgIndex = buildPackageIndexForFormulary(LOCAL_DRUG_FORMULARY, rows);
   const linkedDrugCount = Object.keys(pkgIndex.countByDrugId).length;
   assert.ok(linkedDrugCount >= 40, `Expected >= 40 formulary drugs linked to Iran packages, got ${linkedDrugCount}`);
+});
+
+test('Pillix permethrin references are searchable without claiming label verification', () => {
+  const products = filterPackages(rows, 'پرمترین', 'دارو', 'pillix', false);
+  assert.equal(products.length, 6);
+  assert.equal(products.filter(p => p.brand === 'Nixetrin').length, 1);
+  assert.equal(products.find(p => p.brand === 'Nixetrin')?.id, 'library-darooyab-1228099113');
+  assert.equal(rows.find(p => p.id === 'library-photo-permethrin-topical-1-60')?.pillix, undefined);
+  for (const p of products) {
+    assert.ok(p.pillix);
+    assert.ok(validGtinCheckDigit(p.pillix.gtin));
+    assert.match(p.pillix.source, /^https:\/\/pillix\.ir\/medicine\/med-[a-z0-9]+$/);
+    assert.deepEqual([p.form, p.strength, p.volumeMl], ['شامپو', '1%', 60]);
+    assert.equal(p.gtinOnLabel, undefined);
+    assert.equal(isVerifiedPackage(p), false);
+    for (const code of [p.pillix.gtin, '0' + p.pillix.gtin]) {
+      assert.deepEqual(filterPackages(products, code, 'all', 'all', false), [p]);
+    }
+  }
 });

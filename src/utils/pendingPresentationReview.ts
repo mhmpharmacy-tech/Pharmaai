@@ -1,3 +1,5 @@
+import { PERMETHRIN_REFERENCES } from '../data/permethrinReferences';
+
 /** Unresolved presentations are evidence-backed review items, NOT exact matching aliases.
  * Generic formulation labels do not establish Iranian product-specific route authorization.
  * Original records, source URLs and unresolved flags remain unchanged. */
@@ -19,56 +21,7 @@ export const PACKAGE_PRESENTATION_REVIEW = [
     ],
     "reason": "Multiple distinct Iranian 1% 60 mL shampoo registrations and an Irox manufacturer brochure corroborate the likely market form. The original anonymous photograph, manufacturer and vehicle are still unverified. No candidate is an identity crosswalk or strict clinical match.",
     "referenceForm": "shampoo",
-    "candidatePackages": [
-      {
-        "name": "Permethrin Irox",
-        "manufacturer": "Iran Avandfar",
-        "form": "shampoo",
-        "strength": "1%",
-        "volumeMl": 60,
-        "source": "https://pillix.ir/medicine/med-07fp"
-      },
-      {
-        "name": "Permizan",
-        "manufacturer": "Behvazan",
-        "form": "shampoo",
-        "strength": "1%",
-        "volumeMl": 60,
-        "source": "https://pillix.ir/medicine/med-0785"
-      },
-      {
-        "name": "Nixetrin",
-        "manufacturer": "Gilaranco",
-        "form": "shampoo",
-        "strength": "1%",
-        "volumeMl": 60,
-        "source": "https://pillix.ir/medicine/med-8cm8"
-      },
-      {
-        "name": "Permethrin",
-        "manufacturer": "Saponin Iran",
-        "form": "shampoo",
-        "strength": "1%",
-        "volumeMl": 60,
-        "source": "https://pillix.ir/medicine/med-h6hm"
-      },
-      {
-        "name": "Permethra",
-        "manufacturer": "Kimia Kalaye Razi",
-        "form": "shampoo",
-        "strength": "1%",
-        "volumeMl": 60,
-        "source": "https://pillix.ir/medicine/med-ej83"
-      },
-      {
-        "name": "Permethrin Najo",
-        "manufacturer": "Iran Najo",
-        "form": "shampoo",
-        "strength": "1%",
-        "volumeMl": 60,
-        "source": "https://pillix.ir/medicine/med-dpsc"
-      }
-    ],
+    "candidatePackages": PERMETHRIN_REFERENCES,
     "requiredProof": "Original photo with legible form and manufacturer/brand, or uniquely linked product registration; candidate sources cannot identify the legacy photo."
   },
   {
