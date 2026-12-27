@@ -45,3 +45,7 @@ The proposed catalogue reaches 2,279 verified photo-linked GTINs across 4,143 re
 ## Draft intake through round 391 (2026-12-27)
 
 The proposed catalogue reaches 2,286 verified photo-linked GTINs across 4,150 references and 4,106 source URLs. Seven additional exact packages since round 390, including Kolitic oral drops with printed ingredient quantities. Secondary directory metadata remains separate from original printed barcode evidence. No clinical or regulatory validation is implied.
+
+## Draft intake through round 392 (2026-12-27)
+
+The proposed catalogue reaches 2,291 verified photo-linked GTINs across 4,155 references and 4,111 source URLs. Five additional exact packages since round 391. Secondary directory metadata remains separate from original printed barcode evidence. No clinical or regulatory validation is implied.
