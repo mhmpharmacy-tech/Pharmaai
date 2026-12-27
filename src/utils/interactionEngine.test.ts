@@ -82,15 +82,31 @@ test('combination brand aliases expose each known active ingredient', () => {
 
 test('drug-disease screening flags CKD, active GI bleed and asthma risks with disease-specific guidance', () => {
   const ckd = evaluateDrugDiseaseInteractions([med('Ibuprofen')], ['chronic-kidney-disease']);
-  const giBleed = evaluateDrugDiseaseInteractions([med('Naproxen')], ['active-gi-ulcer-or-bleeding']);
+  const giBleed = evaluateDrugDiseaseInteractions([med('Naproxen')], ['active-gi-bleeding']);
   const asthma = evaluateDrugDiseaseInteractions([med('Propranolol')], ['asthma']);
 
   assert.equal(ckd[0]?.id, 'condition-ckd-systemic-nsaid-ibuprofen');
-  assert.equal(ckd[0]?.severity, 'major');
+  assert.equal(ckd[0]?.severity, 'moderate');
   assert.match(ckd[0]?.management ?? '', /eGFR/);
   assert.equal(giBleed[0]?.actionLevel, 'avoid');
   assert.equal(asthma[0]?.conditionLabelEn, 'Asthma');
   assert.equal(asthma[0]?.sourceRef, 'ref-gina-asthma');
+});
+
+test('advanced CKD has a separate metformin threshold and active bleeding covers anticoagulants', () => {
+  const advancedMetformin = evaluateDrugDiseaseInteractions([med('Metformin')], ['chronic-kidney-disease', 'advanced-kidney-disease']);
+  const advancedNsaid = evaluateDrugDiseaseInteractions([med('Ibuprofen')], ['advanced-kidney-disease']);
+  const bleedAndAnticoagulant = evaluateDrugDiseaseInteractions([med('Apixaban')], ['active-gi-bleeding']);
+  const ulcerAndAspirin = evaluateDrugDiseaseInteractions([med('Aspirin')], ['active-peptic-ulcer']);
+  const heartFailureNsaid = evaluateDrugDiseaseInteractions([med('Diclofenac')], ['heart-failure']);
+
+  assert.equal(advancedMetformin.length, 1, 'advanced CKD should replace the less specific CKD finding');
+  assert.equal(advancedMetformin[0]?.actionLevel, 'contraindicated');
+  assert.match(advancedMetformin[0]?.clinicalEffect ?? '', /۳۰/);
+  assert.equal(advancedNsaid[0]?.severity, 'major');
+  assert.equal(bleedAndAnticoagulant[0]?.sourceRef, 'ref-fda-labels-anticoag');
+  assert.equal(ulcerAndAspirin[0]?.actionLevel, 'avoid');
+  assert.equal(heartFailureNsaid[0]?.severity, 'moderate');
 });
 
 test('drug-disease screening is conservative for CKD stage and excludes topical NSAIDs', () => {
@@ -103,6 +119,11 @@ test('drug-disease screening is conservative for CKD stage and excludes topical 
   assert.match(metformin[0]?.clinicalEffect ?? '', /eGFR/);
   assert.deepEqual(evaluateDrugDiseaseInteractions([med('Unknown medicine')], ['asthma']), []);
   assert.deepEqual(evaluateDrugDiseaseInteractions([med('Metformin')], []), []);
+  assert.equal(
+    evaluateDrugDiseaseInteractions([med('Metformin'), { ...med('', '', '500 mg'), brandName: 'Glucophage' }], ['chronic-kidney-disease']).length,
+    1,
+    'generic and known brand duplicate rows should report once',
+  );
 });
 
 test('repeated identical ingredients are handled as duplicate therapy rather than self interaction', () => {

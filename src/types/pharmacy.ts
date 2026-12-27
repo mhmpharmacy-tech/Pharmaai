@@ -11,8 +11,10 @@ export type SeverityFilter = 'all' | InteractionSeverity;
 
 export type PatientCondition =
   | 'chronic-kidney-disease'
+  | 'advanced-kidney-disease'
   | 'hepatic-disease'
-  | 'active-gi-ulcer-or-bleeding'
+  | 'active-peptic-ulcer'
+  | 'active-gi-bleeding'
   | 'asthma'
   | 'uncontrolled-hypertension'
   | 'heart-failure';

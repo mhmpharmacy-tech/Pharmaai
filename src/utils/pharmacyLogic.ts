@@ -282,7 +282,7 @@ function containsDrugTerm(name: string, term: string): boolean {
   return Boolean(term) && ` ${name} `.includes(` ${term} `);
 }
 
-function medicationIdentity(med: MedicationItem): string {
+export function medicationIdentity(med: MedicationItem): string {
   const names = [med.genericName, med.persianName, med.brandName ?? '']
     .map(normalizeDrugName)
     .filter(Boolean);
