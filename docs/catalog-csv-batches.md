@@ -61,3 +61,7 @@ Three additional exact Darukade retail packages with clean source-linked front i
 ## Draft intake through round 436
 
 Eight additional exact packages from original Darukade product fronts and manually corroborated printed linear GTINs: Masoument 60 lozenges and seven Bionij hygiene presentations. Main baseline 4,579 references / 2,616 exact unique GTINs; draft 4,587 references / 2,624 exact unique GTINs. Preserved all prior rows, independent clinical/security changes and quarantine exclusions. Classification provisional, package identity only; no clinical validation or current Iranian registration claim. Four Darukade leads held (missing original linear barcode), Daroyab conflicting NaCl 0.45% 500/1000 mL original code excluded. Tests and deployment deferred until catalog complete.
+
+## Draft intake through round 437
+
+Seven exact Darukade packages added: DicolicGut simethicone 40 mg/mL oral drops 30 mL; five Bionij products (Nutrition shampoo 250 mL, baby face cream 55 mL, kids detangling spray 160 mL, Nutrition mask printed 450 mL, Elixir serum 160 mL); Gil Beaute Solactiv mineral tinted light beige SPF50+ 40 mL. Draft 4,594 records and 2,631 distinct printed GTINs, all 4,587 prior rows preserved. Pharmafix FIX1510 held because no clean exact front without visible tracking sticker; IPP NaCl0.9% 500/1000 mL conflicting shared GTIN excluded. Package verification not clinical/regulatory validation. Software tests and deployment deferred until catalogue completion.
