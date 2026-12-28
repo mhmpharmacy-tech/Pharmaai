@@ -94,3 +94,7 @@ Eight additional exact printed-GTIN packages from 12 Darukade galleries (47 sour
 ## Draft intake round 445 (2026-12-28)
 
 8 additional exact printed GTIN package identities; draft 2,698 exact packages, 4,660 references and 4,618 source URLs. 12 galleries/44 images screened. Four holds: Unikcare sterile gloves (lot/date), Emoni 5-Peptide deep anti-wrinkle cream, Anaheal 1200 and Elis fennel (no original linear). Daroyab 3 and Dineh 6 held; Alhavi access challenge, stopped source without bypass. Main unchanged; clinical and market status not asserted, software tests deferred.
+
+## Draft intake round 446 (2026-12-28)
+
+Six exact new package identities; draft 2,704 exact GTINs, 4,666 references, 4,624 unique source URLs. 11 complete galleries, one incomplete (saffron; three failed images), 43 images; five other retail holds. Daroyab 3, Ramo Pharmin 6 and Dineh 5 held. Package identity only, not clinical or market approval. Tests deferred.
