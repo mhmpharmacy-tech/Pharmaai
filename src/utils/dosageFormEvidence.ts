@@ -13,6 +13,7 @@ type PackageVerificationGap = {
   requiredProof:string;
 };
 interface PackageFormEvidence {
+  observedGtin?:string;
   id:string; brand:string; ingredient?:string; strength:string|null; observedForm:string;
   observedSourceUrl:string|null; form:string; evidenceUrl:string;
   evidenceBasis?:'package-label'|'label-plus-reference'|'recorded-observation'|'registry-plus-pharmacopoeia'|'catalog-label-plus-product-reference'|'label-directory-conflict';
@@ -24,6 +25,34 @@ interface MonographFormEvidence {
   evidencePath:string; reviewBasis:string; evidenceUrl?:string; strictReference?:boolean;
 }
 export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
+{
+  "id": "library-darukade-23448",
+  "brand": "Ficolax Plus",
+  "ingredient": "Psyllium husk (Plantago ovata) + fig (Ficus carica)",
+  "strength": "4.15 g + 0.8 g per sachet",
+  "observedForm": "ساشه",
+  "observedSourceUrl": "https://darukade.com/products/supplement-laxative-1049/sachet-ficolax-plus-23448",
+  "observedGtin": "06260503201579",
+  "form": "oral powder sachet for mixing with water",
+  "evidenceUrl": "https://statics.darukade.com/Images/Products/15342323448202211021.jpg",
+  "corroboratingUrl": "https://darukade.com/products/supplement-laxative-1049/sachet-ficolax-plus-23448",
+  "evidenceBasis": "catalog-label-plus-product-reference",
+  "evidenceNote": "Panel names powder for mixing in water and drinking, 4.15 g husk plus 0.8 g fig. Not an alias for syrup or a generic sachet."
+},
+{
+  "id": "library-darukade-17326",
+  "brand": "Psyllium Iran Darouk",
+  "ingredient": "Psyllium seeds (Plantago ovata L.)",
+  "strength": "6 g per sachet",
+  "observedForm": "ساشه",
+  "observedSourceUrl": "https://darukade.com/products/supplement-laxative-1049/sachet-psyllium-17326",
+  "observedGtin": "06260503201258",
+  "form": "oral psyllium seed and dextrose sachet",
+  "evidenceUrl": "https://statics.darukade.com/Images/Products/13351317326202042021.jpg",
+  "corroboratingUrl": "https://statics.darukade.com/Images/Products/13353117326202042031.jpg",
+  "evidenceBasis": "catalog-label-plus-product-reference",
+  "evidenceNote": "Strawberry sachet label identifies 6 g seeds plus 4 g dextrose for mixing in water or juice. No particle size or granulation inferred."
+},
   {
     "id": "library-darukade-11288",
     "brand": "Psosram",
@@ -1794,7 +1823,7 @@ export function isPackageFormEvidenceConsistent(e:PackageFormEvidence):boolean {
 }
 export function packageFormEvidence(row:ObservedCatalogAddition):PackageFormEvidence|undefined {
   const e=packageIndex.get(row.id);
-  return e && row.productType==='دارو' && row.brand===e.brand && row.ingredient===e.ingredient &&
+  return e && (e.observedGtin===undefined || row.gtinOnLabel===e.observedGtin) && row.productType==='دارو' && row.brand===e.brand && row.ingredient===e.ingredient &&
     (row.strength??null)===e.strength && row.form===e.observedForm &&
     (row.sourceUrl??null)===e.observedSourceUrl && isPackageFormEvidenceConsistent(e) ? e : undefined;
 }
