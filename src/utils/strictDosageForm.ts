@@ -1,5 +1,7 @@
 const normalize = (s:string) => s.normalize('NFKC').toLowerCase().trim().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]+/g,' ');
 const groups = [
+ ['acidic hemodialysis concentrate','محلول غلیظ همودیالیز اسیدی'],
+ ['sterile non-injectable irrigation solution','محلول استریل شستشو (غیر قابل تزریق)'],
  ['oral powder sachet for mixing with water'],
  ['oral psyllium seed and dextrose sachet'],
  ['solution for injection (route unspecified)'],
@@ -40,7 +42,7 @@ const groups = [
  ['scored coated tablet','قرص روکش دار خط دار'],
  ['softgel capsule','سافت ژل','کپسول نرم','کپسول نرم ژلاتینی','کپسول نرم ژلاتینی (پرل)'],
  ['single dose ophthalmic drops','قطره چشمی تک دوز'],
- ['intravenous infusion solution','محلول انفوزیون وریدی'],
+ ['intravenous infusion solution','محلول انفوزیون وریدی','محلول استریل انفوزیون وریدی'],
  ['lyophilized powder for infusion','پودر لیوفیلیزه برای انفوزیون'],
  ['inhalation solution','محلول استنشاقی'],
  ['scrub solution','محلول اسکراب'],
