@@ -428,3 +428,17 @@ test('one medication can have a critical disease finding without a drug pair', (
   assert.match(html, /تداخل بین دو دارو گزارش نشد/);
   assert.equal(summarizePrescriptionRisk([metformin], [...alerts, interactions[1]]).majorCount, 2);
 });
+
+test('print includes overlapping alerts once and scopes them to the selected medication', () => {
+  const medications = ['Losartan', 'Furosemide', 'Ibuprofen', 'Naproxen', 'Loratadine']
+    .map(name => ({ ...metformin, id: name, genericName: name, persianName: '', brandName: '' }));
+  const render = (index: number) => renderToStaticMarkup(createElement(ClinicalPrintReport, {
+    mode: index < 0 ? 'full' : 'monograph', medications, selectedMedication: medications[index] ?? null,
+    interactions: [], riskSummary, clinicalSummary: '',
+  }));
+  assert.match(render(-1), /۲ تداخل ثبت‌شده/);
+  assert.match(render(0), /Triple Whammy/);
+  assert.match(render(0), /۱ تداخل ثبت‌شده/);
+  assert.match(render(2), /۲ تداخل ثبت‌شده/);
+  assert.doesNotMatch(render(4), /Triple Whammy/);
+});

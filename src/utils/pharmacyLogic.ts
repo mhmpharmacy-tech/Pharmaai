@@ -678,6 +678,7 @@ export function serializeScanHistory(sessions: ScanSession[], maxItems = 15): st
 }
 
 export interface DuplicateTherapyAlert {
+  medicationIds: string[];
   id: string;
   classKey: string;
   classLabelFa: string;
@@ -689,6 +690,7 @@ export interface DuplicateTherapyAlert {
 }
 
 export interface MultiDrugAlert {
+  medicationIds: string[];
   id: string;
   titleFa: string;
   titleEn: string;
@@ -853,7 +855,8 @@ export function evaluateDuplicateTherapies(
         classLabelFa: cls.labelFa,
         classLabelEn: cls.labelEn,
         severity: cls.severity,
-        medications: items.map((m) => `${m.persianName} (${m.genericName} ${m.strength})`.trim()),
+        medicationIds: matched.map(m => m.id),
+        medications: items.map(m => [medicationLabel(m), m.strength].filter(Boolean).join(" ")),
         riskFa: cls.riskFa,
         managementFa: cls.managementFa,
       });
@@ -906,6 +909,7 @@ export function evaluateMultiDrugAlerts(
       titleFa: 'هشدار سه‌گانه کلیوی (Triple Whammy): ACEi/ARB + دیورتیک + NSAID',
       titleEn: 'Triple Whammy AKI Alert (ACEi/ARB + Diuretic + NSAID)',
       severity: 'major',
+      medicationIds: [...new Set([...raasMeds, ...diureticMeds, ...nsaidMeds].map(m => m.id))],
       involvedMedications: involved,
       clinicalEffectFa: 'انقباض آرتریول آوران (NSAID)، گشادی آرتریول وابران (ACEi/ARB) و کاهش حجم (دیورتیک) به‌طور هم‌زمان خطر آسیب حاد کلیوی (AKI) را تا چند برابر افزایش می‌دهند.',
       managementFa: 'در صورت امکان NSAID حذف و استامینوفن جایگزین شود؛ در مصرف ضروری، پایش فوری کراتینین سرم و فشار خون الزامی است.',
@@ -916,12 +920,14 @@ export function evaluateMultiDrugAlerts(
   // Count each active ingredient once across strengths, brands and languages.
   const ingredients = new Set<string>();
   const products = new Set<string>();
+  const productIds = new Set<string>();
   for (const med of medications) {
     const names = resolveInteractionNames(med);
     for (const aliases of CNS_INGREDIENTS) {
       if (aliases.some(alias => names.some(name => containsDrugTerm(name, normalizeDrugName(alias))))) {
         ingredients.add(aliases[0]);
         products.add(medicationLabel(med));
+        productIds.add(med.id);
       }
     }
   }
@@ -931,6 +937,7 @@ export function evaluateMultiDrugAlerts(
       titleFa: `بار تجمعی تضعیف‌کننده سیستم عصبی مرکزی (${formatPersianDigits(ingredients.size)} مادهٔ مؤثره)`,
       titleEn: `Cumulative CNS Depressant Load (${ingredients.size} active ingredients)`,
       severity: 'major',
+      medicationIds: [...productIds],
       involvedMedications: Array.from(products),
       clinicalEffectFa: 'مصرف هم‌زمان سه داروی مضعف CNS یا بیشتر، خطر افت هوشیاری، سقوط در سالمندان، دلیریوم و تضعیف تنفسی کشنده را به‌شدت بالا می‌برد.',
       managementFa: 'رژیم دارویی با پزشک بازنگری، دوزها به حداقل کاهش داده شده و به بیمار درباره عدم رانندگی و علائم هشدار تنفسی آموزش داده شود.',

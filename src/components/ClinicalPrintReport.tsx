@@ -9,6 +9,7 @@ import {
   formatPersianDigits,
   getInteractionsForMedication,
 } from '../utils/pharmacyLogic';
+import { evaluateDuplicateTherapies, evaluateMultiDrugAlerts } from '../utils/pharmacyLogic';
 import { evaluateDrugDiseaseInteractions } from '../utils/drugDiseaseInteractions';
 
 export type PrintReportMode = 'full' | 'monograph';
@@ -92,7 +93,9 @@ export function ClinicalPrintReport({
       ? `مونوگراف بالینی دارو: ${selectedMedication.persianName}`
       : 'گزارش بالینی نسخه، تداخل‌ها و دستور مصرف';
 
-  const findings = [...sortedInteractions, ...diseaseInteractions];
+  const overlaps = [...evaluateDuplicateTherapies(medications), ...evaluateMultiDrugAlerts(medications)]
+    .filter(alert => effectiveMode === 'full' || alert.medicationIds.includes(targetMeds[0].id));
+  const findings = [...sortedInteractions, ...diseaseInteractions, ...overlaps];
   const reportMajorCount = findings.filter((i) => i.severity === 'major').length;
   const reportModerateCount = findings.filter((i) => i.severity === 'moderate').length;
   const reportMinorCount = findings.filter((i) => i.severity === 'minor').length;
@@ -207,7 +210,7 @@ export function ClinicalPrintReport({
             </thead>
             <tbody>
               {medications.map((med, index) => {
-                const medInts = [...getInteractionsForMedication(med, interactions), ...evaluateDrugDiseaseInteractions([med], patientConditions)];
+                const medInts = [...getInteractionsForMedication(med, interactions), ...evaluateDrugDiseaseInteractions([med], patientConditions), ...overlaps.filter(alert => alert.medicationIds.includes(med.id))];
                 const hasMajor = medInts.some((i) => i.severity === 'major');
                 const hasMod = medInts.some((i) => i.severity === 'moderate');
                 return (
@@ -363,6 +366,20 @@ export function ClinicalPrintReport({
               ))}
             </div>
           )}
+        </section>
+      )}
+
+      {overlaps.length > 0 && (
+        <section className="mt-4">
+          <h2 className="border-b border-slate-300 text-sm font-bold">هشدارهای تکرار درمان و ترکیب چند دارو</h2>
+          {overlaps.map(alert => (
+            <article key={alert.id} className="print-avoid-break mt-2 rounded-lg border p-2 text-[10px] leading-5">
+              <strong>{'titleFa' in alert ? alert.titleFa : alert.classLabelFa} · {SEVERITY_LABELS[alert.severity]}</strong>
+              <p>{('involvedMedications' in alert ? alert.involvedMedications : alert.medications).join('، ')}</p>
+              <p>{'clinicalEffectFa' in alert ? alert.clinicalEffectFa : alert.riskFa}</p>
+              <p>{alert.managementFa}</p>
+            </article>
+          ))}
         </section>
       )}
 

@@ -10,6 +10,7 @@ import {
 } from './components/ClinicalPrintReport';
 import { DrugIdentificationView } from './components/DrugIdentificationView';
 import { HistoryView } from './components/HistoryView';
+import { evaluateDuplicateTherapies, evaluateMultiDrugAlerts } from './utils/pharmacyLogic';
 import { evaluateDrugDiseaseInteractions } from './utils/drugDiseaseInteractions';
 import { InteractionMatrixView } from './components/InteractionMatrixView';
 import { LocalFormularyView } from './components/LocalFormularyView';
@@ -198,6 +199,8 @@ function AppShell() {
     () => summarizePrescriptionRisk(medications, [
       ...interactions,
       ...evaluateDrugDiseaseInteractions(medications, patientConditions),
+      ...evaluateDuplicateTherapies(medications),
+      ...evaluateMultiDrugAlerts(medications),
     ]),
     [medications, interactions, patientConditions]
   );
