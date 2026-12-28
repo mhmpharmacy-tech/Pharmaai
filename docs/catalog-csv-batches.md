@@ -77,3 +77,7 @@ Six additional exact Darukade packages with manually corroborated original print
 ## Draft intake through round 434 (2026-12-28)
 
 5 additional exact Darukade packages (2,609 distinct printed GTINs, 4,472 references, 4,430 source URLs). 1 supplement and 4 hygiene packages; 7 holds. Current main independently contains 100 additional browse-only Pillix rows; preserve on forward-port. All prior draft rows unchanged; no clinical/market-approval claims; software tests deferred.
+
+## Draft intake through round 435 (2026-12-28)
+
+7 new exact retail packages, 2,616 distinct printed GTINs and 4,479 references; source-linked clean fronts and manually corroborated linear barcodes. Two Bionij masks have a 300 mL retailer name and 300/450 options; only printed 450 mL package registered. All preceding rows preserved. Forward-port to latest main; do not drop independent Pillix metadata. No clinical/market approval claims; software tests deferred.
