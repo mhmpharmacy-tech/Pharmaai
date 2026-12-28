@@ -46,7 +46,39 @@ const ANTICOAGULANT_TERMS = [
  * Conservative disease-specific checks. These rules raise review prompts and
  * never infer disease severity, lab values, or a patient-specific dose.
  */
+export const LEGACY_GI = 'active-gi-ulcer-or-bleeding';
+export const GI_REVIEW_FA = 'در سابقهٔ قبلی زخم یا خونریزی گوارشی به‌صورت مشترک ثبت شده است. وضعیت فعلی را بررسی و گزینه‌های مربوط را انتخاب کنید. خونریزی فعال نیازمند ارزیابی فوری پزشکی است.';
+
+const legacyGI: PatientConditionOption = {
+  value: LEGACY_GI, labelFa: 'زخم یا خونریزی گوارشی (نیازمند تأیید)', labelEn: 'GI ulcer or bleeding (needs confirmation)',
+};
+
+export function restoreConditions(raw: unknown): PatientCondition[] {
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.filter((value): value is PatientCondition =>
+    value === LEGACY_GI || PATIENT_CONDITION_OPTIONS.some(option => option.value === value)
+  ))];
+}
+
 export const DRUG_DISEASE_RULES: DrugDiseaseRule[] = [
+  {
+    id: 'legacy-gi-bleeding-review', condition: LEGACY_GI,
+    medicationTerms: ANTICOAGULANT_TERMS,
+    severity: 'major', actionLevel: 'monitor',
+    mechanism: 'در صورت وجود خونریزی، درمان ضدانعقادی می‌تواند کنترل آن را دشوار کند.',
+    clinicalEffect: 'وضعیت خونریزی مشخص نیست. پیش از تصمیم‌گیری فوراً بررسی شود.',
+    management: 'در صورت خونریزی فعال ارزیابی فوری پزشکی ضروری است. داروی تجویزی را خودسرانه تغییر ندهید.',
+    sourceRef: 'ref-fda-labels-anticoag',
+  },
+  {
+    id: 'legacy-gi-nsaid-review', condition: LEGACY_GI, medicationTerms: GI_BLEEDING_RISK_TERMS,
+    severity: 'major', actionLevel: 'monitor', systemicOnly: true,
+    mechanism: 'آسپرین و سایر NSAIDها می‌توانند خطر خونریزی گوارشی را افزایش دهند.',
+    clinicalEffect: 'وجود زخم یا خونریزی فعال باید تأیید شود.',
+    management: 'پیش از مصرف با درمانگر بررسی شود. داروی تجویزی را خودسرانه تغییر ندهید.',
+    sourceRef: 'ref-fda-labels-gi-pain',
+  },
+
   {
     id: 'condition-ckd-systemic-nsaid', condition: 'chronic-kidney-disease', medicationTerms: SYSTEMIC_NSAIDS,
     severity: 'moderate', actionLevel: 'monitor', systemicOnly: true,
@@ -162,7 +194,9 @@ export function evaluateDrugDiseaseInteractions(
   for (const rule of DRUG_DISEASE_RULES) {
     if (!selectedConditions.has(rule.condition)) continue;
     if (rule.condition === 'chronic-kidney-disease' && selectedConditions.has('advanced-kidney-disease')) continue;
-    const conditionOption = PATIENT_CONDITION_OPTIONS.find((option) => option.value === rule.condition)!;
+    if (rule.condition === LEGACY_GI && (selectedConditions.has('active-gi-bleeding') ||
+      (rule.systemicOnly && selectedConditions.has('active-peptic-ulcer')))) continue;
+    const conditionOption = rule.condition === LEGACY_GI ? legacyGI : PATIENT_CONDITION_OPTIONS.find((option) => option.value === rule.condition)!;
     for (const medication of medications) {
       if (rule.systemicOnly && isTopicalOnlyMedication(medication)) continue;
       if (!medicationMatchesKeywords(medication, rule.medicationTerms)) continue;

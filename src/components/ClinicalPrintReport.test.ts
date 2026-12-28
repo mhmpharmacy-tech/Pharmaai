@@ -14,7 +14,7 @@ import {
 } from './ClinicalPrintReport';
 import { InteractionMatrixView } from './InteractionMatrixView';
 import { summarizePrescriptionRisk } from '../utils/pharmacyLogic';
-import { evaluateDrugDiseaseInteractions } from '../utils/drugDiseaseInteractions';
+import { evaluateDrugDiseaseInteractions, restoreConditions, LEGACY_GI } from '../utils/drugDiseaseInteractions';
 import { PrescriptionBasket } from './PrescriptionBasket';
 
 const warfarin: MedicationItem = {
@@ -441,4 +441,21 @@ test('print includes overlapping alerts once and scopes them to the selected med
   assert.match(render(0), /۱ تداخل ثبت‌شده/);
   assert.match(render(2), /۲ تداخل ثبت‌شده/);
   assert.doesNotMatch(render(4), /Triple Whammy/);
+});
+
+test('legacy combined GI history prompts review without assuming active bleeding', () => {
+  const conditions = restoreConditions([LEGACY_GI, LEGACY_GI, null, 'unknown', 'asthma']);
+  assert.deepEqual(conditions, [LEGACY_GI, 'asthma']);
+  assert.deepEqual(restoreConditions('asthma'), []);
+  const medications = [warfarin, aspirin];
+  const alerts = evaluateDrugDiseaseInteractions(medications, conditions);
+  assert.equal(alerts.length, 2);
+  assert.ok(alerts.every(a => a.condition === LEGACY_GI));
+  assert.equal(evaluateDrugDiseaseInteractions(medications, [...conditions, 'active-gi-bleeding']).length, 2);
+  assert.equal(evaluateDrugDiseaseInteractions([warfarin], ['active-peptic-ulcer']).length, 0);
+  const html = renderToStaticMarkup(createElement(ClinicalPrintReport, {
+    mode: 'full', medications, selectedMedication: null, interactions: [], patientConditions: conditions,
+    riskSummary, clinicalSummary: '',
+  }));
+  assert.match(html, /به‌صورت مشترک ثبت شده است/);
 });
