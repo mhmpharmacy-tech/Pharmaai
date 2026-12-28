@@ -65,3 +65,7 @@ Four additional exact Darukade packages with manually corroborated printed linea
 ## Draft intake through round 431
 
 Eight additional exact Darukade packages with matching clean front and manually corroborated original printed commercial GTIN. Zardband flaxseed powder and seven distinct Nano Heal packages (including separate jar and tube gel cream GTINs). Draft 4,452 references, 2,589 exact distinct GTINs and 4,410 source URLs; all previous 4,444 references preserved. Four retail, three Daroyab and thirteen manufacturer leads held for inadequate original code/front evidence. Descriptive catalogue only; no clinical or market-registration claims. No software tests/build/deploy.
+
+## Draft intake through round 432
+
+Nine additional exact Darukade packages, each with matching clean front and manually corroborated original printed commercial GTIN: Vaiodoora Violet syrup, Hemosom Forte iron drops and seven distinct Nano Heal presentations. Draft 4,461 references, 2,598 exact distinct GTINs and 4,419 source URLs; prior 4,452 references preserved. Three retail, three Daroyab and thirteen manufacturer leads held for inadequate original code evidence. Nor-bimatoprost serum concentration and regulatory status not verified. Descriptive catalogue only; no clinical/market-registration claims and no software tests/build/deploy.
