@@ -11,7 +11,7 @@ import {
 import { DrugIdentificationView } from './components/DrugIdentificationView';
 import { HistoryView } from './components/HistoryView';
 import { evaluateDuplicateTherapies, evaluateMultiDrugAlerts } from './utils/pharmacyLogic';
-import { evaluateDrugDiseaseInteractions } from './utils/drugDiseaseInteractions';
+import { evaluateDrugDiseaseInteractions, restoreConditions, LEGACY_GI, GI_REVIEW_FA } from './utils/drugDiseaseInteractions';
 import { InteractionMatrixView } from './components/InteractionMatrixView';
 import { LocalFormularyView } from './components/LocalFormularyView';
 import { PrescriptionBasket } from './components/PrescriptionBasket';
@@ -643,7 +643,9 @@ function AppShell() {
   const handleReopenSession = (session: ScanSession) => {
     setActiveSessionId(session.id);
     setMedications(session.medications);
-    setPatientConditions(session.patientConditions ?? []);
+    const restored = restoreConditions(session.patientConditions);
+    setPatientConditions(restored);
+    setInfoNotice(null);
     setAiInteractions(session.interactions);
     setSelectedMedicationId(session.medications[0]?.id ?? null);
     setPreviewImageUrl(session.previewImageUrl ?? null);
@@ -763,7 +765,7 @@ function AppShell() {
                 batchProgress={batchProgress}
                 previewImageUrl={previewImageUrl}
                 errorMessage={errorMessage}
-                infoNotice={infoNotice}
+                infoNotice={patientConditions.includes(LEGACY_GI) ? GI_REVIEW_FA : infoNotice}
                 localCatalog={localCatalog}
                 onAnalyzeImageFile={handleAnalyzeImageFile}
                 onAnalyzeMultipleImages={handleAnalyzeMultipleImages}

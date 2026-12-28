@@ -10,7 +10,7 @@ import {
   getInteractionsForMedication,
 } from '../utils/pharmacyLogic';
 import { evaluateDuplicateTherapies, evaluateMultiDrugAlerts } from '../utils/pharmacyLogic';
-import { evaluateDrugDiseaseInteractions } from '../utils/drugDiseaseInteractions';
+import { GI_REVIEW_FA, LEGACY_GI, evaluateDrugDiseaseInteractions } from '../utils/drugDiseaseInteractions';
 
 export type PrintReportMode = 'full' | 'monograph';
 
@@ -345,6 +345,7 @@ export function ClinicalPrintReport({
           <p className="mt-1 text-[10px] leading-5 text-slate-600">
             این غربالگری بر اساس بیماری‌های انتخاب‌شده و قواعد محدود محلی است؛ نبود هشدار، ایمنی را ثابت نمی‌کند.
           </p>
+          {patientConditions.includes(LEGACY_GI) && <p className="font-bold">{GI_REVIEW_FA}</p>}
           {diseaseInteractions.length === 0 ? (
             <p className="mt-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-[10px]">
               در قواعد محلی هشدار دارو و بیماری منطبق پیدا نشد.

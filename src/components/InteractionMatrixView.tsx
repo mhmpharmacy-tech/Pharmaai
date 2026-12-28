@@ -30,7 +30,7 @@ import {
   sortInteractionsByActionUrgency,
 } from '../utils/pharmacyLogic';
 import { useLanguage } from '../i18n/LanguageContext';
-import { evaluateDrugDiseaseInteractions, PATIENT_CONDITION_OPTIONS } from '../utils/drugDiseaseInteractions';
+import { GI_REVIEW_FA, LEGACY_GI, evaluateDrugDiseaseInteractions, PATIENT_CONDITION_OPTIONS } from '../utils/drugDiseaseInteractions';
 
 interface InteractionMatrixViewProps {
   medications: MedicationItem[];
@@ -206,6 +206,15 @@ export function InteractionMatrixView({
             : 'فقط بیماری‌هایی را انتخاب کنید که بیمار یا درمانگر گزارش کرده است؛ این بخش تشخیص بیماری نیست.'}
         </p>
         <div className="flex flex-wrap gap-2">
+          {conditions.includes(LEGACY_GI) && (
+            <div role="alert" className="w-full rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm">
+              <p>{locale === 'en' ? 'Older record combines ulcer and GI bleeding. Confirm current conditions below. Active bleeding needs immediate medical attention.' : GI_REVIEW_FA}</p>
+              <button type="button" className="mt-2 font-bold underline"
+                onClick={() => onConditionsChange?.(conditions.filter(value => value !== LEGACY_GI))}>
+                {locale === 'en' ? 'Reviewed — remove old entry' : 'بررسی کردم، گزینهٔ قدیمی حذف شود'}
+              </button>
+            </div>
+          )}
           {PATIENT_CONDITION_OPTIONS.map((option) => {
             const selected = conditions.includes(option.value);
             return (
