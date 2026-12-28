@@ -75,3 +75,6 @@ Added 10 exact printed-GTIN packages from 12 Darukade galleries (48 original sou
 
 ### Round 440 (2026-12-28)
 Seven additional exact printed-GTIN packages from 12 Darukade galleries (46 original source images); all 4,614 prior references unchanged. Total 2,659 exact packages, 4,621 references, 4,579 source URLs. Original packaging resolves Delbesto sunscreen EAN against a false decoder result, and Emoni Brilliant front nominal 15mL is retained with incompatible rear fluid-ounce wording recorded. Five Darukade leads, three Daroyab leads, thirteen manufacturer leads remain HOLD due to missing readable original linear or clean front evidence. No clinical/market approval claim; software tests deferred.
+
+### Round 441 (2026-12-28)
+Eight additional exact printed-GTIN packages from 12 Darukade galleries (47 source images); all 4,621 earlier references unchanged. Total 2,667 exact packages, 4,629 references, 4,587 source URLs. TusiBeN 150mL exact label ingredient quantities documented; Razin nominal tablet weight not treated as active strength, and Alphagest enzyme activity not treated as milligrams. Four Darukade, three Daroyab and eleven official manufacturer candidates remain HOLD. No clinical/market approval claim; software tests deferred.
