@@ -10,12 +10,12 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer','pillix'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1010, darukade:3339, photo:41, manufacturer:8, pillix:305 });
+  ])), { darooyab:1010, darukade:3348, photo:41, manufacturer:8, pillix:305 });
   assert.equal(archive.length, 2);
   assert.equal([...rows,...archive].filter(r=>r.source==="photo").length,43);
   assert.equal(new Set([...rows,...archive].map(r=>r.id)).size,rows.length+archive.length);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4661);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4670);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -2898,6 +2898,15 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
     ['library-darukade-26587', undefined],
     ['library-darukade-26581', undefined],
     ['library-darukade-26583', undefined],
+    ['library-darukade-30244', undefined],
+    ['library-darukade-25355', undefined],
+    ['library-darukade-26396', undefined],
+    ['library-darukade-26579', undefined],
+    ['library-darukade-26580', undefined],
+    ['library-darukade-26584', undefined],
+    ['library-darukade-26585', undefined],
+    ['library-darukade-28183', undefined],
+    ['library-darukade-31040', undefined],
 ]);
 
 const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
@@ -4309,6 +4318,15 @@ const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
   ['library-darukade-26587', 40],
   ['library-darukade-26581', 150],
   ['library-darukade-26583', 100],
+  ['library-darukade-30244', 120],
+  ['library-darukade-25355', 15],
+  ['library-darukade-26396', 15],
+  ['library-darukade-26579', 150],
+  ['library-darukade-26580', 150],
+  ['library-darukade-26584', 40],
+  ['library-darukade-26585', 40],
+  ['library-darukade-28183', 50],
+  ['library-darukade-31040', 100],
 ];
 
 test('GTIN package photos retain the exact pack count and original credited image', () => {

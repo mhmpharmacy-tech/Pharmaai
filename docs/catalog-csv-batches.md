@@ -77,3 +77,7 @@ Nine additional exact Darukade packages, including Zardband Bronconature 120 mL,
 ## Draft intake through round 450 (2026-12-29)
 
 Eleven additional exact Darukade packages, including Diansul and Alovit herbal syrups, 1st Max latex examination gloves L100, and three Baby Born skincare packages. Two retailer BB shade labels conflict with printed Natural Beige; exact printed shade retained, not a separate inferred shade. Diansul volume remains unestablished. One retail, three Daroyab and twelve manufacturer leads held. Draft 2,741 exact packages / 4,703 references / 4,661 unique source URLs; all 4,692 prior rows preserved. No clinical or market-registration validation; software tests/build/deployment deferred.
+
+## Draft intake through round 451 (2026-12-29)
+
+Nine additional exact Darukade packages, including herbal Medeh syrup (120 mL), Erikeh and CB Paris lip balms, four Baby Born skincare packages, Petal Rose SPF90 and Erikeh hand and nail cream. Clean bottle-only/tube-only fronts exclude readable tracking labels where required. Ustukhuddus syrup held for readable lot on all fronts; Rojan antigen kit and MagniPad held for absent original linear barcode. Three Daroyab and twelve manufacturer page leads held, including two checksum-valid Ofogh codes pending independent physical-package corroboration. Draft total 2,750 exact packages / 4,712 references / 4,670 unique source URLs; all 4,703 previous draft rows preserved. Package identity only, not clinical or regulatory verification; software tests/build/deployment deferred.
