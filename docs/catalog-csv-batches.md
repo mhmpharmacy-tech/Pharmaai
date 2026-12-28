@@ -73,3 +73,7 @@ Nine additional exact Darukade packages, each with matching clean front and manu
 ## Draft intake through round 433
 
 Six additional exact Darukade packages with manually corroborated original printed linear GTIN and clean matching front: Irofant 30 mL, Zardband Fennel, two distinct Rozhano sunscreens, Bionij thermal protect spray and Nano Heal lip balm. Draft 4,467 references, 2,604 exact GTINs, 4,425 source URLs; all previous 4,461 preserved. Independent main gained 100 browse-only Pillix references, not exact packages; preserve upon integration. Six retail and three Daroyab leads held. Descriptive evidence only; no clinical/market-registration claims and no software tests/build/deploy.
+
+## Draft intake through round 434 (2026-12-28)
+
+5 additional exact Darukade packages (2,609 distinct printed GTINs, 4,472 references, 4,430 source URLs). 1 supplement and 4 hygiene packages; 7 holds. Current main independently contains 100 additional browse-only Pillix rows; preserve on forward-port. All prior draft rows unchanged; no clinical/market-approval claims; software tests deferred.
