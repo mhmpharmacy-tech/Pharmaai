@@ -86,3 +86,7 @@ Eight additional exact printed-GTIN packages from 12 Darukade galleries (47 sour
 ## Draft intake round 443 (2026-12-28)
 
 6 additional exact GTIN packages (Darukade); 2,681 exact packages, 4,643 references, 4,601 distinct source URLs in draft. 12 galleries and 47 source photos inspected. Six retail holds: Red Cold, Bamizine and four Beauty Care packs with readable lot/date on the only frontal composite. Daroyab 3 and official manufacturer 13 held for insufficient printed original barcode evidence. Identity only; main unchanged, clinical/market approval not asserted. Software tests remain deferred.
+
+## Draft intake round 444 (2026-12-28)
+
+9 additional exact printed GTIN packages; 2,690 verified package identities, 4,652 references, 4,610 unique URLs in draft. 12 galleries/46 images manually screened. Lactogan, Dicavit Omega 3 (visible blister lot/date), and Hydracne pump 80mL held. Daroyab 3 and manufacturer 11 held for insufficient exact barcode evidence. Main unchanged, no clinical/current market claims; software tests deferred.
