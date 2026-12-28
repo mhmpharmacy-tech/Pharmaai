@@ -41,3 +41,7 @@ The reconciled catalogue reaches 2,250 exact photo-linked GTIN packages across 4
 ## Draft intake through round 421
 
 2,535 exact packages, 4,400 total reference records and 4,356 unique source URLs. Nine added exact package identities (seven Darukade, one Daroyab, one manufacturer); all prior rows preserved. Evidence of product packaging only, not current regulatory approval or clinical validation. Software tests deferred until catalogue completion.
+
+## Draft intake through round 422
+
+Ten additional exact Darukade retail packages with clean source-linked front images and manually corroborated original printed linear GTINs. Draft total: 4,410 references, 2,545 unique exact GTIN packages, 4,366 unique source URLs. Two retail candidates, three Daroyab candidates, six Exir and seven Jaber manufacturer leads remain held for insufficient exact evidence. Catalogue categories and source evidence are descriptive, not regulatory/clinical validation. No clinical engine changes or deployment.
