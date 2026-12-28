@@ -708,6 +708,7 @@ function AppShell() {
         majorInteractionCount={riskSummary.majorCount}
         historyCount={history.length}
         formularyCount={localCatalog.length}
+        packageCount={Number(import.meta.env.VITE_PACKAGE_COUNT)}
       />
 
       {accessRequired && (
