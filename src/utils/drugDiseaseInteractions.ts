@@ -1,5 +1,5 @@
 import type { DrugDiseaseInteraction, MedicationItem, PatientCondition } from '../types/pharmacy';
-import { isTopicalOnlyMedication, medicationIdentity, medicationMatchesKeywords } from './pharmacyLogic';
+import { normalizeDrugName, medicationIdentity, medicationMatchesKeywords } from './pharmacyLogic';
 
 export interface PatientConditionOption {
   value: PatientCondition;
@@ -177,9 +177,14 @@ function medicationLabel(medication: MedicationItem): string {
     : medication.genericName || medication.persianName || medication.brandName || '';
 }
 
-function hasKnownSystemicDosageForm(medication: MedicationItem): boolean {
-  const form = medication.dosageForm.toLowerCase().normalize('NFKC');
-  return /(?:خوراکی|قرص|کپسول|شربت|سوسپانسیون خوراکی|oral|tablet|capsule|syrup|تزریقی|آمپول|ویال|تزریق|injection|infusion|subcutaneous|intravenous|intramuscular)/i.test(form);
+function diseaseRuleRoute(medication: MedicationItem): 'local' | 'systemic' | 'review' {
+  const form = normalizeDrugName(medication.dosageForm || '').replace(/،/g, ' ');
+  // Soft gels are capsules, not topical gels. Keep conflicting routes for review.
+  const dosage = form.replace(/\bsoft ?gels?\b/g, 'capsule').replace(/سافت ?ژل/g, 'کپسول');
+  const local = /(?:^|\s)(?:کرم|پماد|ژل|چشمی|لوسیون|شامپو|cream|ointment|gel|eye ?drops?|ophthalmic|lotion|shampoo)(?:\s|$)/.test(dosage);
+  const systemic = /(?:^|\s)(?:خوراکی|قرص|کپسول|شربت|oral|tablets?|capsules?|syrup|تزریقی|آمپول|تزریق|injection|infusion|subcutaneous|intravenous|intramuscular|iv|im)(?:\s|$)/.test(dosage);
+  if (local === systemic) return 'review';
+  return local ? 'local' : 'systemic';
 }
 
 export function evaluateDrugDiseaseInteractions(
@@ -189,7 +194,7 @@ export function evaluateDrugDiseaseInteractions(
   if (medications.length === 0 || conditions.length === 0) return [];
   const selectedConditions = new Set(conditions);
   const results: DrugDiseaseInteraction[] = [];
-  const seen = new Set<string>();
+  const seen = new Map<string, DrugDiseaseInteraction>();
 
   for (const rule of DRUG_DISEASE_RULES) {
     if (!selectedConditions.has(rule.condition)) continue;
@@ -198,13 +203,17 @@ export function evaluateDrugDiseaseInteractions(
       (rule.systemicOnly && selectedConditions.has('active-peptic-ulcer')))) continue;
     const conditionOption = rule.condition === LEGACY_GI ? legacyGI : PATIENT_CONDITION_OPTIONS.find((option) => option.value === rule.condition)!;
     for (const medication of medications) {
-      if (rule.systemicOnly && isTopicalOnlyMedication(medication)) continue;
+      const route = rule.systemicOnly ? diseaseRuleRoute(medication) : undefined;
+      if (route === 'local') continue;
       if (!medicationMatchesKeywords(medication, rule.medicationTerms)) continue;
       const medicationKey = medicationIdentity(medication);
       const resultKey = `${rule.id}:${medicationKey}`;
-      if (seen.has(resultKey)) continue;
-      seen.add(resultKey);
-      results.push({
+      const existing = seen.get(resultKey);
+      if (existing) {
+        if (route === 'review') existing.formulationReviewRequired = true;
+        continue;
+      }
+      const finding: DrugDiseaseInteraction = {
         id: `${rule.id}-${medicationKey}`,
         medication: medicationLabel(medication),
         condition: rule.condition,
@@ -216,8 +225,10 @@ export function evaluateDrugDiseaseInteractions(
         clinicalEffect: rule.clinicalEffect,
         management: rule.management,
         sourceRef: rule.sourceRef,
-        formulationReviewRequired: Boolean(rule.systemicOnly && !hasKnownSystemicDosageForm(medication)),
-      });
+        formulationReviewRequired: route === 'review',
+      };
+      seen.set(resultKey, finding);
+      results.push(finding);
     }
   }
 

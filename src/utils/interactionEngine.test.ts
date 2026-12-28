@@ -301,3 +301,21 @@ test('duplicate therapy distinguishes same-strength brands and Persian-only entr
   const persian = [med('', 'آتورواستاتین', '۱۰'), med('', 'سیمواستاتین', '۱۰')];
   assert.equal(evaluateDuplicateTherapies(persian).length, 1);
 });
+
+test('disease rules distinguish local forms, soft gels and uncertain route evidence', () => {
+  const drug = (dosageForm: string) => ({ ...med('Ibuprofen'), dosageForm });
+  const screen = (...forms: string[]) => evaluateDrugDiseaseInteractions(forms.map(drug), ['chronic-kidney-disease']);
+  for (const form of ['eye drops', 'ophthalmic solution', 'قطرهٔ چشمي', 'gel']) {
+    assert.deepEqual(screen(form), [], form);
+  }
+  for (const form of ['soft gel', 'سافت‌ژل', 'قرص خوراكي', 'IV infusion']) {
+    assert.equal(screen(form)[0]?.formulationReviewRequired, false, form);
+  }
+  for (const forms of [['vial'], ['ویال'], ['gel / oral'], ['tablet', ''], ['', 'tablet']]) {
+    const findings = screen(...forms);
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0].formulationReviewRequired, true);
+  }
+  const timolol = { ...med('Timolol'), dosageForm: 'ophthalmic eye drops' };
+  assert.equal(evaluateDrugDiseaseInteractions([timolol], ['asthma']).length, 1);
+});
