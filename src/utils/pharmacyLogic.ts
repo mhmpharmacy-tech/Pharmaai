@@ -842,10 +842,10 @@ export function evaluateDuplicateTherapies(
       if (cls.key === 'nsaid' && isTopicalOnlyMedication(med)) return false;
       return medicationMatchesKeywords(med, cls.keywords);
     });
-    // Distinct medication entries (avoid duplicate warning for exact same id)
+    // Use the same name fallback and strength normalization as scan merging.
     const uniqueByKey = new Map<string, MedicationItem>();
     for (const m of matched) {
-      uniqueByKey.set(`${normalizeDrugName(m.genericName)}::${normalizeDrugName(m.strength)}`, m);
+      uniqueByKey.set(getMedicationKey(m), m);
     }
     if (uniqueByKey.size >= 2) {
       const items = Array.from(uniqueByKey.values());
@@ -855,7 +855,7 @@ export function evaluateDuplicateTherapies(
         classLabelFa: cls.labelFa,
         classLabelEn: cls.labelEn,
         severity: cls.severity,
-        medicationIds: matched.map(m => m.id),
+        medicationIds: [...new Set(matched.map(m => m.id))],
         medications: items.map(m => [medicationLabel(m), m.strength].filter(Boolean).join(" ")),
         riskFa: cls.riskFa,
         managementFa: cls.managementFa,

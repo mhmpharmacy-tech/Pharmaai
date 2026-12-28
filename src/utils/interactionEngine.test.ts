@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { DrugInteraction, InteractionRuleEvidence, MedicationItem } from '../types/pharmacy';
 import { LOCAL_INTERACTION_RULES, type LocalInteractionRule } from './interactionRules';
-import { evaluateMultiDrugAlerts } from './pharmacyLogic';
+import { evaluateDuplicateTherapies, evaluateMultiDrugAlerts } from './pharmacyLogic';
 import { evaluateDrugDiseaseInteractions } from './drugDiseaseInteractions';
 import {
   updateActiveSession, evaluateLocalInteractions, getInteractionScreeningCoverage, getInteractionsForMedication,
@@ -289,4 +289,15 @@ test('CNS load counts active ingredients across products, aliases and languages'
   assert.deepEqual(evaluateMultiDrugAlerts([xanax, med('Alprazolam'), med('Tramadol')]), []);
   assert.equal(evaluateMultiDrugAlerts([xanax, med('', 'ترامادول'), med('', 'گاباپنتین')])[0].id, 'multi-cns-depressant-triad');
   assert.equal(evaluateMultiDrugAlerts([med('Acetaminophen / Codeine / Gabapentin'), xanax]).length, 1);
+});
+
+test('duplicate therapy distinguishes same-strength brands and Persian-only entries', () => {
+  const lipitor = { ...med('', '', '10 mg'), id: 'a', brandName: 'Lipitor' };
+  const crestor = { ...lipitor, id: 'b', brandName: 'Crestor' };
+  const [alert] = evaluateDuplicateTherapies([lipitor, crestor, lipitor]);
+  assert.deepEqual(alert.medicationIds, ['a', 'b']);
+  assert.deepEqual(alert.medications, ['Lipitor 10 mg', 'Crestor 10 mg']);
+  assert.deepEqual(evaluateDuplicateTherapies([lipitor, { ...lipitor, id: 'c', strength: '۱۰ mg' }]), []);
+  const persian = [med('', 'آتورواستاتین', '۱۰'), med('', 'سیمواستاتین', '۱۰')];
+  assert.equal(evaluateDuplicateTherapies(persian).length, 1);
 });
