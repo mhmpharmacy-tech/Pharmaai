@@ -10,9 +10,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer','pillix'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1004, darukade:3046, photo:43, manufacturer:6, pillix:205 });
+  ])), { darooyab:1004, darukade:3046, photo:43, manufacturer:7, pillix:205 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4260);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4261);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -158,6 +158,7 @@ test('queued oral solids preserve distinct strengths without assuming missing st
 
 // Fixed evidence fixtures are data, outside the test's control-flow graph.
 const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
+    ["library-manufacturer-jaber-budenix-64mcg-120dose-8ml", undefined],
     ["library-manufacturer-exir-ondansetron-solution-4mg-5ml-60ml", undefined],
     ["library-manufacturer-safamed-maximed-exichek-strips50", 50],
     ["library-manufacturer-tasnim-azpin-250-6", 6],
@@ -3782,6 +3783,7 @@ test('GTIN package photos retain the exact pack count and original credited imag
     else if (r.id === "library-manufacturer-hannan-povidone-iodine-10-250") assert.equal(r.packagePhotoUrl, "https://hannanpharm.com/wp-content/uploads/2021/04/3.jpg");
     else if (r.id === "library-manufacturer-safamed-maximed-exichek-strips50") assert.equal(r.packagePhotoUrl, "https://safamed.ir/wp-content/uploads/2024/02/DSCF7247_1-copy1-1.jpg");
     else if (r.id === "library-manufacturer-exir-ondansetron-solution-4mg-5ml-60ml") assert.equal(r.packagePhotoUrl, "https://exir.co.ir/wp-content/uploads/2025/04/ONDANSETRON-SYRUP.jpg");
+    else if (r.id === "library-manufacturer-jaber-budenix-64mcg-120dose-8ml") assert.equal(r.packagePhotoUrl, "https://www.jaber-pharma.com/fa-IR/DouranPortal/5206/15479/Modules/Media/Download/1c1622e7-6123-4c93-962d-21d08f2a6f5d");
     else assert.match(r.packagePhotoUrl!, /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/);
     assert.ok(r.alsoObservedInPhoto);
   }

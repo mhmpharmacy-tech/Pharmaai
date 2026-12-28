@@ -155,5 +155,23 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://exir.co.ir/wp-content/uploads/2025/04/ONDANSETRON-SYRUP.jpg",
     "alsoObservedInPhoto": true,
     "reviewNote": "Manufacturer original physical carton and bottle multi-angle collage; printed linear EAN6260153098550 manually corroborated on carton; top tracking detail not readable; exact 4 mg/5 mL oral solution 60 mL. Package evidence only, not current registration or clinical validation."
+  },
+  {
+    "id": "library-manufacturer-jaber-budenix-64mcg-120dose-8ml",
+    "source": "manufacturer",
+    "sourceUrl": "https://www.jaber-pharma.com/fa-IR/DouranPortal/5206/ModuleViewer/view/15479/31",
+    "productType": "دارو",
+    "brand": "Budenix",
+    "brandFa": "بودنیکس",
+    "labelCompany": "Jaber Ebne Hayyan Pharmaceutical Mfg. Co., Tehran-Iran (manufacturer as printed and official product source)",
+    "form": "اسپری بینی",
+    "variant": "120 metered doses (puffs) per unit; 8 mL; intranasal use; use only as directed by physician",
+    "ingredient": "Budesonide",
+    "strength": "64 mcg per metered dose",
+    "volumeMl": 8,
+    "gtinOnLabel": "06260155763425",
+    "packagePhotoUrl": "https://www.jaber-pharma.com/fa-IR/DouranPortal/5206/15479/Modules/Media/Download/1c1622e7-6123-4c93-962d-21d08f2a6f5d",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Official manufacturer high-resolution original physical carton and bottle photo shows exact Budenix 64 mcg per dose, 120 doses and 8 mL, printed original EAN 6260155763425 manually corroborated, valid GTIN14. Partial bottle-side digits visible only; no complete unit-specific lot/expiry/serial/tracking readable. Existing Daroyab browse-only record library-darooyab-1228194672 has same labeled presentation but no GTIN. 120 doses is not a pack count. Package evidence only, not registration or clinical validation."
   }
 ];
