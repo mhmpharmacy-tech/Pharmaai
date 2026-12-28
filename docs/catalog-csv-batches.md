@@ -82,3 +82,7 @@ Eight additional exact printed-GTIN packages from 12 Darukade galleries (47 sour
 ## Draft intake round 442 (2026-12-28)
 
 8 additional exact GTIN packages (Darukade) with original linear barcode and matching package fronts. Draft totals: 2,675 exact packages; 4,637 references; 4,595 unique source URLs. 12 galleries/47 source images reviewed. Four retail holds remain outside verified data (Colguard, PediaWell Iron, MQ Rapid Acne Relief, Beauty Skin Vitamin C Serum), three Daroyab and thirteen official manufacturer entries remain on hold. Identity only; no current regulatory status or clinical validation inferred. Main remains unchanged. Software tests deferred until catalogue completion.
+
+## Draft intake round 443 (2026-12-28)
+
+6 additional exact GTIN packages (Darukade); 2,681 exact packages, 4,643 references, 4,601 distinct source URLs in draft. 12 galleries and 47 source photos inspected. Six retail holds: Red Cold, Bamizine and four Beauty Care packs with readable lot/date on the only frontal composite. Daroyab 3 and official manufacturer 13 held for insufficient printed original barcode evidence. Identity only; main unchanged, clinical/market approval not asserted. Software tests remain deferred.
