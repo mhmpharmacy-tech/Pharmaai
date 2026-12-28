@@ -93,3 +93,7 @@ Nine exact Darukade packages: Cypota oral solution 200 mL with manually corrobor
 ## Draft intake through round 454 (2026-12-29)
 
 Nine exact Darukade packages: Nextyle vitamin E 400 IU 60 softgels, Medoux surgical three-ply blue masks 10 pieces, and seven Romina hair/skin care packages. Original printed EANs manually corroborated; Medoux manufacturer not independently established and Romina anti-blemish 40 mL carton/tube ingredient discrepancy is recorded without formulation assertion. Somazina, Levornitine and Jellia held for missing original linear barcode. Three Daroyab and twelve maker leads held. Draft 2,777 exact packages / 4,739 references / 4,697 unique source URLs; all prior 4,730 records preserved. Package identity only; no clinical/regulatory claims; software tests/build/deployment deferred.
+
+## Draft intake through round 455 (2026-12-29)
+
+Eight exact Romina hair and skin care packages: three shampoos, two rinse-off masks, sebum control and anti-acne gels, and vitamin C face wash. Original printed linear EANs manually corroborated; three tube-only fronts selected to exclude carton stickers. Gastrocoat 200 mL has readable original EAN but all front views show readable lot, held. Strocol, Arad Teb green masks and Beurer BC80 have no original readable linear, held. Three Daroyab and nine manufacturer leads held. Draft 2,785 exact packages / 4,747 references / 4,705 unique URLs; all prior 4,739 records preserved. Package identity only; no clinical or regulatory claims; tests/build/deployment deferred.
