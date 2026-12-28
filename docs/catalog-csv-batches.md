@@ -49,3 +49,7 @@ Ten additional exact Darukade retail packages with clean source-linked front ima
 ## Draft intake through round 423
 
 Five additional Darukade retail packages and one exact Daroyab Ghazi Glycine 1.5% sterile irrigation 1000 mL bottle, not for injection, with clean source-linked front and original printed linear GTINs. Draft total: 4,416 references, 2,551 unique exact GTIN packages, 4,372 unique source URLs. Six retail candidates held without original linear evidence, one gallery incomplete; two Daroyab and thirteen official maker candidates held. Descriptive catalogue evidence only, no clinical or market registration claims. No engine changes or deployment.
+
+## Draft intake through round 424
+
+Seven additional Darukade retail packages and one exact Daroyab Shahid Ghazi sodium bicarbonate 7.5% I.V. infusion 50 mL vial with source-linked clean front and independently corroborated original printed linear GTINs. Draft total: 4,424 references, 2,559 unique exact GTIN packages, 4,380 unique source URLs. Four retail leads held and one gallery incomplete; two Daroyab and thirteen official manufacturer leads held. Catalogue evidence is descriptive; no clinical or market registration claims. No engine changes or deployment.

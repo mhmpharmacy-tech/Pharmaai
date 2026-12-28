@@ -280,5 +280,24 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/f142cd56-069a-4ed6-93e8-dfff2107d08f_gelycine.webp",
     "alsoObservedInPhoto": true,
     "reviewNote": "Exact physical 1000 mL bottle, Glycine 1.5% sterile irrigation solution, not for injection. Original printed linear EAN 6260156850018 manually corroborated in high-resolution source label crop, valid GTIN14. Batch/expiry headings on curved label edge, no readable unit-specific value. Source record identifier not treated as GTIN. Package identity only; no regulatory or clinical validation."
+  },
+  {
+    "id": "library-darooyab-9043701334162951",
+    "source": "darooyab",
+    "sourceUrl": "https://www.darooyab.ir/B-9043701334162951/SODIUM-BICARBONATE-GHAZI-7-5-50-ml-Injection-Vial",
+    "productType": "دارو",
+    "brand": "Sodium Bicarbonate 7.5% Ghazi",
+    "brandFa": "سدیم بی‌کربنات ۷٫۵ درصد شهید قاضی",
+    "labelCompany": "داروسازی شهید قاضی (تولیدکننده)",
+    "ingredient": "Sodium Bicarbonate",
+    "form": "محلول استریل انفوزیون وریدی",
+    "strength": "7.5% (as printed)",
+    "variant": "I.V. infusion; 1 vial of 50 mL; hospital use and dilution warning printed",
+    "volumeMl": 50,
+    "packCount": 1,
+    "gtinOnLabel": "06260156850575",
+    "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/9dac19b7-7804-4ed5-bd3a-2dfe9db7bd0d_sodim-7.5_26_11zon.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Exact physical vial and carton, 7.5% sodium bicarbonate I.V. infusion, 1 vial of 50 mL. Original printed EAN 6260156850575 manually corroborated independently by two reviewers from oblique carton crop, valid GTIN14. No readable unit-specific lot, expiry or serial. Source record identifier is not the GTIN. Package identity only, not clinical or regulatory verification."
   }
 ];

@@ -31,7 +31,8 @@ const EXACT_EXTERNAL_PACKAGE_PHOTOS = new Map<string, string>([
   ["https://www.darooyab.ir/Content/BrandMultimedia/image/0aa4d929-8a22-46e9-8cd1-6c59f35b98b6_hemodia1.webp", "06260349400129"],
   ["https://www.darooyab.ir/Content/BrandMultimedia/image/c0c99777-9d4a-4ccd-bec0-64337956dc79_hemodia_25_11zon.webp", "06260349400143"],
   ["https://exir.co.ir/wp-content/uploads/2025/05/Indomethacin-25-exir.jpg", "06260153031625"],
-  ["https://www.darooyab.ir/Content/BrandMultimedia/image/f142cd56-069a-4ed6-93e8-dfff2107d08f_gelycine.webp", "06260156850018"]
+  ["https://www.darooyab.ir/Content/BrandMultimedia/image/f142cd56-069a-4ed6-93e8-dfff2107d08f_gelycine.webp", "06260156850018"],
+  ["https://www.darooyab.ir/Content/BrandMultimedia/image/9dac19b7-7804-4ed5-bd3a-2dfe9db7bd0d_sodim-7.5_26_11zon.webp", "06260156850575"]
 ]);
 
 export function isSafeCataloguePhotoUrl(url?: string): boolean {
