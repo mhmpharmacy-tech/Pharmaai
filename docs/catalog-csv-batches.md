@@ -59,3 +59,7 @@ Eight additional Darukade packages have matching original printed GTINs and clea
 ## Draft intake through round 416
 
 Nine distinct retail packages added using exact front images and manually corroborated original printed linear GTINs. The draft now has 4,352 reference records and 2,487 non-conflicting exact package codes; the 2,520-code integration milestone remains pending. Product categories are provisional and this does not establish clinical verification, regulatory approval or availability. Three screened retail records are held for missing original linear barcode evidence; Daroyab and manufacturer screening are documented separately. The Ormus Retinol 0.5%/1% conflicting code remains quarantined.
+
+## Draft intake through round 417
+
+Ten distinct retail packages added using exact front images and manually corroborated original printed linear GTINs. The draft now has 4,362 reference records and 2,497 non-conflicting exact package codes. Two retail candidates held for missing original linear barcode evidence. Categories are provisional, not clinical or regulatory validation. Ormus Retinol shared-code quarantine maintained; independently screened manufacturer and Daroyab candidates remain separate.
