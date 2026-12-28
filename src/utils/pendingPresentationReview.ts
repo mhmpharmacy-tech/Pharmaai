@@ -16,7 +16,9 @@ export const PACKAGE_PRESENTATION_REVIEW = [
   ],
   "reason": "GTIN 06260503201333: both carton panels confirm 20 mL and total phenolics as thymol, but neither explicitly specifies the application site.",
   "requiredProof": "Product label confirming spray route and site."
-},
+}
+] as const;
+export const ARCHIVED_PERMETHRIN_REVIEW = [
   {
     "id": "library-photo-permethrin-topical-1-60",
     "name": "Permethrin",

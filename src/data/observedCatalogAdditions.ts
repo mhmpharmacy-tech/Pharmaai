@@ -274,16 +274,20 @@ const secondDarooyab = [
     ingredient: 'Metoclopramide', form: 'قطره خوراکی', strength: '4 mg/mL', volumeMl: 15, labelCompany: 'خوارزمی' }),
 ];
 
+/** Unidentified observations retained for review only. No substitution by similar branded packs. */
+export const ARCHIVED_PHOTO_OBSERVATIONS: readonly ObservedCatalogAddition[] = [
+  photo('lidocaine-spray-10','دارو', { brand: 'Lidocaine', brandFa: 'لیدوکائین', ingredient: 'Lidocaine',
+    form: 'محلول برای اسپری', strength: '10%' }),
+  photo('permethrin-topical-1-60','دارو', { brand: 'Permethrin', brandFa: 'پرمترین', ingredient: 'Permethrin',
+    form: 'فرآورده موضعی', strength: '1%', volumeMl: 60 }),
+];
+
 const secondPhotos = [
   photo('onelyte-original-500','مکمل', { brand: 'OneLyte Original', brandFa: 'وان‌لایت اورجینال',
     form: 'محلول خوراکی الکترولیت', volumeMl: 500 }),
   photo('renorm-vaginal-gel','بهداشتی', { brand: 'Renorm', brandFa: 'رنورم', form: 'ژل واژینال', variant: 'تیوب ۴۲ گرمی، ۷ اپلیکاتور' }),
   photo('tetratopic-3','دارو', { brand: 'Tetratopic', brandFa: 'تتراتاپیک', labelCompany: 'سبحان دارو',
     ingredient: 'Tetracycline', form: 'فرآورده موضعی', strength: '3%' }),
-  photo('lidocaine-spray-10','دارو', { brand: 'Lidocaine', brandFa: 'لیدوکائین', ingredient: 'Lidocaine',
-    form: 'محلول برای اسپری', strength: '10%' }),
-  photo('permethrin-topical-1-60','دارو', { brand: 'Permethrin', brandFa: 'پرمترین', ingredient: 'Permethrin',
-    form: 'فرآورده موضعی', strength: '1%', volumeMl: 60 }),
   photo('nylice-topical','بهداشتی', { brand: 'Nylice', brandFa: 'نای‌لایس', form: 'فرآورده موضعی ضدشپش' }),
   photo('picovi-drops','دارو', { brand: 'Picovi', brandFa: 'پیکووی', form: 'قطره خوراکی', ingredient: 'Sodium picosulfate' }),
   photo('urtica-zarband','دارو', { brand: 'Urtica', brandFa: 'عصاره اورتیکا', form: 'محلول خوراکی گیاهی', labelCompany: 'زردبند' }),

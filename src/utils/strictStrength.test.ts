@@ -73,7 +73,9 @@ test('multi-form references never conflate release or route',()=>{
 });
 
 import {PACKAGE_FORM_EVIDENCE,MONOGRAPH_FORM_EVIDENCE,monographFormEvidence,packageFormEvidence} from './dosageFormEvidence';
-import {OBSERVED_CATALOG_ADDITIONS} from '../data/observedCatalogAdditions';
+import {ARCHIVED_LIDOCAINE_EVIDENCE} from './dosageFormEvidence';
+import {ARCHIVED_PERMETHRIN_REVIEW} from './pendingPresentationReview';
+import {ARCHIVED_PHOTO_OBSERVATIONS,OBSERVED_CATALOG_ADDITIONS} from '../data/observedCatalogAdditions';
 import {PACKAGE_PRESENTATION_REVIEW,MONOGRAPH_PRESENTATION_REVIEW} from './pendingPresentationReview';
 
 test('single-form browse-only references cannot establish strict matching',()=>{
@@ -151,7 +153,6 @@ test('recent package-label and observation evidence stays scoped and preserves c
   check("library-darooyab-7689396626313177","intravenous or intramuscular or subcutaneous solution","package-label");
   check("library-darooyab-1228070563","solution for injection (route unspecified)","label-plus-reference");
   check("library-darooyab-1228039942","intramuscular solution","package-label");
-  check("library-photo-lidocaine-spray-10","spray solution (route unspecified)","recorded-observation");
   assert.equal(equivalentDosageForm('spray solution (route unspecified)','oromucosal spray'),false);
   assert.equal(equivalentDosageForm('intramuscular solution','intramuscular emulsion'),false);
 });
@@ -177,9 +178,9 @@ test('pharmacopoeial corroboration preserves provisional status and fails closed
   }
 });
 test('anonymous permethrin candidates never resolve package identity or clinical form',()=>{
-  const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id==='library-photo-permethrin-topical-1-60');
+  const row=ARCHIVED_PHOTO_OBSERVATIONS.find(p=>p.id==='library-photo-permethrin-topical-1-60');
   assert.ok(row);
-  const review=PACKAGE_PRESENTATION_REVIEW.find(p=>p.id===row.id);
+  const review=ARCHIVED_PERMETHRIN_REVIEW.find(p=>p.id===row.id);
   assert.ok(review && 'candidatePackages' in review);
   assert.ok(review.candidatePackages.length>=6);
   assert.equal(new Set(review.candidatePackages.map(c=>c.source)).size,review.candidatePackages.length);
@@ -338,5 +339,20 @@ test('parenteral registry checks cannot certify routes or merge activity levels'
   assert.equal(isProvisionalPackageFormEvidence(e),true);
   assert.equal(equivalentDosageForm(e.form,'intravenous solution'),false);
   assert.equal(packageFormEvidence({...row,strength:row.strength==='50 mCi'?'0.5 mCi':'50 mCi'}),undefined);
+ }
+});
+
+test('anonymous observations stay archived and both printed packs remain independent',()=>{
+ const archivedIds=[ARCHIVED_LIDOCAINE_EVIDENCE.id,ARCHIVED_PERMETHRIN_REVIEW[0].id];
+ for(const id of archivedIds){
+  const row=ARCHIVED_PHOTO_OBSERVATIONS.find(p=>p.id===id);
+  assert.ok(row);
+  assert.equal(packageFormEvidence(row),undefined);
+  assert.ok(!OBSERVED_CATALOG_ADDITIONS.some(p=>p.id===id));
+ }
+ for(const [id,gtin] of [['22277','06260496600984'],['22320','06260721800455']]){
+  const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id==='library-darukade-'+id);
+  assert.equal(row?.gtinOnLabel,gtin);
+  assert.ok(row?.packagePhotoUrl);
  }
 });

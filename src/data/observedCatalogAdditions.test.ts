@@ -3,14 +3,17 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CataloguePackagePhoto } from '../components/CataloguePackagePhoto';
-import { OBSERVED_CATALOG_ADDITIONS as rows } from './observedCatalogAdditions';
+import { ARCHIVED_PHOTO_OBSERVATIONS as archive, OBSERVED_CATALOG_ADDITIONS as rows } from './observedCatalogAdditions';
 import { DAROOYAB_RECOGNITION_PRODUCTS } from './darooyabRecognitionBatch';
 import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer','pillix'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1007, darukade:3129, photo:43, manufacturer:7, pillix:205 });
+  ])), { darooyab:1007, darukade:3129, photo:41, manufacturer:7, pillix:205 });
+  assert.equal(archive.length, 2);
+  assert.equal([...rows,...archive].filter(r=>r.source==="photo").length,43);
+  assert.equal(new Set([...rows,...archive].map(r=>r.id)).size,rows.length+archive.length);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
   assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4347);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
