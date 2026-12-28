@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { DrugInteraction, InteractionRuleEvidence, MedicationItem } from '../types/pharmacy';
 import { LOCAL_INTERACTION_RULES, type LocalInteractionRule } from './interactionRules';
+import { evaluateMultiDrugAlerts } from './pharmacyLogic';
 import { evaluateDrugDiseaseInteractions } from './drugDiseaseInteractions';
 import {
   updateActiveSession, evaluateLocalInteractions, getInteractionScreeningCoverage, getInteractionsForMedication,
@@ -271,4 +272,21 @@ test('reopened prescriptions with identical drugs keep independent conditions', 
   }
   const duplicates = [row, row];
   assert.equal(updateActiveSession(duplicates, row.id, () => assert.fail()), duplicates);
+});
+
+test('renal triad detects two products and excludes topical NSAIDs', () => {
+  const combo = { ...med(''), brandName: 'Hyzaar' };
+  const nsaid = { ...med('Diclofenac'), dosageForm: 'tablet' };
+  const [alert] = evaluateMultiDrugAlerts([combo, nsaid]);
+  assert.equal(alert.id, 'multi-triple-whammy-aki');
+  assert.deepEqual(alert.involvedMedications, ['Hyzaar', 'Diclofenac']);
+  assert.deepEqual(evaluateMultiDrugAlerts([combo, { ...nsaid, dosageForm: 'gel' }]), []);
+  assert.deepEqual(evaluateMultiDrugAlerts([med('Losartan'), nsaid]), []);
+});
+
+test('CNS load counts active ingredients across products, aliases and languages', () => {
+  const xanax = { ...med(''), brandName: 'Xanax' };
+  assert.deepEqual(evaluateMultiDrugAlerts([xanax, med('Alprazolam'), med('Tramadol')]), []);
+  assert.equal(evaluateMultiDrugAlerts([xanax, med('', 'ترامادول'), med('', 'گاباپنتین')])[0].id, 'multi-cns-depressant-triad');
+  assert.equal(evaluateMultiDrugAlerts([med('Acetaminophen / Codeine / Gabapentin'), xanax]).length, 1);
 });
