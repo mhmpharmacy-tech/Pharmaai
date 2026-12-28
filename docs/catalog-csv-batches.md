@@ -57,3 +57,7 @@ Three additional exact Darukade retail packages with clean source-linked front i
 ## Merged intake through round 435 (2026-12-28)
 
 2,616 distinct printed GTIN packages, 4,579 reference records and 4,537 unique source URLs. Forward-port 43 exact retail package records from the superseded draft and current intake, preserving all 4,536 previous main rows, including 305 Pillix records (reference-only, not exact GTIN verification). Two Bionij masks register the printed 450 mL presentation only, despite retailer 300 mL title and variant options. No changes to clinical engine or scanner; no clinical or market approval claims; software tests deferred.
+
+## Integrated catalogue through round 446 (2026-12-28)
+
+2,704 unique packages with matching source-linked package photos and original printed linear GTINs; 4,666 references including 4,624 distinct source URLs. Forward-ported 88 exact packages, including one guarded in-place upgrade (Darukade 27573) preserving source and listing nodes; every previous main reference otherwise unchanged. Independent engine/security/UI changes retained, including PR75. Package identity only; no current clinical/regulatory validation. Software tests/build/deployment deferred.
