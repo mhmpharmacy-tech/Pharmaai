@@ -173,5 +173,22 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://www.jaber-pharma.com/fa-IR/DouranPortal/5206/15479/Modules/Media/Download/1c1622e7-6123-4c93-962d-21d08f2a6f5d",
     "alsoObservedInPhoto": true,
     "reviewNote": "Official manufacturer high-resolution original physical carton and bottle photo shows exact Budenix 64 mcg per dose, 120 doses and 8 mL, printed original EAN 6260155763425 manually corroborated, valid GTIN14. Partial bottle-side digits visible only; no complete unit-specific lot/expiry/serial/tracking readable. Existing Daroyab browse-only record library-darooyab-1228194672 has same labeled presentation but no GTIN. 120 doses is not a pack count. Package evidence only, not registration or clinical validation."
+  },
+  {
+    "id": "library-darooyab-1228069727",
+    "source": "darooyab",
+    "sourceUrl": "https://www.darooyab.ir/B-1228069727/HYDROCORTISONE-EMAD-1-15G-OINT",
+    "productType": "دارو",
+    "brand": "Hydrocortisone-Emad",
+    "brandFa": "هیدروکورتیزون عماد",
+    "labelCompany": "عماد درمان پارس (تولیدکننده)",
+    "ingredient": "Hydrocortisone acetate",
+    "form": "پماد موضعی",
+    "strength": "1% (1 g/100 g)",
+    "variant": "15 g tube; topical",
+    "gtinOnLabel": "06260349400099",
+    "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/793eab06-5df5-4579-afe1-6593574452d6_hydrocor2_26_11zon.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Exact physical carton/tube photograph; original printed linear EAN 6260349400099 manually corroborated and independently decoded with zbar after perspective rectification; valid GTIN14. IRC 1228069727 separate. 15 g printed; not converted to volume. No readable unit-specific tracking/lot/serial/expiry. Package identity only, not regulatory or clinical validation."
   }
 ];

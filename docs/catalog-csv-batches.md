@@ -63,3 +63,7 @@ Nine distinct retail packages added using exact front images and manually corrob
 ## Draft intake through round 417
 
 Ten distinct retail packages added using exact front images and manually corroborated original printed linear GTINs. The draft now has 4,362 reference records and 2,497 non-conflicting exact package codes. Two retail candidates held for missing original linear barcode evidence. Categories are provisional, not clinical or regulatory validation. Ormus Retinol shared-code quarantine maintained; independently screened manufacturer and Daroyab candidates remain separate.
+
+## Draft intake through round 418
+
+Eight distinct retail packages and one Daroyab physical-package identity (Hydrocortisone-Emad acetate 1% topical ointment, 15 g, original EAN 6260349400099) added using exact front images and manually corroborated linear codes. Draft now includes 4,371 references and 2,506 non-conflicting package codes. Four retail candidates lack original linear evidence and remain held. All prior records remain unchanged; Ormus Retinol shared-code quarantine retained. This is package identity only, with provisional categories, not clinical or regulatory validation.
