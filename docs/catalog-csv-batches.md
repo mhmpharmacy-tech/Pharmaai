@@ -90,3 +90,7 @@ Eight additional exact printed-GTIN packages from 12 Darukade galleries (47 sour
 ## Draft intake round 444 (2026-12-28)
 
 9 additional exact printed GTIN packages; 2,690 verified package identities, 4,652 references, 4,610 unique URLs in draft. 12 galleries/46 images manually screened. Lactogan, Dicavit Omega 3 (visible blister lot/date), and Hydracne pump 80mL held. Daroyab 3 and manufacturer 11 held for insufficient exact barcode evidence. Main unchanged, no clinical/current market claims; software tests deferred.
+
+## Draft intake round 445 (2026-12-28)
+
+8 additional exact printed GTIN package identities; draft 2,698 exact packages, 4,660 references and 4,618 source URLs. 12 galleries/44 images screened. Four holds: Unikcare sterile gloves (lot/date), Emoni 5-Peptide deep anti-wrinkle cream, Anaheal 1200 and Elis fennel (no original linear). Daroyab 3 and Dineh 6 held; Alhavi access challenge, stopped source without bypass. Main unchanged; clinical and market status not asserted, software tests deferred.
