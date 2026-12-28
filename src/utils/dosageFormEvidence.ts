@@ -16,7 +16,7 @@ interface PackageFormEvidence {
   id:string; brand:string; ingredient?:string; strength:string|null; observedForm:string;
   observedSourceUrl:string|null; form:string; evidenceUrl:string;
   evidenceBasis?:'package-label'|'label-plus-reference'|'recorded-observation'|'registry-plus-pharmacopoeia'|'catalog-label-plus-product-reference'|'label-directory-conflict';
-  evidenceNote?:string; corroboratingUrl?:string; pharmacopoeiaUrl?:string; relatedRegistryUrl?:string;
+  productFormUrl?:string; evidenceNote?:string; corroboratingUrl?:string; pharmacopoeiaUrl?:string; relatedRegistryUrl?:string;
   reviewGap?:PackageVerificationGap;
 }
 interface MonographFormEvidence {
@@ -1160,14 +1160,15 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "form": "solution for injection (route unspecified)",
     "evidenceUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/5d29c15a-bb1f-44fe-bdb7-48aaa3b83ae6_degza.jpg",
     "evidenceBasis": "label-plus-reference",
-    "evidenceNote": "Exact box identifies dexamethasone phosphate (as sodium phosphate), 8 mg in 2 mL, with injectable routes including IV. Reference confirms 8 mg phosphate per 2 mL solution (6.6 mg base); physical form is corroborated, not explicitly named on box. Do not infer full route set or equivalence. An independent pharmacopoeial monograph corroborates the solution dosage-form definition; compliance of this specific Iranian product with that edition is not asserted.",
+    "evidenceNote": "Vidal Iran physical form checked 2026-12-28 against the 8 mg/2 mL carton. The UK reference and USP cannot establish Iranian routes. Keep clinical matching disabled.",
+    "productFormUrl": "https://accessmedicina.mhmedical.com/data/accessmedicina/vidal/FT_H02AB02.html",
     "corroboratingUrl": "https://www.medicines.org.uk/emc/product/9378/smpc",
     "pharmacopoeiaUrl": "https://doi.usp.org/USPNF/USPNF_M23490_04_01.html",
     "reviewGap": {
-      "kind": "route-and-physical-form",
+      "kind": "route",
       "cartonObservation": {"routes":["IM","slow IV"],"complete":false},
-      "documentedFacts": "Rechecked Osveh carton on 2026-12-27. Legible subset includes IM and slow IV but does not establish the complete route set or expressly name solution.",
-      "requiredProof": "Osveh 8 mg/2 mL dexamethasone phosphate exact product leaflet naming solution, salt basis and complete route set."
+      "documentedFacts": "Vidal Iran lists DEXAMETHASONE OSVAH solution for injection 8 mg/2 mL. The carton establishes phosphate strength and a subset of routes (IM and slow IV).",
+      "requiredProof": "Legible Osveh 8 mg/2 mL carton or approved insert confirming the full route list and restrictions."
     }
   },
 {
@@ -1788,7 +1789,7 @@ export function isPackageFormEvidenceConsistent(e:PackageFormEvidence):boolean {
   if(!isNonMatchingDosageForm(e.form) || !e.evidenceNote?.trim() || !e.reviewGap?.requiredProof.trim() || !e.reviewGap?.documentedFacts.trim()) return false;
   if(e.evidenceBasis==='label-directory-conflict') return e.form.endsWith('(presentation unspecified)') && !!e.corroboratingUrl;
   if(e.evidenceBasis==='registry-plus-pharmacopoeia') return !!e.pharmacopoeiaUrl && !!e.relatedRegistryUrl;
-  if(e.evidenceBasis==='label-plus-reference') return !!e.corroboratingUrl && !!e.pharmacopoeiaUrl;
+  if(e.evidenceBasis==='label-plus-reference') return !!e.corroboratingUrl && !!e.pharmacopoeiaUrl && (e.reviewGap.kind!=='route' || !!e.productFormUrl?.trim());
   return true;
 }
 export function packageFormEvidence(row:ObservedCatalogAddition):PackageFormEvidence|undefined {
