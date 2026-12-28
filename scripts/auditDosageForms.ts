@@ -50,7 +50,7 @@ console.log(JSON.stringify({packages,monographs,
   reviewedCoverage:{packages:packages.known+packageReviews.length,monographs:monographs.known+variants.length+monographReviews.length,referenceOnlyPackages:packageReviews.filter(e=>'referenceForm' in e).length,physicalOnlyPackages:packageReviews.filter(e=>'observedPhysicalForm' in e).length,unresolvedMonographReferences:monographReviews.length,packageReviews,monographReviews},
   packageFormDetail:{
     unresolvedEvidence:[
-      ...appliedPackageEvidence.filter(isProvisionalPackageFormEvidence).map(e=>({id:e.id,name:e.brand,strength:e.strength,source:e.evidenceUrl,gap:e.reviewGap,clinicalMatch:false})),
+      ...appliedPackageEvidence.filter(isProvisionalPackageFormEvidence).map(e=>({id:e.id,name:e.brand,strength:e.strength,source:e.evidenceUrl,productFormUrl:e.productFormUrl,gap:e.reviewGap,clinicalMatch:false})),
       ...pendingPackages.map(p=>({id:p.id,name:p.name,strength:p.strength,source:p.sourceUrl,gap:p.classification,clinicalMatch:false}))
     ],
     completeCartonRoutesPendingPhysicalForm:appliedPackageEvidence.filter(e=>e.reviewGap?.kind==='physical-form' && e.reviewGap.cartonObservation?.complete).length,
@@ -58,7 +58,8 @@ console.log(JSON.stringify({packages,monographs,
     directlyVerifiedLabels:appliedPackageEvidence.filter(e=>e.evidenceBasis==='package-label').length,
     catalogLabelPlusProductReferences:appliedPackageEvidence.filter(e=>e.evidenceBasis==='catalog-label-plus-product-reference').length,
     labelDirectoryConflicts:appliedPackageEvidence.filter(e=>e.evidenceBasis==='label-directory-conflict').length,
-    corroboratedPhysicalFormInferences:appliedPackageEvidence.filter(e=>e.evidenceBasis==='label-plus-reference').length,
+    productFormConfirmedPendingRoute:appliedPackageEvidence.filter(e=>e.productFormUrl && e.reviewGap?.kind==='route').length,
+    corroboratedPhysicalFormInferences:appliedPackageEvidence.filter(e=>e.evidenceBasis==='label-plus-reference' && !e.productFormUrl).length,
     recordedObservationsNotReverified:appliedPackageEvidence.filter(e=>e.evidenceBasis==='recorded-observation').length,
     registryPlusPharmacopoeiaInferences:appliedPackageEvidence.filter(e=>e.evidenceBasis==='registry-plus-pharmacopoeia').length,
     provisionalPhysicalFormRecords:appliedPackageEvidence.filter(isProvisionalPackageFormEvidence).map(e=>({id:e.id,form:e.form,basis:e.evidenceBasis,reviewGap:e.reviewGap,clinicalMatch:false})),
