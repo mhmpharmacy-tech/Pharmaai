@@ -190,5 +190,41 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/793eab06-5df5-4579-afe1-6593574452d6_hydrocor2_26_11zon.webp",
     "alsoObservedInPhoto": true,
     "reviewNote": "Exact physical carton/tube photograph; original printed linear EAN 6260349400099 manually corroborated and independently decoded with zbar after perspective rectification; valid GTIN14. IRC 1228069727 separate. 15 g printed; not converted to volume. No readable unit-specific tracking/lot/serial/expiry. Package identity only, not regulatory or clinical validation."
+  },
+  {
+    "id": "library-darooyab-1228072000",
+    "source": "darooyab",
+    "sourceUrl": "https://www.darooyab.ir/B-1228072000/HEMODIALYSIS-II-EMAD-CONC-5L-SOL",
+    "productType": "دارو",
+    "brand": "Hemodialysis Concentrated II-Emad",
+    "brandFa": "محلول غلیظ همودیالیز ۲ عماد",
+    "labelCompany": "عماد درمان پارس (تولیدکننده)",
+    "ingredient": "Sodium chloride; potassium chloride; magnesium chloride hexahydrate; sodium acetate trihydrate; calcium chloride dihydrate; Dextrose anhydrous",
+    "form": "محلول غلیظ همودیالیز",
+    "strength": "II; potassium chloride 5.2 g/L (concentrate, as printed)",
+    "variant": "Concentrated II; 4920 mL labeled; Daroyab title nominal 5 L",
+    "volumeMl": 4920,
+    "gtinOnLabel": "06260349400136",
+    "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/a77e9bc8-437a-486a-8ddb-a2e1495328ce_hemodia2.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Exact physical container front with original printed EAN 6260349400136 manually corroborated, valid GTIN14. IRC 1228072000 separate. Fill volume 4920 mL printed; Daroyab page title 5 L, not used as fill. Batch, manufacture and expiry fields blank, no readable unit-specific code. Package identity only; no regulatory or clinical validation."
+  },
+  {
+    "id": "library-darooyab-1228072017",
+    "source": "darooyab",
+    "sourceUrl": "https://www.darooyab.ir/B-1228072017/HEMODIALYSIS-I-EMAD-CONC-5L-SOL",
+    "productType": "دارو",
+    "brand": "Hemodialysis Concentrated I-Emad",
+    "brandFa": "محلول غلیظ همودیالیز ۱ عماد",
+    "labelCompany": "عماد درمان پارس (تولیدکننده)",
+    "ingredient": "Sodium chloride; potassium chloride; magnesium chloride hexahydrate; sodium acetate trihydrate; calcium chloride dihydrate; Dextrose (as monohydrate)",
+    "form": "محلول غلیظ همودیالیز",
+    "strength": "I; potassium chloride 2.6 g/L (concentrate, as printed)",
+    "variant": "Concentrated I; 4920 mL labeled; Daroyab title nominal 5 L",
+    "volumeMl": 4920,
+    "gtinOnLabel": "06260349400129",
+    "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/0aa4d929-8a22-46e9-8cd1-6c59f35b98b6_hemodia1.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Exact physical container front with original printed EAN 6260349400129 manually corroborated, valid GTIN14. IRC 1228072017 separate. Fill volume 4920 mL printed; Daroyab page title 5 L, not used as fill. Batch, manufacture and expiry fields blank, no readable unit-specific code. Package identity only; no regulatory or clinical validation."
   }
 ];

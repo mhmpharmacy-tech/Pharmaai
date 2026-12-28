@@ -71,3 +71,7 @@ Eight distinct retail packages and one Daroyab physical-package identity (Hydroc
 ## Draft intake through round 419
 
 2,515 unique exact package GTINs with matching source-linked package photos; 4,380 total reference records and 4,336 unique source URLs. Nine additional Darukade packages (seven hygiene, one supplement, one provisional device); all prior catalogue rows preserved. Ormus conflicting code remains quarantined. No regulatory approval or clinical validation is implied. Software tests remain deferred until catalogue completion.
+
+## Draft intake through round 420
+
+2,526 unique exact packages; 4,391 reference records, 4,347 unique source URLs. Eleven newly verified packages, nine retail and two Daroyab originals. Prior records preserved. Quarantined Ormus conflicting code remains excluded. No current market approval or clinical validation implied. Software tests deferred until catalogue completion.

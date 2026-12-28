@@ -26,7 +26,9 @@ const EXACT_EXTERNAL_PACKAGE_PHOTOS = new Map<string, string>([
   ["https://safamed.ir/wp-content/uploads/2024/02/DSCF7247_1-copy1-1.jpg", "04710636640186"],
   ["https://exir.co.ir/wp-content/uploads/2025/04/ONDANSETRON-SYRUP.jpg", "06260153098550"],
   ["https://www.jaber-pharma.com/fa-IR/DouranPortal/5206/15479/Modules/Media/Download/1c1622e7-6123-4c93-962d-21d08f2a6f5d", "06260155763425"],
-  ["https://www.darooyab.ir/Content/BrandMultimedia/image/793eab06-5df5-4579-afe1-6593574452d6_hydrocor2_26_11zon.webp", "06260349400099"]
+  ["https://www.darooyab.ir/Content/BrandMultimedia/image/793eab06-5df5-4579-afe1-6593574452d6_hydrocor2_26_11zon.webp", "06260349400099"],
+  ["https://www.darooyab.ir/Content/BrandMultimedia/image/a77e9bc8-437a-486a-8ddb-a2e1495328ce_hemodia2.webp", "06260349400136"],
+  ["https://www.darooyab.ir/Content/BrandMultimedia/image/0aa4d929-8a22-46e9-8cd1-6c59f35b98b6_hemodia1.webp", "06260349400129"]
 ]);
 
 export function isSafeCataloguePhotoUrl(url?: string): boolean {
