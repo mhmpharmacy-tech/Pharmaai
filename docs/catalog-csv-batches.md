@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 376 (2026-12-27)
+## Merged intake through round 447 (2026-12-27)
 
-2,170 unique retail packages with matching source-linked package photos and printed GTINs; 3,828 browse-only references, including 3,785 source URLs. 99 additional exact packages (95 Darukade, 3 Daroyab, 1 manufacturer). AquaGum and Zakhmiran conflicts remain outside main. Retailer and manufacturer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+2,712 unique retail packages with matching source-linked package photos and printed GTINs; 4,674 browse-only references, including 4,632 source URLs. 8 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
@@ -61,3 +61,7 @@ Three additional exact Darukade retail packages with clean source-linked front i
 ## Integrated catalogue through round 446 (2026-12-28)
 
 2,704 unique packages with matching source-linked package photos and original printed linear GTINs; 4,666 references including 4,624 distinct source URLs. Forward-ported 88 exact packages, including one guarded in-place upgrade (Darukade 27573) preserving source and listing nodes; every previous main reference otherwise unchanged. Independent engine/security/UI changes retained, including PR75. Package identity only; no current clinical/regulatory validation. Software tests/build/deployment deferred.
+
+## Draft intake through round 447 (2026-12-28)
+
+Eight additional exact Darukade packages, including two explicitly labelled herbal supplements, with original printed linear GTINs manually corroborated and source-linked clean fronts. Draft totals: 2,712 unique exact packages, 4,674 reference records, 4,632 unique source URLs. Four retail packages held (including two original codes without clean non-traceable fronts); three Daroyab and twelve manufacturer leads held for insufficient exact original barcode evidence. All 4,666 merged reference rows preserved. No clinical or official market-registration claims; software tests/build/deployment deferred.
