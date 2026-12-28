@@ -51,3 +51,7 @@ Twelve further exact Darukade packages have matching original printed linear GTI
 ## Draft intake through round 414
 
 Eight new exact Darukade packages (six personal-care products, one supplement and one examination-glove pack) pass original printed GTIN and photo review. One prior Ormus Retinol 0.5% 30 mL GTIN (06260002541138) is now quarantined, because the 1% 30 mL presentation bears the same printed code. The prior reference and photo remain; neither strength is treated as an exact barcode match pending clarification. Net growth seven exact packages: 4,335 references, 2,470 exact GTINs, 4,291 unique URLs. Main still has 2,431 printed-code rows including the one newly disputed; the correction must be included in the next integration. No clinical verification or market-status claims.
+
+## Draft intake through round 415
+
+Eight additional Darukade packages have matching original printed GTINs and clean front images: one provisional herbal medicine, one supplement, one examination-glove pack and five personal-care products. The MIOL AD label's inconsistent vitamin A units are explicitly flagged and not used as validated potency. The previous Ormus retinol conflict remains quarantined. Draft: 4,343 references, 2,478 exact GTIN packages and 4,299 distinct source URLs. Main remains 2,431 printed codes, including one disputed. These records establish package identity only, not clinical or regulatory validation.
