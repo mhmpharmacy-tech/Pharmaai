@@ -69,3 +69,7 @@ Eight additional exact Darukade packages with matching clean front and manually 
 ## Draft intake through round 432
 
 Nine additional exact Darukade packages, each with matching clean front and manually corroborated original printed commercial GTIN: Vaiodoora Violet syrup, Hemosom Forte iron drops and seven distinct Nano Heal presentations. Draft 4,461 references, 2,598 exact distinct GTINs and 4,419 source URLs; prior 4,452 references preserved. Three retail, three Daroyab and thirteen manufacturer leads held for inadequate original code evidence. Nor-bimatoprost serum concentration and regulatory status not verified. Descriptive catalogue only; no clinical/market-registration claims and no software tests/build/deploy.
+
+## Draft intake through round 433
+
+Six additional exact Darukade packages with manually corroborated original printed linear GTIN and clean matching front: Irofant 30 mL, Zardband Fennel, two distinct Rozhano sunscreens, Bionij thermal protect spray and Nano Heal lip balm. Draft 4,467 references, 2,604 exact GTINs, 4,425 source URLs; all previous 4,461 preserved. Independent main gained 100 browse-only Pillix references, not exact packages; preserve upon integration. Six retail and three Daroyab leads held. Descriptive evidence only; no clinical/market-registration claims and no software tests/build/deploy.
