@@ -57,7 +57,20 @@ const archive = ARCHIVED_PHOTO_OBSERVATIONS.map(p=>({
  requiredProof:p.id===ARCHIVED_LIDOCAINE_EVIDENCE.id ? ARCHIVED_LIDOCAINE_EVIDENCE.reviewGap?.requiredProof : ARCHIVED_PERMETHRIN_REVIEW.find(e=>e.id===p.id)?.requiredProof
 }));
 if(archive.some(e=>!e.requiredProof || OBSERVED_CATALOG_ADDITIONS.some(p=>p.id===e.id))) process.exitCode=1;
-console.log(JSON.stringify({packages,monographs,exactCoverage,archive,
+const strictActive = process.argv.includes('--require-complete');
+if(strictActive){
+  const missing = outstanding.map(e=>{
+    const row=packageRows.find(p=>p.id===e.id)!;
+    const review=packageReviews.find(p=>p.id===e.id);
+    const evidence=packageFormEvidence(row);
+    return {id:row.id,brand:row.brand,strength:row.strength,company:row.labelCompany,
+      gtin:row.gtinOnLabel, volumeMl:row.volumeMl,
+      requiredProof:evidence?.reviewGap?.requiredProof ?? review?.requiredProof ?? 'Review new label',
+      sources:[...new Set([row.sourceUrl,evidence?.evidenceUrl,evidence?.productFormUrl,evidence?.registryCheck?.url,...(review?.sources??[])].filter(Boolean))]};
+  });
+  console.log(JSON.stringify({active:exactCoverage,missing,archived:archive},null,2));
+  if(!exactCoverage.complete) process.exitCode=2;
+} else console.log(JSON.stringify({packages,monographs,exactCoverage,archive,
   includingArchive:{total:packages.total+archive.length,remaining:outstanding.length+archive.length,nonProvisional:strictCount},
   sourceConflicts,resolvedSourceConflicts,
   reviewedCoverage:{packages:packages.known+packageReviews.length,monographs:monographs.known+variants.length+monographReviews.length,referenceOnlyPackages:packageReviews.filter(e=>'referenceForm' in e).length,physicalOnlyPackages:packageReviews.filter(e=>'observedPhysicalForm' in e).length,unresolvedMonographReferences:monographReviews.length,packageReviews,monographReviews},
