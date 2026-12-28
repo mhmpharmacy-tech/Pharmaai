@@ -18,6 +18,7 @@ interface PackageFormEvidence {
   observedSourceUrl:string|null; form:string; evidenceUrl:string;
   evidenceBasis?:'package-label'|'label-plus-reference'|'recorded-observation'|'registry-plus-pharmacopoeia'|'catalog-label-plus-product-reference'|'label-directory-conflict';
   productFormUrl?:string; evidenceNote?:string; corroboratingUrl?:string; pharmacopoeiaUrl?:string; relatedRegistryUrl?:string;
+  registryCheck?:{url:string;checked:string;details:string};
   reviewGap?:PackageVerificationGap;
 }
 interface MonographFormEvidence {
@@ -1017,7 +1018,8 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "form": "solution for injection (route unspecified)",
     "evidenceUrl": "https://pillix.ir/medicine/med-wyt0",
     "evidenceBasis": "recorded-observation",
-    "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match.",
+    "evidenceNote": "Rasta Gene licence holder, Kimidarou manufacturer. 10 ampoules of 2 mL at 10 mg/mL. Solution, parenteral only in listing. Exact route remains unresolved.",
+    "registryCheck": {"url":"https://pillix.ir/medicine/med-wyt0","checked":"2026-12-28","details":"Rasta Gene licence holder, Kimidarou manufacturer. 10 ampoules of 2 mL at 10 mg/mL. Solution, parenteral only in listing."},
     "reviewGap": {
       "kind": "route",
       "documentedFacts": "Same Rasta Gene 10 mg/mL 2 mL parenteral solution listed by Pillix.",
@@ -1034,7 +1036,8 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "form": "solution for injection (route unspecified)",
     "evidenceUrl": "https://pillix.ir/medicine/med-i1is",
     "evidenceBasis": "recorded-observation",
-    "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match.",
+    "evidenceNote": "Pars Isotope, single glass vial, 0.5 mCi injection solution. Parenteral route only in listing. Exact route remains unresolved.",
+    "registryCheck": {"url":"https://pillix.ir/medicine/med-i1is","checked":"2026-12-28","details":"Pars Isotope, single glass vial, 0.5 mCi injection solution. Parenteral route only in listing."},
     "reviewGap": {
       "kind": "route",
       "documentedFacts": "Pars Isotope vial 0.5 mCi registered as parenteral solution; no route-specific product label.",
@@ -1051,7 +1054,8 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "form": "solution for injection (route unspecified)",
     "evidenceUrl": "https://pillix.ir/medicine/med-ovfu",
     "evidenceBasis": "recorded-observation",
-    "evidenceNote": "Legacy source-backed physical-form review retained; original source does not establish product-specific administration route. Not independently reverified and never a strict clinical match.",
+    "evidenceNote": "Pars Isotope, single glass vial, 50 mCi injection solution. Parenteral route only in listing. Exact route remains unresolved.",
+    "registryCheck": {"url":"https://pillix.ir/medicine/med-ovfu","checked":"2026-12-28","details":"Pars Isotope, single glass vial, 50 mCi injection solution. Parenteral route only in listing."},
     "reviewGap": {
       "kind": "route",
       "documentedFacts": "Pars Isotope vial 50 mCi registered as parenteral solution; distinct activity from 0.5 mCi.",
@@ -1140,6 +1144,7 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "evidenceNote": "Label confirms 20 mg in 1 mL, IM, slow IV, SC injection and a pediatric warning. Physical solution is corroborated by the reference formulation; the label does not literally name the physical form. Never use for clinical equivalence. An independent pharmacopoeial monograph corroborates the solution dosage-form definition; compliance of this specific Iranian product with that edition is not asserted.",
     "corroboratingUrl": "https://www.medicines.org.uk/emc/product/13180/smpc",
     "pharmacopoeiaUrl": "https://www.gov.br/anvisa/pt-br/assuntos/farmacopeia/farmacopeia-brasileira/insumos-farmaceuticos-e-especialidades_ingles.pdf/%40%40download/file/Insumos%20Farmac%C3%AAuticos%20e%20Especialidades_Ingl%C3%AAs.pdf#page=290",
+    "registryCheck": {"url":"https://pillix.ir/medicine/med-t381","checked":"2026-12-28","details":"Exir 20 mg/1 mL, 10 ampoules. Registry says injection without physical form."},
     "reviewGap": {
       "kind": "physical-form",
       "cartonObservation": {"routes":["IM","slow IV","SC"],"complete":true,"warning":"Do not use in children"},
@@ -1160,6 +1165,7 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
     "evidenceNote": "Exact package states 20 mg in 1 mL and IM, slow IV, SC injection. Physical solution is corroborated by the reference formulation; the label does not literally name the physical form. Never use for clinical equivalence. An independent pharmacopoeial monograph corroborates the solution dosage-form definition; compliance of this specific Iranian product with that edition is not asserted.",
     "corroboratingUrl": "https://www.medicines.org.uk/emc/product/13180/smpc",
     "pharmacopoeiaUrl": "https://www.gov.br/anvisa/pt-br/assuntos/farmacopeia/farmacopeia-brasileira/insumos-farmaceuticos-e-especialidades_ingles.pdf/%40%40download/file/Insumos%20Farmac%C3%AAuticos%20e%20Especialidades_Ingl%C3%AAs.pdf#page=290",
+    "registryCheck": {"url":"https://pillix.ir/medicine/med-ohi8","checked":"2026-12-28","details":"Osveh licence holder, 20 mg/1 mL. Registry says injection without physical form."},
     "reviewGap": {
       "kind": "physical-form",
       "cartonObservation": {"routes":["IM","slow IV","SC"],"complete":true},
