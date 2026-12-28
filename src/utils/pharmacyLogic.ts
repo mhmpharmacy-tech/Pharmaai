@@ -245,6 +245,8 @@ export function medicationMatchesKeywords(med: MedicationItem, keywords: string[
 
 /** Exact commercial-name aliases for common high-risk ingredients. */
 const INTERACTION_BRAND_ALIASES: Array<{ brands: string[]; ingredients: string[] }> = [
+  { brands: ['Advil', 'ادویل', 'آدویل'], ingredients: ['ibuprofen', 'ایبوپروفن'] },
+  { brands: ['Inderal', 'ایندرال', 'ایندِرال'], ingredients: ['propranolol', 'پروپرانولول'] },
   { brands: ['Coumadin', 'Jantoven', 'کومادین'], ingredients: ['warfarin', 'وارفارین'] },
   { brands: ['Lipitor', 'لیپیتور'], ingredients: ['atorvastatin', 'آتورواستاتین'] },
   { brands: ['Zocor', 'زوکور'], ingredients: ['simvastatin', 'سیمواستاتین'] },

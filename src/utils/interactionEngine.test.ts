@@ -319,3 +319,14 @@ test('disease rules distinguish local forms, soft gels and uncertain route evide
   const timolol = { ...med('Timolol'), dosageForm: 'ophthalmic eye drops' };
   assert.equal(evaluateDrugDiseaseInteractions([timolol], ['asthma']).length, 1);
 });
+
+test('brand-only disease screening recognizes Advil and Inderal with token boundaries', () => {
+  const brand = (brandName: string) => ({ ...med(''), brandName, dosageForm: 'tablet' });
+  for (const name of ['Advil', 'ادویل', 'آدویل']) {
+    assert.equal(evaluateDrugDiseaseInteractions([brand(name)], ['chronic-kidney-disease']).length, 1);
+  }
+  for (const name of ['Inderal LA', 'ایندرال']) {
+    assert.equal(evaluateDrugDiseaseInteractions([brand(name)], ['asthma']).length, 1);
+  }
+  assert.deepEqual(evaluateDrugDiseaseInteractions([brand('Advilish'), brand('Inderalike')], ['asthma', 'heart-failure']), []);
+});

@@ -1,0 +1,35 @@
+// Synthetic alert expectations for the current screening scope. A negative
+// means no targeted alert is expected, never a declaration of clinical safety.
+import { evaluateDrugDiseaseInteractions } from '../src/utils/drugDiseaseInteractions';
+import type { MedicationItem, PatientCondition } from '../src/types/pharmacy';
+
+type Group = [PatientCondition, string[], string[]];
+const groups: Group[] = [
+  ['chronic-kidney-disease', ['Ibuprofen', 'ناپروکسن', 'Metformin', 'Advil'], ['Diclofenac/gel', 'Ketorolac/eye drops', 'Metoprolol']],
+  ['advanced-kidney-disease', ['Glucophage', 'متفورمین', 'Meloxicam', 'Sitagliptin + Metformin'], ['Diclofenac/ژل', 'Loratadine']],
+  ['hepatic-disease', ['Metformin', 'Glucophage'], ['Timolol', 'Saline']],
+  ['active-peptic-ulcer', ['Aspirin', 'Celecoxib', 'دیکلوفناک'], ['Ketorolac/ophthalmic', 'Omeprazole']],
+  ['active-gi-bleeding', ['Warfarin', 'Eliquis', 'ریواروکسابان', 'ASA', 'Naproxen'], ['Pantoprazole', 'Diclofenac/gel']],
+  ['asthma', ['Timolol/eye drops', 'پروپرانولول', 'Nadolol', 'Inderal'], ['Salbutamol', 'Budesonide', 'Paracetamol']],
+  ['uncontrolled-hypertension', ['Pseudoephedrine', 'فنیل افرین', 'Phenylephrine'], ['Phenylephrine/eye drops', 'Saline']],
+  ['heart-failure', ['Ibuprofen/soft gel', 'Piroxicam', 'Ketorolac/injection'], ['Ibuprofen/gel', 'Diclofenac/ophthalmic solution', 'Furosemide']],
+];
+
+let tp = 0, tn = 0, fp = 0, fn = 0;
+for (const [condition, positives, negatives] of groups) {
+  for (const expected of [true, false]) {
+    for (const entry of expected ? positives : negatives) {
+      const [name, dosageForm = 'tablet'] = entry.split('/');
+      const fa = /[آ-ی]/.test(name);
+      const drug = { genericName: fa ? '' : name, persianName: fa ? name : '', dosageForm } as MedicationItem;
+      const alert = evaluateDrugDiseaseInteractions([drug], [condition]).some(r => r.condition === condition);
+      if (alert !== expected) console.log({ condition, entry, expected, alert });
+      if (expected) alert ? tp++ : fn++;
+      else alert ? fp++ : tn++;
+    }
+  }
+}
+const total = tp + tn + fp + fn;
+console.log('Synthetic screening only', { total, tp, tn, fp, fn,
+  accuracy: (tp + tn) / total, sensitivity: tp / (tp + fn),
+  specificity: tn / (tn + fp), precision: tp / (tp + fp) });

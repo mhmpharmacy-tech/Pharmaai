@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, type FormEvent, useEffect, useMemo, useState } from 'react';
 import { readLocalImageBarcodes } from './utils/localImageBarcode';
 import { flushSync } from 'react-dom';
 import { CameraScannerPanel } from './components/CameraScannerPanel';
@@ -8,12 +8,10 @@ import {
   ClinicalPrintReport,
   type PrintReportMode,
 } from './components/ClinicalPrintReport';
-import { DrugIdentificationView } from './components/DrugIdentificationView';
 import { HistoryView } from './components/HistoryView';
 import { evaluateDuplicateTherapies, evaluateMultiDrugAlerts } from './utils/pharmacyLogic';
 import { evaluateDrugDiseaseInteractions, restoreConditions, LEGACY_GI, GI_REVIEW_FA } from './utils/drugDiseaseInteractions';
 import { InteractionMatrixView } from './components/InteractionMatrixView';
-import { LocalFormularyView } from './components/LocalFormularyView';
 import { PrescriptionBasket } from './components/PrescriptionBasket';
 import { TopBar } from './components/TopBar';
 import {
@@ -47,6 +45,8 @@ import {
 
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 
+const LocalFormularyView = lazy(() => import('./components/LocalFormularyView').then(m => ({ default: m.LocalFormularyView })));
+const DrugIdentificationView = lazy(() => import('./components/DrugIdentificationView').then(m => ({ default: m.DrugIdentificationView })));
 const HISTORY_STORAGE_KEY = 'daruyar_scan_history_v1';
 const HISTORY_CONSENT_KEY = 'pharmaai_history_optin_v1';
 // Experimental image runtime and legacy upload are separately opt-in. Never silently send a patient image.
@@ -807,32 +807,36 @@ function AppShell() {
         )}
 
         {activeTab === 'identify' && (
-          <DrugIdentificationView
-            initialQuery={identificationQuery}
-            initialBarcode={identificationBarcode}
-            initialBatch={identificationBatch}
-            initialNotice={identificationNotice}
-            localOcrEnabled={LOCAL_ENGINE_V2}
-            accessToken={accessToken}
-            activeMedications={medications}
-            onAddFormularyDrug={(drug) => handleSelectLocalDrug(drug)}
-            onAddMultipleFormularyDrugs={handleAddMultipleLocalDrugs}
-            onInspectFormularyDrug={(drug) =>
-              handleSelectLocalDrug(drug, { openMonograph: true })
-            }
-          />
+          <Suspense fallback={<p role="status">{dir === 'rtl' ? 'در حال بارگذاری…' : 'Loading…'}</p>}>
+            <DrugIdentificationView
+              initialQuery={identificationQuery}
+              initialBarcode={identificationBarcode}
+              initialBatch={identificationBatch}
+              initialNotice={identificationNotice}
+              localOcrEnabled={LOCAL_ENGINE_V2}
+              accessToken={accessToken}
+              activeMedications={medications}
+              onAddFormularyDrug={(drug) => handleSelectLocalDrug(drug)}
+              onAddMultipleFormularyDrugs={handleAddMultipleLocalDrugs}
+              onInspectFormularyDrug={(drug) =>
+                handleSelectLocalDrug(drug, { openMonograph: true })
+              }
+            />
+          </Suspense>
         )}
 
         {activeTab === 'formulary' && (
-          <LocalFormularyView
-            catalog={localCatalog}
-            storageEngine={storageEngine}
-            activeMedications={medications}
-            onAddDrugToPrescription={(drug) => handleSelectLocalDrug(drug)}
-            onInspectDrugMonograph={(drug) =>
-              handleSelectLocalDrug(drug, { openMonograph: true })
-            }
-          />
+          <Suspense fallback={<p role="status">{dir === 'rtl' ? 'در حال بارگذاری…' : 'Loading…'}</p>}>
+            <LocalFormularyView
+              catalog={localCatalog}
+              storageEngine={storageEngine}
+              activeMedications={medications}
+              onAddDrugToPrescription={(drug) => handleSelectLocalDrug(drug)}
+              onInspectDrugMonograph={(drug) =>
+                handleSelectLocalDrug(drug, { openMonograph: true })
+              }
+            />
+          </Suspense>
         )}
 
         {activeTab === 'monograph' && (

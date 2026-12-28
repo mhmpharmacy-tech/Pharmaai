@@ -1,3 +1,5 @@
+import { verifiedPackageCount } from './src/utils/packageVerification';
+import { OBSERVED_CATALOG_ADDITIONS } from './src/data/observedCatalogAdditions';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
@@ -6,6 +8,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    define: { 'import.meta.env.VITE_PACKAGE_COUNT': JSON.stringify(verifiedPackageCount(OBSERVED_CATALOG_ADDITIONS)) },
     plugins: [
       react(),
       tailwindcss(),

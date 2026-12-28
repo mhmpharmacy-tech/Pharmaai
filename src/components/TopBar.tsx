@@ -1,10 +1,8 @@
 import { BookMarked, BookOpen, Camera, FileText, Globe, History, Plus, ScanSearch, ShieldAlert } from 'lucide-react';
 import type { WorkspaceTab } from '../types/pharmacy';
-import { OBSERVED_CATALOG_ADDITIONS } from '../data/observedCatalogAdditions';
-import { verifiedPackageCount } from './PackageCatalogueView';
 import { useLanguage } from '../i18n/LanguageContext';
 
-const PACKAGE_COUNT = verifiedPackageCount(OBSERVED_CATALOG_ADDITIONS);
+const PACKAGE_COUNT = Number(import.meta.env?.VITE_PACKAGE_COUNT);
 
 interface TopBarProps {
   activeTab: WorkspaceTab;
