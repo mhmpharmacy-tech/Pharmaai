@@ -137,5 +137,23 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://safamed.ir/wp-content/uploads/2024/02/DSCF7247_1-copy1-1.jpg",
     "alsoObservedInPhoto": true,
     "reviewNote": "Official Iranian importer gallery of ExiChek meter includes separate exact strip carton; original printed EAN 4710636640186 manually corroborated on same image as front showing 50 strips and compatible TD-3217/TD-4224 models. Not a meter GTIN. No readable unit-specific identifiers; importer-site evidence only, actual manufacturer and current regulatory status not confirmed."
+  },
+  {
+    "id": "library-manufacturer-exir-ondansetron-solution-4mg-5ml-60ml",
+    "source": "manufacturer",
+    "sourceUrl": "https://exir.co.ir/product/ondansetron-syrup/",
+    "productType": "دارو",
+    "brand": "Ondansetron Exir",
+    "brandFa": "اندانسترون اکسیر",
+    "labelCompany": "Exir Pharmaceutical Co. (official manufacturer product source)",
+    "form": "محلول خوراکی",
+    "variant": "60 mL oral solution; prescription-only marking on carton",
+    "ingredient": "Ondansetron (as hydrochloride)",
+    "strength": "4 mg/5 mL",
+    "volumeMl": 60,
+    "gtinOnLabel": "06260153098550",
+    "packagePhotoUrl": "https://exir.co.ir/wp-content/uploads/2025/04/ONDANSETRON-SYRUP.jpg",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Manufacturer original physical carton and bottle multi-angle collage; printed linear EAN6260153098550 manually corroborated on carton; top tracking detail not readable; exact 4 mg/5 mL oral solution 60 mL. Package evidence only, not current registration or clinical validation."
   }
 ];
