@@ -10,9 +10,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer','pillix'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1004, darukade:3012, photo:43, manufacturer:5, pillix:205 });
+  ])), { darooyab:1004, darukade:3021, photo:43, manufacturer:6, pillix:205 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4225);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4235);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -158,6 +158,7 @@ test('queued oral solids preserve distinct strengths without assuming missing st
 
 // Fixed evidence fixtures are data, outside the test's control-flow graph.
 const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
+    ["library-manufacturer-exir-ondansetron-solution-4mg-5ml-60ml", undefined],
     ["library-manufacturer-safamed-maximed-exichek-strips50", 50],
     ["library-manufacturer-tasnim-azpin-250-6", 6],
     ["library-manufacturer-tasnim-azpin-500-3", 3],
@@ -2559,6 +2560,15 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
     ['library-darukade-31447', undefined],
     ['library-darukade-31859', undefined],
     ['library-darukade-33456', undefined],
+    ['library-darukade-30618', undefined],
+    ['library-darukade-20376', undefined],
+    ['library-darukade-30352', undefined],
+    ['library-darukade-30354', undefined],
+    ['library-darukade-30355', undefined],
+    ['library-darukade-30357', undefined],
+    ['library-darukade-31017', undefined],
+    ['library-darukade-31855', undefined],
+    ['library-darukade-32763', undefined],
 ]);
 
 const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
@@ -3689,6 +3699,14 @@ const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
   ['library-darukade-31447', 30],
   ['library-darukade-31859', 50],
   ['library-darukade-33456', 30],
+  ['library-darukade-30618', 120],
+  ['library-darukade-30352', 30],
+  ['library-darukade-30354', 30],
+  ['library-darukade-30355', 30],
+  ['library-darukade-30357', 30],
+  ['library-darukade-31017', 250],
+  ['library-darukade-31855', 50],
+  ['library-darukade-32763', 50],
 ];
 
 test('GTIN package photos retain the exact pack count and original credited image', () => {
@@ -3715,6 +3733,7 @@ test('GTIN package photos retain the exact pack count and original credited imag
     else if (r.id === "library-manufacturer-tasnim-azpin-500-3") assert.equal(r.packagePhotoUrl, "https://anoushapharma.com/wp-content/uploads/2025/10/azpin500-1.webp");
     else if (r.id === "library-manufacturer-hannan-povidone-iodine-10-250") assert.equal(r.packagePhotoUrl, "https://hannanpharm.com/wp-content/uploads/2021/04/3.jpg");
     else if (r.id === "library-manufacturer-safamed-maximed-exichek-strips50") assert.equal(r.packagePhotoUrl, "https://safamed.ir/wp-content/uploads/2024/02/DSCF7247_1-copy1-1.jpg");
+    else if (r.id === "library-manufacturer-exir-ondansetron-solution-4mg-5ml-60ml") assert.equal(r.packagePhotoUrl, "https://exir.co.ir/wp-content/uploads/2025/04/ONDANSETRON-SYRUP.jpg");
     else assert.match(r.packagePhotoUrl!, /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/);
     assert.ok(r.alsoObservedInPhoto);
   }
