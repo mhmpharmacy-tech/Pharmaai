@@ -1,5 +1,6 @@
 import pillixBatch001 from '../data/pillixBatch001.json';
 import pillixBatch002 from '../data/pillixBatch002.json';
+import pillixBatch003 from '../data/pillixBatch003.json';
 import { validGtinCheckDigit } from '../utils/iranRegistryImport';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -118,7 +119,7 @@ test('Pillix permethrin references are searchable without claiming label verific
   }
 });
 
-for (const [number, entries] of Object.entries({ '001': pillixBatch001, '002': pillixBatch002 })) {
+for (const [number, entries] of Object.entries({ '001': pillixBatch001, '002': pillixBatch002, '003': pillixBatch003 })) {
   test(`Pillix batch ${number} adds 100 distinct searchable references without clinical or photo verification`, () => {
     assert.equal(entries.length, 100);
     const ids = new Set(entries.map(p => p.id));
