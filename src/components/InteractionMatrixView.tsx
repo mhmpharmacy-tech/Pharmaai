@@ -106,7 +106,7 @@ export function InteractionMatrixView({
     () => searchInteractionRules(ruleQuery, severityFilter, actionFilter),
     [ruleQuery, severityFilter, actionFilter]
   );
-  const findings = [...interactions, ...diseaseAlerts];
+  const findings = [...interactions, ...diseaseAlerts, ...duplicateAlerts, ...multiDrugAlerts];
   const majorCount = findings.filter((i) => i.severity === 'major').length;
   const moderateCount = findings.filter((i) => i.severity === 'moderate').length;
   const minorCount = findings.filter((i) => i.severity === 'minor').length;
@@ -293,7 +293,7 @@ export function InteractionMatrixView({
               viewMode === 'prescription' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            {locale === 'en' ? 'Active Rx' : 'تداخل‌های نسخه فعال'} ({fmtDigits(findings.length + totalOverlapAlerts)})
+            {locale === 'en' ? 'Active Rx' : 'تداخل‌های نسخه فعال'} ({fmtDigits(findings.length)})
           </button>
           <button
             type="button"
