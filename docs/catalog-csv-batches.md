@@ -39,3 +39,7 @@ The reconciled catalogue reaches 2,250 exact photo-linked GTIN packages across 4
 4,304 reference rows, 4,260 unique source URLs, 2,440 exact printed GTIN packages. Nine additional retailer packages, all prior 4,295 rows retained. Package evidence only, not current registration or clinical validation.
 
 Round 411 manufacturer supplement: Jaber Ebne Hayyan Budenix budesonide nasal spray 64 mcg per metered dose, 120 puffs, 8 mL, exact printed linear barcode. Total 4,305 reference rows / 4,261 source URLs / 2,441 unique verified packages; existing browse-only reference retained.
+
+## Draft intake through round 412
+
+4,315 reference rows, 4,271 unique source URLs, 2,451 exact printed GTIN packages. Ten additional retailer packages, all prior 4,305 rows retained. Package evidence only, not current registration or clinical validation.
