@@ -327,3 +327,16 @@ test('Iran Darouk oral sachets require printed GTIN and cannot be interchanged',
  }
  assert.equal(equivalentDosageForm(forms[0][1],forms[1][1]),false);
 });
+
+test('parenteral registry checks cannot certify routes or merge activity levels',()=>{
+ for(const [id,slug] of [['7243593577479189','wyt0'],['9797294284595313','i1is'],['6102135852245457','ovfu'],['1228031977','t381'],['1228028816','ohi8']]){
+  const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id==='library-darooyab-'+id);
+  assert.ok(row);
+  const e=packageFormEvidence(row);
+  assert.ok(e);
+  assert.equal(e.registryCheck?.url,'https://pillix.ir/medicine/med-'+slug);
+  assert.equal(isProvisionalPackageFormEvidence(e),true);
+  assert.equal(equivalentDosageForm(e.form,'intravenous solution'),false);
+  assert.equal(packageFormEvidence({...row,strength:row.strength==='50 mCi'?'0.5 mCi':'50 mCi'}),undefined);
+ }
+});

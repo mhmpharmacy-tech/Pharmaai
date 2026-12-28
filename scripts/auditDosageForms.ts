@@ -45,13 +45,17 @@ const packageReviews = PACKAGE_PRESENTATION_REVIEW.filter(e=>pendingPackages.som
 const monographReviews = MONOGRAPH_PRESENTATION_REVIEW.filter(e=>pendingMonographs.some(p=>
   p.id===e.id && p.name===e.name && p.strength===e.strength && p.form===e.observedForm));
 const pendingIds=new Set([...appliedPackageEvidence.filter(isProvisionalPackageFormEvidence),...pendingPackages,...pendingMonographs].map(p=>p.id));
-console.log(JSON.stringify({packages,monographs,
+const outstanding = [...appliedPackageEvidence.filter(isProvisionalPackageFormEvidence), ...pendingPackages];
+const strictCount = packages.known-appliedPackageEvidence.filter(isProvisionalPackageFormEvidence).length;
+const exactCoverage = {total:packages.total, nonProvisional:strictCount, remaining:outstanding.length,
+  complete:packages.total>0 && strictCount===packages.total && outstanding.length===0};
+console.log(JSON.stringify({packages,monographs,exactCoverage,
   sourceConflicts,resolvedSourceConflicts,
   reviewedCoverage:{packages:packages.known+packageReviews.length,monographs:monographs.known+variants.length+monographReviews.length,referenceOnlyPackages:packageReviews.filter(e=>'referenceForm' in e).length,physicalOnlyPackages:packageReviews.filter(e=>'observedPhysicalForm' in e).length,unresolvedMonographReferences:monographReviews.length,packageReviews,monographReviews},
   packageFormDetail:{
     unresolvedEvidence:[
-      ...appliedPackageEvidence.filter(isProvisionalPackageFormEvidence).map(e=>({id:e.id,name:e.brand,strength:e.strength,source:e.evidenceUrl,productFormUrl:e.productFormUrl,gap:e.reviewGap,clinicalMatch:false})),
-      ...pendingPackages.map(p=>({id:p.id,name:p.name,strength:p.strength,source:p.sourceUrl,gap:p.classification,clinicalMatch:false}))
+      ...appliedPackageEvidence.filter(isProvisionalPackageFormEvidence).map(e=>({id:e.id,name:e.brand,strength:e.strength,source:e.evidenceUrl,registryCheck:e.registryCheck,requiredProof:e.reviewGap?.requiredProof,productFormUrl:e.productFormUrl,gap:e.reviewGap,clinicalMatch:false})),
+      ...pendingPackages.map(p=>({id:p.id,name:p.name,strength:p.strength,source:p.sourceUrl,sources:packageReviews.find(e=>e.id===p.id)?.sources,requiredProof:packageReviews.find(e=>e.id===p.id)?.requiredProof,gap:p.classification,clinicalMatch:false}))
     ],
     completeCartonRoutesPendingPhysicalForm:appliedPackageEvidence.filter(e=>e.reviewGap?.kind==='physical-form' && e.reviewGap.cartonObservation?.complete).length,
     routeUnspecified:appliedPackageEvidence.filter(e=>e.form.endsWith('(route unspecified)') && !e.reviewGap?.cartonObservation?.complete).length,presentationUnspecified:appliedPackageEvidence.filter(e=>e.form.endsWith('(presentation unspecified)')).length, clinicalMatchingAllowed:false,
@@ -60,7 +64,7 @@ console.log(JSON.stringify({packages,monographs,
     labelDirectoryConflicts:appliedPackageEvidence.filter(e=>e.evidenceBasis==='label-directory-conflict').length,
     productFormConfirmedPendingRoute:appliedPackageEvidence.filter(e=>e.productFormUrl && e.reviewGap?.kind==='route').length,
     corroboratedPhysicalFormInferences:appliedPackageEvidence.filter(e=>e.evidenceBasis==='label-plus-reference' && !e.productFormUrl).length,
-    recordedObservationsNotReverified:appliedPackageEvidence.filter(e=>e.evidenceBasis==='recorded-observation').length,
+    recordedObservationsNotReverified:appliedPackageEvidence.filter(e=>e.evidenceBasis==='recorded-observation' && !e.registryCheck).length,
     registryPlusPharmacopoeiaInferences:appliedPackageEvidence.filter(e=>e.evidenceBasis==='registry-plus-pharmacopoeia').length,
     provisionalPhysicalFormRecords:appliedPackageEvidence.filter(isProvisionalPackageFormEvidence).map(e=>({id:e.id,form:e.form,basis:e.evidenceBasis,reviewGap:e.reviewGap,clinicalMatch:false})),
     classifiedExcludingExplicitlyProvisional:packages.known-appliedPackageEvidence.filter(isProvisionalPackageFormEvidence).length},
@@ -68,7 +72,10 @@ console.log(JSON.stringify({packages,monographs,
   monographVariants:{reviewedRecords:variants.length, strictReferenceRecords:variants.filter(v=>v.strictReference).length, mixedStrengthOrIngredientRecords:variants.filter(v=>v.presentations).length, singleFormBrowseOnlyRecords:appliedMonographEvidence.filter(e=>e.strictReference===false).length, browseOnlyRecords:variants.filter(v=>!v.strictReference).length, exactVariantCount:variants.reduce((n,v)=>n+v.forms.length,0), resolvedRecords:monographs.known+variants.length, pendingRecords:pendingMonographs.length, records:variants},
   pendingPackages,pendingMonographs},null,2));
 // Never silently count stale evidence or new labels as reviewed.
-if(packages.unclassified || monographs.unclassified ||
+if(new Set(outstanding.map(e=>e.id)).size!==outstanding.length ||
+  strictCount+outstanding.length!==packages.total ||
+  packageReviews.some(e=>!e.requiredProof.trim()) ||
+  packages.unclassified || monographs.unclassified ||
   appliedPackageEvidence.length!==PACKAGE_FORM_EVIDENCE.length ||
   appliedMonographEvidence.length!==MONOGRAPH_FORM_EVIDENCE.length ||
   variants.length!==MONOGRAPH_VARIANT_EVIDENCE.length ||
