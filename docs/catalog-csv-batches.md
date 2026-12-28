@@ -78,3 +78,7 @@ Seven additional exact printed-GTIN packages from 12 Darukade galleries (46 orig
 
 ### Round 441 (2026-12-28)
 Eight additional exact printed-GTIN packages from 12 Darukade galleries (47 source images); all 4,621 earlier references unchanged. Total 2,667 exact packages, 4,629 references, 4,587 source URLs. TusiBeN 150mL exact label ingredient quantities documented; Razin nominal tablet weight not treated as active strength, and Alphagest enzyme activity not treated as milligrams. Four Darukade, three Daroyab and eleven official manufacturer candidates remain HOLD. No clinical/market approval claim; software tests deferred.
+
+## Draft intake round 442 (2026-12-28)
+
+8 additional exact GTIN packages (Darukade) with original linear barcode and matching package fronts. Draft totals: 2,675 exact packages; 4,637 references; 4,595 unique source URLs. 12 galleries/47 source images reviewed. Four retail holds remain outside verified data (Colguard, PediaWell Iron, MQ Rapid Acne Relief, Beauty Skin Vitamin C Serum), three Daroyab and thirteen official manufacturer entries remain on hold. Identity only; no current regulatory status or clinical validation inferred. Main remains unchanged. Software tests deferred until catalogue completion.
