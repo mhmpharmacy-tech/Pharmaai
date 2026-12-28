@@ -61,3 +61,7 @@ Four additional exact Darukade retail packages with clean matching front and man
 ## Draft intake through round 430
 
 Four additional exact Darukade packages with manually corroborated printed linear GTIN and matching clean front: Gole-Banafsheh herbal syrup, Hemosom iron drops, Nano Heal SPF50+ invisible fluid and SAJ anti-chap cream. Draft contains 4,444 references, 2,581 exact distinct GTINs and 4,402 source URLs. Eight retail leads, three Daroyab and thirteen manufacturer leads held, including a retail lot-marked front and one manufacturer image HTTP503. No clinical or market registration claims; no software tests/build/deploy.
+
+## Draft intake through round 431
+
+Eight additional exact Darukade packages with matching clean front and manually corroborated original printed commercial GTIN. Zardband flaxseed powder and seven distinct Nano Heal packages (including separate jar and tube gel cream GTINs). Draft 4,452 references, 2,589 exact distinct GTINs and 4,410 source URLs; all previous 4,444 references preserved. Four retail, three Daroyab and thirteen manufacturer leads held for inadequate original code/front evidence. Descriptive catalogue only; no clinical or market-registration claims. No software tests/build/deploy.
