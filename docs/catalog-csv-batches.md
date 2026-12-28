@@ -45,3 +45,7 @@ The reconciled catalogue reaches 2,250 exact photo-linked GTIN packages across 4
 ## Draft intake through round 422
 
 Ten additional exact Darukade retail packages with clean source-linked front images and manually corroborated original printed linear GTINs. Draft total: 4,410 references, 2,545 unique exact GTIN packages, 4,366 unique source URLs. Two retail candidates, three Daroyab candidates, six Exir and seven Jaber manufacturer leads remain held for insufficient exact evidence. Catalogue categories and source evidence are descriptive, not regulatory/clinical validation. No clinical engine changes or deployment.
+
+## Draft intake through round 423
+
+Five additional Darukade retail packages and one exact Daroyab Ghazi Glycine 1.5% sterile irrigation 1000 mL bottle, not for injection, with clean source-linked front and original printed linear GTINs. Draft total: 4,416 references, 2,551 unique exact GTIN packages, 4,372 unique source URLs. Six retail candidates held without original linear evidence, one gallery incomplete; two Daroyab and thirteen official maker candidates held. Descriptive catalogue evidence only, no clinical or market registration claims. No engine changes or deployment.

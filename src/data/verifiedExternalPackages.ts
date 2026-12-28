@@ -262,5 +262,23 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://exir.co.ir/wp-content/uploads/2025/05/Indomethacin-25-exir.jpg",
     "alsoObservedInPhoto": true,
     "reviewNote": "Original manufacturer gallery photo of physical carton and blister capsules shows 25 mg and 100 capsules, manually corroborated printed linear EAN 6260153031625, valid GTIN14. Main carton top blank and no readable unit-specific marks in gallery. Package identity only, not clinical or market registration verification."
+  },
+  {
+    "id": "library-darooyab-1228039195",
+    "source": "darooyab",
+    "sourceUrl": "https://www.darooyab.ir/B-1228039195/GLYCINE-1-5-GHAZI-1L-IRRIGATION",
+    "productType": "دارو",
+    "brand": "Glycine 1.5% Ghazi",
+    "brandFa": "گلیسین ۱٫۵ درصد شهید قاضی",
+    "labelCompany": "داروسازی شهید قاضی (تولیدکننده)",
+    "ingredient": "Glycine USP",
+    "form": "محلول استریل شستشو (غیر قابل تزریق)",
+    "strength": "1.5 g/100 mL (1.5%, as printed)",
+    "variant": "Irrigation; not for injection; 1000 mL shown on physical bottle",
+    "volumeMl": 1000,
+    "gtinOnLabel": "06260156850018",
+    "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/f142cd56-069a-4ed6-93e8-dfff2107d08f_gelycine.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Exact physical 1000 mL bottle, Glycine 1.5% sterile irrigation solution, not for injection. Original printed linear EAN 6260156850018 manually corroborated in high-resolution source label crop, valid GTIN14. Batch/expiry headings on curved label edge, no readable unit-specific value. Source record identifier not treated as GTIN. Package identity only; no regulatory or clinical validation."
   }
 ];

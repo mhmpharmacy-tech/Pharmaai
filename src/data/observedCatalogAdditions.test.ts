@@ -10,9 +10,9 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer','pillix'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1008, darukade:3146, photo:43, manufacturer:8, pillix:205 });
+  ])), { darooyab:1009, darukade:3151, photo:43, manufacturer:8, pillix:205 });
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4366);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4372);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -158,6 +158,7 @@ test('queued oral solids preserve distinct strengths without assuming missing st
 
 // Fixed evidence fixtures are data, outside the test's control-flow graph.
 const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
+    ["library-darooyab-1228039195", undefined],
     ["library-manufacturer-exir-indomethacin-25mg-100capsules", 100],
     ["library-darooyab-1228071997", undefined],
     ["library-darooyab-1228072000", undefined],
@@ -2699,6 +2700,11 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
     ['library-darukade-4677', undefined],
     ['library-darukade-34766', undefined],
     ['library-darukade-29965', undefined],
+    ['library-darukade-10630', undefined],
+    ['library-darukade-10637', undefined],
+    ['library-darukade-22264', undefined],
+    ['library-darukade-29949', undefined],
+    ['library-darukade-31425', undefined],
 ]);
 
 const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
@@ -3942,6 +3948,11 @@ const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
   ['library-darukade-4677', 15],
   ['library-darukade-34766', 30],
   ['library-darukade-29965', 75],
+  ['library-darukade-10630', 15],
+  ['library-darukade-10637', 15],
+  ['library-darukade-22264', 60],
+  ['library-darukade-29949', 30],
+  ['library-darukade-31425', 65],
 ];
 
 test('GTIN package photos retain the exact pack count and original credited image', () => {
@@ -3975,6 +3986,7 @@ test('GTIN package photos retain the exact pack count and original credited imag
     else if (r.id === "library-darooyab-1228072017") assert.equal(r.packagePhotoUrl, "https://www.darooyab.ir/Content/BrandMultimedia/image/0aa4d929-8a22-46e9-8cd1-6c59f35b98b6_hemodia1.webp");
     else if (r.id === "library-darooyab-1228071997") assert.equal(r.packagePhotoUrl, "https://www.darooyab.ir/Content/BrandMultimedia/image/c0c99777-9d4a-4ccd-bec0-64337956dc79_hemodia_25_11zon.webp");
     else if (r.id === "library-manufacturer-exir-indomethacin-25mg-100capsules") assert.equal(r.packagePhotoUrl, "https://exir.co.ir/wp-content/uploads/2025/05/Indomethacin-25-exir.jpg");
+    else if (r.id === "library-darooyab-1228039195") assert.equal(r.packagePhotoUrl, "https://www.darooyab.ir/Content/BrandMultimedia/image/f142cd56-069a-4ed6-93e8-dfff2107d08f_gelycine.webp");
     else assert.match(r.packagePhotoUrl!, /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/);
     assert.ok(r.alsoObservedInPhoto);
   }
