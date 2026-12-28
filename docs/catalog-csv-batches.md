@@ -57,3 +57,7 @@ Three additional exact Darukade retail packages with clean source-linked front i
 ## Draft intake through round 429
 
 Four additional exact Darukade retail packages with clean matching front and manually corroborated printed linear GTINs: Espiris Teb Viola, Biofed Lipohem, Kareba SPF50+ Oil-Free Light Beige and Kareba SPF50+ Anti-Aging. 4,440 references, 2,577 distinct exact GTINs, 4,398 source URLs. Eight retail, three Daroyab and thirteen manufacturer candidates held; Kareba normal-to-dry light beige has conflicting GS1 and linear codes. Descriptive evidence only, no clinical or registration claims. No software test/build/deploy.
+
+## Draft intake through round 430
+
+Four additional exact Darukade packages with manually corroborated printed linear GTIN and matching clean front: Gole-Banafsheh herbal syrup, Hemosom iron drops, Nano Heal SPF50+ invisible fluid and SAJ anti-chap cream. Draft contains 4,444 references, 2,581 exact distinct GTINs and 4,402 source URLs. Eight retail leads, three Daroyab and thirteen manufacturer leads held, including a retail lot-marked front and one manufacturer image HTTP503. No clinical or market registration claims; no software tests/build/deploy.
