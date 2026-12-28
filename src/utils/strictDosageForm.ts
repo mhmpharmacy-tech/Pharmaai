@@ -12,7 +12,7 @@ const groups = [
  ['vaginal irrigation solution'],
  ['topical gel cream'],
  ['suspension for injection (route unspecified)'],
- ['tablet','قرص','قرص خوراکی'], ['capsule','کپسول','کپسول خوراکی'], ['oral syrup','شربت خوراکی','شربت'],
+ ['tablet','قرص','قرص خوراکی'], ['capsule','کپسول','کپسول خوراکی'], ['hemodialysis concentrate','محلول غلیظ همودیالیز'], ['oral syrup','syrup','شربت خوراکی','شربت'],
  ['oral suspension','سوسپانسیون خوراکی'], ['oral solution','محلول خوراکی'],
  ['ophthalmic drops','eye drops','قطره چشمی','قطره چشمی استریل'], ['otic drops','ear drops','قطره گوشی'],
  ['nasal spray','اسپری بینی'], ['oral drops','قطره خوراکی'],
@@ -103,6 +103,8 @@ export function equivalentDosageForm(a:string,b:string):boolean {
  * Raw labels are retained. No strength/route is inferred from a family or multi-form monograph. */
 type ReviewKind = 'multiple' | 'underspecified';
 const reviewGroups: readonly [ReviewKind, string, readonly string[]][] = [
+  ['underspecified','spray route missing',['spray']],
+  ['underspecified','sachet contents and preparation unspecified',['ساشه']],
   [
     "underspecified",
     "topical cream label does not identify site or formulation details",
