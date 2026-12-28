@@ -1219,23 +1219,6 @@ export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   "evidenceNote": "Exact Femogex-IH box identifies injectable solution 50 mg per 1 mL for deep IM only. Prefer exact packaging over conflicting Vidal emulsion listing. Do not generalize to other strengths/products."
 },
 {
-    "id": "library-photo-lidocaine-spray-10",
-    "brand": "Lidocaine",
-    "ingredient": "Lidocaine",
-    "strength": "10%",
-    "observedForm": "محلول برای اسپری",
-    "observedSourceUrl": null,
-    "form": "spray solution (route unspecified)",
-    "evidenceUrl": "https://github.com/mhmpharmacy-tech/Pharmaai/blob/ee4cd7123dee018758c09c1576c12199582d3544/src/data/observedCatalogAdditions.ts",
-    "evidenceBasis": "recorded-observation",
-    "evidenceNote": "Existing photo-derived catalog observation names the physical form as solution for spray; original photo and route are not independently reverified. Do not infer manufacturer, cutaneous/oromucosal route or matching.",
-    "reviewGap": {
-      "kind": "identity-and-route",
-      "documentedFacts": "Anonymous observation describes 10% spray solution, no linked package or brand.",
-      "requiredProof": "Original legible photograph or uniquely linked registration identifying manufacturer, exact vehicle and intended route."
-    }
-  },
-{
     "id": "library-darooyab-6558450525380265",
     "brand": "Ondanil",
     "ingredient": "Ondansetron",
@@ -1840,3 +1823,21 @@ export function monographFormEvidence(row:FormularyDrugRecord):MonographFormEvid
 }
 export function effectivePackageForm(row:ObservedCatalogAddition):string {return packageFormEvidence(row)?.form??row.form;}
 export function effectiveMonographForm(row:FormularyDrugRecord):string {return monographFormEvidence(row)?.form??row.dosageForm;}
+
+export const ARCHIVED_LIDOCAINE_EVIDENCE: PackageFormEvidence = {
+    "id": "library-photo-lidocaine-spray-10",
+    "brand": "Lidocaine",
+    "ingredient": "Lidocaine",
+    "strength": "10%",
+    "observedForm": "محلول برای اسپری",
+    "observedSourceUrl": null,
+    "form": "spray solution (route unspecified)",
+    "evidenceUrl": "https://github.com/mhmpharmacy-tech/Pharmaai/blob/ee4cd7123dee018758c09c1576c12199582d3544/src/data/observedCatalogAdditions.ts",
+    "evidenceBasis": "recorded-observation",
+    "evidenceNote": "Existing photo-derived catalog observation names the physical form as solution for spray; original photo and route are not independently reverified. Do not infer manufacturer, cutaneous/oromucosal route or matching.",
+    "reviewGap": {
+      "kind": "identity-and-route",
+      "documentedFacts": "Anonymous observation describes 10% spray solution, no linked package or brand.",
+      "requiredProof": "Original legible photograph or uniquely linked registration identifying manufacturer, exact vehicle and intended route."
+    }
+  };
