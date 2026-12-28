@@ -55,3 +55,7 @@ Eight new exact Darukade packages (six personal-care products, one supplement an
 ## Draft intake through round 415
 
 Eight additional Darukade packages have matching original printed GTINs and clean front images: one provisional herbal medicine, one supplement, one examination-glove pack and five personal-care products. The MIOL AD label's inconsistent vitamin A units are explicitly flagged and not used as validated potency. The previous Ormus retinol conflict remains quarantined. Draft: 4,343 references, 2,478 exact GTIN packages and 4,299 distinct source URLs. Main remains 2,431 printed codes, including one disputed. These records establish package identity only, not clinical or regulatory validation.
+
+## Draft intake through round 416
+
+Nine distinct retail packages added using exact front images and manually corroborated original printed linear GTINs. The draft now has 4,352 reference records and 2,487 non-conflicting exact package codes; the 2,520-code integration milestone remains pending. Product categories are provisional and this does not establish clinical verification, regulatory approval or availability. Three screened retail records are held for missing original linear barcode evidence; Daroyab and manufacturer screening are documented separately. The Ormus Retinol 0.5%/1% conflicting code remains quarantined.
