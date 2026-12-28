@@ -47,3 +47,7 @@ Round 411 manufacturer supplement: Jaber Ebne Hayyan Budenix budesonide nasal sp
 ## Draft intake through round 413
 
 Twelve further exact Darukade packages have matching original printed linear GTIN evidence and a separate product image (two provisional herbal medicines, two supplements, one examination glove, seven personal-care packages). The draft now has 4,327 source references, 2,463 unique exact GTIN packages and 4,283 distinct source URLs, while main remains at 2,431 exact packages. The 206 unverified secondary Pillix GTINs are not counted. No clinical validation, market authorization, or live availability is inferred.
+
+## Draft intake through round 414
+
+Eight new exact Darukade packages (six personal-care products, one supplement and one examination-glove pack) pass original printed GTIN and photo review. One prior Ormus Retinol 0.5% 30 mL GTIN (06260002541138) is now quarantined, because the 1% 30 mL presentation bears the same printed code. The prior reference and photo remain; neither strength is treated as an exact barcode match pending clarification. Net growth seven exact packages: 4,335 references, 2,470 exact GTINs, 4,291 unique URLs. Main still has 2,431 printed-code rows including the one newly disputed; the correction must be included in the next integration. No clinical verification or market-status claims.
