@@ -1,5 +1,7 @@
 const normalize = (s:string) => s.normalize('NFKC').toLowerCase().trim().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]+/g,' ');
 const groups = [
+ ['oral powder sachet for mixing with water'],
+ ['oral psyllium seed and dextrose sachet'],
  ['solution for injection (route unspecified)'],
  ['spray solution (route unspecified)'],
  ['oral spray (route unspecified)'],
