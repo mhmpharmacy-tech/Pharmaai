@@ -26,6 +26,15 @@ interface MonographFormEvidence {
   evidencePath:string; reviewBasis:string; evidenceUrl?:string; strictReference?:boolean;
 }
 export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
+  {
+    id:'library-darukade-23650',brand:'Iodocidal Sore Throat Spray',ingredient:'Iodine',
+    strength:'0.5% w/v (as printed)',observedGtin:'06261163100011',observedForm:'اسپری دهانی',
+    observedSourceUrl:'https://darukade.com/products/supplement-cough-and-cold-224/spray-iodocidal-23650',
+    form:'oromucosal spray',evidenceBasis:'catalog-label-plus-product-reference',
+    evidenceUrl:'https://statics.darukade.com/Images/Products/1511232365020222241.jpg',
+    corroboratingUrl:'https://darukade.com/products/supplement-cough-and-cold-224/spray-iodocidal-23650',
+    evidenceNote:'Repository label review records sore throat spray, oral antiseptic and iodine 0.5% w/v for this GTIN. No general oral spray alias.'
+  },
 {
   "id": "library-darukade-23448",
   "brand": "Ficolax Plus",
