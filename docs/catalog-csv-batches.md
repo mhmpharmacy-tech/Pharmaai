@@ -43,3 +43,7 @@ Round 411 manufacturer supplement: Jaber Ebne Hayyan Budenix budesonide nasal sp
 ## Draft intake through round 412
 
 4,315 reference rows, 4,271 unique source URLs, 2,451 exact printed GTIN packages. Ten additional retailer packages, all prior 4,305 rows retained. Package evidence only, not current registration or clinical validation.
+
+## Draft intake through round 413
+
+Twelve further exact Darukade packages have matching original printed linear GTIN evidence and a separate product image (two provisional herbal medicines, two supplements, one examination glove, seven personal-care packages). The draft now has 4,327 source references, 2,463 unique exact GTIN packages and 4,283 distinct source URLs, while main remains at 2,431 exact packages. The 206 unverified secondary Pillix GTINs are not counted. No clinical validation, market authorization, or live availability is inferred.
