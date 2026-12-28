@@ -219,7 +219,7 @@ export function mergeScannedMedications(
   return Array.from(map.values());
 }
 
-export function medicationMatchesKeywords(med: MedicationItem, keywords: string[]): boolean {
+function resolveInteractionNames(med: MedicationItem): string[] {
   // Keep ingredient tokens distinct. "aspirin" must not match e.g. "aspirinlike"
   // and "metformin" may still match a salt/formulation suffix.
   const names = [med.genericName, med.persianName, med.brandName ?? '']
@@ -231,6 +231,11 @@ export function medicationMatchesKeywords(med: MedicationItem, keywords: string[
       resolvedNames.push(...alias.ingredients.map(normalizeDrugName));
     }
   }
+  return resolvedNames;
+}
+
+export function medicationMatchesKeywords(med: MedicationItem, keywords: string[]): boolean {
+  const resolvedNames = resolveInteractionNames(med);
   return keywords.some((keyword) => {
     const term = normalizeDrugName(keyword);
     if (!term) return false;
@@ -861,16 +866,31 @@ export function evaluateDuplicateTherapies(
 const RAAS_TERMS = ['losartan', 'لوزارتان', 'valsartan', 'والزارتان', 'enalapril', 'انالاپریل', 'captopril', 'کاپتوپریل', 'lisinopril', 'لیزینوپریل', 'telmisartan', 'تلمیزارتان', 'تلمیسارتان', 'candesartan', 'کاندسارتان', 'sacubitril', 'ساکوبیتریل'];
 const DIURETIC_TERMS = ['furosemide', 'فروزماید', 'hydrochlorothiazide', 'هیدروکلروتیازید', 'indapamide', 'اینداپامید', 'spironolactone', 'اسپیرونولاکتون', 'chlorthalidone', 'کلرتالیدون'];
 const SYSTEMIC_NSAID_TERMS = ['ibuprofen', 'ایبوپروفن', 'naproxen', 'ناپروکسن', 'diclofenac', 'دیکلوفناک', 'mefenamic', 'مفنامیک', 'celecoxib', 'سلکوکسیب', 'indomethacin', 'ایندومتاسین', 'meloxicam', 'ملوکسیکام', 'piroxicam', 'پیروکسیکام', 'ketorolac', 'کتورولاک', 'کتوورولاک'];
-const CNS_DEPRESSANT_TERMS = ['alprazolam', 'آلپرازولام', 'clonazepam', 'کلونازپام', 'diazepam', 'دیازپام', 'lorazepam', 'لورازپام', 'oxazepam', 'اکسازپام', 'zolpidem', 'زولپیدم', 'tramadol', 'ترامادول', 'morphine', 'مورفین', 'codeine', 'کدئین', 'gabapentin', 'گاباپنتین', 'pregabalin', 'پرگابالین', 'baclofen', 'باکلوفن', 'quetiapine', 'کوئتیاپین', 'hydroxyzine', 'هیدروکسی‌زین', 'هیدروکسی زین'];
+const CNS_INGREDIENTS = [
+  ['alprazolam', 'آلپرازولام'],
+  ['clonazepam', 'کلونازپام'],
+  ['diazepam', 'دیازپام'],
+  ['lorazepam', 'لورازپام'],
+  ['oxazepam', 'اکسازپام'],
+  ['zolpidem', 'زولپیدم'],
+  ['tramadol', 'ترامادول'],
+  ['morphine', 'مورفین'],
+  ['codeine', 'کدئین'],
+  ['gabapentin', 'گاباپنتین'],
+  ['pregabalin', 'پرگابالین'],
+  ['baclofen', 'باکلوفن'],
+  ['quetiapine', 'کوئتیاپین'],
+  ['hydroxyzine', 'هیدروکسی\u200cزین', 'هیدروکسی زین', 'هیدروکسیزین'],
+];
 
 /**
- * Evaluates clinically critical multi-drug combinations (3+ medications)
+ * Evaluates clinically critical multi-drug combinations (3+ active ingredients across at least two products)
  * that pairwise rules alone cannot highlight as a syndrome.
  */
 export function evaluateMultiDrugAlerts(
   medications: MedicationItem[]
 ): MultiDrugAlert[] {
-  if (medications.length < 3) return [];
+  if (medications.length < 2) return [];
   const alerts: MultiDrugAlert[] = [];
 
   // 1. Classic Triple Whammy: ACEi/ARB + Diuretic + Systemic NSAID
@@ -880,7 +900,7 @@ export function evaluateMultiDrugAlerts(
     (m) => !isTopicalOnlyMedication(m) && medicationMatchesKeywords(m, SYSTEMIC_NSAID_TERMS)
   );
   if (raasMeds.length > 0 && diureticMeds.length > 0 && nsaidMeds.length > 0) {
-    const involved = Array.from(new Set([...raasMeds, ...diureticMeds, ...nsaidMeds].map((m) => m.persianName)));
+    const involved = Array.from(new Set([...raasMeds, ...diureticMeds, ...nsaidMeds].map(medicationLabel)));
     alerts.push({
       id: 'multi-triple-whammy-aki',
       titleFa: 'هشدار سه‌گانه کلیوی (Triple Whammy): ACEi/ARB + دیورتیک + NSAID',
@@ -893,17 +913,25 @@ export function evaluateMultiDrugAlerts(
   }
 
   // 2. Cumulative CNS / Respiratory Depressant Load (≥3 distinct agents)
-  const cnsMeds = medications.filter((m) => medicationMatchesKeywords(m, CNS_DEPRESSANT_TERMS));
-  const uniqueCns = Array.from(
-    new Map(cnsMeds.map((m) => [normalizeDrugName(m.genericName), m])).values()
-  );
-  if (uniqueCns.length >= 3) {
+  // Count each active ingredient once across strengths, brands and languages.
+  const ingredients = new Set<string>();
+  const products = new Set<string>();
+  for (const med of medications) {
+    const names = resolveInteractionNames(med);
+    for (const aliases of CNS_INGREDIENTS) {
+      if (aliases.some(alias => names.some(name => containsDrugTerm(name, normalizeDrugName(alias))))) {
+        ingredients.add(aliases[0]);
+        products.add(medicationLabel(med));
+      }
+    }
+  }
+  if (ingredients.size >= 3 && products.size >= 2) {
     alerts.push({
       id: 'multi-cns-depressant-triad',
-      titleFa: `بار تجمعی تضعیف‌کننده سیستم عصبی مرکزی (${formatPersianDigits(uniqueCns.length)} دارو)`,
-      titleEn: `Cumulative CNS Depressant Load (${uniqueCns.length} drugs)`,
+      titleFa: `بار تجمعی تضعیف‌کننده سیستم عصبی مرکزی (${formatPersianDigits(ingredients.size)} مادهٔ مؤثره)`,
+      titleEn: `Cumulative CNS Depressant Load (${ingredients.size} active ingredients)`,
       severity: 'major',
-      involvedMedications: uniqueCns.map((m) => m.persianName),
+      involvedMedications: Array.from(products),
       clinicalEffectFa: 'مصرف هم‌زمان سه داروی مضعف CNS یا بیشتر، خطر افت هوشیاری، سقوط در سالمندان، دلیریوم و تضعیف تنفسی کشنده را به‌شدت بالا می‌برد.',
       managementFa: 'رژیم دارویی با پزشک بازنگری، دوزها به حداقل کاهش داده شده و به بیمار درباره عدم رانندگی و علائم هشدار تنفسی آموزش داده شود.',
     });
