@@ -1,3 +1,6 @@
+import {ARCHIVED_PHOTO_OBSERVATIONS} from '../src/data/observedCatalogAdditions';
+import {ARCHIVED_LIDOCAINE_EVIDENCE} from '../src/utils/dosageFormEvidence';
+import {ARCHIVED_PERMETHRIN_REVIEW} from '../src/utils/pendingPresentationReview';
 import { OBSERVED_CATALOG_ADDITIONS } from '../src/data/observedCatalogAdditions';
 import { LOCAL_DRUG_FORMULARY } from '../src/data/localDrugFormulary';
 import { auditDosageForms, classifyDosageForm } from '../src/utils/strictDosageForm';
@@ -49,7 +52,13 @@ const outstanding = [...appliedPackageEvidence.filter(isProvisionalPackageFormEv
 const strictCount = packages.known-appliedPackageEvidence.filter(isProvisionalPackageFormEvidence).length;
 const exactCoverage = {total:packages.total, nonProvisional:strictCount, remaining:outstanding.length,
   complete:packages.total>0 && strictCount===packages.total && outstanding.length===0};
-console.log(JSON.stringify({packages,monographs,exactCoverage,
+const archive = ARCHIVED_PHOTO_OBSERVATIONS.map(p=>({
+ id:p.id, name:p.brand, strength:p.strength, clinicalMatch:false,
+ requiredProof:p.id===ARCHIVED_LIDOCAINE_EVIDENCE.id ? ARCHIVED_LIDOCAINE_EVIDENCE.reviewGap?.requiredProof : ARCHIVED_PERMETHRIN_REVIEW.find(e=>e.id===p.id)?.requiredProof
+}));
+if(archive.some(e=>!e.requiredProof || OBSERVED_CATALOG_ADDITIONS.some(p=>p.id===e.id))) process.exitCode=1;
+console.log(JSON.stringify({packages,monographs,exactCoverage,archive,
+  includingArchive:{total:packages.total+archive.length,remaining:outstanding.length+archive.length,nonProvisional:strictCount},
   sourceConflicts,resolvedSourceConflicts,
   reviewedCoverage:{packages:packages.known+packageReviews.length,monographs:monographs.known+variants.length+monographReviews.length,referenceOnlyPackages:packageReviews.filter(e=>'referenceForm' in e).length,physicalOnlyPackages:packageReviews.filter(e=>'observedPhysicalForm' in e).length,unresolvedMonographReferences:monographReviews.length,packageReviews,monographReviews},
   packageFormDetail:{
