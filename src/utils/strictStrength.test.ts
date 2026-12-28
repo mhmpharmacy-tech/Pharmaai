@@ -304,3 +304,14 @@ test('carton route observations stay separate from approved forms and warnings a
   assert.equal(equivalentDosageForm(e.form,e.form),false);
  }
 });
+
+test('Osvah 8 mg/2 mL solution evidence cannot establish complete routes',()=>{
+ const e=PACKAGE_FORM_EVIDENCE.find(p=>p.id==='library-darooyab-1228070563');
+ assert.ok(e);
+ assert.equal(e.strength,'8 mg/2 mL');
+ assert.equal(e.reviewGap?.kind,'route');
+ assert.ok(e.productFormUrl?.endsWith('/FT_H02AB02.html'));
+ assert.equal(isPackageFormEvidenceConsistent({...e,productFormUrl:undefined}),false);
+ assert.equal(isProvisionalPackageFormEvidence(e),true);
+ assert.equal(equivalentDosageForm(e.form,'intravenous or intramuscular solution'),false);
+});
