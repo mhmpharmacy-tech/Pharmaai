@@ -356,3 +356,20 @@ test('anonymous observations stay archived and both printed packs remain indepen
   assert.ok(row?.packagePhotoUrl);
  }
 });
+
+test('round 428 preserves irrigation, dialysis, infusion and spray boundaries',()=>{
+ const cases=[
+ ['library-darooyab-1228071997','acidic hemodialysis concentrate','hemodialysis concentrate'],
+ ['library-darooyab-1228039195','sterile non-injectable irrigation solution','intravenous infusion solution'],
+ ['library-darooyab-9043701334162951','intravenous infusion solution','intravenous solution'],
+ ['library-darukade-23650','oromucosal spray','nasal spray']
+ ];
+ for(const [id,expected,other] of cases){
+  const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id===id);
+  assert.ok(row,id);
+  assert.equal(equivalentDosageForm(effectivePackageForm(row),expected),true,id);
+  assert.equal(equivalentDosageForm(effectivePackageForm(row),other),false,id);
+  if(id==='library-darukade-23650') assert.equal(packageFormEvidence({...row,gtinOnLabel:'06260503201333'}),undefined);
+ }
+ assert.equal(equivalentDosageForm('اسپری دهانی','oromucosal spray'),false);
+});
