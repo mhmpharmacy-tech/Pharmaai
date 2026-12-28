@@ -315,3 +315,15 @@ test('Osvah 8 mg/2 mL solution evidence cannot establish complete routes',()=>{
  assert.equal(isProvisionalPackageFormEvidence(e),true);
  assert.equal(equivalentDosageForm(e.form,'intravenous or intramuscular solution'),false);
 });
+
+test('Iran Darouk oral sachets require printed GTIN and cannot be interchanged',()=>{
+ const forms=[["library-darukade-23448","oral powder sachet for mixing with water"],["library-darukade-17326","oral psyllium seed and dextrose sachet"]];
+ for(const [id,form] of forms){
+  const row=OBSERVED_CATALOG_ADDITIONS.find(p=>p.id===id);
+  assert.ok(row);
+  assert.equal(packageFormEvidence(row)?.form,form);
+  assert.equal(packageFormEvidence({...row,gtinOnLabel:'06260503201333'}),undefined);
+  assert.equal(equivalentDosageForm(form,'ساشه'),false);
+ }
+ assert.equal(equivalentDosageForm(forms[0][1],forms[1][1]),false);
+});
