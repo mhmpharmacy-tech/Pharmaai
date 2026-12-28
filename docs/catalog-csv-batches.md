@@ -65,3 +65,7 @@ Eight additional exact packages from original Darukade product fronts and manual
 ## Draft intake through round 437
 
 Seven exact Darukade packages added: DicolicGut simethicone 40 mg/mL oral drops 30 mL; five Bionij products (Nutrition shampoo 250 mL, baby face cream 55 mL, kids detangling spray 160 mL, Nutrition mask printed 450 mL, Elixir serum 160 mL); Gil Beaute Solactiv mineral tinted light beige SPF50+ 40 mL. Draft 4,594 records and 2,631 distinct printed GTINs, all 4,587 prior rows preserved. Pharmafix FIX1510 held because no clean exact front without visible tracking sticker; IPP NaCl0.9% 500/1000 mL conflicting shared GTIN excluded. Package verification not clinical/regulatory validation. Software tests and deployment deferred until catalogue completion.
+
+## Draft intake through round 438
+
+Eleven additional printed-GTIN packages: Menthazin 60 chewable lozenges (500 mg nominal presentation; printed active quantities retained), Mucilex 24 × 3 g flaxseed sachets, Rose Maryam Nitrotex S 50 gloves, Bionij Nutrition hair cream 150 mL, seven Gil Beaute facial care presentations. Main baseline 4,579 references / 2,616 exact GTINs; draft 4,605 references / 2,642 exact GTINs. All 4,594 prior draft rows preserved. Ferbolin 15 mL held for tracking-only evidence. Original EAN and clean exact fronts confirmed, no current regulatory/clinical claim. Clinical, scanner and security code untouched; tests/deployment deferred until catalogue completion.
