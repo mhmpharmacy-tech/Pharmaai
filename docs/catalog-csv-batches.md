@@ -33,3 +33,7 @@ The reconciled catalogue reaches 2,250 exact photo-linked GTIN packages across 4
 ## Main integration through round 410
 
 4,295 reference rows, 4,251 unique source URLs and 2,431 unique exact printed GTIN packages. Preserves all 4,207 prior main rows; adds 87 retail packages and one manufacturer package (Exir ondansetron oral solution). These entries are package evidence only, not clinical or regulatory validation. Secondary Pillix GTINs remain unverified and excluded from exact counts.
+
+## Draft intake through round 411
+
+4,304 reference rows, 4,260 unique source URLs, 2,440 exact printed GTIN packages. Nine additional retailer packages, all prior 4,295 rows retained. Package evidence only, not current registration or clinical validation.
