@@ -226,5 +226,41 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/0aa4d929-8a22-46e9-8cd1-6c59f35b98b6_hemodia1.webp",
     "alsoObservedInPhoto": true,
     "reviewNote": "Exact physical container front with original printed EAN 6260349400129 manually corroborated, valid GTIN14. IRC 1228072017 separate. Fill volume 4920 mL printed; Daroyab page title 5 L, not used as fill. Batch, manufacture and expiry fields blank, no readable unit-specific code. Package identity only; no regulatory or clinical validation."
+  },
+  {
+    "id": "library-darooyab-1228071997",
+    "source": "darooyab",
+    "sourceUrl": "https://www.darooyab.ir/B-1228071997/HEMODIALYSIS-ACIDIC-II-EMAD-CONC-5L-SOL",
+    "productType": "دارو",
+    "brand": "Acidic Hemodialysis Concentrated II Emad",
+    "brandFa": "محلول غلیظ همودیالیز اسیدی ۲ عماد",
+    "labelCompany": "عماد درمان پارس (تولیدکننده)",
+    "ingredient": "Sodium chloride; potassium chloride; magnesium chloride hexahydrate; glacial acetic acid; calcium chloride dihydrate; dextrose anhydrous",
+    "form": "محلول غلیظ همودیالیز اسیدی",
+    "strength": "II; potassium chloride 5.2 g/L (concentrate, as printed)",
+    "variant": "Acidic concentrated II; 4920 mL labeled; Daroyab title nominal 5 L",
+    "volumeMl": 4920,
+    "gtinOnLabel": "06260349400143",
+    "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/c0c99777-9d4a-4ccd-bec0-64337956dc79_hemodia_25_11zon.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Exact physical container front with original printed EAN 6260349400143 manually corroborated, valid GTIN14. IRC 1228071997 separate. Fill volume 4920 mL printed; Daroyab title 5 L, not used as fill. Batch, manufacture and expiry fields blank. No readable unit-specific code. Package identity only; no regulatory or clinical validation."
+  },
+  {
+    "id": "library-manufacturer-exir-indomethacin-25mg-100capsules",
+    "source": "manufacturer",
+    "sourceUrl": "https://exir.co.ir/product/indomethacin-25-exir/",
+    "productType": "دارو",
+    "brand": "Indomethacin 25-Exir",
+    "brandFa": "ایندومتاسین ۲۵ اکسیر",
+    "labelCompany": "Exir Pharmaceutical Co., Boroujerd, Iran (manufacturer name on package and official source)",
+    "form": "کپسول",
+    "variant": "100 capsules of 25 mg indomethacin",
+    "ingredient": "Indomethacin",
+    "strength": "25 mg",
+    "packCount": 100,
+    "gtinOnLabel": "06260153031625",
+    "packagePhotoUrl": "https://exir.co.ir/wp-content/uploads/2025/05/Indomethacin-25-exir.jpg",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Original manufacturer gallery photo of physical carton and blister capsules shows 25 mg and 100 capsules, manually corroborated printed linear EAN 6260153031625, valid GTIN14. Main carton top blank and no readable unit-specific marks in gallery. Package identity only, not clinical or market registration verification."
   }
 ];

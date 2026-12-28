@@ -37,3 +37,7 @@ The reconciled catalogue reaches 2,250 exact photo-linked GTIN packages across 4
 ## Merged intake through round 420
 
 2,526 unique exact packages; 4,391 reference records, 4,347 unique source URLs. 96 new exact package identities (92 Darukade, three Daroyab, one manufacturer) and one quarantined conflicting Ormus code, net +95 printed codes. Prior source records retained. Retail and original manufacturer observations, not current market approval or clinical validation. Software tests deferred until catalogue completion.
+
+## Draft intake through round 421
+
+2,535 exact packages, 4,400 total reference records and 4,356 unique source URLs. Nine added exact package identities (seven Darukade, one Daroyab, one manufacturer); all prior rows preserved. Evidence of product packaging only, not current regulatory approval or clinical validation. Software tests deferred until catalogue completion.
