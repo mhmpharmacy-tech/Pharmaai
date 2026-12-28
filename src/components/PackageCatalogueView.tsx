@@ -1,3 +1,5 @@
+import { isVerifiedPackage, verifiedPackageCount } from '../utils/packageVerification';
+export { isVerifiedPackage, verifiedPackageCount };
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   Bookmark,
@@ -53,7 +55,7 @@ const TYPES: ObservedCatalogAddition['productType'][] = [
 ];
 const PAGE = 24;
 
-import { isSafeCataloguePhotoUrl as isSafePhotoUrl, isVerifiedCataloguePhotoUrl } from '../utils/cataloguePhotoSources';
+import { isSafeCataloguePhotoUrl as isSafePhotoUrl } from '../utils/cataloguePhotoSources';
 
 export interface PackageFilterExtras {
   categoryId?: string;
@@ -63,20 +65,6 @@ export interface PackageFilterExtras {
   savedIds?: ReadonlySet<string>;
   savedOnly?: boolean;
   sortMode?: PackageSortMode;
-}
-
-export function isVerifiedPackage(row: ObservedCatalogAddition): boolean {
-  const gtin = row.gtinOnLabel ?? '';
-  return (
-    /^\d{14}$/.test(gtin) &&
-    [...gtin].reverse().reduce((s, d, i) => s + Number(d) * (i % 2 ? 3 : 1), 0) % 10 === 0 &&
-    !!row.alsoObservedInPhoto &&
-    isVerifiedCataloguePhotoUrl(row.packagePhotoUrl, gtin)
-  );
-}
-
-export function verifiedPackageCount(rows: readonly ObservedCatalogAddition[]): number {
-  return new Set(rows.filter(isVerifiedPackage).map((r) => r.gtinOnLabel)).size;
 }
 
 function matchesSource(row: ObservedCatalogAddition, source: string) {

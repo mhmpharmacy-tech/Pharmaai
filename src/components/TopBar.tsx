@@ -1,10 +1,7 @@
 import { BookMarked, BookOpen, Camera, FileText, Globe, History, Plus, ScanSearch, ShieldAlert } from 'lucide-react';
 import type { WorkspaceTab } from '../types/pharmacy';
-import { OBSERVED_CATALOG_ADDITIONS } from '../data/observedCatalogAdditions';
-import { verifiedPackageCount } from './PackageCatalogueView';
 import { useLanguage } from '../i18n/LanguageContext';
 
-const PACKAGE_COUNT = verifiedPackageCount(OBSERVED_CATALOG_ADDITIONS);
 
 interface TopBarProps {
   activeTab: WorkspaceTab;
@@ -14,6 +11,7 @@ interface TopBarProps {
   majorInteractionCount: number;
   historyCount: number;
   formularyCount: number;
+  packageCount?: number;
 }
 
 const NAV_ORDER: WorkspaceTab[] = [
@@ -34,13 +32,14 @@ export function TopBar({
   majorInteractionCount,
   historyCount,
   formularyCount,
+  packageCount = 0,
 }: TopBarProps) {
   const { locale, setLocale, t, fmtDigits } = useLanguage();
 
   const getCountHint = (id: WorkspaceTab): string | null => {
     if (id === 'formulary' && formularyCount > 0) {
-      return PACKAGE_COUNT > 0
-        ? `${fmtDigits(PACKAGE_COUNT)} ${t.packagesUnit}`
+      return packageCount > 0
+        ? `${fmtDigits(packageCount)} ${t.packagesUnit}`
         : `${fmtDigits(formularyCount)} ${t.monographsUnit}`;
     }
     if (id === 'monograph' && medicationCount > 0) {
