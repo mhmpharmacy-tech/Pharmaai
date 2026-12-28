@@ -57,3 +57,7 @@ Three additional exact Darukade retail packages with clean source-linked front i
 ## Merged intake through round 435 (2026-12-28)
 
 2,616 distinct printed GTIN packages, 4,579 reference records and 4,537 unique source URLs. Forward-port 43 exact retail package records from the superseded draft and current intake, preserving all 4,536 previous main rows, including 305 Pillix records (reference-only, not exact GTIN verification). Two Bionij masks register the printed 450 mL presentation only, despite retailer 300 mL title and variant options. No changes to clinical engine or scanner; no clinical or market approval claims; software tests deferred.
+
+## Draft intake through round 436
+
+Eight additional exact packages from original Darukade product fronts and manually corroborated printed linear GTINs: Masoument 60 lozenges and seven Bionij hygiene presentations. Main baseline 4,579 references / 2,616 exact unique GTINs; draft 4,587 references / 2,624 exact unique GTINs. Preserved all prior rows, independent clinical/security changes and quarantine exclusions. Classification provisional, package identity only; no clinical validation or current Iranian registration claim. Four Darukade leads held (missing original linear barcode), Daroyab conflicting NaCl 0.45% 500/1000 mL original code excluded. Tests and deployment deferred until catalog complete.
