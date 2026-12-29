@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 491 (2026-12-27)
+## Merged intake through round 492 (2026-12-27)
 
-3,002 unique retail packages with matching source-linked package photos and printed GTINs; 4,964 browse-only references, including 4,922 source URLs. 8 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+3,009 unique retail packages with matching source-linked package photos and printed GTINs; 4,971 browse-only references, including 4,929 source URLs. 7 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
@@ -89,3 +89,8 @@ Nine additional exact retail identities (seven Dermal Focus products and two Oxy
 ## Draft intake through round 491
 
 Eight additional retail package identities with original commercial linear GTINs (seven Dermal Focus products and one Guangdong Zhizhen respirator). Respirator expressly labelled medical use prohibited and categorized as non-medical hygiene, not medical device certification. All 4,956 former draft rows preserved; 4,964 references, 3,002 distinct printed GTINs, 4,922 URLs. Four retail, three Daroyab, twelve maker leads held. No clinical/regulatory assertions; software tests/build/deploy deferred.
+
+## Draft intake through round 492
+- Seven new exact package references from Darukade: 22329, 22330, 22339, 22347, 22502, 23366, 23714. Each has a matching clean front and manually read original linear GTIN; category labels remain provisional.
+- Hayat Teenager mask package count and color not independently established; no certification claim. Eyesolia wrinkles distinct from the anti-puffiness listing by original printed GTIN.
+- Current draft: 4,971 references, 3,009 unique exact GTIN packages, 4,929 unique source URLs. Previous 4,964 references preserved; no clinical or current-registration inference.
