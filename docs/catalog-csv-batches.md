@@ -66,8 +66,7 @@ Three additional exact Darukade retail packages with clean source-linked front i
 
 Forward-ported 87 exact retail package identities from intake rounds 447–456. All 4,666 prior main references preserved; the integrated 4,753 references exactly match the audited draft data, including 2,791 unique original printed GTINs and 4,711 unique source URLs. No clinical, engine, authentication, scanner or deployment changes. Static package identity audit only; software tests/build/deployment deferred.
 
-## Draft intake through round 467
-- Exact package intake: 4 new distinct GTINs, 2,853 exact packages and 4,815 references (4,773 source URLs); all existing rows retained. Main remains 2,791 packages / 4,753 references; draft is not merged.
-- Darukade: Boo Jee hydrating water gel 75mL (06260232805901), daily glow serum 30mL (06260232805765), Monta Villa vitamin C anti-wrinkle cream 30mL ±5% (06260001176348; clean jar-only face), Viergo 10 urea 10% emollient cream 75mL (06262167900294; original fourth-angle barcode manually read).
-- Held eight other gallery candidates: tracking-only, no original barcode, or invalid 15-digit linear code. Manufacturer and Daroyab review lanes yielded no additional original linear evidence. Package identity only, not current regulatory approval or clinical validation.
-- No build, tests, deployment or scanner/clinical changes.
+## Draft intake through round 468
+- 7 new exact GTIN packages; cumulative 2,860 exact packages / 4,822 references / 4,780 source URLs. Main remains 2,791/4,753; not merged.
+- OPPO 2883 maternity compression pantyhose size III class 1 (18–21 mmHg printed), Prolab caffeine200mg tablets×100; Boo Jee normal/dry cream gel75mL and daily glow serum30mL; Monta Villa eye contour20mL and sensitive sunscreen50mL; Nutra Cream oily skin face fluid50mL.
+- Five retail candidates held; Farmed AG size2 carton barcode valid but exact size-specific code uncertain, not promoted. Three Daroyab and twelve manufacturer candidates lacked valid original linear or clean front. Retail evidence only, no regulatory or clinical assertion; tests/build/deploy deferred.
