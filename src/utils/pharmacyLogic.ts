@@ -245,7 +245,9 @@ export function medicationMatchesKeywords(med: MedicationItem, keywords: string[
 
 /** Exact commercial-name aliases for common high-risk ingredients. */
 const INTERACTION_BRAND_ALIASES: Array<{ brands: string[]; ingredients: string[] }> = [
-  { brands: ['Advil', 'ادویل', 'آدویل'], ingredients: ['ibuprofen', 'ایبوپروفن'] },
+  { brands: ['Aleve'], ingredients: ['naproxen', 'ناپروکسن'] },
+  { brands: ['Voltaren', 'ولتارن'], ingredients: ['diclofenac', 'دیکلوفناک'] },
+  { brands: ['Advil', 'Motrin', 'Brufen', 'Gelofen', 'ژلوفن', 'ادویل', 'آدویل'], ingredients: ['ibuprofen', 'ایبوپروفن'] },
   { brands: ['Inderal', 'ایندرال', 'ایندِرال'], ingredients: ['propranolol', 'پروپرانولول'] },
   { brands: ['Coumadin', 'Jantoven', 'کومادین'], ingredients: ['warfarin', 'وارفارین'] },
   { brands: ['Lipitor', 'لیپیتور'], ingredients: ['atorvastatin', 'آتورواستاتین'] },
@@ -286,6 +288,9 @@ const INTERACTION_BRAND_ALIASES: Array<{ brands: string[]; ingredients: string[]
 ];
 
 function containsDrugTerm(name: string, term: string): boolean {
+  // Normalization turns mesalamine (5-ASA) into "5 asa". Preserve any
+  // separate aspirin token in a combination product.
+  if (term === 'asa') name = name.replace(/\b5 asa\b/g, ' ');
   return Boolean(term) && ` ${name} `.includes(` ${term} `);
 }
 

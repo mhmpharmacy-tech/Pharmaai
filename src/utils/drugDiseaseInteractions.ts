@@ -36,7 +36,7 @@ const SYSTEMIC_NSAIDS = [
   'mefenamic acid', 'مفنامیک', 'celecoxib', 'سلکوکسیب', 'indomethacin', 'ایندومتاسین',
   'meloxicam', 'ملوکسیکام', 'piroxicam', 'پیروکسیکام', 'ketorolac', 'کتورولاک', 'کتوورولاک',
 ];
-const GI_BLEEDING_RISK_TERMS = [...SYSTEMIC_NSAIDS, 'aspirin', 'asa', 'آسپرین'];
+const GI_BLEEDING_RISK_TERMS = [...SYSTEMIC_NSAIDS, 'aspirin', 'asa', 'acetylsalicylic acid', 'acetyl salicylic acid', 'آسپرین', 'آسپیرین'];
 const ANTICOAGULANT_TERMS = [
   'warfarin', 'وارفارین', 'apixaban', 'آپیکسابان', 'rivaroxaban', 'ریواروکسابان',
   'dabigatran', 'دابیگاتران', 'edoxaban', 'ادوکسابان', 'enoxaparin', 'انوگزاپارین',
