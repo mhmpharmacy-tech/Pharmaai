@@ -383,3 +383,23 @@ test('catalogue elixirs and lozenges stay distinct from other oral presentations
     assert.equal(equivalentDosageForm(form, form), false, form);
   }
 });
+
+test('reviewed retail presentations apply only to their recorded label and source', () => {
+  for (const [id, form] of [
+    ['10616', 'chewable lozenge'],
+    ['24996', 'oral powder sachet for mixing with water'],
+    ['10813', 'oromucosal spray'],
+  ]) {
+    const row = OBSERVED_CATALOG_ADDITIONS.find(p => p.id === 'library-darukade-' + id);
+    assert.ok(row);
+    assert.equal(packageFormEvidence(row)?.form, form);
+    assert.equal(packageFormEvidence({...row, gtinOnLabel: undefined}), undefined);
+    assert.equal(packageFormEvidence({...row, sourceUrl: undefined}), undefined);
+    assert.equal(packageFormEvidence({...row, strength: 'different'}), undefined);
+  }
+  assert.equal(equivalentDosageForm('chewable lozenge', 'lozenge'), false);
+  assert.equal(equivalentDosageForm('chewable lozenge', 'chewable tablet'), false);
+  const thymex = OBSERVED_CATALOG_ADDITIONS.find(p => p.id === 'library-darukade-16662');
+  assert.ok(thymex);
+  assert.equal(packageFormEvidence(thymex), undefined);
+});
