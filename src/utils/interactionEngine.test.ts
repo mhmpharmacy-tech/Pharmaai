@@ -330,3 +330,20 @@ test('brand-only disease screening recognizes Advil and Inderal with token bound
   }
   assert.deepEqual(evaluateDrugDiseaseInteractions([brand('Advilish'), brand('Inderalike')], ['asthma', 'heart-failure']), []);
 });
+
+test('GI screening distinguishes mesalamine shorthand from separate aspirin ingredients', () => {
+  const check = (name: string) => evaluateDrugDiseaseInteractions([med(name)], ['active-gi-bleeding']);
+  for (const value of ['5-ASA', 'Mesalamine (۵-ASA)', '5 ASA']) assert.deepEqual(check(value), []);
+  for (const value of ['ASA', '5-ASA + ASA', 'acetylsalicylic acid', 'آسپیرین']) {
+    assert.equal(check(value).length, 1);
+  }
+});
+
+test('NSAID brands respect formulation in heart failure screening', () => {
+  const check = (brandName: string, dosageForm: string) =>
+    evaluateDrugDiseaseInteractions([{ ...med(''), brandName, dosageForm }], ['heart-failure']);
+  for (const brand of ['Motrin', 'Brufen', 'ژلوفن', 'Aleve', 'Voltaren']) {
+    assert.equal(check(brand, 'tablet').length, 1);
+  }
+  assert.deepEqual(check('Voltaren', 'gel'), []);
+});
