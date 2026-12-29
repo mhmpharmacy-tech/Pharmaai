@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 481 (2026-12-27)
+## Merged intake through round 482 (2026-12-27)
 
-2,949 unique retail packages with matching source-linked package photos and printed GTINs; 4,911 browse-only references, including 4,869 source URLs. 9 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+2,957 unique retail packages with matching source-linked package photos and printed GTINs; 4,919 browse-only references, including 4,877 source URLs. 7 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
@@ -70,7 +70,6 @@ Forward-ported 87 exact retail package identities from intake rounds 447–456. 
 
 Forward-ported 89 exact printed GTIN packages (88 Darukade and one Daroyab) against the current main, including the four R472 records. All 4,753 previous main reference records retained unchanged. The integrated data has 4,842 references, 2,880 unique exact GTIN packages, and 4,800 unique source URLs, matching the audited draft rows. Only the six catalogue-specific files changed; independent clinical engine, authentication, interactions, scanner and UI changes preserved. Retail package identity is not clinical or regulatory validation. Software tests/build/deploy deferred.
 
-## Draft intake through round 481
-- Ten additional exact source-linked packages: nine Darukade and one manufacturer; draft 2,950 unique printed GTINs, 4,912 references, 4,870 source URLs. Main remains 2,880/4,842.
-- Alborz Diphenhydramine HCl 12.5mg/5mL elixir60mL original linear witnessed on official bottle; independent Daroyab browse-only reference retained. Vita-B Plus150mL, Collagino+C x60, Lili Rose Water Gel50mL and Body Wash250g, five GoldenRagan topical oils30mL.
-- Three retail, five Alborz, one DPP, six Ronak and three Daroyab holds. Aso XS/S share code and remain unpromoted. Previous references preserved. Package identity only; no clinical/regulatory claims. Software tests/build/deployment deferred.
+## Draft intake through round 482
+- Seven additional exact Darukade packages: ColaGel Afshan 30x5g, Collagino+C effervescent peach x20, BioColl 30x5g, SAJ Eucerin urea10%60mL, Bloom moisturizer130mL, GoldenRagan olive and skin softening oils30mL. Draft 2,957 unique printed GTINs, 4,919 references, 4,877 source URLs; main remains 2,880/4,842.
+- Five retail holds (including Collagino Beauty with visible dates despite readable original barcode), three Daroyab and ten manufacturer holds. All prior rows preserved. Package identity only; no clinical/regulatory claims. Software tests/build/deployment deferred.
