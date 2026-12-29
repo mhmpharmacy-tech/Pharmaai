@@ -8,6 +8,7 @@ export interface PatientConditionOption {
 }
 
 export const PATIENT_CONDITION_OPTIONS: PatientConditionOption[] = [
+  { value: 'pregnancy', labelFa: 'بارداری فعلی', labelEn: 'Current pregnancy' },
   { value: 'epilepsy', labelFa: 'صرع', labelEn: 'Epilepsy' },
   { value: 'eating-disorder-history', labelFa: 'سابقه یا تشخیص فعلی پرخوری عصبی یا بی‌اشتهایی عصبی', labelEn: 'Current or prior bulimia or anorexia nervosa' },
   { value: 'hyperkalemia', labelFa: 'پتاسیم خون بالا (فعلی)', labelEn: 'Current hyperkalemia' },
@@ -92,6 +93,54 @@ const METOCLOPRAMIDE = {
 };
 
 export const DRUG_DISEASE_RULES: DrugDiseaseRule[] = [
+  {
+    id: 'pregnancy-isotretinoin', condition: 'pregnancy', medicationTerms: ['isotretinoin', 'absorica', 'ایزوترتینوئین', 'ایزوترتینویین', 'راکوتان', 'roaccutane', 'accutane'],
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'اثر تراتوژن رتینوئید خوراکی', clinicalEffect: 'خطر بالای ناهنجاری شدید جنین حتی با مصرف کوتاه‌مدت.',
+    management: 'مصرف خوراکی در بارداری ممنوع است. در صورت بارداری مصرف را فوراً قطع کنید و برای ارزیابی مواجهه با پزشک تماس بگیرید.',
+    sourceRef: 'DailyMed · ABSORICA §4',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3ef0cff8-19c1-4441-b780-fca6c7ee1615',
+  },
+  {
+    id: 'pregnancy-leflunomide', condition: 'pregnancy', medicationTerms: ['leflunomide', 'arava', 'لفلونوماید', 'لفلونومید', 'آراوا'],
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'ماندگاری طولانی متابولیت فعال', clinicalEffect: 'خطر آسیب جنینی.',
+    management: 'مصرف در بارداری ممنوع است. فوراً با پزشک برای قطع دارو و شروع فرایند دفع تسریع‌شده تماس بگیرید.',
+    sourceRef: 'DailyMed · ARAVA §4',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=320f63f2-fac3-4aee-aff8-85724e00ef52',
+  },
+  {
+    id: 'pregnancy-finasteride', condition: 'pregnancy', medicationTerms: ['finasteride', 'propecia', 'فیناستراید', 'فیناسترید', 'پروپشیا', 'proscar'],
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'مهار تبدیل تستوسترون به دی‌هیدروتستوسترون', clinicalEffect: 'خطر اختلال تکامل اندام تناسلی جنین پسر.',
+    management: 'مصرف در بارداری ممنوع است. از تماس با قرص شکسته یا خردشده پرهیز و در صورت مواجهه با پزشک تماس بگیرید.',
+    sourceRef: 'DailyMed · PROPECIA §4',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6f904709-65aa-44ce-b144-b4c8a0416e36',
+  },
+  {
+    id: 'pregnancy-losartan', condition: 'pregnancy', medicationTerms: ['losartan', 'cozaar', 'لوزارتان', 'لوسارتان'],
+    severity: 'major', actionLevel: 'avoid',
+    mechanism: 'مهار سامانه رنین–آنژیوتانسین جنین', clinicalEffect: 'خطر آسیب کلیه جنین، کاهش مایع آمنیوتیک و مرگ، به‌ویژه در سه‌ماهه دوم و سوم.',
+    management: 'با تشخیص بارداری، برای قطع هرچه سریع‌تر دارو و انتخاب جایگزین فوراً با پزشک تماس بگیرید.',
+    sourceRef: 'DailyMed · COZAAR Boxed warning',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9949448f-c3b9-44ee-94ed-c1aca8c90f39',
+  },
+  {
+    id: 'pregnancy-valsartan', condition: 'pregnancy', medicationTerms: ['valsartan', 'diovan', 'والزارتان', 'والسارتان', 'entresto', 'exforge'],
+    severity: 'major', actionLevel: 'avoid',
+    mechanism: 'مهار سامانه رنین–آنژیوتانسین جنین', clinicalEffect: 'خطر آسیب کلیه جنین، کاهش مایع آمنیوتیک و مرگ، به‌ویژه در سه‌ماهه دوم و سوم.',
+    management: 'با تشخیص بارداری، برای قطع هرچه سریع‌تر دارو و انتخاب جایگزین فوراً با پزشک تماس بگیرید.',
+    sourceRef: 'DailyMed · DIOVAN Boxed warning',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5ddba454-f3e6-43c2-a7a6-58365d297213',
+  },
+  {
+    id: 'pregnancy-lisinopril', condition: 'pregnancy', medicationTerms: ['lisinopril', 'zestril', 'لیزینوپریل', 'لیسینوپریل', 'prinivil'],
+    severity: 'major', actionLevel: 'avoid',
+    mechanism: 'مهار سامانه رنین–آنژیوتانسین جنین', clinicalEffect: 'خطر آسیب کلیه جنین، کاهش مایع آمنیوتیک و مرگ، به‌ویژه در سه‌ماهه دوم و سوم.',
+    management: 'با تشخیص بارداری، برای قطع هرچه سریع‌تر دارو و انتخاب جایگزین فوراً با پزشک تماس بگیرید.',
+    sourceRef: 'DailyMed · ZESTRIL Boxed warning',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8',
+  },
   {
     ...BUPROPION, id: 'condition-epilepsy-bupropion', condition: 'epilepsy',
     severity: 'major', actionLevel: 'contraindicated',
@@ -284,7 +333,7 @@ function diseaseRuleRoute(medication: MedicationItem): 'local' | 'systemic' | 'r
   const form = normalizeDrugName(medication.dosageForm || '').replace(/،/g, ' ');
   // Soft gels are capsules, not topical gels. Keep conflicting routes for review.
   const dosage = form.replace(/\bsoft ?gels?\b/g, 'capsule').replace(/سافت ?ژل/g, 'کپسول');
-  const local = /(?:^|\s)(?:کرم|پماد|ژل|چشمی|لوسیون|شامپو|cream|ointment|gel|eye ?drops?|ophthalmic|lotion|shampoo)(?:\s|$)/.test(dosage);
+  const local = /(?:^|\s)(?:topical|موضعی|کرم|پماد|ژل|چشمی|لوسیون|شامپو|cream|ointment|gel|eye ?drops?|ophthalmic|lotion|shampoo)(?:\s|$)/.test(dosage);
   const systemic = /(?:^|\s)(?:خوراکی|قرص|کپسول|شربت|oral|tablets?|capsules?|syrup|تزریقی|آمپول|تزریق|injection|infusion|subcutaneous|intravenous|intramuscular|iv|im)(?:\s|$)/.test(dosage);
   if (local === systemic) return 'review';
   return local ? 'local' : 'systemic';
@@ -306,10 +355,13 @@ export function evaluateDrugDiseaseInteractions(
       (rule.systemicOnly && selectedConditions.has('active-peptic-ulcer')))) continue;
     const conditionOption = rule.condition === LEGACY_GI ? legacyGI : PATIENT_CONDITION_OPTIONS.find((option) => option.value === rule.condition)!;
     for (const medication of medications) {
-      const route = rule.systemicOnly ? diseaseRuleRoute(medication) : undefined;
-      if (route === 'local') continue;
+      const route = rule.systemicOnly || rule.condition === 'pregnancy' ? diseaseRuleRoute(medication) : undefined;
+      if (rule.systemicOnly && route === 'local') continue;
       if (!medicationMatchesKeywords(medication, rule.medicationTerms)) continue;
-      const medicationKey = medicationIdentity(medication);
+      // The cited pregnancy labels describe oral products. Keep a separate
+      // review for local formulations so they cannot mask an oral finding.
+      const localReview = rule.condition === 'pregnancy' && route === 'local';
+      const medicationKey = medicationIdentity(medication) + (localReview ? '-local' : '');
       const resultKey = `${rule.id}:${medicationKey}`;
       const existing = seen.get(resultKey);
       if (existing) {
@@ -323,10 +375,10 @@ export function evaluateDrugDiseaseInteractions(
         conditionLabelFa: conditionOption.labelFa,
         conditionLabelEn: conditionOption.labelEn,
         severity: rule.severity,
-        actionLevel: rule.actionLevel,
+        actionLevel: localReview ? 'monitor' : rule.actionLevel,
         mechanism: rule.mechanism,
-        clinicalEffect: rule.clinicalEffect,
-        management: rule.management,
+        clinicalEffect: localReview ? 'برچسب مرجع مربوط به فرآورده خوراکی است. خطر فرآورده موضعی باید جداگانه ارزیابی شود.' : rule.clinicalEffect,
+        management: localReview ? 'پیش از مصرف، برچسب فرآورده موضعی و خطر مواجهه در بارداری را با پزشک بررسی کنید.' : rule.management,
         sourceRef: rule.sourceRef,
         sourceUrl: rule.sourceUrl,
         formulationReviewRequired: route === 'review',
