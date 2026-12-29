@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 487 (2026-12-27)
+## Merged intake through round 503 (2026-12-27)
 
-2,978 unique retail packages with matching source-linked package photos and printed GTINs; 4,940 browse-only references, including 4,898 source URLs. 9 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+3,056 unique retail packages with matching source-linked package photos and printed GTINs; 5,318 browse-only references, including 5,276 source URLs. 78 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
@@ -73,3 +73,7 @@ Forward-ported 89 exact printed GTIN packages (88 Darukade and one Daroyab) agai
 ## Round 487 integration checkpoint (2026-12-29)
 
 Forward-ported 98 exact printed GTIN packages from the audited intake since R472 (97 Darukade, one official manufacturer). All 4,842 previous main reference rows retained unchanged. Integrated 4,940 reference rows, 2,978 unique printed GTIN packages, 4,898 unique source URLs. Only six catalogue-specific paths changed; independent clinical engine, authentication, interaction, scanner and UI changes preserved. Retail package identity is not current clinical or regulatory validation. Software tests/build/deploy deferred.
+
+## Catalogue-only forward-port through round 503
+
+3,060 unique exact GTIN packages across 5,323 catalogue references and 5,281 distinct URLs. 82 additional exact packages and one browse-only quarantined Sizin reference. All existing main rows and independently added browse-only references preserved. Packaging observations, not regulatory or clinical validation. Tests deferred.
