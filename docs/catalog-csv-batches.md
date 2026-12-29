@@ -66,6 +66,6 @@ Three additional exact Darukade retail packages with clean source-linked front i
 
 Forward-ported 87 exact retail package identities from intake rounds 447–456. All 4,666 prior main references preserved; the integrated 4,753 references exactly match the audited draft data, including 2,791 unique original printed GTINs and 4,711 unique source URLs. No clinical, engine, authentication, scanner or deployment changes. Static package identity audit only; software tests/build/deployment deferred.
 
-## Draft intake through round 457 (2026-12-29)
+## Draft intake through round 458 (2026-12-29)
 
-2,795 unique exact packages, 4,757 source references, 4,715 URLs; 4 new packages since merged round 456. All previously registered rows preserved. Provisional retail package identity and printed GTIN only; no clinical or regulatory validation. No software tests or deployment before catalogue completion.
+2,803 unique exact packages, 4,765 source references, 4,723 URLs; 12 new packages since merged round 456. All previously registered rows preserved. Provisional retail package identity and printed GTIN only; no clinical or regulatory validation. No software tests or deployment before catalogue completion.
