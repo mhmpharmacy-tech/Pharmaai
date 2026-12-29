@@ -459,3 +459,22 @@ test('legacy combined GI history prompts review without assuming active bleeding
   }));
   assert.match(html, /به‌صورت مشترک ثبت شده است/);
 });
+
+test('restored epilepsy surfaces both contraindications and direct label links', () => {
+  const conditions = restoreConditions(['epilepsy', 'epilepsy', 'unrecognized']);
+  assert.deepEqual(conditions, ['epilepsy']);
+  const medications = ['Wellbutrin XL', 'Reglan'].map(genericName =>
+    ({ ...metformin, id: genericName, genericName, persianName: '', brandName: '' }));
+  const alerts = evaluateDrugDiseaseInteractions(medications, conditions);
+  assert.equal(alerts.length, 2);
+  const html = renderToStaticMarkup(createElement(InteractionMatrixView, {
+    medications, interactions: [], conditions, onConditionsChange: () => {},
+    isChecking: false, onRecheckWithAi: async () => {},
+  }));
+  for (const alert of alerts) {
+    assert.equal(alert.actionLevel, 'contraindicated');
+    assert.equal(alert.severity, 'major');
+    assert.ok(alert.sourceUrl?.startsWith('https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid='));
+    assert.ok(html.includes('href="' + alert.sourceUrl + '"'));
+  }
+});

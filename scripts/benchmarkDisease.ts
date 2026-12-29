@@ -5,6 +5,18 @@ import type { MedicationItem, PatientCondition } from '../src/types/pharmacy';
 
 type Group = [PatientCondition, string[], string[]];
 const groups: Group[] = [
+  ['epilepsy', ['bupropion', 'WELLBUTRIN XL', 'بوپروپیون'], ['bupropionlike']],
+  ['eating-disorder-history', ['bupropion', 'WELLBUTRIN XL', 'بوپروپیون'], ['bupropionlike']],
+  ['hyperkalemia', ['spironolactone', 'ALDACTONE', 'اسپیرونولاکتون'], ['spironolactonelike']],
+  ['addison', ['spironolactone', 'ALDACTONE', 'اسپیرونولاکتون'], ['spironolactonelike']],
+  ['ischemic-cad', ['sumatriptan', 'IMITREX', 'سوماتریپتان'], ['sumatriptanlike']],
+  ['stroke-tia', ['sumatriptan', 'IMITREX', 'سوماتریپتان'], ['sumatriptanlike']],
+  ['peripheral-vascular', ['sumatriptan', 'IMITREX', 'سوماتریپتان'], ['sumatriptanlike']],
+  ['uncontrolled-hypertension', ['sumatriptan', 'IMITREX', 'سوماتریپتان'], ['sumatriptanlike']],
+  ['epilepsy', ['metoclopramide', 'REGLAN', 'متوکلوپرامید'], ['metoclopramidelike']],
+  ['gi-obstruction', ['metoclopramide', 'REGLAN', 'متوکلوپرامید'], ['metoclopramidelike']],
+  ['active-gi-bleeding', ['metoclopramide', 'REGLAN', 'متوکلوپرامید'], ['metoclopramidelike']],
+  ['pheochromocytoma', ['metoclopramide', 'REGLAN', 'متوکلوپرامید'], ['metoclopramidelike']],
   ['active-gi-bleeding', ['Acetylsalicylic acid', 'Acetyl salicylic acid', 'آسپیرین', 'ASA 81 mg'], ['5-ASA', 'Mesalazine (۵-ASA)', 'Mesalamine 5 ASA', 'Asacol']],
   ['heart-failure', ['Motrin', 'Brufen', 'ژلوفن', 'Aleve', 'Voltaren'], ['Voltaren/gel', 'Motrinlike', 'Voltaren/eye drops']],
   ['chronic-kidney-disease', ['Ibuprofen', 'ناپروکسن', 'Metformin', 'Advil'], ['Diclofenac/gel', 'Ketorolac/eye drops', 'Metoprolol']],

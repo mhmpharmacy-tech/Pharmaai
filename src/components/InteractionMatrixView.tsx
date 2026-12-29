@@ -251,7 +251,9 @@ export function InteractionMatrixView({
                   </p>
                 )}
                 <p className="mt-1 font-medium">{alert.management}</p>
-                <p className="mt-1 text-[10px] opacity-75">{locale === 'en' ? 'Evidence reference' : 'شناسه مرجع'}: {alert.sourceRef}</p>
+                <p className="mt-1 text-[10px] opacity-75">{locale === 'en' ? 'Evidence reference' : 'شناسه مرجع'}: {alert.sourceUrl ? (
+                    <a className="underline" href={alert.sourceUrl} target="_blank" rel="noopener noreferrer">{alert.sourceRef}</a>
+                  ) : alert.sourceRef}</p>
               </article>
             ))}
           </div>

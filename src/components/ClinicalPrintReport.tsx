@@ -362,7 +362,9 @@ export function ClinicalPrintReport({
                     </p>
                   )}
                   <p className="font-medium">اقدام: {alert.management}</p>
-                  <p className="text-[9px] text-slate-600">مرجع: {alert.sourceRef}</p>
+                  <p className="text-[9px] text-slate-600">مرجع: {alert.sourceUrl ? (
+                    <a className="underline" href={alert.sourceUrl} target="_blank" rel="noopener noreferrer">{alert.sourceRef}</a>
+                  ) : alert.sourceRef}</p>
                 </article>
               ))}
             </div>
