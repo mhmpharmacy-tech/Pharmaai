@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 495 (2026-12-27)
+## Merged intake through round 496 (2026-12-27)
 
-3,025 unique retail packages with matching source-linked package photos and printed GTINs; 4,987 browse-only references, including 4,945 source URLs. 6 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+3,028 unique retail packages with matching source-linked package photos and printed GTINs; 4,990 browse-only references, including 4,948 source URLs. 3 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
@@ -108,3 +108,6 @@ Eight additional retail package identities with original commercial linear GTINs
 ## Draft intake through round 495
 - Six exact Darukade packages: 10531, 20337, 23167, 34023, 6471, 6475. All have manually read original linear GTIN and clean exact front. Setak category remains provisional; Derma Luxe label lists sulfates, so retailer sulfate-free wording not carried forward.
 - Draft: 4,987 references; 3,025 unique exact GTIN packages; 4,945 source URLs. All 4,981 prior rows retained. No independent clinical or market-registration claim.
+
+## Draft intake through round 496
+Three new unique packages from Darukade: Setak five-herb mixture (500 ± 5 mL), Sizin covered hot-water bottle (2 L), and Rene Furterer Curbicia purifying clay shampoo-mask (200 mL). Original commercial linear GTIN, distinct clean front, exact presentation and source matched. Nine other galleries remain on hold; no clinical or regulatory claims. Draft: 4,990 references and 3,028 exact GTIN packages. Main independently advanced with 100 browse-only Pillix references; preserve those and other independent main changes at integration. No build, deployment or runtime changes.
