@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 500 (2026-12-27)
+## Merged intake through round 501 (2026-12-27)
 
-3,043 unique retail packages with matching source-linked package photos and printed GTINs; 5,006 browse-only references, including 4,964 source URLs. 4 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+3,049 unique retail packages with matching source-linked package photos and printed GTINs; 5,012 browse-only references, including 4,970 source URLs. 4 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
@@ -121,3 +121,7 @@ Five new exact package identities: four Darukade (Creme 21, Viergo, Sugarheal, B
 ## Draft intake through round 500 (2026-12-29)
 
 3,045 unique exact source-linked GTIN packages across 5,008 catalogue references and 4,966 distinct URLs. Six additional physical packages (four Darukade, two Daroyab); all earlier rows unchanged. Sizin GTIN remains quarantined. Retailer/manufacturer packaging observations only, not regulatory or clinical validation. Software tests deferred until catalogue completion.
+
+## Draft intake through round 501 (2026-12-29)
+
+3,049 unique source-linked exact GTIN packages, 5,012 catalogue references and 4,970 URLs. Four additional physical packages; previous rows preserved. Product identity only, not clinical or regulatory validation. Tests deferred until catalogue completion.
