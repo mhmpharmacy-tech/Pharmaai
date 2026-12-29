@@ -8,6 +8,15 @@ export interface PatientConditionOption {
 }
 
 export const PATIENT_CONDITION_OPTIONS: PatientConditionOption[] = [
+  { value: 'epilepsy', labelFa: 'صرع', labelEn: 'Epilepsy' },
+  { value: 'eating-disorder-history', labelFa: 'سابقه یا تشخیص فعلی پرخوری عصبی یا بی‌اشتهایی عصبی', labelEn: 'Current or prior bulimia or anorexia nervosa' },
+  { value: 'hyperkalemia', labelFa: 'پتاسیم خون بالا (فعلی)', labelEn: 'Current hyperkalemia' },
+  { value: 'addison', labelFa: 'بیماری آدیسون', labelEn: 'Addison’s disease' },
+  { value: 'ischemic-cad', labelFa: 'بیماری ایسکمیک کرونر یا سابقه سکته قلبی', labelEn: 'Ischemic coronary disease or prior MI' },
+  { value: 'stroke-tia', labelFa: 'سابقه سکته مغزی یا حمله ایسکمیک گذرا', labelEn: 'Prior stroke or TIA' },
+  { value: 'peripheral-vascular', labelFa: 'بیماری عروق محیطی', labelEn: 'Peripheral vascular disease' },
+  { value: 'pheochromocytoma', labelFa: 'فئوکروموسیتوم', labelEn: 'Pheochromocytoma' },
+  { value: 'gi-obstruction', labelFa: 'انسداد مکانیکی یا سوراخ‌شدگی دستگاه گوارش', labelEn: 'Mechanical GI obstruction or perforation' },
   { value: 'chronic-kidney-disease', labelFa: 'بیماری مزمن کلیه', labelEn: 'Chronic kidney disease' },
   { value: 'advanced-kidney-disease', labelFa: 'نارسایی پیشرفته کلیه (eGFR کمتر از ۳۰ یا دیالیز)', labelEn: 'Advanced kidney disease (eGFR below 30 or dialysis)' },
   { value: 'hepatic-disease', labelFa: 'بیماری کبدی', labelEn: 'Liver disease' },
@@ -28,6 +37,7 @@ interface DrugDiseaseRule {
   clinicalEffect: string;
   management: string;
   sourceRef: string;
+  sourceUrl?: string;
   systemicOnly?: boolean;
 }
 
@@ -60,7 +70,100 @@ export function restoreConditions(raw: unknown): PatientCondition[] {
   ))];
 }
 
+const BUPROPION = {
+  medicationTerms: ['bupropion', 'بوپروپیون', 'بوپروپیون هیدروکلراید', 'wellbutrin', 'ولبوترین'],
+  sourceRef: 'DailyMed · WELLBUTRIN XL §4',
+  sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a435da9d-f6e8-4ddc-897d-8cd2bf777b21',
+};
+const SPIRONOLACTONE = {
+  medicationTerms: ['spironolactone', 'اسپیرونولاکتون', 'آلداکتون', 'aldactone'],
+  sourceRef: 'DailyMed · ALDACTONE §4',
+  sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0fed2822-3a03-4b64-9857-c682fcd462bc',
+};
+const SUMATRIPTAN = {
+  medicationTerms: ['sumatriptan', 'سوماتریپتان', 'سوماتریپتان سوکسینات', 'imitrex', 'ایمیترکس'],
+  sourceRef: 'DailyMed · IMITREX §4',
+  sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=584abe73-8290-4484-ff8e-5890831c095e',
+};
+const METOCLOPRAMIDE = {
+  medicationTerms: ['metoclopramide', 'متوکلوپرامید', 'متوکلپرامید', 'reglan', 'پلازیل'],
+  sourceRef: 'DailyMed · REGLAN §4',
+  sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de55c133-eb08-4a35-91a2-5dc093027397',
+};
+
 export const DRUG_DISEASE_RULES: DrugDiseaseRule[] = [
+  {
+    ...BUPROPION, id: 'condition-epilepsy-bupropion', condition: 'epilepsy',
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'کاهش آستانه تشنج', clinicalEffect: 'افزایش خطر تشنج.',
+    management: 'طبق برچسب دارو مصرف در این وضعیت ممنوع است. پیش از مصرف با پزشک یا داروساز تماس بگیرید.',
+  },
+  {
+    ...BUPROPION, id: 'condition-eating-disorder-history-bupropion', condition: 'eating-disorder-history',
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'کاهش آستانه تشنج', clinicalEffect: 'افزایش خطر تشنج.',
+    management: 'طبق برچسب دارو مصرف در این وضعیت ممنوع است. پیش از مصرف با پزشک یا داروساز تماس بگیرید.',
+  },
+  {
+    ...SPIRONOLACTONE, id: 'condition-hyperkalemia-spironolactone', condition: 'hyperkalemia',
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'مهار اثر آلدوسترون و کاهش دفع پتاسیم', clinicalEffect: 'خطر افزایش خطرناک پتاسیم و اختلال ریتم قلب.',
+    management: 'طبق برچسب دارو مصرف در این وضعیت ممنوع است. پیش از مصرف با پزشک یا داروساز تماس بگیرید.',
+  },
+  {
+    ...SPIRONOLACTONE, id: 'condition-addison-spironolactone', condition: 'addison',
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'مهار اثر آلدوسترون و کاهش دفع پتاسیم', clinicalEffect: 'خطر افزایش خطرناک پتاسیم و اختلال ریتم قلب.',
+    management: 'طبق برچسب دارو مصرف در این وضعیت ممنوع است. پیش از مصرف با پزشک یا داروساز تماس بگیرید.',
+  },
+  {
+    ...SUMATRIPTAN, id: 'condition-ischemic-cad-sumatriptan', condition: 'ischemic-cad',
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'تحریک گیرنده‌های سروتونینی و انقباض عروق', clinicalEffect: 'خطر ایسکمی یا افزایش شدید فشار خون.',
+    management: 'طبق برچسب دارو مصرف در این وضعیت ممنوع است. پیش از مصرف با پزشک یا داروساز تماس بگیرید.',
+  },
+  {
+    ...SUMATRIPTAN, id: 'condition-stroke-tia-sumatriptan', condition: 'stroke-tia',
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'تحریک گیرنده‌های سروتونینی و انقباض عروق', clinicalEffect: 'خطر ایسکمی یا افزایش شدید فشار خون.',
+    management: 'طبق برچسب دارو مصرف در این وضعیت ممنوع است. پیش از مصرف با پزشک یا داروساز تماس بگیرید.',
+  },
+  {
+    ...SUMATRIPTAN, id: 'condition-peripheral-vascular-sumatriptan', condition: 'peripheral-vascular',
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'تحریک گیرنده‌های سروتونینی و انقباض عروق', clinicalEffect: 'خطر ایسکمی یا افزایش شدید فشار خون.',
+    management: 'طبق برچسب دارو مصرف در این وضعیت ممنوع است. پیش از مصرف با پزشک یا داروساز تماس بگیرید.',
+  },
+  {
+    ...SUMATRIPTAN, id: 'condition-uncontrolled-hypertension-sumatriptan', condition: 'uncontrolled-hypertension',
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'تحریک گیرنده‌های سروتونینی و انقباض عروق', clinicalEffect: 'خطر ایسکمی یا افزایش شدید فشار خون.',
+    management: 'طبق برچسب دارو مصرف در این وضعیت ممنوع است. پیش از مصرف با پزشک یا داروساز تماس بگیرید.',
+  },
+  {
+    ...METOCLOPRAMIDE, id: 'condition-epilepsy-metoclopramide', condition: 'epilepsy',
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'مهار گیرنده دوپامین', clinicalEffect: 'احتمال افزایش دفعات و شدت تشنج.',
+    management: 'طبق برچسب دارو مصرف در این وضعیت ممنوع است. پیش از مصرف با پزشک یا داروساز تماس بگیرید.',
+  },
+  {
+    ...METOCLOPRAMIDE, id: 'condition-gi-obstruction-metoclopramide', condition: 'gi-obstruction',
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'تحریک حرکات گوارشی', clinicalEffect: 'خطر تشدید عوارض گوارشی در خونریزی، انسداد یا سوراخ‌شدگی.',
+    management: 'ارزیابی فوری پزشکی لازم است. طبق برچسب دارو مصرف در این وضعیت ممنوع است. پیش از مصرف با پزشک یا داروساز تماس بگیرید.',
+  },
+  {
+    ...METOCLOPRAMIDE, id: 'condition-active-gi-bleeding-metoclopramide', condition: 'active-gi-bleeding',
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'تحریک حرکات گوارشی', clinicalEffect: 'خطر تشدید عوارض گوارشی در خونریزی، انسداد یا سوراخ‌شدگی.',
+    management: 'ارزیابی فوری پزشکی لازم است. طبق برچسب دارو مصرف در این وضعیت ممنوع است. پیش از مصرف با پزشک یا داروساز تماس بگیرید.',
+  },
+  {
+    ...METOCLOPRAMIDE, id: 'condition-pheochromocytoma-metoclopramide', condition: 'pheochromocytoma',
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'احتمال آزادسازی کاتکولامین‌ها', clinicalEffect: 'خطر بحران فشار خون.',
+    management: 'طبق برچسب دارو مصرف در این وضعیت ممنوع است. پیش از مصرف با پزشک یا داروساز تماس بگیرید.',
+  },
   {
     id: 'legacy-gi-bleeding-review', condition: LEGACY_GI,
     medicationTerms: ANTICOAGULANT_TERMS,
@@ -225,6 +328,7 @@ export function evaluateDrugDiseaseInteractions(
         clinicalEffect: rule.clinicalEffect,
         management: rule.management,
         sourceRef: rule.sourceRef,
+        sourceUrl: rule.sourceUrl,
         formulationReviewRequired: route === 'review',
       };
       seen.set(resultKey, finding);

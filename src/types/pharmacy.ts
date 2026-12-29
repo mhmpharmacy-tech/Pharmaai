@@ -18,6 +18,15 @@ export type PatientCondition =
   | 'active-gi-bleeding'
   | 'asthma'
   | 'uncontrolled-hypertension'
+  | 'epilepsy'
+  | 'eating-disorder-history'
+  | 'hyperkalemia'
+  | 'addison'
+  | 'ischemic-cad'
+  | 'stroke-tia'
+  | 'peripheral-vascular'
+  | 'pheochromocytoma'
+  | 'gi-obstruction'
   | 'heart-failure';
 
 export interface DrugDiseaseInteraction {
@@ -32,6 +41,7 @@ export interface DrugDiseaseInteraction {
   clinicalEffect: string;
   management: string;
   sourceRef: string;
+  sourceUrl?: string;
   formulationReviewRequired?: boolean;
 }
 
