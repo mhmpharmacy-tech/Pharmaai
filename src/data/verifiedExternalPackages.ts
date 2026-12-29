@@ -367,5 +367,39 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/1ca694b6-b996-4507-856c-3a9239bd4519_5378%20-%20MyVitamins%20-%20Coconut%20Collagen_51_11zon.webp",
     "alsoObservedInPhoto": true,
     "reviewNote": "Exact physical 60-capsule food supplement from Iranian retailer listing. Original printed linear EAN manually corroborated, valid GTIN14; independent clean front. Source-listed company role and manufacturing country not established; UK address/licensing details as printed, no current regulatory or clinical claim. Rear witness retained privately."
+  },
+  {
+    "id": "library-darooyab-67006044161105",
+    "source": "darooyab",
+    "sourceUrl": "https://www.darooyab.ir/B-67006044161105/L-Carnitine-Magnum-Vitamins-500-mg-Tablet",
+    "productType": "مکمل",
+    "brand": "Magnum L-Carnitine",
+    "brandFa": "مگنوم ال کارنیتین",
+    "labelCompany": "Ofogh (production and packaging as printed); Magnum Vitamins USA (license as printed)",
+    "ingredient": "L-carnitine",
+    "form": "قرص",
+    "strength": "1000 mg per 2 tablets (500 mg per tablet)",
+    "packCount": 60,
+    "gtinOnLabel": "06269470801751",
+    "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/ee8a776c-ea6a-4bc5-ba69-31342579e1aa_4662%20-%20Magnum%20-%20L%20Carnitine_8_11zon.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Exact physical supplement, original printed commercial linear GTIN manually corroborated; clean separate front. Manufacturer and license wording as printed, no current regulatory or clinical claim. Rear witness retained privately."
+  },
+  {
+    "id": "library-darooyab-9800501032841121",
+    "source": "darooyab",
+    "sourceUrl": "https://www.darooyab.ir/B-9800501032841121/Chromium-Magnum-Vitamins-200-mcg-Tablet",
+    "productType": "مکمل",
+    "brand": "Magnum Chrom 200",
+    "brandFa": "مگنوم کروم ۲۰۰",
+    "labelCompany": "Ofogh (production and packaging as printed); Magnum Vitamins USA (license as printed)",
+    "ingredient": "Chromium (as chromium picolinate)",
+    "form": "قرص",
+    "strength": "200 mcg",
+    "packCount": 30,
+    "gtinOnLabel": "06269470804813",
+    "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/f0488df3-e92b-4f5e-a5ca-10239b35ab1b_3910%20-%20Magnum%20-%20Chrom%20200_1_11zon.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Exact physical supplement, original printed commercial linear GTIN manually corroborated; clean separate front. Manufacturer and license wording as printed, no current regulatory or clinical claim. Rear witness retained privately."
   }
 ];

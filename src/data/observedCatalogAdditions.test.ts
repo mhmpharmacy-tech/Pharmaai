@@ -10,12 +10,12 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer','pillix'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1013, darukade:3634, photo:41, manufacturer:9, pillix:305 });
+  ])), { darooyab:1015, darukade:3638, photo:41, manufacturer:9, pillix:305 });
   assert.equal(archive.length, 2);
   assert.equal([...rows,...archive].filter(r=>r.source==="photo").length,43);
   assert.equal(new Set([...rows,...archive].map(r=>r.id)).size,rows.length+archive.length);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4960);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4966);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -161,6 +161,8 @@ test('queued oral solids preserve distinct strengths without assuming missing st
 
 // Fixed evidence fixtures are data, outside the test's control-flow graph.
 const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
+    ["library-darooyab-67006044161105", 60],
+    ["library-darooyab-9800501032841121", 30],
     ["library-darooyab-657833165011010", 60],
     ["library-darooyab-760011697404325", 60],
     ["library-manufacturer-alborz-diphenhydramine-elixir-125mg-5ml-60ml", undefined],
@@ -3196,6 +3198,10 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
     ['library-darukade-16483', undefined],
     ['library-darukade-18516', 60],
     ['library-darukade-27958', undefined],
+    ['library-darukade-8897', undefined],
+    ['library-darukade-14119', undefined],
+    ['library-darukade-14120', undefined],
+    ['library-darukade-16285', undefined],
 ]);
 
 const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
@@ -4822,6 +4828,10 @@ const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
   ['library-darukade-13525', 250],
   ['library-darukade-16483', 230],
   ['library-darukade-27958', 150],
+  ['library-darukade-8897', 500],
+  ['library-darukade-14119', 50],
+  ['library-darukade-14120', 50],
+  ['library-darukade-16285', 250],
 ];
 
 test('GTIN package photos retain the exact pack count and original credited image', () => {
@@ -4861,6 +4871,8 @@ test('GTIN package photos retain the exact pack count and original credited imag
     else if (r.id === "library-manufacturer-alborz-diphenhydramine-elixir-125mg-5ml-60ml") assert.equal(r.packagePhotoUrl, "https://alborzdarouco.com/wp-content/uploads/2025/09/679412688-Alborz-darou-349-copy-scaled.jpg");
     else if (r.id === "library-darooyab-760011697404325") assert.equal(r.packagePhotoUrl, "https://www.darooyab.ir/Content/BrandMultimedia/image/ed0f4fb1-7f9a-4fc5-b914-20921683eef5_i%20uric.webp");
     else if (r.id === "library-darooyab-657833165011010") assert.equal(r.packagePhotoUrl, "https://www.darooyab.ir/Content/BrandMultimedia/image/1ca694b6-b996-4507-856c-3a9239bd4519_5378%20-%20MyVitamins%20-%20Coconut%20Collagen_51_11zon.webp");
+    else if (r.id === "library-darooyab-67006044161105") assert.equal(r.packagePhotoUrl, "https://www.darooyab.ir/Content/BrandMultimedia/image/ee8a776c-ea6a-4bc5-ba69-31342579e1aa_4662%20-%20Magnum%20-%20L%20Carnitine_8_11zon.webp");
+    else if (r.id === "library-darooyab-9800501032841121") assert.equal(r.packagePhotoUrl, "https://www.darooyab.ir/Content/BrandMultimedia/image/f0488df3-e92b-4f5e-a5ca-10239b35ab1b_3910%20-%20Magnum%20-%20Chrom%20200_1_11zon.webp");
     else assert.match(r.packagePhotoUrl!, /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/);
     assert.ok(r.alsoObservedInPhoto);
   }

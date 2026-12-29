@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 499 (2026-12-27)
+## Merged intake through round 500 (2026-12-27)
 
-3,039 unique retail packages with matching source-linked package photos and printed GTINs; 5,001 browse-only references, including 4,959 source URLs. 4 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+3,043 unique retail packages with matching source-linked package photos and printed GTINs; 5,006 browse-only references, including 4,964 source URLs. 4 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
@@ -117,3 +117,7 @@ Seven additional exact package identities (ADRA two intimate gels and foam, Sama
 
 ## Draft intake through round 499
 Five new exact package identities: four Darukade (Creme 21, Viergo, Sugarheal, Bergamia) and one Daroyab MyVitamins Coconut + Collagen. Two Magnum Daroyab candidates match existing exact Darukade GTINs and do not increase package count. Sizin covered 31510 and uncovered 32810 have identical printed commercial GTIN 06263385600324; both excluded from exact barcode lookup pending independent adjudication, prior reference retained as browse-only. Net four exact packages, draft 5,002 references / 3,039 exact packages. No clinical, regulatory, test, build or deployment claims.
+
+## Draft intake through round 500 (2026-12-29)
+
+3,045 unique exact source-linked GTIN packages across 5,008 catalogue references and 4,966 distinct URLs. Six additional physical packages (four Darukade, two Daroyab); all earlier rows unchanged. Sizin GTIN remains quarantined. Retailer/manufacturer packaging observations only, not regulatory or clinical validation. Software tests deferred until catalogue completion.
