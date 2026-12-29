@@ -350,5 +350,22 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/ed0f4fb1-7f9a-4fc5-b914-20921683eef5_i%20uric.webp",
     "alsoObservedInPhoto": true,
     "reviewNote": "Exact physical front 60 capsules, Natural product/With Cherry Extract on label. Original printed rear EAN 6268055703886 manually read by gallery reviewer, valid GTIN14; barcode independent from separate tracking sticker. Manufacturer and strength unestablished; provisional category only, no clinical or regulatory validation. Rear witness privately retained as URL; no trace codes copied."
+  },
+  {
+    "id": "library-darooyab-657833165011010",
+    "source": "darooyab",
+    "sourceUrl": "https://www.darooyab.ir/B-657833165011010/Coconut-Collagen-My-Vitamins-Capsule",
+    "productType": "مکمل",
+    "brand": "MyVitamins Coconut + Collagen",
+    "brandFa": "مای ویتامینز کوکونات کلاژن",
+    "labelCompany": "MYVITAMINS a THG company; The Hut.com Limited (UK address); Intrapharm Ltd UK (licensee as printed); Ofogh Darou Pars (retailer-listed, role not established); manufacturer not established",
+    "ingredient": "Collagen (fish); coconut oil; vitamin C",
+    "form": "کپسول",
+    "strength": "Per 2 capsules: collagen 500 mg; coconut oil 250 mg; vitamin C 80 mg (printed)",
+    "packCount": 60,
+    "gtinOnLabel": "06269470802451",
+    "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/1ca694b6-b996-4507-856c-3a9239bd4519_5378%20-%20MyVitamins%20-%20Coconut%20Collagen_51_11zon.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Exact physical 60-capsule food supplement from Iranian retailer listing. Original printed linear EAN manually corroborated, valid GTIN14; independent clean front. Source-listed company role and manufacturing country not established; UK address/licensing details as printed, no current regulatory or clinical claim. Rear witness retained privately."
   }
 ];

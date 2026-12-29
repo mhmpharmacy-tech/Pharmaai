@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 498 (2026-12-27)
+## Merged intake through round 499 (2026-12-27)
 
-3,035 unique retail packages with matching source-linked package photos and printed GTINs; 4,997 browse-only references, including 4,955 source URLs. 7 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+3,039 unique retail packages with matching source-linked package photos and printed GTINs; 5,001 browse-only references, including 4,959 source URLs. 4 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
@@ -114,3 +114,6 @@ Three new unique packages from Darukade: Setak five-herb mixture (500 ± 5 mL), 
 
 ## Draft intake through round 498
 Seven additional exact package identities (ADRA two intimate gels and foam, Samanik Collagen, Flovio cream, Babyland 471 bottle, Setak ten-herb mixture). R497 was a no-op after evidence review. Original linear GTIN, exact front, and package details corroborated; unverified manufacturer roles remain explicitly qualified. Five other galleries held. Draft 4,997 references / 3,035 exact GTIN packages. Live main contains 5,240 references including 300 independent browse-only additions since R487; integration must preserve independent catalogue and clinical changes. No tests/build/deployment.
+
+## Draft intake through round 499
+Five new exact package identities: four Darukade (Creme 21, Viergo, Sugarheal, Bergamia) and one Daroyab MyVitamins Coconut + Collagen. Two Magnum Daroyab candidates match existing exact Darukade GTINs and do not increase package count. Sizin covered 31510 and uncovered 32810 have identical printed commercial GTIN 06263385600324; both excluded from exact barcode lookup pending independent adjudication, prior reference retained as browse-only. Net four exact packages, draft 5,002 references / 3,039 exact packages. No clinical, regulatory, test, build or deployment claims.
