@@ -299,5 +299,22 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/9dac19b7-7804-4ed5-bd3a-2dfe9db7bd0d_sodim-7.5_26_11zon.webp",
     "alsoObservedInPhoto": true,
     "reviewNote": "Exact physical vial and carton, 7.5% sodium bicarbonate I.V. infusion, 1 vial of 50 mL. Original printed EAN 6260156850575 manually corroborated independently by two reviewers from oblique carton crop, valid GTIN14. No readable unit-specific lot, expiry or serial. Source record identifier is not the GTIN. Package identity only, not clinical or regulatory verification."
+  },
+  {
+    "id": "library-darooyab-7800373517787611",
+    "source": "darooyab",
+    "sourceUrl": "https://www.darooyab.ir/B-7800373517787611/Benfozin-Magnum-Vitamins-Capsule",
+    "productType": "مکمل",
+    "brand": "Magnum Benfozin",
+    "brandFa": "بنفوزین مگنوم",
+    "labelCompany": "Ofogh Darou (manufacturer and packer as printed); Magnum Vitamins America (license as printed)",
+    "ingredient": "Benfotiamine; alpha lipoic acid",
+    "form": "کپسول",
+    "strength": "Benfotiamine 150 mg + alpha lipoic acid 300 mg per capsule",
+    "packCount": 30,
+    "gtinOnLabel": "06269470803694",
+    "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/2dc9741a-dae4-4d5a-8e52-a8e68c6f2240_4798%20-%20Magnum%20-%20Benfozin_24_11zon.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Exact physical bottle, explicitly supplement; original printed EAN6269470803694 manually corroborated on https://www.darooyab.ir/Content/BrandMultimedia/image/9a047b18-853e-4457-8b2e-efb30de85295_4803%20-%20Magnum%20-%20Benfozin_26_11zon.webp ; manufacturer role from Persian label https://www.darooyab.ir/Content/BrandMultimedia/image/00214b30-bc34-4f31-bc0c-d46620cb6f5f_4801%20-%20Magnum%20-%20Benfozin_25_11zon.webp ; clean front, no current market or clinical validation."
   }
 ];
