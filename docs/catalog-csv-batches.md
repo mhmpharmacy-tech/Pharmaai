@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 471 (2026-12-27)
+## Merged intake through round 472 (2026-12-27)
 
-2,876 unique retail packages with matching source-linked package photos and printed GTINs; 4,838 browse-only references, including 4,796 source URLs. 3 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+2,880 unique retail packages with matching source-linked package photos and printed GTINs; 4,842 browse-only references, including 4,800 source URLs. 4 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
@@ -66,7 +66,7 @@ Three additional exact Darukade retail packages with clean source-linked front i
 
 Forward-ported 87 exact retail package identities from intake rounds 447–456. All 4,666 prior main references preserved; the integrated 4,753 references exactly match the audited draft data, including 2,791 unique original printed GTINs and 4,711 unique source URLs. No clinical, engine, authentication, scanner or deployment changes. Static package identity audit only; software tests/build/deployment deferred.
 
-## Draft intake through round 471
-- Three new exact GTIN packages; cumulative 2,876 exact packages / 4,838 references / 4,796 source URLs. Main remains 2,791/4,753; draft not merged.
-- Lafarrerr Anti-Dark Circle and Age -40 eye creams 15mL each, BioFormula strawberry vitamin D3 drops 15mL (400 IU per 3 drops, 3333.33 IU/mL as separately printed).
-- Nine retail holds and 15 manufacturer/Daroyab holds. Prior rows preserved. Package evidence only; no clinical/regulatory claims; tests/build/deploy deferred.
+## Draft intake through round 472
+- Four new exact GTIN packages; cumulative 2,880 exact packages / 4,842 references / 4,800 unique source URLs.
+- Nutra Cream sensitive hydrating cream75mL; Magnum alpha lipoic acid300mg tablets x30; CellPlus Cellash serum3mL (bimatoprost listed, concentration unestablished); NutritiAll Optimum vanilla powder400g (license holder only, producer unestablished).
+- Eight retail and 15 manufacturer/Daroyab holds. Prior rows preserved; package identity only, no clinical or regulatory claims. Tests/build/deploy deferred.
