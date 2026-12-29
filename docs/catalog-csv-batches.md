@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 488 (2026-12-27)
+## Merged intake through round 489 (2026-12-27)
 
-2,984 unique retail packages with matching source-linked package photos and printed GTINs; 4,946 browse-only references, including 4,904 source URLs. 6 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+2,985 unique retail packages with matching source-linked package photos and printed GTINs; 4,947 browse-only references, including 4,905 source URLs. 1 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
@@ -77,3 +77,7 @@ Forward-ported 98 exact printed GTIN packages from the audited intake since R472
 ## Draft intake through round 488
 
 Six additional exact retail package identities, five Fade Out creams and one Ormus gel mask. All 4,940 previous main rows preserved; draft 4,946 references, 2,984 unique printed GTINs, 4,904 source URLs. Six retail, three Daroyab and twelve manufacturer leads remain HOLD due to insufficient original linear or clean-front evidence. No clinical or current regulatory claims; software tests/build/deployment deferred.
+
+## Draft intake through round 489
+
+One additional exact retail package, Dermal Focus Eyesolia 15mL, with clean tube-only front and printed original linear GTIN. All 4,946 previous draft rows retained; 4,947 references, 2,985 distinct GTIN packages, 4,905 source URLs. Eleven retail leads held, including three with printed GTIN but no clean front; three Daroyab and six Kimia Kala Razi leads held. Vana official source stopped after two consecutive HTTP500 responses. Package identity only; software tests/build/deploy deferred.
