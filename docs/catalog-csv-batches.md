@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 492 (2026-12-27)
+## Merged intake through round 493 (2026-12-27)
 
-3,009 unique retail packages with matching source-linked package photos and printed GTINs; 4,971 browse-only references, including 4,929 source URLs. 7 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+3,014 unique retail packages with matching source-linked package photos and printed GTINs; 4,976 browse-only references, including 4,934 source URLs. 5 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
@@ -94,3 +94,8 @@ Eight additional retail package identities with original commercial linear GTINs
 - Seven new exact package references from Darukade: 22329, 22330, 22339, 22347, 22502, 23366, 23714. Each has a matching clean front and manually read original linear GTIN; category labels remain provisional.
 - Hayat Teenager mask package count and color not independently established; no certification claim. Eyesolia wrinkles distinct from the anti-puffiness listing by original printed GTIN.
 - Current draft: 4,971 references, 3,009 unique exact GTIN packages, 4,929 unique source URLs. Previous 4,964 references preserved; no clinical or current-registration inference.
+
+## Draft intake through round 493
+- Five exact packages verified from Darukade: 12464, 12465, 19176, 26245 and 28161. Original commercial linear GTIN manually corroborated against exact packaging; prior 4,971 references retained.
+- ColaGel 30×5g ligaments/tendons variant separated from other formulations. MQ 100g not converted to volume; Yesty packages with tracking label visible held. No clinical/regulatory inference.
+- Draft: 4,976 references, 3,014 unique exact GTIN packages, 4,934 source URLs.
