@@ -5,6 +5,8 @@ import type { MedicationItem, PatientCondition } from '../src/types/pharmacy';
 
 type Group = [PatientCondition, string[], string[]];
 const groups: Group[] = [
+  ['active-gi-bleeding', ['Acetylsalicylic acid', 'Acetyl salicylic acid', 'آسپیرین', 'ASA 81 mg'], ['5-ASA', 'Mesalazine (۵-ASA)', 'Mesalamine 5 ASA', 'Asacol']],
+  ['heart-failure', ['Motrin', 'Brufen', 'ژلوفن', 'Aleve', 'Voltaren'], ['Voltaren/gel', 'Motrinlike', 'Voltaren/eye drops']],
   ['chronic-kidney-disease', ['Ibuprofen', 'ناپروکسن', 'Metformin', 'Advil'], ['Diclofenac/gel', 'Ketorolac/eye drops', 'Metoprolol']],
   ['advanced-kidney-disease', ['Glucophage', 'متفورمین', 'Meloxicam', 'Sitagliptin + Metformin'], ['Diclofenac/ژل', 'Loratadine']],
   ['hepatic-disease', ['Metformin', 'Glucophage'], ['Timolol', 'Saline']],
@@ -33,3 +35,4 @@ const total = tp + tn + fp + fn;
 console.log('Synthetic screening only', { total, tp, tn, fp, fn,
   accuracy: (tp + tn) / total, sensitivity: tp / (tp + fn),
   specificity: tn / (tn + fp), precision: tp / (tp + fp) });
+if (fp || fn) process.exitCode = 1;
