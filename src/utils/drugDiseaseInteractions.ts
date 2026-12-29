@@ -8,6 +8,7 @@ export interface PatientConditionOption {
 }
 
 export const PATIENT_CONDITION_OPTIONS: PatientConditionOption[] = [
+  { value: 'breastfeeding', labelFa: 'شیردهی', labelEn: 'Breastfeeding' },
   { value: 'pregnancy', labelFa: 'بارداری فعلی', labelEn: 'Current pregnancy' },
   { value: 'epilepsy', labelFa: 'صرع', labelEn: 'Epilepsy' },
   { value: 'eating-disorder-history', labelFa: 'سابقه یا تشخیص فعلی پرخوری عصبی یا بی‌اشتهایی عصبی', labelEn: 'Current or prior bulimia or anorexia nervosa' },
@@ -92,7 +93,60 @@ const METOCLOPRAMIDE = {
   sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de55c133-eb08-4a35-91a2-5dc093027397',
 };
 
+// Each interval is taken from section 8.2 of the linked oral product label.
+// An omitted interval does not establish when nursing can safely resume.
+const lactationLabels = [
+  { terms: ['isotretinoin', 'absorica', 'ایزوترتینوئین', 'ایزوترتینویین', 'راکوتان', 'roaccutane', 'accutane'], label: 'ABSORICA', setId: '3ef0cff8-19c1-4441-b780-fca6c7ee1615', interval: 'حداقل ۸ روز' },
+  { terms: ['leflunomide', 'arava', 'لفلونوماید', 'لفلونومید', 'آراوا'], label: 'ARAVA', setId: '320f63f2-fac3-4aee-aff8-85724e00ef52' },
+  { terms: ['losartan', 'cozaar', 'لوزارتان', 'لوسارتان'], label: 'COZAAR', setId: '9949448f-c3b9-44ee-94ed-c1aca8c90f39' },
+  { terms: ['valsartan', 'diovan', 'والزارتان', 'والسارتان', 'entresto', 'exforge'], label: 'DIOVAN', setId: '5ddba454-f3e6-43c2-a7a6-58365d297213' },
+  { terms: ['irbesartan', 'avapro', 'ایربسارتان', 'اربسارتان'], label: 'AVAPRO', setId: '7885b2a8-be4e-48ab-8113-4e6ab791eb98' },
+  { terms: ['candesartan', 'atacand', 'کاندسارتان', 'کندسارتان'], label: 'ATACAND', setId: '94a59260-d2b6-464a-b5b9-bbc599e57e10' },
+  { terms: ['atorvastatin', 'lipitor', 'آتورواستاتین'], label: 'LIPITOR', setId: 'a60cc18b-0631-4cf0-b021-9f52224ece65' },
+  { terms: ['codeine', 'کدئین', 'کدیین'], label: 'CODEINE', setId: '62a8b12a-e078-daa1-e063-6294a90a3a28' },
+  { terms: ['tramadol', 'ترامادول'], label: 'TRAMADOL', setId: 'aea56ff9-94ac-47a8-8f15-8790d538973b' },
+  { terms: ['capecitabine', 'xeloda', 'کپسیتابین', 'کاپسیتابین'], label: 'XELODA', setId: 'e702d84d-7162-4751-bf37-d724cc7e45a5', interval: '۱ هفته' },
+  { terms: ['letrozole', 'femara', 'لتروزول'], label: 'FEMARA', setId: '82b77d74-085f-45ac-a7dd-1f5c038bf406', interval: 'حداقل ۳ هفته' },
+  { terms: ['imatinib', 'gleevec', 'ایماتینیب'], label: 'GLEEVEC', setId: '211ef2da-2868-4a77-8055-1cb2cd78e24b', interval: '۱ ماه' },
+  { terms: ['palbociclib', 'ibrance', 'پالبوسیکلیب'], label: 'IBRANCE', setId: '89a142d5-7e61-48bf-9e77-e2cd124c4792', interval: '۳ هفته' },
+];
+
+const lactationRules = lactationLabels.map<DrugDiseaseRule>(({ terms, label, setId, interval }) => {
+  const opioid = label === 'CODEINE' || label === 'TRAMADOL';
+  const individualized = label === 'COZAAR';
+  return {
+    id: 'breastfeeding-' + terms[0], condition: 'breastfeeding', medicationTerms: terms,
+    severity: 'major', actionLevel: individualized ? 'monitor' : 'avoid',
+    mechanism: 'احتمال مواجهه شیرخوار با دارو یا متابولیت آن از طریق شیر مادر',
+    clinicalEffect: opioid ? 'خطر خواب‌آلودگی شدید و کاهش تنفس شیرخوار.' : 'احتمال بروز عوارض در شیرخوار.',
+    management: individualized
+      ? 'پزشک باید با توجه به نیاز مادر به لوزارتان، درباره تغییر درمان یا قطع شیردهی تصمیم بگیرد.'
+      : 'طبق برچسب دارو، شیردهی در طول درمان' + (interval ? ' و تا ' + interval + ' پس از آخرین دوز' : '') +
+        ' توصیه نمی‌شود. برای تغذیه جایگزین و زمان شروع مجدد شیردهی با پزشک هماهنگ کنید.' +
+        (opioid ? ' در صورت تنفس کند یا دشواری در بیدار کردن شیرخوار فوراً با اورژانس تماس بگیرید.' : ''),
+    sourceRef: 'DailyMed · ' + label + ' §8.2',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=' + setId,
+  };
+});
+
 export const DRUG_DISEASE_RULES: DrugDiseaseRule[] = [
+  ...lactationRules,
+  {
+    id: 'pregnancy-irbesartan', condition: 'pregnancy', medicationTerms: ['irbesartan', 'avapro', 'ایربسارتان', 'اربسارتان'],
+    severity: 'major', actionLevel: 'avoid',
+    mechanism: 'مهار سامانه رنین–آنژیوتانسین جنین', clinicalEffect: 'خطر آسیب کلیه جنین، کاهش مایع آمنیوتیک و مرگ، به‌ویژه در سه‌ماهه دوم و سوم.',
+    management: 'با تشخیص بارداری، برای قطع هرچه سریع‌تر دارو و انتخاب جایگزین فوراً با پزشک تماس بگیرید.',
+    sourceRef: 'DailyMed · AVAPRO Boxed warning',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7885b2a8-be4e-48ab-8113-4e6ab791eb98',
+  },
+  {
+    id: 'pregnancy-candesartan', condition: 'pregnancy', medicationTerms: ['candesartan', 'atacand', 'کاندسارتان', 'کندسارتان'],
+    severity: 'major', actionLevel: 'avoid',
+    mechanism: 'مهار سامانه رنین–آنژیوتانسین جنین', clinicalEffect: 'خطر آسیب کلیه جنین، کاهش مایع آمنیوتیک و مرگ، به‌ویژه در سه‌ماهه دوم و سوم.',
+    management: 'با تشخیص بارداری، برای قطع هرچه سریع‌تر دارو و انتخاب جایگزین فوراً با پزشک تماس بگیرید.',
+    sourceRef: 'DailyMed · ATACAND Boxed warning',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=94a59260-d2b6-464a-b5b9-bbc599e57e10',
+  },
   {
     id: 'pregnancy-isotretinoin', condition: 'pregnancy', medicationTerms: ['isotretinoin', 'absorica', 'ایزوترتینوئین', 'ایزوترتینویین', 'راکوتان', 'roaccutane', 'accutane'],
     severity: 'major', actionLevel: 'contraindicated',
@@ -355,12 +409,13 @@ export function evaluateDrugDiseaseInteractions(
       (rule.systemicOnly && selectedConditions.has('active-peptic-ulcer')))) continue;
     const conditionOption = rule.condition === LEGACY_GI ? legacyGI : PATIENT_CONDITION_OPTIONS.find((option) => option.value === rule.condition)!;
     for (const medication of medications) {
-      const route = rule.systemicOnly || rule.condition === 'pregnancy' ? diseaseRuleRoute(medication) : undefined;
+      const oralLabel = rule.condition === 'pregnancy' || rule.condition === 'breastfeeding';
+      const route = rule.systemicOnly || oralLabel ? diseaseRuleRoute(medication) : undefined;
       if (rule.systemicOnly && route === 'local') continue;
       if (!medicationMatchesKeywords(medication, rule.medicationTerms)) continue;
-      // The cited pregnancy labels describe oral products. Keep a separate
+      // The cited pregnancy and lactation labels describe oral products. Keep a separate
       // review for local formulations so they cannot mask an oral finding.
-      const localReview = rule.condition === 'pregnancy' && route === 'local';
+      const localReview = oralLabel && route === 'local';
       const medicationKey = medicationIdentity(medication) + (localReview ? '-local' : '');
       const resultKey = `${rule.id}:${medicationKey}`;
       const existing = seen.get(resultKey);
@@ -378,7 +433,7 @@ export function evaluateDrugDiseaseInteractions(
         actionLevel: localReview ? 'monitor' : rule.actionLevel,
         mechanism: rule.mechanism,
         clinicalEffect: localReview ? 'برچسب مرجع مربوط به فرآورده خوراکی است. خطر فرآورده موضعی باید جداگانه ارزیابی شود.' : rule.clinicalEffect,
-        management: localReview ? 'پیش از مصرف، برچسب فرآورده موضعی و خطر مواجهه در بارداری را با پزشک بررسی کنید.' : rule.management,
+        management: localReview ? 'پیش از مصرف، برچسب فرآورده موضعی و خطر مواجهه را با پزشک بررسی کنید.' : rule.management,
         sourceRef: rule.sourceRef,
         sourceUrl: rule.sourceUrl,
         formulationReviewRequired: route === 'review',

@@ -367,3 +367,24 @@ test('pregnancy distinguishes contraindications, fetal toxicity warnings and loc
   assert.deepEqual(screen(local, oral).map(a => a.actionLevel), ['monitor', 'contraindicated']);
   assert.deepEqual(evaluateDrugDiseaseInteractions([oral], ['asthma']), []);
 });
+
+test('lactation preserves label-specific intervals and separate pregnancy advice', () => {
+  const screen = (name: string) => evaluateDrugDiseaseInteractions([med(name)], ['breastfeeding'])[0];
+  for (const [name, interval] of Object.entries({
+    Absorica: 'حداقل ۸ روز', Xeloda: '۱ هفته', Femara: 'حداقل ۳ هفته',
+    Ibrance: '۳ هفته', Gleevec: '۱ ماه',
+  })) {
+    const alert = screen(name);
+    assert.ok(alert.management.includes(interval + ' پس از آخرین دوز'));
+    assert.equal(alert.actionLevel, 'avoid');
+    assert.ok(alert.sourceRef.endsWith('§8.2'));
+  }
+  assert.equal(screen('Cozaar').actionLevel, 'monitor');
+  assert.ok(!screen('Lipitor').management.includes('آخرین دوز'));
+  assert.ok(screen('Acetaminophen + Codeine').management.includes('اورژانس'));
+  const both = evaluateDrugDiseaseInteractions([med('Atacand')], ['pregnancy', 'breastfeeding']);
+  assert.deepEqual(both.map(a => a.condition).sort(), ['breastfeeding', 'pregnancy']);
+  const local = evaluateDrugDiseaseInteractions([{ ...med('Isotretinoin'), dosageForm: 'gel' }], ['breastfeeding']);
+  assert.equal(local[0].actionLevel, 'monitor');
+  assert.doesNotMatch(local[0].management, /بارداری|۸ روز/);
+});
