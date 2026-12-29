@@ -97,3 +97,7 @@ Nine exact Darukade packages: Nextyle vitamin E 400 IU 60 softgels, Medoux surgi
 ## Draft intake through round 455 (2026-12-29)
 
 Eight exact Romina hair and skin care packages: three shampoos, two rinse-off masks, sebum control and anti-acne gels, and vitamin C face wash. Original printed linear EANs manually corroborated; three tube-only fronts selected to exclude carton stickers. Gastrocoat 200 mL has readable original EAN but all front views show readable lot, held. Strocol, Arad Teb green masks and Beurer BC80 have no original readable linear, held. Three Daroyab and nine manufacturer leads held. Draft 2,785 exact packages / 4,747 references / 4,705 unique URLs; all prior 4,739 records preserved. Package identity only; no clinical or regulatory claims; tests/build/deployment deferred.
+
+## Draft intake through round 456 (2026-12-29)
+
+Six exact packages: Nextyle melatonin 10 mg 30 tablets (explicitly supplement), Petal Rose hyaluronic acid hair mask 300 mL, three Romina hair/face products and Formes hair cream 475 mL/475 g (both quantities printed; no conversion). Healthica iron drops have batch markings on the only complete front; two Formes mask fronts expose tracking labels. Other three retail, three Daroyab and twelve manufacturer leads held. Draft 2,791 exact packages / 4,753 references / 4,711 unique URLs; all prior 4,747 records preserved. Package identity only; no clinical or regulatory claims; software tests/build/deployment deferred.
