@@ -347,3 +347,23 @@ test('NSAID brands respect formulation in heart failure screening', () => {
   }
   assert.deepEqual(check('Voltaren', 'gel'), []);
 });
+
+test('pregnancy distinguishes contraindications, fetal toxicity warnings and local exposure', () => {
+  const screen = (...items: MedicationItem[]) => evaluateDrugDiseaseInteractions(items, ['pregnancy']);
+  for (const name of ['Absorica', 'لفلونوماید', 'Propecia']) {
+    const [alert] = screen(med(name));
+    assert.equal(alert.actionLevel, 'contraindicated');
+    assert.equal(alert.formulationReviewRequired, true);
+    assert.ok(alert.sourceUrl?.includes('dailymed.nlm.nih.gov'));
+  }
+  for (const name of ['Hyzaar', 'Sacubitril / Valsartan', 'Zestril']) {
+    const [alert] = screen({ ...med(name), dosageForm: 'tablet' });
+    assert.equal(alert.actionLevel, 'avoid');
+    assert.equal(alert.severity, 'major');
+    assert.equal(alert.formulationReviewRequired, false);
+  }
+  const oral = { ...med('Finasteride'), dosageForm: 'tablet' };
+  const local = { ...oral, dosageForm: 'topical solution' };
+  assert.deepEqual(screen(local, oral).map(a => a.actionLevel), ['monitor', 'contraindicated']);
+  assert.deepEqual(evaluateDrugDiseaseInteractions([oral], ['asthma']), []);
+});

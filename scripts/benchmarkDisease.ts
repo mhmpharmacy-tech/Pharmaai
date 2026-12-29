@@ -5,6 +5,12 @@ import type { MedicationItem, PatientCondition } from '../src/types/pharmacy';
 
 type Group = [PatientCondition, string[], string[]];
 const groups: Group[] = [
+  ['pregnancy', ['isotretinoin', 'absorica', 'ایزوترتینوئین'], ['isotretinoinlike']],
+  ['pregnancy', ['leflunomide', 'arava', 'لفلونوماید'], ['leflunomidelike']],
+  ['pregnancy', ['finasteride', 'propecia', 'فیناستراید'], ['finasteridelike']],
+  ['pregnancy', ['losartan', 'cozaar', 'لوزارتان'], ['losartanlike']],
+  ['pregnancy', ['valsartan', 'diovan', 'والزارتان'], ['valsartanlike']],
+  ['pregnancy', ['lisinopril', 'zestril', 'لیزینوپریل'], ['lisinoprillike']],
   ['epilepsy', ['bupropion', 'WELLBUTRIN XL', 'بوپروپیون'], ['bupropionlike']],
   ['eating-disorder-history', ['bupropion', 'WELLBUTRIN XL', 'بوپروپیون'], ['bupropionlike']],
   ['hyperkalemia', ['spironolactone', 'ALDACTONE', 'اسپیرونولاکتون'], ['spironolactonelike']],
