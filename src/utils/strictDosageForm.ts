@@ -1,5 +1,6 @@
 const normalize = (s:string) => s.normalize('NFKC').toLowerCase().trim().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]+/g,' ');
 const groups = [
+ ['lozenge','قرص مکیدنی'],
  ['acidic hemodialysis concentrate','محلول غلیظ همودیالیز اسیدی'],
  ['sterile non-injectable irrigation solution','محلول استریل شستشو (غیر قابل تزریق)'],
  ['oral powder sachet for mixing with water'],
@@ -31,7 +32,7 @@ const groups = [
  ['effervescent tablet','قرص جوشان'], ['orodispersible tablet','قرص بازشونده در دهان','قرص دهان بازشو']
  ,['extended release capsule','کپسول پیوسته رهش','کپسول آهسته رهش'], ['powder for oral suspension','برای تهیهٔ سوسپانسیون خوراکی','پودر برای سوسپانسیون خوراکی','پودر برای تهیه سوسپانسیون خوراکی'],
  ['shampoo','شامپو'], ['topical solution','محلول موضعی'], ['vaginal cream','کرم واژینال'],
- ['inhalation capsule','کپسول استنشاقی','کپسول استنشاقی پودری (dpi)'], ['oral elixir','الگزیر'], ['mouthwash','دهان شویه'],
+ ['inhalation capsule','کپسول استنشاقی','کپسول استنشاقی پودری (dpi)'], ['oral elixir','الگزیر','الگزیر خوراکی'], ['mouthwash','دهان شویه'],
  ['vaginal tablet','قرص واژینال'], ['topical lotion','لوسیون موضعی'], ['vaginal solution','محلول واژینال'],
  ['vaginal gel','ژل واژینال'], ['inhalation powder','پودر استنشاقی'],
  ['nebulizer solution','محلول نبولایزر'], ['oral powder for solution','پودر برای تهیه محلول خوراکی'],
@@ -107,6 +108,8 @@ export function equivalentDosageForm(a:string,b:string):boolean {
  * Raw labels are retained. No strength/route is inferred from a family or multi-form monograph. */
 type ReviewKind = 'multiple' | 'underspecified';
 const reviewGroups: readonly [ReviewKind, string, readonly string[]][] = [
+  ['underspecified','oral powder preparation method not stated',['ساشه پودر خوراکی']],
+  ['multiple','chewable and lozenge descriptors require product-specific review',['قرص جویدنی مکیدنی']],
   ['underspecified','spray route missing',['spray']],
   ['underspecified','sachet contents and preparation unspecified',['ساشه']],
   [
