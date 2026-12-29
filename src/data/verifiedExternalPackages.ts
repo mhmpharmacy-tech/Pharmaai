@@ -316,5 +316,22 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/2dc9741a-dae4-4d5a-8e52-a8e68c6f2240_4798%20-%20Magnum%20-%20Benfozin_24_11zon.webp",
     "alsoObservedInPhoto": true,
     "reviewNote": "Exact physical bottle, explicitly supplement; original printed EAN6269470803694 manually corroborated on https://www.darooyab.ir/Content/BrandMultimedia/image/9a047b18-853e-4457-8b2e-efb30de85295_4803%20-%20Magnum%20-%20Benfozin_26_11zon.webp ; manufacturer role from Persian label https://www.darooyab.ir/Content/BrandMultimedia/image/00214b30-bc34-4f31-bc0c-d46620cb6f5f_4801%20-%20Magnum%20-%20Benfozin_25_11zon.webp ; clean front, no current market or clinical validation."
+  },
+  {
+    "id": "library-manufacturer-alborz-diphenhydramine-elixir-125mg-5ml-60ml",
+    "source": "manufacturer",
+    "sourceUrl": "https://alborzdarouco.com/daro/%D8%A7%D9%84%DA%AF%D8%B2%DB%8C%D8%B1-%D8%AF%DB%8C%D9%81%D9%86%D9%87%DB%8C%D8%AF%D8%B1%D8%A7%D9%85%DB%8C%D9%86/",
+    "productType": "دارو",
+    "brand": "Diphenhydramine Alborz Darou",
+    "brandFa": "دیفن‌هیدرامین البرز دارو",
+    "labelCompany": "Alborz Darou (manufacturer name/logo as printed)",
+    "ingredient": "Diphenhydramine HCl",
+    "form": "الگزیر خوراکی",
+    "strength": "12.5 mg/5 mL",
+    "volumeMl": 60,
+    "gtinOnLabel": "06260152420215",
+    "packagePhotoUrl": "https://alborzdarouco.com/wp-content/uploads/2025/09/679412688-Alborz-darou-349-copy-scaled.jpg",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Official manufacturer physical bottle photo. Original printed linear EAN 6260152420215 manually corroborated, valid GTIN14. 60 mL elixir and 12.5 mg/5 mL as printed; lot/date/price fields blank. Direct barcode witness: https://alborzdarouco.com/wp-content/uploads/2025/09/679412688-Alborz-darou-349-copy-scaled.jpg. Existing Daroyab browse-only record library-darooyab-1228062810 lists syrup 60 mL without strength or GTIN; preserve independent source without counting a second exact package. Package identity only, no clinical or current regulatory claims."
   }
 ];
