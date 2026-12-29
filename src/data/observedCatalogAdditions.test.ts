@@ -10,12 +10,12 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer','pillix'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1011, darukade:3537, photo:41, manufacturer:8, pillix:305 });
+  ])), { darooyab:1011, darukade:3546, photo:41, manufacturer:9, pillix:305 });
   assert.equal(archive.length, 2);
   assert.equal([...rows,...archive].filter(r=>r.source==="photo").length,43);
   assert.equal(new Set([...rows,...archive].map(r=>r.id)).size,rows.length+archive.length);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4860);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 4870);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -161,6 +161,7 @@ test('queued oral solids preserve distinct strengths without assuming missing st
 
 // Fixed evidence fixtures are data, outside the test's control-flow graph.
 const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
+    ["library-manufacturer-alborz-diphenhydramine-elixir-125mg-5ml-60ml", undefined],
     ["library-darooyab-7800373517787611", 30],
     ["library-darooyab-9043701334162951", 1],
     ["library-darooyab-1228039195", undefined],
@@ -3097,6 +3098,15 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
     ['library-darukade-29757', undefined],
     ['library-darukade-29759', undefined],
     ['library-darukade-30280', undefined],
+    ['library-darukade-18297', undefined],
+    ['library-darukade-32322', 60],
+    ['library-darukade-29097', undefined],
+    ['library-darukade-30908', undefined],
+    ['library-darukade-29760', undefined],
+    ['library-darukade-29761', undefined],
+    ['library-darukade-29762', undefined],
+    ['library-darukade-29764', undefined],
+    ['library-darukade-29765', undefined],
 ]);
 
 const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
@@ -4648,6 +4658,13 @@ const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
   ['library-darukade-29757', 30],
   ['library-darukade-29759', 30],
   ['library-darukade-30280', 200],
+  ['library-darukade-18297', 150],
+  ['library-darukade-29097', 50],
+  ['library-darukade-29760', 30],
+  ['library-darukade-29761', 30],
+  ['library-darukade-29762', 30],
+  ['library-darukade-29764', 30],
+  ['library-darukade-29765', 30],
 ];
 
 test('GTIN package photos retain the exact pack count and original credited image', () => {
@@ -4684,6 +4701,7 @@ test('GTIN package photos retain the exact pack count and original credited imag
     else if (r.id === "library-darooyab-1228039195") assert.equal(r.packagePhotoUrl, "https://www.darooyab.ir/Content/BrandMultimedia/image/f142cd56-069a-4ed6-93e8-dfff2107d08f_gelycine.webp");
     else if (r.id === "library-darooyab-9043701334162951") assert.equal(r.packagePhotoUrl, "https://www.darooyab.ir/Content/BrandMultimedia/image/9dac19b7-7804-4ed5-bd3a-2dfe9db7bd0d_sodim-7.5_26_11zon.webp");
     else if (r.id === "library-darooyab-7800373517787611") assert.equal(r.packagePhotoUrl, "https://www.darooyab.ir/Content/BrandMultimedia/image/2dc9741a-dae4-4d5a-8e52-a8e68c6f2240_4798%20-%20Magnum%20-%20Benfozin_24_11zon.webp");
+    else if (r.id === "library-manufacturer-alborz-diphenhydramine-elixir-125mg-5ml-60ml") assert.equal(r.packagePhotoUrl, "https://alborzdarouco.com/wp-content/uploads/2025/09/679412688-Alborz-darou-349-copy-scaled.jpg");
     else assert.match(r.packagePhotoUrl!, /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/);
     assert.ok(r.alsoObservedInPhoto);
   }
