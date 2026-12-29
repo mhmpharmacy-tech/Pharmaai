@@ -20,6 +20,7 @@ export const PATIENT_CONDITION_OPTIONS: PatientConditionOption[] = [
   { value: 'pheochromocytoma', labelFa: 'فئوکروموسیتوم', labelEn: 'Pheochromocytoma' },
   { value: 'gi-obstruction', labelFa: 'انسداد مکانیکی یا سوراخ‌شدگی دستگاه گوارش', labelEn: 'Mechanical GI obstruction or perforation' },
   { value: 'chronic-kidney-disease', labelFa: 'بیماری مزمن کلیه', labelEn: 'Chronic kidney disease' },
+  { value: 'egfr-30-to-under-45', labelFa: 'eGFR از ۳۰ تا کمتر از ۴۵ (mL/min/1.73m²)', labelEn: 'eGFR 30 to <45 mL/min/1.73m²' },
   { value: 'advanced-kidney-disease', labelFa: 'نارسایی پیشرفته کلیه (eGFR کمتر از ۳۰ یا دیالیز)', labelEn: 'Advanced kidney disease (eGFR below 30 or dialysis)' },
   { value: 'hepatic-disease', labelFa: 'بیماری کبدی', labelEn: 'Liver disease' },
   { value: 'active-peptic-ulcer', labelFa: 'زخم فعال گوارشی', labelEn: 'Active peptic ulcer' },
@@ -65,11 +66,19 @@ const legacyGI: PatientConditionOption = {
   value: LEGACY_GI, labelFa: 'زخم یا خونریزی گوارشی (نیازمند تأیید)', labelEn: 'GI ulcer or bleeding (needs confirmation)',
 };
 
+export function togglePatientCondition(current: PatientCondition[], value: PatientCondition): PatientCondition[] {
+  if (current.includes(value)) return current.filter(c => c !== value);
+  const opposite = value === 'advanced-kidney-disease' ? 'egfr-30-to-under-45'
+    : value === 'egfr-30-to-under-45' ? 'advanced-kidney-disease' : undefined;
+  return [...current.filter(c => c !== opposite), value];
+}
+
 export function restoreConditions(raw: unknown): PatientCondition[] {
   if (!Array.isArray(raw)) return [];
-  return [...new Set(raw.filter((value): value is PatientCondition =>
+  const restored = [...new Set(raw.filter((value): value is PatientCondition =>
     value === LEGACY_GI || PATIENT_CONDITION_OPTIONS.some(option => option.value === value)
   ))];
+  return restored.includes('advanced-kidney-disease') ? restored.filter(c => c !== 'egfr-30-to-under-45') : restored;
 }
 
 const BUPROPION = {
@@ -129,7 +138,33 @@ const lactationRules = lactationLabels.map<DrugDiseaseRule>(({ terms, label, set
   };
 });
 
+const sitagliptinRenal = {
+  medicationTerms: ['sitagliptin', 'سیتاگلیپتین', 'سیتا گلیپتین', 'januvia', 'جانوویا'],
+  mechanism: 'کاهش دفع کلیوی سیتاگلیپتین',
+  clinicalEffect: 'با کاهش عملکرد کلیه، مواجهه با سیتاگلیپتین افزایش می‌یابد.',
+  sourceRef: 'DailyMed · JANUVIA §2.2',
+  sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f85a48d0-0407-4c50-b0fa-7673a160bf01',
+};
+
 export const DRUG_DISEASE_RULES: DrugDiseaseRule[] = [
+  {
+    id: 'renal-moderate-metformin', condition: 'egfr-30-to-under-45', medicationTerms: ['metformin', 'متفورمین'],
+    severity: 'moderate', actionLevel: 'adjust',
+    mechanism: 'کاهش دفع کلیوی متفورمین', clinicalEffect: 'احتمال تجمع دارو و اسیدوز لاکتیک.',
+    management: 'شروع متفورمین در این بازه توصیه نمی‌شود. در مصرف قبلی، پزشک باید سود و خطر ادامه درمان را ارزیابی کند.',
+    sourceRef: 'DailyMed · Metformin §2.4',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=103080cb-6381-44f6-8a31-1fc81e7c890f',
+  },
+  {
+    ...sitagliptinRenal, id: 'renal-moderate-sitagliptin', condition: 'egfr-30-to-under-45',
+    severity: 'moderate', actionLevel: 'adjust',
+    management: 'دوز سیتاگلیپتین باید برای بازه ۳۰ تا کمتر از ۴۵ توسط پزشک بررسی شود. در ترکیب ثابت، برچسب همان فرآورده را بررسی کنید.',
+  },
+  {
+    ...sitagliptinRenal, id: 'renal-advanced-sitagliptin', condition: 'advanced-kidney-disease',
+    severity: 'major', actionLevel: 'adjust',
+    management: 'در eGFR زیر ۳۰ یا دیالیز، تنظیم دوز سیتاگلیپتین ضروری است. در ترکیب ثابت، محدودیت سایر اجزا را نیز بررسی کنید.',
+  },
   ...lactationRules,
   {
     id: 'pregnancy-irbesartan', condition: 'pregnancy', medicationTerms: ['irbesartan', 'avapro', 'ایربسارتان', 'اربسارتان'],
@@ -294,6 +329,14 @@ export const DRUG_DISEASE_RULES: DrugDiseaseRule[] = [
     sourceRef: 'ref-fda-labels-gi-pain',
   },
   {
+    id: 'renal-moderate-systemic-nsaid', condition: 'egfr-30-to-under-45', medicationTerms: SYSTEMIC_NSAIDS,
+    severity: 'moderate', actionLevel: 'monitor', systemicOnly: true,
+    mechanism: 'NSAIDها می‌توانند جریان خون کلیه را کاهش دهند و عملکرد کلیوی را بدتر کنند.',
+    clinicalEffect: 'احتمال افت بیشتر عملکرد کلیه، احتباس مایع و افزایش فشار خون؛ ریسک به دوز، مدت مصرف و مرحله بیماری وابسته است.',
+    management: 'از مصرف خودسرانه NSAID سیستمیک پرهیز شود؛ eGFR، مدت مصرف و گزینه جایگزین با پزشک/داروساز بررسی شود.',
+    sourceRef: 'ref-fda-labels-gi-pain',
+  },
+  {
     id: 'condition-advanced-ckd-systemic-nsaid', condition: 'advanced-kidney-disease', medicationTerms: SYSTEMIC_NSAIDS,
     severity: 'major', actionLevel: 'avoid', systemicOnly: true,
     mechanism: 'در نارسایی پیشرفته کلیه، مهار پروستاگلاندین توسط NSAID می‌تواند پرفیوژن کلیه را بیشتر کاهش دهد.',
@@ -316,6 +359,7 @@ export const DRUG_DISEASE_RULES: DrugDiseaseRule[] = [
     clinicalEffect: 'برچسب متفورمین در eGFR کمتر از ۳۰ شروع یا ادامه مصرف را منع می‌کند.',
     management: 'عملکرد کلیه و برچسب فرآورده تأیید شود؛ ادامه یا شروع درمان در این محدوده انجام نشود و با پزشک درباره گزینه جایگزین هماهنگ شود.',
     sourceRef: 'dailymed2026-metformin-er',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=103080cb-6381-44f6-8a31-1fc81e7c890f',
   },
   {
     id: 'condition-liver-metformin', condition: 'hepatic-disease', medicationTerms: ['metformin', 'متفورمین'],
@@ -398,13 +442,14 @@ export function evaluateDrugDiseaseInteractions(
   conditions: PatientCondition[]
 ): DrugDiseaseInteraction[] {
   if (medications.length === 0 || conditions.length === 0) return [];
-  const selectedConditions = new Set(conditions);
+  const selectedConditions = new Set(restoreConditions(conditions));
   const results: DrugDiseaseInteraction[] = [];
   const seen = new Map<string, DrugDiseaseInteraction>();
 
   for (const rule of DRUG_DISEASE_RULES) {
     if (!selectedConditions.has(rule.condition)) continue;
-    if (rule.condition === 'chronic-kidney-disease' && selectedConditions.has('advanced-kidney-disease')) continue;
+    if (rule.condition === 'chronic-kidney-disease' &&
+      (selectedConditions.has('advanced-kidney-disease') || selectedConditions.has('egfr-30-to-under-45'))) continue;
     if (rule.condition === LEGACY_GI && (selectedConditions.has('active-gi-bleeding') ||
       (rule.systemicOnly && selectedConditions.has('active-peptic-ulcer')))) continue;
     const conditionOption = rule.condition === LEGACY_GI ? legacyGI : PATIENT_CONDITION_OPTIONS.find((option) => option.value === rule.condition)!;

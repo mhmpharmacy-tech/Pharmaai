@@ -30,7 +30,7 @@ import {
   sortInteractionsByActionUrgency,
 } from '../utils/pharmacyLogic';
 import { useLanguage } from '../i18n/LanguageContext';
-import { GI_REVIEW_FA, LEGACY_GI, evaluateDrugDiseaseInteractions, PATIENT_CONDITION_OPTIONS } from '../utils/drugDiseaseInteractions';
+import { GI_REVIEW_FA, LEGACY_GI, togglePatientCondition, evaluateDrugDiseaseInteractions, PATIENT_CONDITION_OPTIONS } from '../utils/drugDiseaseInteractions';
 
 interface InteractionMatrixViewProps {
   medications: MedicationItem[];
@@ -223,7 +223,7 @@ export function InteractionMatrixView({
                   type="checkbox"
                   checked={selected}
                   onChange={() => onConditionsChange?.(
-                    selected ? conditions.filter((value) => value !== option.value) : [...conditions, option.value]
+                    togglePatientCondition(conditions, option.value)
                   )}
                   className="accent-teal-700"
                 />

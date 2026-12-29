@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { DrugInteraction, InteractionRuleEvidence, MedicationItem } from '../types/pharmacy';
 import { LOCAL_INTERACTION_RULES, type LocalInteractionRule } from './interactionRules';
 import { evaluateDuplicateTherapies, evaluateMultiDrugAlerts } from './pharmacyLogic';
-import { evaluateDrugDiseaseInteractions } from './drugDiseaseInteractions';
+import { evaluateDrugDiseaseInteractions, togglePatientCondition, restoreConditions } from './drugDiseaseInteractions';
 import {
   updateActiveSession, evaluateLocalInteractions, getInteractionScreeningCoverage, getInteractionsForMedication,
   getInteractionRuleCitationCoverage,
@@ -387,4 +387,21 @@ test('lactation preserves label-specific intervals and separate pregnancy advice
   const local = evaluateDrugDiseaseInteractions([{ ...med('Isotretinoin'), dosageForm: 'gel' }], ['breastfeeding']);
   assert.equal(local[0].actionLevel, 'monitor');
   assert.doesNotMatch(local[0].management, /بارداری|۸ روز/);
+});
+
+test('renal bands survive history restore and select distinct combination alerts', () => {
+  const mid = 'egfr-30-to-under-45';
+  const low = 'advanced-kidney-disease';
+  assert.deepEqual(togglePatientCondition(['asthma', low], mid), ['asthma', mid]);
+  assert.deepEqual(togglePatientCondition([mid], low), [low]);
+  assert.deepEqual(restoreConditions([low, mid]), [low]);
+  assert.deepEqual(restoreConditions([mid, mid]), [mid]);
+  const drugs = [med('Janumet XR')];
+  const alerts = evaluateDrugDiseaseInteractions(drugs, ['chronic-kidney-disease', mid]);
+  assert.equal(alerts.length, 2);
+  assert.ok(alerts.every(a => a.condition === mid && a.actionLevel === 'adjust' && a.sourceUrl));
+  assert.ok(alerts.some(a => a.management.includes('شروع متفورمین')));
+  const severe = evaluateDrugDiseaseInteractions(drugs, [mid, low]);
+  assert.deepEqual(severe.map(a => a.actionLevel).sort(), ['adjust', 'contraindicated']);
+  assert.equal(evaluateDrugDiseaseInteractions([med('Ibuprofen')], [mid, 'chronic-kidney-disease']).length, 1);
 });

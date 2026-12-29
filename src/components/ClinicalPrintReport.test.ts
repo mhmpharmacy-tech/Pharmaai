@@ -478,3 +478,20 @@ test('restored epilepsy surfaces both contraindications and direct label links',
     assert.ok(html.includes('href="' + alert.sourceUrl + '"'));
   }
 });
+
+test('renal screening and print show the same restored metformin guidance', () => {
+  const conditions = restoreConditions(['egfr-30-to-under-45']);
+  const medications = [metformin];
+  const matrix = renderToStaticMarkup(createElement(InteractionMatrixView, {
+    medications, interactions: [], conditions, isChecking: false, onRecheckWithAi: async () => {},
+  }));
+  const report = renderToStaticMarkup(createElement(ClinicalPrintReport, {
+    mode: 'full', medications, selectedMedication: metformin, interactions: [], patientConditions: conditions,
+    riskSummary: { totalMedications: 1, majorCount: 0, moderateCount: 1, minorCount: 0, highAlertCount: 0, overallLevel: 'unverified' },
+    clinicalSummary: '',
+  }));
+  for (const html of [matrix, report]) {
+    assert.match(html, /شروع متفورمین در این بازه توصیه نمی‌شود/);
+    assert.match(html, /103080cb-6381-44f6-8a31-1fc81e7c890f/);
+  }
+});

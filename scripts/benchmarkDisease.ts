@@ -5,6 +5,8 @@ import type { MedicationItem, PatientCondition } from '../src/types/pharmacy';
 
 type Group = [PatientCondition, string[], string[]];
 const groups: Group[] = [
+  ['egfr-30-to-under-45', ['Metformin', 'جانومت', 'Januvia', 'سیتاگلیپتین', 'Ibuprofen'], ['Diclofenac/gel', 'Metforminlike']],
+  ['advanced-kidney-disease', ['Sitagliptin', 'Janumet XR', 'جانوویا'], ['Januvialike']],
   ['breastfeeding', ['isotretinoin', 'ABSORICA', 'ایزوترتینوئین'], ['isotretinoinlike']],
   ['breastfeeding', ['leflunomide', 'ARAVA', 'لفلونوماید'], ['leflunomidelike']],
   ['breastfeeding', ['losartan', 'COZAAR', 'لوزارتان'], ['losartanlike']],

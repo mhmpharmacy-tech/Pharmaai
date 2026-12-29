@@ -14,6 +14,7 @@ export type PatientCondition =
   | 'pregnancy'
   | 'active-gi-ulcer-or-bleeding'
   | 'chronic-kidney-disease'
+  | 'egfr-30-to-under-45'
   | 'advanced-kidney-disease'
   | 'hepatic-disease'
   | 'active-peptic-ulcer'
