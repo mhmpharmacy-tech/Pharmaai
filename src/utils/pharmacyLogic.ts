@@ -245,6 +245,7 @@ export function medicationMatchesKeywords(med: MedicationItem, keywords: string[
 
 /** Exact commercial-name aliases for common high-risk ingredients. */
 const INTERACTION_BRAND_ALIASES: Array<{ brands: string[]; ingredients: string[] }> = [
+  { brands: ['Janumet', 'جانومت', 'جانو مت'], ingredients: ['sitagliptin', 'metformin'] },
   { brands: ['Aleve'], ingredients: ['naproxen', 'ناپروکسن'] },
   { brands: ['Voltaren', 'ولتارن'], ingredients: ['diclofenac', 'دیکلوفناک'] },
   { brands: ['Advil', 'Motrin', 'Brufen', 'Gelofen', 'ژلوفن', 'ادویل', 'آدویل'], ingredients: ['ibuprofen', 'ایبوپروفن'] },
