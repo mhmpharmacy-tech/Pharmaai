@@ -66,6 +66,6 @@ Three additional exact Darukade retail packages with clean source-linked front i
 
 Forward-ported 87 exact retail package identities from intake rounds 447–456. All 4,666 prior main references preserved; the integrated 4,753 references exactly match the audited draft data, including 2,791 unique original printed GTINs and 4,711 unique source URLs. No clinical, engine, authentication, scanner or deployment changes. Static package identity audit only; software tests/build/deployment deferred.
 
-## Draft intake through round 459 (2026-12-29)
+## Draft intake through round 460
 
-2,805 unique exact packages, 4,767 source references, 4,725 URLs; 14 new packages since merged round 456. All previously registered rows preserved. Provisional retail package identity and printed GTIN only; no clinical or regulatory validation. No software tests or deployment before catalogue completion.
+Static catalogue audit: 4,773 references, 2,811 unique exact-package GTINs, and 4,731 unique source URLs. Six additional Darukade package identities were corroborated against original printed linear barcodes and exact front images. All preceding references are preserved. New entries: Vitarol D3 1000 IU/mL oral drops 30mL; FaceDoux Hydra Clean three distinct 220mL variants; Molto bella hydrating gel cream 50mL; FaceDoux Acnesome serum 30mL. Nextyle B-complex+iron remains on hold because its original printed linear code conflicts with the separate tracking GTIN. Other incomplete variants and tracking-only records remain on hold. Package evidence is not clinical or regulatory validation. No tests, build, or deployment performed.
