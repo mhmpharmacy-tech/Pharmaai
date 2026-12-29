@@ -10,12 +10,13 @@ export const PACKAGE_PRESENTATION_REVIEW = [
   "strength": "32 mg/100 mL",
   "observedForm": "spray",
   "sources": [
+    "https://irandarouk.com/?idk_route=products/thymex-53689",
     "https://darukade.com/products/supplement-cough-and-cold-224/spray-thymex-spray-16662",
     "https://statics.darukade.com/Images/Products/1735216662202013021.jpg",
     "https://statics.darukade.com/Images/Products/174716662202013031.jpg"
   ],
-  "reason": "GTIN 06260503201333: both carton panels confirm 20 mL and total phenolics as thymol, but neither explicitly specifies the application site.",
-  "requiredProof": "Product label confirming spray route and site."
+  "reason": "GTIN 06260503201333: both carton panels confirm 20 mL and total phenolics as thymol, but neither explicitly specifies the application site. Iran Darouk lists the same IRC (8463565719788004) and 20 mL thyme spray, referring to the package insert for instructions.",
+  "requiredProof": "Product label or manufacturer insert for IRC 8463565719788004 confirming spray route and site."
 }
 ] as const;
 export const ARCHIVED_PERMETHRIN_REVIEW = [
