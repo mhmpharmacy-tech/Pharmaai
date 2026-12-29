@@ -333,5 +333,22 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://alborzdarouco.com/wp-content/uploads/2025/09/679412688-Alborz-darou-349-copy-scaled.jpg",
     "alsoObservedInPhoto": true,
     "reviewNote": "Official manufacturer physical bottle photo. Original printed linear EAN 6260152420215 manually corroborated, valid GTIN14. 60 mL elixir and 12.5 mg/5 mL as printed; lot/date/price fields blank. Direct barcode witness: https://alborzdarouco.com/wp-content/uploads/2025/09/679412688-Alborz-darou-349-copy-scaled.jpg. Existing Daroyab browse-only record library-darooyab-1228062810 lists syrup 60 mL without strength or GTIN; preserve independent source without counting a second exact package. Package identity only, no clinical or current regulatory claims."
+  },
+  {
+    "id": "library-darooyab-760011697404325",
+    "source": "darooyab",
+    "sourceUrl": "https://www.darooyab.ir/B-760011697404325/I-Uric-Capsule",
+    "productType": "مکمل",
+    "brand": "I.Uric",
+    "brandFa": "آی اوریک",
+    "labelCompany": "Sina Pishgam Darou Novin (printed license holder; manufacturer not established)",
+    "ingredient": "Cherry extract (front label)",
+    "form": "کپسول",
+    "variant": "Natural product as printed; provisional catalogue category, not regulatory determination",
+    "packCount": 60,
+    "gtinOnLabel": "06268055703886",
+    "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/ed0f4fb1-7f9a-4fc5-b914-20921683eef5_i%20uric.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Exact physical front 60 capsules, Natural product/With Cherry Extract on label. Original printed rear EAN 6268055703886 manually read by gallery reviewer, valid GTIN14; barcode independent from separate tracking sticker. Manufacturer and strength unestablished; provisional category only, no clinical or regulatory validation. Rear witness privately retained as URL; no trace codes copied."
   }
 ];
