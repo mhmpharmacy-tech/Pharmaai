@@ -373,3 +373,13 @@ test('round 428 preserves irrigation, dialysis, infusion and spray boundaries',(
  }
  assert.equal(equivalentDosageForm('اسپری دهانی','oromucosal spray'),false);
 });
+
+test('catalogue elixirs and lozenges stay distinct from other oral presentations', () => {
+  assert.equal(equivalentDosageForm('الگزیر خوراکی', 'oral elixir'), true);
+  assert.equal(equivalentDosageForm('الگزیر خوراکی', 'شربت'), false);
+  assert.equal(equivalentDosageForm('قرص مکیدنی', 'lozenge'), true);
+  assert.equal(equivalentDosageForm('قرص مکیدنی', 'قرص'), false);
+  for (const form of ['قرص جویدنی مکیدنی', 'ساشه پودر خوراکی', 'اسپری دهانی']) {
+    assert.equal(equivalentDosageForm(form, form), false, form);
+  }
+});
