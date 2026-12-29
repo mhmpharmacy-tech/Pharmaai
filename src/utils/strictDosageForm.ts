@@ -1,5 +1,6 @@
 const normalize = (s:string) => s.normalize('NFKC').toLowerCase().trim().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]+/g,' ');
 const groups = [
+ ['chewable lozenge'],
  ['lozenge','قرص مکیدنی'],
  ['acidic hemodialysis concentrate','محلول غلیظ همودیالیز اسیدی'],
  ['sterile non-injectable irrigation solution','محلول استریل شستشو (غیر قابل تزریق)'],

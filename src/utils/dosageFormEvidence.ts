@@ -27,6 +27,48 @@ interface MonographFormEvidence {
 }
 export const PACKAGE_FORM_EVIDENCE: readonly PackageFormEvidence[] = [
   {
+    "id": "library-darukade-10616",
+    "brand": "Menthazin 500mg Chewable Lozenges",
+    "ingredient": "Mentha piperita essential oil; Foeniculum vulgare essential oil; Glycyrrhiza glabra extract",
+    "strength": "1.25 mg + 1.25 mg + 25 mg per tablet as printed; 500 mg nominal presentation, not active strength",
+    "observedGtin": "06260511600050",
+    "observedForm": "قرص جویدنی مکیدنی",
+    "observedSourceUrl": "https://darukade.com/products/supplement-digestive-system-949/tablet-menthazin-500-mg-10616",
+    "form": "chewable lozenge",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/154025106162017101511.jpg",
+    "corroboratingUrl": "https://darukade.com/products/supplement-digestive-system-949/tablet-menthazin-500-mg-10616",
+    "evidenceNote": "The carton explicitly states both chewable and lozenge. The product listing confirms both options. The 500 mg presentation does not establish active strength."
+  },
+  {
+    "id": "library-darukade-24996",
+    "brand": "Zardband Mucilex ZB Flaxseed Powder",
+    "ingredient": "Flaxseed powder",
+    "strength": "3 g per sachet as printed",
+    "observedGtin": "06260455200880",
+    "observedForm": "ساشه پودر خوراکی",
+    "observedSourceUrl": "https://darukade.com/products/supplement-laxative-1049/sachet-mucilex-24996",
+    "form": "oral powder sachet for mixing with water",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/12234524996202210331.jpg",
+    "corroboratingUrl": "https://darukade.com/products/supplement-laxative-1049/sachet-mucilex-24996",
+    "evidenceNote": "The flaxseed powder carton specifies mixing one sachet with water or another beverage. This is not a general sachet alias."
+  },
+  {
+    "id": "library-darukade-10813",
+    "brand": "Daymond Cold Oral Spray",
+    "ingredient": "Echinacea purpurea; Salvia officinalis (as printed)",
+    "strength": "Not established from visible label",
+    "observedGtin": "06263259800058",
+    "observedForm": "اسپری دهانی",
+    "observedSourceUrl": "https://darukade.com/products/supplement-cough-and-cold-224/spray-daymoncold-10813",
+    "form": "oromucosal spray",
+    "evidenceBasis": "catalog-label-plus-product-reference",
+    "evidenceUrl": "https://statics.darukade.com/Images/Products/12458108132023111641.jpg",
+    "corroboratingUrl": "https://darukade.com/products/supplement-cough-and-cold-224/spray-daymoncold-10813",
+    "evidenceNote": "The 20 mL carton identifies oral spray and the product-specific listing directs the spray toward the throat. Active strength remains unknown."
+  },
+  {
     id:'library-darukade-23650',brand:'Iodocidal Sore Throat Spray',ingredient:'Iodine',
     strength:'0.5% w/v (as printed)',observedGtin:'06261163100011',observedForm:'اسپری دهانی',
     observedSourceUrl:'https://darukade.com/products/supplement-cough-and-cold-224/spray-iodocidal-23650',

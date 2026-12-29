@@ -4,36 +4,6 @@ import { PERMETHRIN_REFERENCES } from '../data/permethrinReferences';
  * Generic formulation labels do not establish Iranian product-specific route authorization.
  * Original records, source URLs and unresolved flags remain unchanged. */
 export const PACKAGE_PRESENTATION_REVIEW = [
-  {
-    "id": "library-darukade-10616",
-    "name": "Menthazin 500mg Chewable Lozenges",
-    "strength": "1.25 mg + 1.25 mg + 25 mg per tablet as printed; 500 mg nominal presentation, not active strength",
-    "observedForm": "قرص جویدنی مکیدنی",
-    "sources": [
-      "https://darukade.com/products/supplement-digestive-system-949/tablet-menthazin-500-mg-10616"
-    ],
-    "requiredProof": "Confirm whether the label specifies chewing, dissolving in the mouth, or both."
-  },
-  {
-    "id": "library-darukade-24996",
-    "name": "Zardband Mucilex ZB Flaxseed Powder",
-    "strength": "3 g per sachet as printed",
-    "observedForm": "ساشه پودر خوراکی",
-    "sources": [
-      "https://darukade.com/products/supplement-laxative-1049/sachet-mucilex-24996"
-    ],
-    "requiredProof": "Confirm preparation instructions for the oral powder before matching a specific formulation."
-  },
-  {
-    "id": "library-darukade-10813",
-    "name": "Daymond Cold Oral Spray",
-    "strength": "Not established from visible label",
-    "observedForm": "اسپری دهانی",
-    "sources": [
-      "https://darukade.com/products/supplement-cough-and-cold-224/spray-daymoncold-10813"
-    ],
-    "requiredProof": "Confirm the spray application site and active ingredient strength on the product label."
-  },
 {
   "id": "library-darukade-16662",
   "name": "Thymex",
