@@ -5,6 +5,21 @@ import type { MedicationItem, PatientCondition } from '../src/types/pharmacy';
 
 type Group = [PatientCondition, string[], string[]];
 const groups: Group[] = [
+  ['breastfeeding', ['isotretinoin', 'ABSORICA', 'ایزوترتینوئین'], ['isotretinoinlike']],
+  ['breastfeeding', ['leflunomide', 'ARAVA', 'لفلونوماید'], ['leflunomidelike']],
+  ['breastfeeding', ['losartan', 'COZAAR', 'لوزارتان'], ['losartanlike']],
+  ['breastfeeding', ['valsartan', 'DIOVAN', 'والزارتان'], ['valsartanlike']],
+  ['pregnancy', ['irbesartan', 'AVAPRO', 'ایربسارتان'], ['irbesartanlike']],
+  ['breastfeeding', ['irbesartan', 'AVAPRO', 'ایربسارتان'], ['irbesartanlike']],
+  ['pregnancy', ['candesartan', 'ATACAND', 'کاندسارتان'], ['candesartanlike']],
+  ['breastfeeding', ['candesartan', 'ATACAND', 'کاندسارتان'], ['candesartanlike']],
+  ['breastfeeding', ['atorvastatin', 'LIPITOR', 'آتورواستاتین'], ['atorvastatinlike']],
+  ['breastfeeding', ['codeine', 'Acetaminophen + Codeine', 'کدئین'], ['codeinelike']],
+  ['breastfeeding', ['tramadol', 'Tramadol hydrochloride', 'ترامادول'], ['tramadollike']],
+  ['breastfeeding', ['capecitabine', 'XELODA', 'کپسیتابین'], ['capecitabinelike']],
+  ['breastfeeding', ['letrozole', 'FEMARA', 'لتروزول'], ['letrozolelike']],
+  ['breastfeeding', ['imatinib', 'GLEEVEC', 'ایماتینیب'], ['imatiniblike']],
+  ['breastfeeding', ['palbociclib', 'IBRANCE', 'پالبوسیکلیب'], ['palbocicliblike']],
   ['pregnancy', ['isotretinoin', 'absorica', 'ایزوترتینوئین'], ['isotretinoinlike']],
   ['pregnancy', ['leflunomide', 'arava', 'لفلونوماید'], ['leflunomidelike']],
   ['pregnancy', ['finasteride', 'propecia', 'فیناستراید'], ['finasteridelike']],

@@ -10,6 +10,7 @@ export type InteractionSeverity = 'major' | 'moderate' | 'minor';
 export type SeverityFilter = 'all' | InteractionSeverity;
 
 export type PatientCondition =
+  | 'breastfeeding'
   | 'pregnancy'
   | 'active-gi-ulcer-or-bleeding'
   | 'chronic-kidney-disease'
