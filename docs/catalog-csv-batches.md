@@ -66,7 +66,7 @@ Three additional exact Darukade retail packages with clean source-linked front i
 
 Forward-ported 87 exact retail package identities from intake rounds 447–456. All 4,666 prior main references preserved; the integrated 4,753 references exactly match the audited draft data, including 2,791 unique original printed GTINs and 4,711 unique source URLs. No clinical, engine, authentication, scanner or deployment changes. Static package identity audit only; software tests/build/deployment deferred.
 
-## Draft intake through round 468
-- 7 new exact GTIN packages; cumulative 2,860 exact packages / 4,822 references / 4,780 source URLs. Main remains 2,791/4,753; not merged.
-- OPPO 2883 maternity compression pantyhose size III class 1 (18–21 mmHg printed), Prolab caffeine200mg tablets×100; Boo Jee normal/dry cream gel75mL and daily glow serum30mL; Monta Villa eye contour20mL and sensitive sunscreen50mL; Nutra Cream oily skin face fluid50mL.
-- Five retail candidates held; Farmed AG size2 carton barcode valid but exact size-specific code uncertain, not promoted. Three Daroyab and twelve manufacturer candidates lacked valid original linear or clean front. Retail evidence only, no regulatory or clinical assertion; tests/build/deploy deferred.
+## Draft intake through round 469
+- Six new exact GTIN packages; cumulative 2,866 exact packages / 4,828 references / 4,786 source URLs. Main remains 2,791/4,753; draft not merged.
+- OPPO2840 mid-thigh compression stockings size VII class 2 (23–32mmHg printed); Nutra Cream lightening lotion and acne/pimple lotion each30mL; Monta Villa Hydra+ cream60mL and baby sunscreen40mL; Lafarrerr acne suppressing pads30 pieces (niacinamide10% and zinc PCA1% printed).
+- Six retail candidates held; Laguna sticker explicitly IRC, not inferred retail GTIN. Three Daroyab and twelve manufacturer candidates held. Prior records preserved; package evidence only, no regulatory/clinical validation. Tests/build/deploy deferred.
