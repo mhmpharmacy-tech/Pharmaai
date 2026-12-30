@@ -14,19 +14,19 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 503 (2026-12-27)
+## Merged intake through round 517 (2026-12-30)
 
-3,056 unique retail packages with matching source-linked package photos and printed GTINs; 5,318 browse-only references, including 5,276 source URLs. 78 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+3,157 unique retail packages with matching source-linked package photos and printed GTINs; 5,521 total references, including 5,479 source URLs. 97 additional exact packages versus live main, including 9 in round 517; 100 independent Pillix browse-only references from PR 97 preserved; AquaGum, Zakhmiran, Sizin and Emsig model GTIN conflicts remain excluded from exact barcode lookup. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
 The reconciled catalogue contains 2,185 verified photo-linked GTINs across 3,845 browse-only references with 3,802 source URLs. Rounds 377–378 add 15 exact packages; two AquaGum presentations remain unverified browse references with their conflicting GTIN mappings quarantined and excluded from exact GTIN recognition. Existing verified records are retained once.
 
-## Merged intake through round 386 (2026-12-27)
+## Merged intake through round 386 (2026-12-30)
 
 The reconciled catalogue reaches 2,250 exact photo-linked GTIN packages across 4,114 references and 4,070 source URLs. The forward-port adds 65 exact packages, including one in-place seller reference promotion and three manufacturer-labelled presentations. All 205 Pillix browse-only records and 206 secondary GTIN metadata records are retained distinctly, without treating them as physical package evidence. Both AquaGum mappings remain quarantined. No clinical or regulatory validation is implied. Software tests deferred until catalogue completion.
 
-## Merged intake through round 399 (2026-12-27)
+## Merged intake through round 399 (2026-12-30)
 
 2,343 unique photo-linked verified GTIN packages across 4,207 references and 4,163 source URLs. 93 new exact packages (92 Darukade retail, one Iranian official importer gallery). Exact importer image provenance for Maximed ExiChek 50 strips does not establish its actual manufacturer. All prior main references preserved. Secondary directory evidence is separate from original printed code evidence. No clinical/regulatory validation is implied; software tests are deferred until catalogue completion.
 
@@ -77,3 +77,15 @@ Forward-ported 98 exact printed GTIN packages from the audited intake since R472
 ## Catalogue-only forward-port through round 503
 
 3,060 unique exact GTIN packages across 5,323 catalogue references and 5,281 distinct URLs. 82 additional exact packages and one browse-only quarantined Sizin reference. All existing main rows and independently added browse-only references preserved. Packaging observations, not regulatory or clinical validation. Tests deferred.
+
+## Draft intake through round 504
+Eleven exact source-linked packs added: three supplements, one washable fabric mask (no protection rating inferred), and seven personal-care variants. The X-Mart Royal Collagen listing title says 30 but both photographed labels say 60; registered as 60 only. All codes are original commercial linear GTINs with exact clean front links; manufacturer roles are not inferred where absent. Package identity only, not clinical or regulatory validation.
+
+## Draft intake through round 505
+Five exact source-linked packages: X-Mart Biotin 1000 mcg tablets ×60, Victoria Rose Olive/Avocado/Blueberry hand creams 100mL and Sensual Keratin rinse-off hair mask 250mL. Original commercial linear GTINs manually corroborated, clean fronts linked. Seven other photographed listings remain on hold for missing/invalid GTIN, conflicting producer, or visible lot data. Identity evidence only.
+
+## Draft intake through round 506
+Six exact source-linked packages: Emsig ML110 massager, Parjak chamomile shampoo, Nostalgic shea butter rinse-off hair mask, Skovit Azesal body spray, X-Mart Neuroviton tablets and Victoria Rose Pomegranate hand cream. Original commercial linear GTINs manually corroborated; clean front images linked. Parjak 450g and 16 fluid oz retained as printed, no conversion to retailer 450mL. Six other listings held. Identity evidence only.
+
+## Draft intake through round 507
+Nine exact packages, including one official Alborz Darou Diphenhydramine Compound syrup 60mL (12.5mg diphenhydramine HCl + 125mg ammonium chloride per 5mL; distinct from the elixir), eight retail exacts: Beurer LR330 environmental appliance, Emsig MG80 Plus massager, Nostalgic Macadamia hair mask and Shea Butter two-phase spray, and four Parjak hair-care variants. Exact printed mass retained, no conversion; original commercial linear GTINs manually corroborated and clean fronts linked. Four retail and fourteen manufacturer/other candidates held. Package identity only.
