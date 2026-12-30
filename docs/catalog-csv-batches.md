@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Draft intake through round 540 (2026-12-30)
+## Draft intake through round 541 (2026-12-30)
 
-3,281 unique commercial GTIN packages with exact source-linked package photos; 5,644 total references, including 5,602 source URLs. 5 additional exact retailer packages in this round, 41 since main R531 (main remains 3,240 exact / 5,604 total references). Existing Daroyab Omeprazole-Najo 20 mg, 14 capsules retained its original identity, source URL and photo in R538. AquaGum, Zakhmiran, Sizin and Emsig model GTIN conflicts remain excluded from exact barcode lookup. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+3,284 unique commercial GTIN packages with exact source-linked package photos; 5,647 total references, including 5,605 source URLs. 3 additional exact retailer packages in this round, 44 since main R531 (main remains 3,240 exact / 5,604 total references). Existing Daroyab Omeprazole-Najo 20 mg, 14 capsules retained its original identity, source URL and photo in R538. AquaGum, Zakhmiran, Sizin and Emsig model GTIN conflicts remain excluded from exact barcode lookup. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
