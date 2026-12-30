@@ -10,6 +10,9 @@ export type InteractionSeverity = 'major' | 'moderate' | 'minor';
 export type SeverityFilter = 'all' | InteractionSeverity;
 
 export type PatientCondition =
+  | 'grapefruit'
+  | 'high-tyramine'
+  | 'st-johns-wort'
   | 'breastfeeding'
   | 'pregnancy'
   | 'active-gi-ulcer-or-bleeding'

@@ -5,6 +5,13 @@ import type { MedicationItem, PatientCondition } from '../src/types/pharmacy';
 
 type Group = [PatientCondition, string[], string[]];
 const groups: Group[] = [
+  ['grapefruit', ['simvastatin', 'سیمواستاتین', 'زوکور'], ['simvastatinlike']],
+  ['grapefruit', ['tacrolimus', 'تاکرولیموس', 'پروگراف'], ['tacrolimuslike']],
+  ['grapefruit', ['lurasidone', 'لوراسیدون', 'لاتودا'], ['lurasidonelike']],
+  ['grapefruit', ['buspirone', 'بوسپیرون', 'بوسپار'], ['buspironelike']],
+  ['high-tyramine', ['linezolid', 'لینزولید', 'لاینزولید'], ['linezolidlike']],
+  ['st-johns-wort', ['apixaban', 'آپیکسابان', 'اپیکسابان'], ['apixabanlike']],
+  ['st-johns-wort', ['lurasidone', 'لوراسیدون', 'لاتودا'], ['lurasidonelike']],
   ['egfr-30-to-under-45', ['Metformin', 'جانومت', 'Januvia', 'سیتاگلیپتین', 'Ibuprofen'], ['Diclofenac/gel', 'Metforminlike']],
   ['advanced-kidney-disease', ['Sitagliptin', 'Janumet XR', 'جانوویا'], ['Januvialike']],
   ['breastfeeding', ['isotretinoin', 'ABSORICA', 'ایزوترتینوئین'], ['isotretinoinlike']],

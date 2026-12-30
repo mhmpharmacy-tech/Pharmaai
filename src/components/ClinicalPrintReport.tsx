@@ -340,15 +340,15 @@ export function ClinicalPrintReport({
       {patientConditions.length > 0 && (
         <section className="mt-4" data-testid="print-drug-disease-interactions">
           <h2 className="border-b border-slate-300 pb-1 text-sm font-bold text-slate-900">
-            تداخل دارو با بیماری‌های ثبت‌شده
+            تداخل دارو با وضعیت بیمار، غذا و مکمل
           </h2>
           <p className="mt-1 text-[10px] leading-5 text-slate-600">
-            این غربالگری بر اساس بیماری‌های انتخاب‌شده و قواعد محدود محلی است؛ نبود هشدار، ایمنی را ثابت نمی‌کند.
+            این غربالگری بر اساس موارد انتخاب‌شده و قواعد محدود محلی است؛ نبود هشدار، ایمنی را ثابت نمی‌کند.
           </p>
           {patientConditions.includes(LEGACY_GI) && <p className="font-bold">{GI_REVIEW_FA}</p>}
           {diseaseInteractions.length === 0 ? (
             <p className="mt-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-[10px]">
-              در قواعد محلی هشدار دارو و بیماری منطبق پیدا نشد.
+              در قواعد محلی هشدار منطبق پیدا نشد.
             </p>
           ) : (
             <div className="mt-2 space-y-2">

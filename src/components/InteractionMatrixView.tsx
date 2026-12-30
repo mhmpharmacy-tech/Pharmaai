@@ -30,7 +30,7 @@ import {
   sortInteractionsByActionUrgency,
 } from '../utils/pharmacyLogic';
 import { useLanguage } from '../i18n/LanguageContext';
-import { GI_REVIEW_FA, LEGACY_GI, togglePatientCondition, evaluateDrugDiseaseInteractions, PATIENT_CONDITION_OPTIONS } from '../utils/drugDiseaseInteractions';
+import { GI_REVIEW_FA, LEGACY_GI, DIET_OPTIONS, togglePatientCondition, evaluateDrugDiseaseInteractions, PATIENT_CONDITION_OPTIONS } from '../utils/drugDiseaseInteractions';
 
 interface InteractionMatrixViewProps {
   medications: MedicationItem[];
@@ -97,6 +97,7 @@ export function InteractionMatrixView({
     : filteredByCriteria;
   const duplicateAlerts = useMemo(() => evaluateDuplicateTherapies(medications), [medications]);
   const multiDrugAlerts = useMemo(() => evaluateMultiDrugAlerts(medications), [medications]);
+  const hasDiet = DIET_OPTIONS.some(option => conditions.includes(option.value));
   const diseaseAlerts = useMemo(() => evaluateDrugDiseaseInteractions(medications, conditions), [medications, conditions]);
   const totalRuleCount = getInteractionRuleCount();
   const coverage = useMemo(() => getInteractionScreeningCoverage(medications), [medications]);
@@ -189,7 +190,7 @@ export function InteractionMatrixView({
               : `${fmtDigits(multiDrugAlerts.length)} هشدار چنددارویی`}
           </span>
           <span>
-            {locale === 'en'
+            {hasDiet ? `${fmtDigits(diseaseAlerts.length)} ${locale === 'en' ? 'condition and dietary findings' : 'هشدار وضعیت بیمار، غذا و مکمل'}` : locale === 'en'
               ? `${fmtDigits(diseaseAlerts.length)} drug-disease findings`
               : `${fmtDigits(diseaseAlerts.length)} هشدار دارو و بیماری`}
           </span>
@@ -215,22 +216,29 @@ export function InteractionMatrixView({
               </button>
             </div>
           )}
-          {PATIENT_CONDITION_OPTIONS.map((option) => {
-            const selected = conditions.includes(option.value);
-            return (
-              <label key={option.value} className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium ${selected ? 'border-teal-700 bg-teal-50 text-teal-900' : 'border-slate-200 bg-white text-slate-700'}`}>
-                <input
-                  type="checkbox"
-                  checked={selected}
-                  onChange={() => onConditionsChange?.(
-                    togglePatientCondition(conditions, option.value)
-                  )}
-                  className="accent-teal-700"
-                />
-                {locale === 'en' ? option.labelEn : option.labelFa}
-              </label>
-            );
-          })}
+          {[PATIENT_CONDITION_OPTIONS, DIET_OPTIONS].map(options => (
+            <div className="contents" key={options[0].value}>
+              {options === DIET_OPTIONS && (
+                <h3 className="mt-2 w-full text-sm font-bold">{locale === 'en' ? 'Reported foods and supplements' : 'غذا و مکمل مصرفی'}</h3>
+              )}
+              {options.map((option) => {
+                const selected = conditions.includes(option.value);
+                return (
+                  <label key={option.value} className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium ${selected ? 'border-teal-700 bg-teal-50 text-teal-900' : 'border-slate-200 bg-white text-slate-700'}`}>
+                    <input
+                      type="checkbox"
+                      checked={selected}
+                      onChange={() => onConditionsChange?.(
+                        togglePatientCondition(conditions, option.value)
+                      )}
+                      className="accent-teal-700"
+                    />
+                    {locale === 'en' ? option.labelEn : option.labelFa}
+                  </label>
+                );
+              })}
+            </div>
+          ))}
         </div>
         {conditions.length > 0 && (diseaseAlerts.length > 0 ? (
           <div className="mt-3 space-y-2" data-testid="drug-disease-alerts">
@@ -260,7 +268,7 @@ export function InteractionMatrixView({
         ) : (
           <p className="mt-3 rounded-lg border border-slate-200 bg-white p-3 text-xs leading-5 text-slate-600">
             {locale === 'en'
-              ? 'No matching drug-disease rule was found in the limited local set. This does not establish safety.'
+              ? 'No matching screening rule was found in the limited local set. This does not establish safety.'
               : 'در قواعد محدود محلی هشدار منطبق پیدا نشد؛ این نتیجه ایمنی را تأیید نمی‌کند.'}
           </p>
         ))}

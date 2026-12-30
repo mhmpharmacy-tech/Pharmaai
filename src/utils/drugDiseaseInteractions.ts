@@ -7,6 +7,12 @@ export interface PatientConditionOption {
   labelEn: string;
 }
 
+export const DIET_OPTIONS: PatientConditionOption[] = [
+  { value: 'grapefruit', labelFa: 'گریپ‌فروت یا آب آن', labelEn: 'Grapefruit or its juice' },
+  { value: 'high-tyramine', labelFa: 'مصرف زیاد خوراکی‌های پر‌تیرامین مانند پنیر کهنه', labelEn: 'Large amounts of tyramine-rich foods such as aged cheese' },
+  { value: 'st-johns-wort', labelFa: 'گل راعی (علف چای، هایپریکوم)', labelEn: 'St John’s wort (Hypericum)' },
+];
+
 export const PATIENT_CONDITION_OPTIONS: PatientConditionOption[] = [
   { value: 'breastfeeding', labelFa: 'شیردهی', labelEn: 'Breastfeeding' },
   { value: 'pregnancy', labelFa: 'بارداری فعلی', labelEn: 'Current pregnancy' },
@@ -66,6 +72,8 @@ const legacyGI: PatientConditionOption = {
   value: LEGACY_GI, labelFa: 'زخم یا خونریزی گوارشی (نیازمند تأیید)', labelEn: 'GI ulcer or bleeding (needs confirmation)',
 };
 
+const screeningOptions = [...PATIENT_CONDITION_OPTIONS, ...DIET_OPTIONS];
+
 export function togglePatientCondition(current: PatientCondition[], value: PatientCondition): PatientCondition[] {
   if (current.includes(value)) return current.filter(c => c !== value);
   const opposite = value === 'advanced-kidney-disease' ? 'egfr-30-to-under-45'
@@ -76,7 +84,7 @@ export function togglePatientCondition(current: PatientCondition[], value: Patie
 export function restoreConditions(raw: unknown): PatientCondition[] {
   if (!Array.isArray(raw)) return [];
   const restored = [...new Set(raw.filter((value): value is PatientCondition =>
-    value === LEGACY_GI || PATIENT_CONDITION_OPTIONS.some(option => option.value === value)
+    value === LEGACY_GI || screeningOptions.some(option => option.value === value)
   ))];
   return restored.includes('advanced-kidney-disease') ? restored.filter(c => c !== 'egfr-30-to-under-45') : restored;
 }
@@ -147,6 +155,62 @@ const sitagliptinRenal = {
 };
 
 export const DRUG_DISEASE_RULES: DrugDiseaseRule[] = [
+  {
+    id: 'diet-grapefruit-simvastatin', condition: 'grapefruit', medicationTerms: ['simvastatin', 'سیمواستاتین', 'زوکور', 'zocor'],
+    severity: 'major', actionLevel: 'avoid', systemicOnly: true,
+    mechanism: 'مهار CYP3A4 روده‌ای', clinicalEffect: 'افزایش سطح سیمواستاتین و خطر آسیب شدید عضلانی.',
+    management: 'هنگام مصرف سیمواستاتین از آب گریپ‌فروت پرهیز کنید.',
+    sourceRef: 'DailyMed · ZOCOR',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f55d5de-5a4f-4a39-8c84-c53976dd6af9',
+  },
+  {
+    id: 'diet-grapefruit-tacrolimus', condition: 'grapefruit', medicationTerms: ['tacrolimus', 'تاکرولیموس', 'پروگراف', 'prograf'],
+    severity: 'major', actionLevel: 'avoid', systemicOnly: true,
+    mechanism: 'مهار CYP3A4 روده‌ای', clinicalEffect: 'افزایش سطح تاکرولیموس و خطر سمیت کلیوی.',
+    management: 'در مصرف خوراکی از گریپ‌فروت و آب آن پرهیز کنید. در صورت مصرف هم‌زمان برای بررسی سطح دارو با تیم درمان تماس بگیرید.',
+    sourceRef: 'DailyMed · PROGRAF',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7f667de1-9dfa-4bd6-8ba0-15ee2d78873b',
+  },
+  {
+    id: 'diet-grapefruit-lurasidone', condition: 'grapefruit', medicationTerms: ['lurasidone', 'لوراسیدون', 'لاتودا', 'latuda'],
+    severity: 'moderate', actionLevel: 'avoid', systemicOnly: true,
+    mechanism: 'مهار CYP3A4 روده‌ای', clinicalEffect: 'افزایش سطح لوراسیدون و احتمال عوارض.',
+    management: 'حین درمان از گریپ‌فروت و آب آن پرهیز کنید.',
+    sourceRef: 'DailyMed · LATUDA',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=afad3051-9df2-4c54-9684-e8262a133af8',
+  },
+  {
+    id: 'diet-grapefruit-buspirone', condition: 'grapefruit', medicationTerms: ['buspirone', 'بوسپیرون', 'بوسپار', 'buspar'],
+    severity: 'moderate', actionLevel: 'monitor', systemicOnly: true,
+    mechanism: 'مهار CYP3A4 روده‌ای', clinicalEffect: 'مصرف مقدار زیاد آب گریپ‌فروت می‌تواند سطح بوسپیرون را افزایش دهد.',
+    management: 'مقدار مصرف را بررسی کنید و از نوشیدن مقدار زیاد آب گریپ‌فروت بپرهیزید.',
+    sourceRef: 'DailyMed · BUSPIRONE',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=160f52d2-2e08-4969-80c3-c653767652f0',
+  },
+  {
+    id: 'diet-high-tyramine-linezolid', condition: 'high-tyramine', medicationTerms: ['linezolid', 'لینزولید', 'لاینزولید', 'zyvox'],
+    severity: 'major', actionLevel: 'avoid', systemicOnly: true,
+    mechanism: 'مهار مونوآمین اکسیداز و افزایش پاسخ به تیرامین', clinicalEffect: 'احتمال افزایش شدید فشار خون.',
+    management: 'حین مصرف لینزولید از مقادیر زیاد غذاها و نوشیدنی‌های پر‌تیرامین پرهیز کنید.',
+    sourceRef: 'DailyMed · ZYVOX',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3e5e9975-6f36-42e4-ab46-0e75dda83592',
+  },
+  {
+    id: 'diet-st-johns-wort-apixaban', condition: 'st-johns-wort', medicationTerms: ['apixaban', 'آپیکسابان', 'اپیکسابان', 'الیکوییس', 'eliquis'],
+    severity: 'major', actionLevel: 'avoid', systemicOnly: true,
+    mechanism: 'القای CYP3A4', clinicalEffect: 'کاهش اثر ضدانعقادی آپیکسابان و افزایش خطر لخته.',
+    management: 'از مصرف هم‌زمان گل راعی پرهیز کنید. برای بررسی درمان با پزشک تماس بگیرید و ضدانعقاد را خودسرانه قطع نکنید.',
+    sourceRef: 'DailyMed · ELIQUIS',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7be1f4c1-bb2f-4ded-ae9a-515d2a22f93e',
+  },
+  {
+    id: 'diet-st-johns-wort-lurasidone', condition: 'st-johns-wort', medicationTerms: ['lurasidone', 'لوراسیدون', 'لاتودا', 'latuda'],
+    severity: 'major', actionLevel: 'contraindicated', systemicOnly: true,
+    mechanism: 'القای CYP3A4', clinicalEffect: 'کاهش سطح و اثر لوراسیدون.',
+    management: 'مصرف هم‌زمان گل راعی با لوراسیدون ممنوع است. برای بازبینی فوری درمان با پزشک یا داروساز تماس بگیرید.',
+    sourceRef: 'DailyMed · LATUDA',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=afad3051-9df2-4c54-9684-e8262a133af8',
+  },
   {
     id: 'renal-moderate-metformin', condition: 'egfr-30-to-under-45', medicationTerms: ['metformin', 'متفورمین'],
     severity: 'moderate', actionLevel: 'adjust',
@@ -452,7 +516,7 @@ export function evaluateDrugDiseaseInteractions(
       (selectedConditions.has('advanced-kidney-disease') || selectedConditions.has('egfr-30-to-under-45'))) continue;
     if (rule.condition === LEGACY_GI && (selectedConditions.has('active-gi-bleeding') ||
       (rule.systemicOnly && selectedConditions.has('active-peptic-ulcer')))) continue;
-    const conditionOption = rule.condition === LEGACY_GI ? legacyGI : PATIENT_CONDITION_OPTIONS.find((option) => option.value === rule.condition)!;
+    const conditionOption = rule.condition === LEGACY_GI ? legacyGI : screeningOptions.find((option) => option.value === rule.condition)!;
     for (const medication of medications) {
       const oralLabel = rule.condition === 'pregnancy' || rule.condition === 'breastfeeding';
       const route = rule.systemicOnly || oralLabel ? diseaseRuleRoute(medication) : undefined;
