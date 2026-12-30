@@ -18,7 +18,7 @@ const groups = [
  ['vaginal irrigation solution'],
  ['topical gel cream'],
  ['suspension for injection (route unspecified)'],
- ['tablet','قرص','قرص خوراکی'], ['capsule','کپسول','کپسول خوراکی'], ['hemodialysis concentrate','محلول غلیظ همودیالیز'], ['oral syrup','syrup','شربت خوراکی','شربت'],
+ ['tablet','قرص','قرص خوراکی'], ['capsule','oral capsule','کپسول','کپسول خوراکی'], ['hemodialysis concentrate','محلول غلیظ همودیالیز'], ['oral syrup','syrup','شربت خوراکی','شربت'],
  ['oral suspension','سوسپانسیون خوراکی'], ['oral solution','محلول خوراکی'],
  ['ophthalmic drops','eye drops','قطره چشمی','قطره چشمی استریل'], ['otic drops','ear drops','قطره گوشی'],
  ['nasal spray','اسپری بینی'], ['oral drops','قطره خوراکی'],

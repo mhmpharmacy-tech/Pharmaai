@@ -1,9 +1,4 @@
-import pillixBatch001 from './pillixBatch001.json';
-import pillixBatch002 from './pillixBatch002.json';
-import pillixBatch003 from './pillixBatch003.json';
-import pillixBatch004 from './pillixBatch004.json';
-import pillixBatch005 from './pillixBatch005.json';
-import pillixBatch006 from './pillixBatch006.json';
+import { PILLIX_BATCHES } from './pillixBatches';
 import { PERMETHRIN_REFERENCES } from './permethrinReferences';
 /** Browse-only identity observations. These records are not imported by the scanner. */
 import { SOURCE_CATEGORY_FOLLOWUP } from './sourceCategoryFollowup';
@@ -3511,7 +3506,7 @@ export const OBSERVED_CATALOG_ADDITIONS: readonly ObservedCatalogAddition[] = [
   }),
   ...secondPhotos,
   ...pillixRows,
-  ...[...pillixBatch001, ...pillixBatch002, ...pillixBatch003, ...pillixBatch004, ...pillixBatch005, ...pillixBatch006].map(({ gtin, ...item }): ObservedCatalogAddition => ({
+  ...Object.values(PILLIX_BATCHES).flat().map(({ gtin, ...item }): ObservedCatalogAddition => ({
     ...item, source: "pillix", productType: "دارو",
     pillix: { gtin, source: item.sourceUrl },
   })),
