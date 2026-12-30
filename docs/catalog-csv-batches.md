@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 503 (2026-12-27)
+## Merged intake through round 504 (2026-12-27)
 
-3,056 unique retail packages with matching source-linked package photos and printed GTINs; 5,318 browse-only references, including 5,276 source URLs. 78 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+3,071 unique retail packages with matching source-linked package photos and printed GTINs; 5,334 browse-only references, including 5,292 source URLs. 11 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
@@ -77,3 +77,6 @@ Forward-ported 98 exact printed GTIN packages from the audited intake since R472
 ## Catalogue-only forward-port through round 503
 
 3,060 unique exact GTIN packages across 5,323 catalogue references and 5,281 distinct URLs. 82 additional exact packages and one browse-only quarantined Sizin reference. All existing main rows and independently added browse-only references preserved. Packaging observations, not regulatory or clinical validation. Tests deferred.
+
+## Draft intake through round 504
+Eleven exact source-linked packs added: three supplements, one washable fabric mask (no protection rating inferred), and seven personal-care variants. The X-Mart Royal Collagen listing title says 30 but both photographed labels say 60; registered as 60 only. All codes are original commercial linear GTINs with exact clean front links; manufacturer roles are not inferred where absent. Package identity only, not clinical or regulatory validation.
