@@ -452,5 +452,22 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://ofoghdarou.com/_m/13ef76fdcbfd0dc2.webp",
     "alsoObservedInPhoto": true,
     "reviewNote": "Official manufacturer physical angular carton photograph showing both exact front and original printed EAN 6269470802567, manually corroborated; valid GTIN14. 60 capsules with inhalation device, not oral capsules. Duplicate-angle image not independent evidence; QR explicitly device instructions, no individualized trace. Package identity only, not clinical/regulatory validation."
+  },
+  {
+    "id": "library-manufacturer-ofogh-opheen-acetaminophen-500mg-14",
+    "source": "manufacturer",
+    "sourceUrl": "https://ofoghdarou.com/medical/painkillers/opheen-ac-tablet/",
+    "productType": "دارو",
+    "brand": "Opheen Acetaminophen",
+    "brandFa": "اوفین استامینوفن",
+    "labelCompany": "Ofogh Darou (manufacturer and license holder as printed)",
+    "ingredient": "Acetaminophen",
+    "form": "قرص",
+    "strength": "500 mg per scored tablet",
+    "packCount": 14,
+    "gtinOnLabel": "06269470803779",
+    "packagePhotoUrl": "https://ofoghdarou.com/_m/aa1944e4cc5ecfb1-480.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Official manufacturer physical carton and bottle images; original commercial linear EAN 6269470803779 manually corroborated on carton and bottle, valid GTIN14. Separate clean exact carton front with 14 scored tablets and printed strength; no individual trace, lot, date or serial on published front. Maker and license holder as printed. Rear witness retained privately; package identity only, not clinical or regulatory validation."
   }
 ];
