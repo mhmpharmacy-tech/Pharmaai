@@ -469,5 +469,39 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://ofoghdarou.com/_m/aa1944e4cc5ecfb1-480.webp",
     "alsoObservedInPhoto": true,
     "reviewNote": "Official manufacturer physical carton and bottle images; original commercial linear EAN 6269470803779 manually corroborated on carton and bottle, valid GTIN14. Separate clean exact carton front with 14 scored tablets and printed strength; no individual trace, lot, date or serial on published front. Maker and license holder as printed. Rear witness retained privately; package identity only, not clinical or regulatory validation."
+  },
+  {
+    "id": "library-manufacturer-ofogh-opheen-migraine-14",
+    "source": "manufacturer",
+    "sourceUrl": "https://ofoghdarou.com/medical/painkillers/opheen-migraine/",
+    "productType": "دارو",
+    "brand": "Opheen Migraine",
+    "brandFa": "اوفین میگرن",
+    "labelCompany": "Ofogh Darou (official manufacturer site attribution; maker role not independently printed on visible panels)",
+    "ingredient": "Acetaminophen + caffeine + aspirin",
+    "form": "قرص",
+    "strength": "250 mg + 65 mg + 250 mg per tablet",
+    "packCount": 14,
+    "gtinOnLabel": "06269470803793",
+    "packagePhotoUrl": "https://ofoghdarou.com/_m/8bb2ce7a340a4dc0.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Official manufacturer exact carton and bottle photograph; original carton EAN 6269470803793 manually corroborated and checksum valid; clean exact front and original commercial linear in same image, without individualized dates/lot/serial. Printed 14 tablets. Package identity only, not clinical/regulatory validation."
+  },
+  {
+    "id": "library-manufacturer-ofogh-opheen-period-pain-14",
+    "source": "manufacturer",
+    "sourceUrl": "https://ofoghdarou.com/medical/painkillers/opheen-period-pain/",
+    "productType": "دارو",
+    "brand": "Opheen Period Pain",
+    "brandFa": "اوفین درد قاعدگی",
+    "labelCompany": "Ofogh Darou (official manufacturer site attribution; maker role not independently printed on visible panels)",
+    "ingredient": "Acetaminophen + caffeine",
+    "form": "قرص",
+    "strength": "500 mg + 65 mg per tablet",
+    "packCount": 14,
+    "gtinOnLabel": "06269470803816",
+    "packagePhotoUrl": "https://ofoghdarou.com/_m/3dfecaac3fc95459.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Official manufacturer exact carton and bottle photograph; original carton EAN 6269470803816 manually corroborated and checksum valid; clean exact front and original commercial linear in same image, without individualized dates/lot/serial. Printed 14 tablets. Package identity only, not clinical/regulatory validation."
   }
 ];

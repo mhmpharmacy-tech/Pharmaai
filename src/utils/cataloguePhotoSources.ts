@@ -42,7 +42,9 @@ const EXACT_EXTERNAL_PACKAGE_PHOTOS = new Map<string, string>([
   ["https://alborzdarouco.com/wp-content/uploads/2025/09/Alborz-darou-343-copy-2-2048x2048.jpg", "06260152420222"],
   ["https://ofoghdarou.com/_m/fccb5aec87a50cc0.webp", "06269470803472"],
   ["https://ofoghdarou.com/_m/13ef76fdcbfd0dc2.webp", "06269470802567"],
-  ["https://ofoghdarou.com/_m/aa1944e4cc5ecfb1-480.webp", "06269470803779"]
+  ["https://ofoghdarou.com/_m/aa1944e4cc5ecfb1-480.webp", "06269470803779"],
+  ["https://ofoghdarou.com/_m/8bb2ce7a340a4dc0.webp", "06269470803793"],
+  ["https://ofoghdarou.com/_m/3dfecaac3fc95459.webp", "06269470803816"]
 ]);
 
 export function isSafeCataloguePhotoUrl(url?: string): boolean {

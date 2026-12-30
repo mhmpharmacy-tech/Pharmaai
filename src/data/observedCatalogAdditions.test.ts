@@ -10,12 +10,12 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer','pillix'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1015, darukade:3720, photo:41, manufacturer:13, pillix:605 });
+  ])), { darooyab:1015, darukade:3726, photo:41, manufacturer:15, pillix:605 });
   assert.equal(archive.length, 2);
   assert.equal([...rows,...archive].filter(r=>r.source==="photo").length,43);
   assert.equal(new Set([...rows,...archive].map(r=>r.id)).size,rows.length+archive.length);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 5352);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 5360);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -161,6 +161,8 @@ test('queued oral solids preserve distinct strengths without assuming missing st
 
 // Fixed evidence fixtures are data, outside the test's control-flow graph.
 const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
+    ["library-manufacturer-ofogh-opheen-migraine-14", 14],
+    ["library-manufacturer-ofogh-opheen-period-pain-14", 14],
     ["library-manufacturer-ofogh-opheen-acetaminophen-500mg-14", 14],
     ["library-manufacturer-ofogh-domperion-suspension-120ml", undefined],
     ["library-manufacturer-ofogh-formodil-inhalation-capsules-60", 60],
@@ -3287,6 +3289,12 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
     ['library-darukade-12749', undefined],
     ['library-darukade-12960', undefined],
     ['library-darukade-9637', undefined],
+    ['library-darukade-19050', 60],
+    ['library-darukade-34010', 1],
+    ['library-darukade-33955', undefined],
+    ['library-darukade-17728', undefined],
+    ['library-darukade-17731', undefined],
+    ['library-darukade-17732', undefined],
 ]);
 
 const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
@@ -4965,6 +4973,10 @@ const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
   ['library-darukade-12749', 150],
   ['library-darukade-12960', 150],
   ['library-darukade-9637', 125],
+  ['library-darukade-33955', 150],
+  ['library-darukade-17728', 260],
+  ['library-darukade-17731', 260],
+  ['library-darukade-17732', 260],
 ];
 
 test('GTIN package photos retain the exact pack count and original credited image', () => {
@@ -5010,6 +5022,8 @@ test('GTIN package photos retain the exact pack count and original credited imag
     else if (r.id === "library-manufacturer-ofogh-domperion-suspension-120ml") assert.equal(r.packagePhotoUrl, "https://ofoghdarou.com/_m/fccb5aec87a50cc0.webp");
     else if (r.id === "library-manufacturer-ofogh-formodil-inhalation-capsules-60") assert.equal(r.packagePhotoUrl, "https://ofoghdarou.com/_m/13ef76fdcbfd0dc2.webp");
     else if (r.id === "library-manufacturer-ofogh-opheen-acetaminophen-500mg-14") assert.equal(r.packagePhotoUrl, "https://ofoghdarou.com/_m/aa1944e4cc5ecfb1-480.webp");
+    else if (r.id === "library-manufacturer-ofogh-opheen-migraine-14") assert.equal(r.packagePhotoUrl, "https://ofoghdarou.com/_m/8bb2ce7a340a4dc0.webp");
+    else if (r.id === "library-manufacturer-ofogh-opheen-period-pain-14") assert.equal(r.packagePhotoUrl, "https://ofoghdarou.com/_m/3dfecaac3fc95459.webp");
     else assert.match(r.packagePhotoUrl!, /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/);
     assert.ok(r.alsoObservedInPhoto);
   }
