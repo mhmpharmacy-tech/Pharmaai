@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 517 (2026-12-30)
+## Merged intake through round 518 (2026-12-30)
 
-3,157 unique retail packages with matching source-linked package photos and printed GTINs; 5,521 total references, including 5,479 source URLs. 97 additional exact packages versus live main, including 9 in round 517; 100 independent Pillix browse-only references from PR 97 preserved; AquaGum, Zakhmiran, Sizin and Emsig model GTIN conflicts remain excluded from exact barcode lookup. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+3,168 unique retail packages with matching source-linked package photos and printed GTINs; 5,532 total references, including 5,490 source URLs. 11 additional exact packages (0 reference-only upgrades in place); AquaGum, Zakhmiran, Sizin and Emsig model GTIN conflicts remain excluded from exact barcode lookup. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 

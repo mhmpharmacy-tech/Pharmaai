@@ -10,12 +10,12 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer','pillix'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1015, darukade:3742, photo:41, manufacturer:18, pillix:705 });
+  ])), { darooyab:1015, darukade:3750, photo:41, manufacturer:21, pillix:705 });
   assert.equal(archive.length, 2);
   assert.equal([...rows,...archive].filter(r=>r.source==="photo").length,43);
   assert.equal(new Set([...rows,...archive].map(r=>r.id)).size,rows.length+archive.length);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 5479);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 5490);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -161,6 +161,9 @@ test('queued oral solids preserve distinct strengths without assuming missing st
 
 // Fixed evidence fixtures are data, outside the test's control-flow graph.
 const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
+    ["library-manufacturer-ofogh-avovida-300mg-15", 15],
+    ["library-manufacturer-ofogh-avovida-plus-15", 15],
+    ["library-manufacturer-hakim-tejarat-antydia-500mg-30", 30],
     ["library-manufacturer-hakim-tejarat-cynacare-300mg-30", 30],
     ["library-manufacturer-hakim-tejarat-liveraid-600mg-30", 30],
     ["library-manufacturer-hakim-tejarat-donnacare-500mg-30", 30],
@@ -3314,6 +3317,14 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
     ['library-darukade-18876', undefined],
     ['library-darukade-35223', undefined],
     ['library-darukade-35222', undefined],
+    ['library-darukade-20658', 60],
+    ['library-darukade-28738', undefined],
+    ['library-darukade-28711', undefined],
+    ['library-darukade-28883', undefined],
+    ['library-darukade-34778', undefined],
+    ['library-darukade-33317', undefined],
+    ['library-darukade-32654', undefined],
+    ['library-darukade-32653', undefined],
 ]);
 
 const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
@@ -5009,6 +5020,13 @@ const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
   ['library-darukade-18876', 250],
   ['library-darukade-35223', 30],
   ['library-darukade-35222', 40],
+  ['library-darukade-28738', 75],
+  ['library-darukade-28711', 50],
+  ['library-darukade-28883', 30],
+  ['library-darukade-34778', 150],
+  ['library-darukade-33317', 30],
+  ['library-darukade-32654', 200],
+  ['library-darukade-32653', 200],
 ];
 
 test('GTIN package photos retain the exact pack count and original credited image', () => {
@@ -5059,6 +5077,9 @@ test('GTIN package photos retain the exact pack count and original credited imag
     else if (r.id === "library-manufacturer-hakim-tejarat-cynacare-300mg-30") assert.equal(r.packagePhotoUrl, "https://hakimtejarat.com/fa/wp-content/uploads/2023/06/H.T.S-CynaCare-30-Caps.jpg");
     else if (r.id === "library-manufacturer-hakim-tejarat-liveraid-600mg-30") assert.equal(r.packagePhotoUrl, "https://hakimtejarat.com/fa/wp-content/uploads/2020/01/LiverAid.jpg");
     else if (r.id === "library-manufacturer-hakim-tejarat-donnacare-500mg-30") assert.equal(r.packagePhotoUrl, "https://hakimtejarat.com/fa/wp-content/uploads/2023/06/Hakim-Tejarat-Sahand-Donna-Care-30-Capsules.jpg");
+    else if (r.id === "library-manufacturer-ofogh-avovida-300mg-15") assert.equal(r.packagePhotoUrl, "https://ofoghdarou.com/_m/85cc16ca22d4263d-1193.webp");
+    else if (r.id === "library-manufacturer-ofogh-avovida-plus-15") assert.equal(r.packagePhotoUrl, "https://ofoghdarou.com/_m/c300d2d0a432b156-1193.webp");
+    else if (r.id === "library-manufacturer-hakim-tejarat-antydia-500mg-30") assert.equal(r.packagePhotoUrl, "https://hakimtejarat.com/fa/wp-content/uploads/2023/06/Hakim-Tejarat-Sahand-Anty-Dia-30-Caps.jpg");
     else assert.match(r.packagePhotoUrl!, /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/);
     assert.ok(r.alsoObservedInPhoto);
   }
