@@ -50,7 +50,8 @@ const EXACT_EXTERNAL_PACKAGE_PHOTOS = new Map<string, string>([
   ["https://hakimtejarat.com/fa/wp-content/uploads/2023/06/Hakim-Tejarat-Sahand-Donna-Care-30-Capsules.jpg", "06263543700194"],
   ["https://ofoghdarou.com/_m/85cc16ca22d4263d-1193.webp", "06269470800389"],
   ["https://ofoghdarou.com/_m/c300d2d0a432b156-1193.webp", "06269470800396"],
-  ["https://hakimtejarat.com/fa/wp-content/uploads/2023/06/Hakim-Tejarat-Sahand-Anty-Dia-30-Caps.jpg", "06263543700064"]
+  ["https://hakimtejarat.com/fa/wp-content/uploads/2023/06/Hakim-Tejarat-Sahand-Anty-Dia-30-Caps.jpg", "06263543700064"],
+  ["https://www.darooyab.ir/Content/BrandMultimedia/image/b18346d4-5ea5-4dde-b08c-288c69c8cd52_omper20_47_11zon.webp", "06260094353053"]
 ]);
 
 export function isSafeCataloguePhotoUrl(url?: string): boolean {

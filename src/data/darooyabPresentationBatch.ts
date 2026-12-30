@@ -754,5 +754,6 @@ export const DAROOYAB_PRESENTATION_BATCH: readonly Entry[] = rows.map(
     sourceUrl: 'https://www.darooyab.ir/B-' + path,
     productType: 'دارو',
     martindaleGroup, ingredient, brand, brandFa, labelCompany, form, strength, volumeMl, variant,
+    ...(path.startsWith("1228102820/") ? {"variant": "14 capsules (E.C. granules), bottle in carton", "packCount": 14, "gtinOnLabel": "06260094353053", "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/b18346d4-5ea5-4dde-b08c-288c69c8cd52_omper20_47_11zon.webp", "alsoObservedInPhoto": true, "reviewNote": "Original physical carton and bottle photo, 14 capsules with enteric-coated granules, omeprazole 20 mg per capsule; Iran Najo Pharmaceutical Co. printed. Original 13-digit commercial linear manually read from the side in the same clean photo, checksum valid; IRC distinct, individual batch/manufacture/expiry fields blank. Existing Daroyab reference enriched in place, not duplicated. Package identity only, not current market authorization or clinical validation."} : {}),
   }),
 );
