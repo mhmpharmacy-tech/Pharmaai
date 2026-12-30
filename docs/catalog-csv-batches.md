@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 505 (2026-12-27)
+## Merged intake through round 506 (2026-12-27)
 
-3,076 unique retail packages with matching source-linked package photos and printed GTINs; 5,339 browse-only references, including 5,297 source URLs. 5 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+3,082 unique retail packages with matching source-linked package photos and printed GTINs; 5,345 browse-only references, including 5,303 source URLs. 6 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
@@ -83,3 +83,6 @@ Eleven exact source-linked packs added: three supplements, one washable fabric m
 
 ## Draft intake through round 505
 Five exact source-linked packages: X-Mart Biotin 1000 mcg tablets ×60, Victoria Rose Olive/Avocado/Blueberry hand creams 100mL and Sensual Keratin rinse-off hair mask 250mL. Original commercial linear GTINs manually corroborated, clean fronts linked. Seven other photographed listings remain on hold for missing/invalid GTIN, conflicting producer, or visible lot data. Identity evidence only.
+
+## Draft intake through round 506
+Six exact source-linked packages: Emsig ML110 massager, Parjak chamomile shampoo, Nostalgic shea butter rinse-off hair mask, Skovit Azesal body spray, X-Mart Neuroviton tablets and Victoria Rose Pomegranate hand cream. Original commercial linear GTINs manually corroborated; clean front images linked. Parjak 450g and 16 fluid oz retained as printed, no conversion to retailer 450mL. Six other listings held. Identity evidence only.
