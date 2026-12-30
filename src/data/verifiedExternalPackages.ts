@@ -401,5 +401,22 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://www.darooyab.ir/Content/BrandMultimedia/image/f0488df3-e92b-4f5e-a5ca-10239b35ab1b_3910%20-%20Magnum%20-%20Chrom%20200_1_11zon.webp",
     "alsoObservedInPhoto": true,
     "reviewNote": "Exact physical supplement, original printed commercial linear GTIN manually corroborated; clean separate front. Manufacturer and license wording as printed, no current regulatory or clinical claim. Rear witness retained privately."
+  },
+  {
+    "id": "library-manufacturer-alborz-diphenhydramine-compound-syrup-60ml",
+    "source": "manufacturer",
+    "sourceUrl": "https://alborzdarouco.com/daro/%D8%B4%D8%B1%D8%A8%D8%AA-%D8%AF%DB%8C%D9%81%D9%86%D9%87%DB%8C%D8%AF%D8%B1%D8%A7%D9%85%DB%8C%D9%86-%DA%A9%D8%A7%D9%85%D9%BE%D8%A7%D9%86%D8%AF/",
+    "productType": "دارو",
+    "brand": "Diphenhydramine Compound Alborz Darou",
+    "brandFa": "دیفن‌هیدرامین کامپاند البرز دارو",
+    "labelCompany": "Alborz Darou (manufacturer name/logo as printed)",
+    "ingredient": "Diphenhydramine HCl + Ammonium chloride",
+    "form": "شربت",
+    "strength": "12.5 mg + 125 mg per 5 mL",
+    "volumeMl": 60,
+    "gtinOnLabel": "06260152420222",
+    "packagePhotoUrl": "https://alborzdarouco.com/wp-content/uploads/2025/09/Alborz-darou-343-copy-2-2048x2048.jpg",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Official manufacturer physical bottle photo; original commercial linear EAN 6260152420222 manually corroborated by two visual reads; valid GTIN14. Printed composition per 5mL diphenhydramine HCl 12.5mg + ammonium chloride 125mg; sodium saccharin 2mg is sweetener, not active ingredient. Same-image barcode witness, lot/date/price placeholders blank. Distinct from Alborz diphenhydramine elixir 06260152420215. Package identity only, not clinical/regulatory validation."
   }
 ];

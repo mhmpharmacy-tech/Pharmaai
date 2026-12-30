@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 506 (2026-12-27)
+## Merged intake through round 507 (2026-12-27)
 
-3,082 unique retail packages with matching source-linked package photos and printed GTINs; 5,345 browse-only references, including 5,303 source URLs. 6 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+3,090 unique retail packages with matching source-linked package photos and printed GTINs; 5,353 browse-only references, including 5,311 source URLs. 8 additional exact packages (0 reference-only upgrades in place); AquaGum and Zakhmiran conflicts remain outside main. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
@@ -86,3 +86,6 @@ Five exact source-linked packages: X-Mart Biotin 1000 mcg tablets ×60, Victoria
 
 ## Draft intake through round 506
 Six exact source-linked packages: Emsig ML110 massager, Parjak chamomile shampoo, Nostalgic shea butter rinse-off hair mask, Skovit Azesal body spray, X-Mart Neuroviton tablets and Victoria Rose Pomegranate hand cream. Original commercial linear GTINs manually corroborated; clean front images linked. Parjak 450g and 16 fluid oz retained as printed, no conversion to retailer 450mL. Six other listings held. Identity evidence only.
+
+## Draft intake through round 507
+Nine exact packages, including one official Alborz Darou Diphenhydramine Compound syrup 60mL (12.5mg diphenhydramine HCl + 125mg ammonium chloride per 5mL; distinct from the elixir), eight retail exacts: Beurer LR330 environmental appliance, Emsig MG80 Plus massager, Nostalgic Macadamia hair mask and Shea Butter two-phase spray, and four Parjak hair-care variants. Exact printed mass retained, no conversion; original commercial linear GTINs manually corroborated and clean fronts linked. Four retail and fourteen manufacturer/other candidates held. Package identity only.
