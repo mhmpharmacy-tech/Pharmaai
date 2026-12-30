@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Draft intake through round 544 (2026-12-30)
+## Draft intake through round 545 (2026-12-30)
 
-3,295 unique retail packages with matching source-linked package photos and printed GTINs; 5,658 total references, including 5,616 source URLs. 5 additional exact packages (0 reference-only upgrades in place), 55 since main R531. Main remains 3,240 exact packages and 5,604 total references until milestone merge. AquaGum, Zakhmiran, Sizin and Emsig model GTIN conflicts remain excluded from exact barcode lookup. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+3,297 unique retail packages with matching source-linked package photos and printed GTINs; 5,660 total references, including 5,618 source URLs. 2 additional exact packages (0 reference-only upgrades in place), 57 since main R531. Main remains 3,240 exact packages and 5,604 total references until milestone merge. AquaGum, Zakhmiran, Sizin and Emsig model GTIN conflicts remain excluded from exact barcode lookup. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
