@@ -418,5 +418,39 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://alborzdarouco.com/wp-content/uploads/2025/09/Alborz-darou-343-copy-2-2048x2048.jpg",
     "alsoObservedInPhoto": true,
     "reviewNote": "Official manufacturer physical bottle photo; original commercial linear EAN 6260152420222 manually corroborated by two visual reads; valid GTIN14. Printed composition per 5mL diphenhydramine HCl 12.5mg + ammonium chloride 125mg; sodium saccharin 2mg is sweetener, not active ingredient. Same-image barcode witness, lot/date/price placeholders blank. Distinct from Alborz diphenhydramine elixir 06260152420215. Package identity only, not clinical/regulatory validation."
+  },
+  {
+    "id": "library-manufacturer-ofogh-domperion-suspension-120ml",
+    "source": "manufacturer",
+    "sourceUrl": "https://ofoghdarou.com/medical/allergy/domperion/",
+    "productType": "دارو",
+    "brand": "Domperion",
+    "brandFa": "دامپریون",
+    "labelCompany": "Ofogh Darou (manufacturer and license holder as printed)",
+    "ingredient": "Domperidone (as maleate)",
+    "form": "سوسپانسیون خوراکی",
+    "strength": "1 mg/mL",
+    "volumeMl": 120,
+    "gtinOnLabel": "06269470803472",
+    "packagePhotoUrl": "https://ofoghdarou.com/_m/fccb5aec87a50cc0.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Official manufacturer physical carton/bottle/cup images; original printed EAN 6269470803472 manually corroborated, valid GTIN14. Separate clean Persian front and rear witness; pineapple flavored oral suspension 120mL as printed; no patient or regulatory claims. Rear witness retained privately."
+  },
+  {
+    "id": "library-manufacturer-ofogh-formodil-inhalation-capsules-60",
+    "source": "manufacturer",
+    "sourceUrl": "https://ofoghdarou.com/medical/easybreath/formodil/",
+    "productType": "دارو",
+    "brand": "Formodil",
+    "brandFa": "فورمودیل",
+    "labelCompany": "Ofogh Darou (official manufacturer site attribution; maker role not independently printed on visible panels)",
+    "ingredient": "Formoterol fumarate dihydrate",
+    "form": "کپسول پودر استنشاقی",
+    "strength": "12 mcg per inhalation capsule",
+    "packCount": 60,
+    "gtinOnLabel": "06269470802567",
+    "packagePhotoUrl": "https://ofoghdarou.com/_m/13ef76fdcbfd0dc2.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Official manufacturer physical angular carton photograph showing both exact front and original printed EAN 6269470802567, manually corroborated; valid GTIN14. 60 capsules with inhalation device, not oral capsules. Duplicate-angle image not independent evidence; QR explicitly device instructions, no individualized trace. Package identity only, not clinical/regulatory validation."
   }
 ];

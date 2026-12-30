@@ -10,12 +10,12 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer','pillix'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1015, darukade:3699, photo:41, manufacturer:10, pillix:605 });
+  ])), { darooyab:1015, darukade:3705, photo:41, manufacturer:12, pillix:605 });
   assert.equal(archive.length, 2);
   assert.equal([...rows,...archive].filter(r=>r.source==="photo").length,43);
   assert.equal(new Set([...rows,...archive].map(r=>r.id)).size,rows.length+archive.length);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 5328);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 5336);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -161,6 +161,8 @@ test('queued oral solids preserve distinct strengths without assuming missing st
 
 // Fixed evidence fixtures are data, outside the test's control-flow graph.
 const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
+    ["library-manufacturer-ofogh-domperion-suspension-120ml", undefined],
+    ["library-manufacturer-ofogh-formodil-inhalation-capsules-60", 60],
     ["library-manufacturer-alborz-diphenhydramine-compound-syrup-60ml", undefined],
     ["library-darooyab-760011697404325", 60],
     ["library-darooyab-657833165011010", 60],
@@ -3263,6 +3265,12 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
     ['library-darukade-23914', 60],
     ['library-darukade-24274', undefined],
     ['library-darukade-31648', undefined],
+    ['library-darukade-23088', undefined],
+    ['library-darukade-29345', undefined],
+    ['library-darukade-23444', undefined],
+    ['library-darukade-32541', undefined],
+    ['library-darukade-31647', undefined],
+    ['library-darukade-28039', undefined],
 ]);
 
 const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
@@ -4927,6 +4935,10 @@ const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
   ['library-darukade-24270', 50],
   ['library-darukade-24274', 50],
   ['library-darukade-31648', 8],
+  ['library-darukade-23088', 30],
+  ['library-darukade-29345', 30],
+  ['library-darukade-23444', 250],
+  ['library-darukade-32541', 200],
 ];
 
 test('GTIN package photos retain the exact pack count and original credited image', () => {
@@ -4969,6 +4981,8 @@ test('GTIN package photos retain the exact pack count and original credited imag
     else if (r.id === "library-darooyab-67006044161105") assert.equal(r.packagePhotoUrl, "https://www.darooyab.ir/Content/BrandMultimedia/image/ee8a776c-ea6a-4bc5-ba69-31342579e1aa_4662%20-%20Magnum%20-%20L%20Carnitine_8_11zon.webp");
     else if (r.id === "library-darooyab-9800501032841121") assert.equal(r.packagePhotoUrl, "https://www.darooyab.ir/Content/BrandMultimedia/image/f0488df3-e92b-4f5e-a5ca-10239b35ab1b_3910%20-%20Magnum%20-%20Chrom%20200_1_11zon.webp");
     else if (r.id === "library-manufacturer-alborz-diphenhydramine-compound-syrup-60ml") assert.equal(r.packagePhotoUrl, "https://alborzdarouco.com/wp-content/uploads/2025/09/Alborz-darou-343-copy-2-2048x2048.jpg");
+    else if (r.id === "library-manufacturer-ofogh-domperion-suspension-120ml") assert.equal(r.packagePhotoUrl, "https://ofoghdarou.com/_m/fccb5aec87a50cc0.webp");
+    else if (r.id === "library-manufacturer-ofogh-formodil-inhalation-capsules-60") assert.equal(r.packagePhotoUrl, "https://ofoghdarou.com/_m/13ef76fdcbfd0dc2.webp");
     else assert.match(r.packagePhotoUrl!, /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/);
     assert.ok(r.alsoObservedInPhoto);
   }
