@@ -495,3 +495,28 @@ test('renal screening and print show the same restored metformin guidance', () =
     assert.match(html, /103080cb-6381-44f6-8a31-1fc81e7c890f/);
   }
 });
+
+test('diet selections survive restore and show linked findings in screening and print', () => {
+  const conditions = restoreConditions(['grapefruit', 'st-johns-wort', 'grapefruit']);
+  assert.deepEqual(conditions, ['grapefruit', 'st-johns-wort']);
+  const drug = { ...metformin, genericName: 'Latuda', persianName: '', brandName: '', dosageForm: 'tablet' };
+  const medications = [drug];
+  const findings = evaluateDrugDiseaseInteractions(medications, conditions);
+  assert.deepEqual(findings.map(a => a.actionLevel).sort(), ['avoid', 'contraindicated']);
+  const matrix = renderToStaticMarkup(createElement(InteractionMatrixView, {
+    medications, interactions: [], conditions, isChecking: false, onRecheckWithAi: async () => {},
+  }));
+  const print = renderToStaticMarkup(createElement(ClinicalPrintReport, {
+    mode: 'full', medications, selectedMedication: drug, interactions: [], patientConditions: conditions,
+    riskSummary: { totalMedications: 1, majorCount: 1, moderateCount: 1, minorCount: 0, highAlertCount: 0, overallLevel: 'unverified' },
+    clinicalSummary: '',
+  }));
+  for (const html of [matrix, print]) {
+    assert.match(html, /گل راعی/);
+    assert.match(html, /گریپ‌فروت/);
+    assert.match(html, /afad3051-9df2-4c54-9684-e8262a133af8/);
+  }
+  const topical = { ...drug, genericName: 'Tacrolimus', dosageForm: 'ointment' };
+  assert.deepEqual(evaluateDrugDiseaseInteractions([topical], conditions), []);
+  assert.deepEqual(evaluateDrugDiseaseInteractions(medications, ['high-tyramine']), []);
+});
