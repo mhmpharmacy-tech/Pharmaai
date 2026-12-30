@@ -403,3 +403,10 @@ test('reviewed retail presentations apply only to their recorded label and sourc
   assert.ok(thymex);
   assert.equal(packageFormEvidence(thymex), undefined);
 });
+
+test('oral capsule matches the Persian oral form without absorbing special presentations', () => {
+  assert.equal(equivalentDosageForm('oral capsule', 'کپسول خوراکی'), true);
+  for (const other of ['inhalation capsule', 'extended release capsule', 'softgel capsule']) {
+    assert.equal(equivalentDosageForm('oral capsule', other), false);
+  }
+});
