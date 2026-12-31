@@ -10,12 +10,12 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer','pillix'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1015, darukade:4033, photo:41, manufacturer:21, pillix:705 });
+  ])), { darooyab:1015, darukade:4044, photo:41, manufacturer:22, pillix:705 });
   assert.equal(archive.length, 2);
   assert.equal([...rows,...archive].filter(r=>r.source==="photo").length,43);
   assert.equal(new Set([...rows,...archive].map(r=>r.id)).size,rows.length+archive.length);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 5773);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 5785);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -161,6 +161,7 @@ test('queued oral solids preserve distinct strengths without assuming missing st
 
 // Fixed evidence fixtures are data, outside the test's control-flow graph.
 const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
+    ["library-manufacturer-morvabon-morva-bleach-pro-m60-101", undefined],
     ["library-darooyab-1228102820", 14],
     ["library-manufacturer-ofogh-avovida-300mg-15", 15],
     ["library-manufacturer-ofogh-avovida-plus-15", 15],
@@ -3606,6 +3607,17 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
     ['library-darukade-20064', undefined],
     ['library-darukade-24320', undefined],
     ['library-darukade-31684', undefined],
+    ['library-darukade-26012', 20],
+    ['library-darukade-32324', 60],
+    ['library-darukade-21272', undefined],
+    ['library-darukade-19274', undefined],
+    ['library-darukade-28703', undefined],
+    ['library-darukade-29317', undefined],
+    ['library-darukade-26343', undefined],
+    ['library-darukade-31729', undefined],
+    ['library-darukade-14011', undefined],
+    ['library-darukade-28619', undefined],
+    ['library-darukade-29977', undefined],
 ]);
 
 const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
@@ -5534,6 +5546,12 @@ const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
   ['library-darukade-20064', 50],
   ['library-darukade-24320', 30],
   ['library-darukade-31684', 40],
+  ['library-darukade-28703', 100],
+  ['library-darukade-29317', 100],
+  ['library-darukade-26343', 150],
+  ['library-darukade-14011', 400],
+  ['library-darukade-28619', 30],
+  ['library-darukade-29977', 30],
 ];
 
 test('GTIN package photos retain the exact pack count and original credited image', () => {
@@ -5588,6 +5606,7 @@ test('GTIN package photos retain the exact pack count and original credited imag
     else if (r.id === "library-manufacturer-ofogh-avovida-plus-15") assert.equal(r.packagePhotoUrl, "https://ofoghdarou.com/_m/c300d2d0a432b156-1193.webp");
     else if (r.id === "library-manufacturer-hakim-tejarat-antydia-500mg-30") assert.equal(r.packagePhotoUrl, "https://hakimtejarat.com/fa/wp-content/uploads/2023/06/Hakim-Tejarat-Sahand-Anty-Dia-30-Caps.jpg");
     else if (r.id === "library-darooyab-1228102820") assert.equal(r.packagePhotoUrl, "https://www.darooyab.ir/Content/BrandMultimedia/image/b18346d4-5ea5-4dde-b08c-288c69c8cd52_omper20_47_11zon.webp");
+    else if (r.id === "library-manufacturer-morvabon-morva-bleach-pro-m60-101") assert.equal(r.packagePhotoUrl, "https://morvabon.com/wp-content/uploads/2026/08/%D8%A2%D9%81%DB%8C%D8%B3-%D8%A8%D9%84%DB%8C%DA%86%DB%8C%D9%86%DA%AF-%D9%BE%D8%B1%D9%88-%D9%85%D8%B1%D9%88%D8%A7%D8%A8%D9%86-Morva-Bleach-Office-Pro-Morvabon-scaled.webp");
     else assert.match(r.packagePhotoUrl!, /^https:\/\/statics\.darukade\.com\/Images\/Products\/\d+\.jpg$/);
     assert.ok(r.alsoObservedInPhoto);
   }

@@ -604,5 +604,22 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "packagePhotoUrl": "https://hakimtejarat.com/fa/wp-content/uploads/2023/06/Hakim-Tejarat-Sahand-Anty-Dia-30-Caps.jpg",
     "alsoObservedInPhoto": true,
     "reviewNote": "Official company exact physical carton, original EAN 6263543700064 manually corroborated on separate clean rear and checksum valid. Exact clean separate front; 30 capsules. Nominal 500 mg presentation distinct from printed ingredient quantities. Product company and supplier roles as printed; Persian name transliteration, not printed on visible carton. IRC distinct. Natural Medicine Ingredients wording supports provisional herbal drug category, not regulatory/clinical validation."
+  },
+  {
+    "id": "library-manufacturer-morvabon-morva-bleach-pro-m60-101",
+    "source": "manufacturer",
+    "sourceUrl": "https://morvabon.com/shop/bleach-office-pro/",
+    "productType": "تجهیزات پزشکی",
+    "brand": "Morvabon Morva Bleach Pro",
+    "brandFa": "مروابن مروا بلیچ پرو",
+    "labelCompany": "Morvabon (manufacturer mark and address on rear; official manufacturer product site)",
+    "ingredient": "Hydrogen peroxide",
+    "form": "کیت ژل و محلول دندانپزشکی",
+    "strength": "45% hydrogen peroxide as printed",
+    "variant": "REF M60-101; six 0.2mL activator syringes, six 1mL liquid pots, three 1mL desensitizer gel syringes, three 1g Morva Dam syringes, one 3mL neutralizer syringe, one Vaseline wax pot; professional use only",
+    "gtinOnLabel": "06269533000916",
+    "packagePhotoUrl": "https://morvabon.com/wp-content/uploads/2026/08/%D8%A2%D9%81%DB%8C%D8%B3-%D8%A8%D9%84%DB%8C%DA%86%DB%8C%D9%86%DA%AF-%D9%BE%D8%B1%D9%88-%D9%85%D8%B1%D9%88%D8%A7%D8%A8%D9%86-Morva-Bleach-Office-Pro-Morvabon-scaled.webp",
+    "alsoObservedInPhoto": true,
+    "reviewNote": "Official exact physical carton front and separate rear photograph, original linear EAN 6269533000916 manually read and checksum valid. Manufacturer mark and address printed; REF M60-101 and 45% hydrogen peroxide printed; kit component sizes as printed, no combined volume or count inferred. Separate clean front. Provisional dental device/supply grouping only, not regulatory or clinical validation."
   }
 ];
