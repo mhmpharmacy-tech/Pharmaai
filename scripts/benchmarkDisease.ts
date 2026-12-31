@@ -5,6 +5,9 @@ import type { MedicationItem, PatientCondition } from '../src/types/pharmacy';
 
 type Group = [PatientCondition, string[], string[]];
 const groups: Group[] = [
+  ['under-two', ['Promethazine', 'پرومتازین', 'Codeine', 'ترامادول'], ['Promethazinelike']],
+  ['two-to-eleven', ['Acetaminophen + Codeine', 'Tramadol', 'کدئین'], ['Codeinelike']],
+  ['teen-post-tonsil', ['Codeine sulfate', 'Ultram', 'ترامادول'], ['Tramadollike']],
   ['grapefruit', ['simvastatin', 'سیمواستاتین', 'زوکور'], ['simvastatinlike']],
   ['grapefruit', ['tacrolimus', 'تاکرولیموس', 'پروگراف'], ['tacrolimuslike']],
   ['grapefruit', ['lurasidone', 'لوراسیدون', 'لاتودا'], ['lurasidonelike']],

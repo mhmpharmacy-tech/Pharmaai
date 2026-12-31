@@ -7,6 +7,14 @@ export interface PatientConditionOption {
   labelEn: string;
 }
 
+export const PEDIATRIC_OPTIONS: PatientConditionOption[] = [
+  { value: 'under-two', labelFa: 'کمتر از ۲ سال', labelEn: 'Under 2 years' },
+  { value: 'two-to-eleven', labelFa: '۲ تا ۱۱ سال', labelEn: 'Ages 2–11' },
+  { value: 'teen-post-tonsil', labelFa: '۱۲ تا ۱۷ سال، برای درد پس از جراحی لوزه یا لوزه سوم', labelEn: 'Ages 12–17, pain after tonsillectomy or adenoidectomy' },
+];
+
+const isPediatric = (value: PatientCondition) => PEDIATRIC_OPTIONS.some(option => option.value === value);
+
 export const DIET_OPTIONS: PatientConditionOption[] = [
   { value: 'grapefruit', labelFa: 'گریپ‌فروت یا آب آن', labelEn: 'Grapefruit or its juice' },
   { value: 'high-tyramine', labelFa: 'مصرف زیاد خوراکی‌های پر‌تیرامین مانند پنیر کهنه', labelEn: 'Large amounts of tyramine-rich foods such as aged cheese' },
@@ -72,10 +80,11 @@ const legacyGI: PatientConditionOption = {
   value: LEGACY_GI, labelFa: 'زخم یا خونریزی گوارشی (نیازمند تأیید)', labelEn: 'GI ulcer or bleeding (needs confirmation)',
 };
 
-const screeningOptions = [...PATIENT_CONDITION_OPTIONS, ...DIET_OPTIONS];
+const screeningOptions = [...PATIENT_CONDITION_OPTIONS, ...DIET_OPTIONS, ...PEDIATRIC_OPTIONS];
 
 export function togglePatientCondition(current: PatientCondition[], value: PatientCondition): PatientCondition[] {
   if (current.includes(value)) return current.filter(c => c !== value);
+  if (isPediatric(value)) return [...current.filter(c => !isPediatric(c)), value];
   const opposite = value === 'advanced-kidney-disease' ? 'egfr-30-to-under-45'
     : value === 'egfr-30-to-under-45' ? 'advanced-kidney-disease' : undefined;
   return [...current.filter(c => c !== opposite), value];
@@ -86,7 +95,10 @@ export function restoreConditions(raw: unknown): PatientCondition[] {
   const restored = [...new Set(raw.filter((value): value is PatientCondition =>
     value === LEGACY_GI || screeningOptions.some(option => option.value === value)
   ))];
-  return restored.includes('advanced-kidney-disease') ? restored.filter(c => c !== 'egfr-30-to-under-45') : restored;
+  // Prefer the youngest reported band if an imported history conflicts.
+  const youngest = PEDIATRIC_OPTIONS.find(option => restored.includes(option.value));
+  return restored.filter(c => (!isPediatric(c) || c === youngest?.value) &&
+    !(c === 'egfr-30-to-under-45' && restored.includes('advanced-kidney-disease')));
 }
 
 const BUPROPION = {
@@ -154,7 +166,36 @@ const sitagliptinRenal = {
   sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f85a48d0-0407-4c50-b0fa-7673a160bf01',
 };
 
+const pediatricOpioids = [
+  { label: 'Codeine sulfate', terms: ['codeine', 'کدئین', 'کدیین'], setId: '62a8b12a-e078-daa1-e063-6294a90a3a28' },
+  { label: 'Tramadol', terms: ['tramadol', 'ترامادول', 'ultram'], setId: 'aea56ff9-94ac-47a8-8f15-8790d538973b' },
+];
+
+const pediatricRules = PEDIATRIC_OPTIONS.flatMap(({ value }) =>
+  pediatricOpioids.map<DrugDiseaseRule>(({ label, terms, setId }) => ({
+    id: 'pediatric-' + value + '-' + terms[0], condition: value, medicationTerms: terms,
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'مهار مرکز تنفس توسط اپیوئیدها',
+    clinicalEffect: 'خطر کاهش تنفس و مرگ کودک.',
+    management: (value === 'teen-post-tonsil'
+      ? 'مصرف برای درد پس از جراحی لوزه یا لوزه سوم در افراد زیر ۱۸ سال ممنوع است.'
+      : 'مصرف در کودکان زیر ۱۲ سال ممنوع است.') +
+      ' برای جایگزین با پزشک تماس بگیرید. در صورت کندی تنفس یا دشواری بیدار کردن کودک فوراً با اورژانس تماس بگیرید.',
+    sourceRef: 'DailyMed · ' + label + ' §4',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=' + setId,
+  }))
+);
+
 export const DRUG_DISEASE_RULES: DrugDiseaseRule[] = [
+  ...pediatricRules,
+  {
+    id: 'pediatric-promethazine', condition: 'under-two', medicationTerms: ['promethazine', 'پرومتازین', 'phenergan'],
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'مهار تنفس', clinicalEffect: 'خطر کاهش تنفس مرگ‌بار در کودک زیر دو سال.',
+    management: 'مصرف پرومتازین خوراکی زیر دو سال ممنوع است. در صورت مصرف فوراً با مرکز مسمومیت یا اورژانس تماس بگیرید.',
+    sourceRef: 'DailyMed · Promethazine contraindications',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d9cb1a44-d646-d9e9-e053-2995a90a24ff',
+  },
   {
     id: 'diet-grapefruit-simvastatin', condition: 'grapefruit', medicationTerms: ['simvastatin', 'سیمواستاتین', 'زوکور', 'zocor'],
     severity: 'major', actionLevel: 'avoid', systemicOnly: true,
@@ -518,11 +559,11 @@ export function evaluateDrugDiseaseInteractions(
       (rule.systemicOnly && selectedConditions.has('active-peptic-ulcer')))) continue;
     const conditionOption = rule.condition === LEGACY_GI ? legacyGI : screeningOptions.find((option) => option.value === rule.condition)!;
     for (const medication of medications) {
-      const oralLabel = rule.condition === 'pregnancy' || rule.condition === 'breastfeeding';
+      const oralLabel = rule.condition === 'pregnancy' || rule.condition === 'breastfeeding' || isPediatric(rule.condition);
       const route = rule.systemicOnly || oralLabel ? diseaseRuleRoute(medication) : undefined;
       if (rule.systemicOnly && route === 'local') continue;
       if (!medicationMatchesKeywords(medication, rule.medicationTerms)) continue;
-      // The cited pregnancy and lactation labels describe oral products. Keep a separate
+      // These labels describe oral products. Keep a separate
       // review for local formulations so they cannot mask an oral finding.
       const localReview = oralLabel && route === 'local';
       const medicationKey = medicationIdentity(medication) + (localReview ? '-local' : '');

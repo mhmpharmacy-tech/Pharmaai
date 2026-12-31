@@ -405,3 +405,20 @@ test('renal bands survive history restore and select distinct combination alerts
   assert.deepEqual(severe.map(a => a.actionLevel).sort(), ['adjust', 'contraindicated']);
   assert.equal(evaluateDrugDiseaseInteractions([med('Ibuprofen')], [mid, 'chronic-kidney-disease']).length, 1);
 });
+
+test('pediatric contraindications respect age, surgical context, combinations and restored history', () => {
+  const drugs = [med('Paracetamol + Codeine'), med('Tramadol'), med('Promethazine')];
+  const infant = restoreConditions(['two-to-eleven', 'under-two', 'asthma']);
+  assert.deepEqual(infant, ['under-two', 'asthma']);
+  const alerts = evaluateDrugDiseaseInteractions(drugs, infant);
+  assert.equal(alerts.length, 3);
+  assert.ok(alerts.every(a => a.actionLevel === 'contraindicated' && a.sourceUrl));
+  const child = togglePatientCondition(infant, 'two-to-eleven');
+  assert.deepEqual(child, ['asthma', 'two-to-eleven']);
+  assert.equal(evaluateDrugDiseaseInteractions(drugs, child).length, 2);
+  const teen = togglePatientCondition(child, 'teen-post-tonsil');
+  const postOp = evaluateDrugDiseaseInteractions(drugs, teen);
+  assert.equal(postOp.length, 2);
+  assert.ok(postOp.every(a => a.management.includes('جراحی لوزه')));
+  assert.deepEqual(evaluateDrugDiseaseInteractions(drugs, togglePatientCondition(teen, 'teen-post-tonsil')), []);
+});
