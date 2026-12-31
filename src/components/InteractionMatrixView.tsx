@@ -226,6 +226,7 @@ export function InteractionMatrixView({
               )}
               {options.map((option) => {
                 const selected = conditions.includes(option.value);
+                if (!selected && (option.value === 'under-two' || option.value === 'two-to-eleven')) return null;
                 return (
                   <label key={option.value} className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium ${selected ? 'border-teal-700 bg-teal-50 text-teal-900' : 'border-slate-200 bg-white text-slate-700'}`}>
                     <input

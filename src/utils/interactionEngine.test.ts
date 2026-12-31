@@ -438,3 +438,25 @@ test('age screening separates teen precautions, infant contraindications and old
   assert.ok(alerts.every(a => a.sourceRef.endsWith('§8.5') && a.sourceUrl && a.actionLevel !== 'contraindicated'));
   assert.equal(evaluateDrugDiseaseInteractions([med('Reglan')], ['teen-general'])[0].actionLevel, 'avoid');
 });
+
+test('precise child bands preserve broader rules and avoid definitive legacy age guesses', () => {
+  const screen = (drug: string, age: string) =>
+    evaluateDrugDiseaseInteractions([med(drug)], restoreConditions([age]));
+  for (const [drug, below, above, legacy] of [
+    ['Bentyl', 'under-six-months', 'six-to-23-months', 'under-two'],
+    ['Lomotil', 'two-to-five', 'six-to-eleven', 'two-to-eleven'],
+  ]) {
+    assert.equal(screen(drug, below)[0].actionLevel, 'contraindicated');
+    assert.equal(screen(drug, legacy)[0].actionLevel, 'monitor');
+    assert.deepEqual(screen(drug, above), []);
+  }
+  for (const age of ['under-six-months', 'six-to-23-months', 'two-to-five', 'six-to-eleven']) {
+    assert.equal(screen('Codeine', age)[0].actionLevel, 'contraindicated');
+    assert.equal(screen('Belsomra', age)[0].actionLevel, 'monitor');
+  }
+  assert.deepEqual(togglePatientCondition(['two-to-eleven', 'asthma'], 'two-to-five'), ['asthma', 'two-to-five']);
+  const older = ['Neurontin', 'Lyrica', 'Cymbalta', 'Lunesta', 'Quviviq', 'Belsomra'].flatMap(name => screen(name, 'older-adult'));
+  assert.equal(older.length, 6);
+  assert.equal(new Set(older.map(a => a.sourceUrl)).size, 6);
+  assert.ok(older.every(a => a.sourceRef.includes('§8.5') && a.actionLevel !== 'contraindicated'));
+});
