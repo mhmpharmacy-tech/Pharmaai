@@ -10,12 +10,12 @@ import { DAROOYAB_PUBLIC_PRODUCT_FACTS } from './darooyabPublicFacts';
 test('new library references are unique, have evidence by source, and contain no photo assets', () => {
   assert.deepEqual(Object.fromEntries(['darooyab','darukade','photo','manufacturer','pillix'].map((source) => [
     source, rows.filter((row) => row.source === source).length,
-  ])), { darooyab:1015, darukade:3899, photo:41, manufacturer:21, pillix:705 });
+  ])), { darooyab:1015, darukade:3901, photo:41, manufacturer:21, pillix:705 });
   assert.equal(archive.length, 2);
   assert.equal([...rows,...archive].filter(r=>r.source==="photo").length,43);
   assert.equal(new Set([...rows,...archive].map(r=>r.id)).size,rows.length+archive.length);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 5639);
+  assert.equal(new Set(rows.filter((r) => r.sourceUrl).map((r) => r.sourceUrl)).size, 5641);
   const knownUrls = new Set([...DAROOYAB_RECOGNITION_PRODUCTS, ...DAROOYAB_PUBLIC_PRODUCT_FACTS].map((r) => r.sourceUrl));
   const darooyabKeys = new Set([...knownUrls].map((url) => new URL(url).pathname.split('/')[1]));
   const sellerIds = new Set<string>();
@@ -3474,7 +3474,8 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
     ['library-darukade-13758', undefined],
     ['library-darukade-27933', undefined],
     ['library-darukade-26849', undefined],
-    ['library-darukade-11857', undefined],
+    ['library-darukade-15572', undefined],
+    ['library-darukade-16792', undefined],
 ]);
 
 const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
@@ -5291,7 +5292,8 @@ const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
   ['library-darukade-13758', 40],
   ['library-darukade-27933', 120],
   ['library-darukade-26849', 150],
-  ['library-darukade-11857', 120],
+  ['library-darukade-15572', 100],
+  ['library-darukade-16792', 125],
 ];
 
 test('GTIN package photos retain the exact pack count and original credited image', () => {

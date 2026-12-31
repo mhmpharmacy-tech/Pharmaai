@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Draft intake through round 553 (2026-12-31)
+## Draft intake through round 554 (2026-12-31)
 
-3,318 unique retail packages with matching source-linked package photos and printed GTINs; 5,681 total references, including 5,639 source URLs. 1 additional exact package (0 reference-only upgrades in place), 78 since main R531. Main remains 3,240 exact packages and 5,604 total references until milestone merge. AquaGum, Zakhmiran, Sizin and Emsig model GTIN conflicts remain excluded from exact barcode lookup. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+3,319 unique retail packages with matching source-linked package photos and printed GTINs; 5,683 total references, including 5,641 source URLs. Two new exact packages; one previously exact Annab reference quarantined (shared GTIN with differently named Herbectorant and discrepant ingredient listing), remains browse-only. Main remains 3,240 exact packages and 5,604 total references. AquaGum, Zakhmiran, Sizin and Emsig model GTIN conflicts remain excluded from exact barcode lookup. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
