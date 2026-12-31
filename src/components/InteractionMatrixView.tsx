@@ -30,7 +30,7 @@ import {
   sortInteractionsByActionUrgency,
 } from '../utils/pharmacyLogic';
 import { useLanguage } from '../i18n/LanguageContext';
-import { GI_REVIEW_FA, LEGACY_GI, DIET_OPTIONS, togglePatientCondition, evaluateDrugDiseaseInteractions, PATIENT_CONDITION_OPTIONS } from '../utils/drugDiseaseInteractions';
+import { GI_REVIEW_FA, LEGACY_GI, PEDIATRIC_OPTIONS, DIET_OPTIONS, togglePatientCondition, evaluateDrugDiseaseInteractions, PATIENT_CONDITION_OPTIONS } from '../utils/drugDiseaseInteractions';
 
 interface InteractionMatrixViewProps {
   medications: MedicationItem[];
@@ -216,8 +216,11 @@ export function InteractionMatrixView({
               </button>
             </div>
           )}
-          {[PATIENT_CONDITION_OPTIONS, DIET_OPTIONS].map(options => (
+          {[PATIENT_CONDITION_OPTIONS, PEDIATRIC_OPTIONS, DIET_OPTIONS].map(options => (
             <div className="contents" key={options[0].value}>
+              {options === PEDIATRIC_OPTIONS && (
+                <h3 className="mt-2 w-full text-sm font-bold">{locale === 'en' ? 'Children · selected contraindications only' : 'کودکان · فقط موارد منتخب منع مصرف'}</h3>
+              )}
               {options === DIET_OPTIONS && (
                 <h3 className="mt-2 w-full text-sm font-bold">{locale === 'en' ? 'Reported foods and supplements' : 'غذا و مکمل مصرفی'}</h3>
               )}
