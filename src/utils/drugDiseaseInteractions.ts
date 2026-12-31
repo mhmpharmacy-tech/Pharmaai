@@ -11,9 +11,15 @@ export const PEDIATRIC_OPTIONS: PatientConditionOption[] = [
   { value: 'under-two', labelFa: 'کمتر از ۲ سال', labelEn: 'Under 2 years' },
   { value: 'two-to-eleven', labelFa: '۲ تا ۱۱ سال', labelEn: 'Ages 2–11' },
   { value: 'teen-post-tonsil', labelFa: '۱۲ تا ۱۷ سال، برای درد پس از جراحی لوزه یا لوزه سوم', labelEn: 'Ages 12–17, pain after tonsillectomy or adenoidectomy' },
+  { value: 'teen-general', labelFa: '۱۲ تا ۱۷ سال، سایر موارد', labelEn: 'Ages 12–17, other indications' },
 ];
 
-const isPediatric = (value: PatientCondition) => PEDIATRIC_OPTIONS.some(option => option.value === value);
+export const AGE_OPTIONS: PatientConditionOption[] = [
+  ...PEDIATRIC_OPTIONS,
+  { value: 'older-adult', labelFa: 'سالمند ۶۵ سال و بالاتر', labelEn: 'Older adult (65+)' },
+];
+
+const isAge = (value: PatientCondition) => AGE_OPTIONS.some(option => option.value === value);
 
 export const DIET_OPTIONS: PatientConditionOption[] = [
   { value: 'grapefruit', labelFa: 'گریپ‌فروت یا آب آن', labelEn: 'Grapefruit or its juice' },
@@ -80,11 +86,11 @@ const legacyGI: PatientConditionOption = {
   value: LEGACY_GI, labelFa: 'زخم یا خونریزی گوارشی (نیازمند تأیید)', labelEn: 'GI ulcer or bleeding (needs confirmation)',
 };
 
-const screeningOptions = [...PATIENT_CONDITION_OPTIONS, ...DIET_OPTIONS, ...PEDIATRIC_OPTIONS];
+const screeningOptions = [...PATIENT_CONDITION_OPTIONS, ...DIET_OPTIONS, ...AGE_OPTIONS];
 
 export function togglePatientCondition(current: PatientCondition[], value: PatientCondition): PatientCondition[] {
   if (current.includes(value)) return current.filter(c => c !== value);
-  if (isPediatric(value)) return [...current.filter(c => !isPediatric(c)), value];
+  if (isAge(value)) return [...current.filter(c => !isAge(c)), value];
   const opposite = value === 'advanced-kidney-disease' ? 'egfr-30-to-under-45'
     : value === 'egfr-30-to-under-45' ? 'advanced-kidney-disease' : undefined;
   return [...current.filter(c => c !== opposite), value];
@@ -96,8 +102,8 @@ export function restoreConditions(raw: unknown): PatientCondition[] {
     value === LEGACY_GI || screeningOptions.some(option => option.value === value)
   ))];
   // Prefer the youngest reported band if an imported history conflicts.
-  const youngest = PEDIATRIC_OPTIONS.find(option => restored.includes(option.value));
-  return restored.filter(c => (!isPediatric(c) || c === youngest?.value) &&
+  const youngest = AGE_OPTIONS.find(option => restored.includes(option.value));
+  return restored.filter(c => (!isAge(c) || c === youngest?.value) &&
     !(c === 'egfr-30-to-under-45' && restored.includes('advanced-kidney-disease')));
 }
 
@@ -171,7 +177,7 @@ const pediatricOpioids = [
   { label: 'Tramadol', terms: ['tramadol', 'ترامادول', 'ultram'], setId: 'aea56ff9-94ac-47a8-8f15-8790d538973b' },
 ];
 
-const pediatricRules = PEDIATRIC_OPTIONS.flatMap(({ value }) =>
+const pediatricRules = PEDIATRIC_OPTIONS.filter(o => o.value !== 'teen-general').flatMap(({ value }) =>
   pediatricOpioids.map<DrugDiseaseRule>(({ label, terms, setId }) => ({
     id: 'pediatric-' + value + '-' + terms[0], condition: value, medicationTerms: terms,
     severity: 'major', actionLevel: 'contraindicated',
@@ -186,7 +192,60 @@ const pediatricRules = PEDIATRIC_OPTIONS.flatMap(({ value }) =>
   }))
 );
 
+const ageLabels = {
+  zolpidem: { terms: ['zolpidem', 'زولپیدم', 'ambien'], label: 'Ambien CR', setId: '2d934da3-bd77-4470-e063-6294a90a64f5' },
+  metoclopramide: { terms: METOCLOPRAMIDE.medicationTerms, label: 'Reglan', setId: 'de55c133-eb08-4a35-91a2-5dc093027397' },
+  alprazolam: { terms: ['alprazolam', 'آلپرازولام', 'الپرازولام', 'xanax', 'زاناکس'], label: 'Xanax', setId: 'bb5cf72e-3a41-41a8-9a38-80f974eca33f' },
+  diazepam: { terms: ['diazepam', 'دیازپام', 'valium', 'والیوم'], label: 'Valium', setId: '260e2041-2bb3-482f-850e-b5d47a7bdbe6' },
+};
+
+function ageRule(condition: PatientCondition, drug: typeof pediatricOpioids[number],
+  actionLevel: DrugDiseaseRule['actionLevel'], mechanism: string, clinicalEffect: string, management: string,
+  severity: DrugDiseaseRule['severity'] = 'moderate'): DrugDiseaseRule {
+  return {
+    id: 'age-' + condition + '-' + drug.terms[0], condition, medicationTerms: drug.terms,
+    severity,
+    actionLevel, mechanism, clinicalEffect, management,
+    sourceRef: 'DailyMed · ' + drug.label + (condition === 'older-adult' ? ' §8.5' : ' §8.4'),
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=' + drug.setId,
+  };
+}
+
 export const DRUG_DISEASE_RULES: DrugDiseaseRule[] = [
+  {
+    id: 'pediatric-linaclotide', condition: 'under-two', medicationTerms: ['linaclotide', 'لیناکلوتاید', 'لیناکلوتید', 'linzess'],
+    severity: 'major', actionLevel: 'contraindicated',
+    mechanism: 'افزایش ترشح مایع در روده', clinicalEffect: 'خطر کم‌آبی شدید در کودک زیر دو سال.',
+    management: 'مصرف لیناکلوتاید در سن کمتر از دو سال ممنوع است. در صورت مصرف فوراً با مرکز مسمومیت تماس بگیرید.',
+    sourceRef: 'DailyMed · Linzess §4',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09beda19-56d6-4a56-afdc-9a77b70b2ef3',
+  },
+  ...pediatricOpioids.map(drug => ageRule('teen-general', drug, 'monitor',
+    'مهار تنفس', 'ایمنی و اثربخشی در کودکان اثبات نشده است. خطر کاهش تنفس وجود دارد.',
+    'پیش از مصرف، پزشک باید عوامل خطر تنفسی را بررسی کند. برای درد پس از جراحی لوزه یا لوزه سوم مصرف ممنوع است.', 'major')),
+  ...PEDIATRIC_OPTIONS.flatMap(({ value }) => [
+    ageRule(value, ageLabels.metoclopramide, 'avoid', 'مهار گیرنده دوپامین',
+      'خطر اختلال حرکتی و حرکات غیرارادی، و در نوزادان خطر متهموگلوبینمی.',
+      'برچسب رگلان مصرف در کودکان را توصیه نمی‌کند. جایگزین را با پزشک بررسی کنید.'),
+    ageRule(value, ageLabels.zolpidem, 'avoid', 'اثر خواب‌آور مرکزی',
+      'ایمنی و اثربخشی زیر ۱۸ سال اثبات نشده است.',
+      'برچسب آمبین آهسته‌رهش مصرف در کودکان را توصیه نمی‌کند. فرآورده و نیاز درمانی را با پزشک بررسی کنید.'),
+    ageRule(value, ageLabels.alprazolam, 'monitor', 'اثر آرام‌بخش مرکزی',
+      'ایمنی و اثربخشی آلپرازولام در کودکان اثبات نشده است.',
+      'مصرف را با پزشک کودک بررسی کنید. داروی مصرفی را ناگهانی قطع نکنید.'),
+  ]),
+  ageRule('older-adult', ageLabels.metoclopramide, 'adjust', 'کاهش دفع کلیوی',
+    'احتمال حساسیت بیشتر و بروز حرکات غیرارادی دیررس.',
+    'پزشک عملکرد کلیه، مدت درمان و نیاز به کاهش دوز را بررسی کند.'),
+  ageRule('older-adult', ageLabels.zolpidem, 'adjust', 'حساسیت بیشتر به اثر خواب‌آور',
+    'سرگیجه و اختلال تعادل می‌تواند خطر زمین‌خوردن را افزایش دهد.',
+    'نوع رهش و دوز مناسب سالمند را با پزشک بررسی کنید.'),
+  ageRule('older-adult', ageLabels.alprazolam, 'adjust', 'کاهش پاکسازی آلپرازولام',
+    'افزایش سطح دارو و خواب‌آلودگی محتمل است.',
+    'دوز شروع کمتر و افزایش تدریجی را با پزشک بررسی کنید. دارو را ناگهانی قطع نکنید.'),
+  ageRule('older-adult', ageLabels.diazepam, 'monitor', 'تجمع دیازپام و متابولیت فعال در مصرف طولانی',
+    'خطر خواب‌آلودگی طولانی و اختلال تعادل، به‌ویژه در اختلال کلیه.',
+    'عملکرد کلیه، مدت مصرف و خطر سقوط را با پزشک مرور کنید. دارو را ناگهانی قطع نکنید.'),
   ...pediatricRules,
   {
     id: 'pediatric-promethazine', condition: 'under-two', medicationTerms: ['promethazine', 'پرومتازین', 'phenergan'],
@@ -559,7 +618,7 @@ export function evaluateDrugDiseaseInteractions(
       (rule.systemicOnly && selectedConditions.has('active-peptic-ulcer')))) continue;
     const conditionOption = rule.condition === LEGACY_GI ? legacyGI : screeningOptions.find((option) => option.value === rule.condition)!;
     for (const medication of medications) {
-      const oralLabel = rule.condition === 'pregnancy' || rule.condition === 'breastfeeding' || isPediatric(rule.condition);
+      const oralLabel = rule.condition === 'pregnancy' || rule.condition === 'breastfeeding' || isAge(rule.condition);
       const route = rule.systemicOnly || oralLabel ? diseaseRuleRoute(medication) : undefined;
       if (rule.systemicOnly && route === 'local') continue;
       if (!medicationMatchesKeywords(medication, rule.medicationTerms)) continue;
