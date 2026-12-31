@@ -405,3 +405,58 @@ test('renal bands survive history restore and select distinct combination alerts
   assert.deepEqual(severe.map(a => a.actionLevel).sort(), ['adjust', 'contraindicated']);
   assert.equal(evaluateDrugDiseaseInteractions([med('Ibuprofen')], [mid, 'chronic-kidney-disease']).length, 1);
 });
+
+test('pediatric contraindications respect age, surgical context, combinations and restored history', () => {
+  const drugs = [med('Paracetamol + Codeine'), med('Tramadol'), med('Promethazine')];
+  const infant = restoreConditions(['two-to-eleven', 'under-two', 'asthma']);
+  assert.deepEqual(infant, ['under-two', 'asthma']);
+  const alerts = evaluateDrugDiseaseInteractions(drugs, infant);
+  assert.equal(alerts.length, 3);
+  assert.ok(alerts.every(a => a.actionLevel === 'contraindicated' && a.sourceUrl));
+  const child = togglePatientCondition(infant, 'two-to-eleven');
+  assert.deepEqual(child, ['asthma', 'two-to-eleven']);
+  assert.equal(evaluateDrugDiseaseInteractions(drugs, child).length, 2);
+  const teen = togglePatientCondition(child, 'teen-post-tonsil');
+  const postOp = evaluateDrugDiseaseInteractions(drugs, teen);
+  assert.equal(postOp.length, 2);
+  assert.ok(postOp.every(a => a.management.includes('جراحی لوزه')));
+  assert.deepEqual(evaluateDrugDiseaseInteractions(drugs, togglePatientCondition(teen, 'teen-post-tonsil')), []);
+});
+
+test('age screening separates teen precautions, infant contraindications and older adult reviews', () => {
+  const opioid = med('Codeine');
+  assert.equal(evaluateDrugDiseaseInteractions([opioid], ['teen-general'])[0].actionLevel, 'monitor');
+  assert.equal(evaluateDrugDiseaseInteractions([opioid], ['teen-post-tonsil'])[0].actionLevel, 'contraindicated');
+  assert.equal(evaluateDrugDiseaseInteractions([med('Linzess')], ['under-two'])[0].actionLevel, 'contraindicated');
+  assert.deepEqual(evaluateDrugDiseaseInteractions([med('Linzess')], ['two-to-eleven']), []);
+  const older = togglePatientCondition(['asthma', 'teen-general'], 'older-adult');
+  assert.deepEqual(older, ['asthma', 'older-adult']);
+  assert.deepEqual(togglePatientCondition(older, 'under-two'), ['asthma', 'under-two']);
+  const drugs = ['Xanax', 'Diazepam', 'Ambien CR', 'Reglan'].map(name => med(name));
+  const alerts = evaluateDrugDiseaseInteractions(drugs, older);
+  assert.equal(alerts.length, 4);
+  assert.ok(alerts.every(a => a.sourceRef.endsWith('§8.5') && a.sourceUrl && a.actionLevel !== 'contraindicated'));
+  assert.equal(evaluateDrugDiseaseInteractions([med('Reglan')], ['teen-general'])[0].actionLevel, 'avoid');
+});
+
+test('precise child bands preserve broader rules and avoid definitive legacy age guesses', () => {
+  const screen = (drug: string, age: string) =>
+    evaluateDrugDiseaseInteractions([med(drug)], restoreConditions([age]));
+  for (const [drug, below, above, legacy] of [
+    ['Bentyl', 'under-six-months', 'six-to-23-months', 'under-two'],
+    ['Lomotil', 'two-to-five', 'six-to-eleven', 'two-to-eleven'],
+  ]) {
+    assert.equal(screen(drug, below)[0].actionLevel, 'contraindicated');
+    assert.equal(screen(drug, legacy)[0].actionLevel, 'monitor');
+    assert.deepEqual(screen(drug, above), []);
+  }
+  for (const age of ['under-six-months', 'six-to-23-months', 'two-to-five', 'six-to-eleven']) {
+    assert.equal(screen('Codeine', age)[0].actionLevel, 'contraindicated');
+    assert.equal(screen('Belsomra', age)[0].actionLevel, 'monitor');
+  }
+  assert.deepEqual(togglePatientCondition(['two-to-eleven', 'asthma'], 'two-to-five'), ['asthma', 'two-to-five']);
+  const older = ['Neurontin', 'Lyrica', 'Cymbalta', 'Lunesta', 'Quviviq', 'Belsomra'].flatMap(name => screen(name, 'older-adult'));
+  assert.equal(older.length, 6);
+  assert.equal(new Set(older.map(a => a.sourceUrl)).size, 6);
+  assert.ok(older.every(a => a.sourceRef.includes('§8.5') && a.actionLevel !== 'contraindicated'));
+});

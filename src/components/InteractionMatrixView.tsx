@@ -30,7 +30,7 @@ import {
   sortInteractionsByActionUrgency,
 } from '../utils/pharmacyLogic';
 import { useLanguage } from '../i18n/LanguageContext';
-import { GI_REVIEW_FA, LEGACY_GI, DIET_OPTIONS, togglePatientCondition, evaluateDrugDiseaseInteractions, PATIENT_CONDITION_OPTIONS } from '../utils/drugDiseaseInteractions';
+import { GI_REVIEW_FA, LEGACY_GI, AGE_OPTIONS, DIET_OPTIONS, togglePatientCondition, evaluateDrugDiseaseInteractions, PATIENT_CONDITION_OPTIONS } from '../utils/drugDiseaseInteractions';
 
 interface InteractionMatrixViewProps {
   medications: MedicationItem[];
@@ -216,13 +216,17 @@ export function InteractionMatrixView({
               </button>
             </div>
           )}
-          {[PATIENT_CONDITION_OPTIONS, DIET_OPTIONS].map(options => (
+          {[PATIENT_CONDITION_OPTIONS, AGE_OPTIONS, DIET_OPTIONS].map(options => (
             <div className="contents" key={options[0].value}>
+              {options === AGE_OPTIONS && (
+                <h3 className="mt-2 w-full text-sm font-bold">{locale === 'en' ? 'Age · selected pediatric and older adult warnings' : 'گروه سنی · هشدارهای منتخب کودکان و سالمندان'}</h3>
+              )}
               {options === DIET_OPTIONS && (
                 <h3 className="mt-2 w-full text-sm font-bold">{locale === 'en' ? 'Reported foods and supplements' : 'غذا و مکمل مصرفی'}</h3>
               )}
               {options.map((option) => {
                 const selected = conditions.includes(option.value);
+                if (!selected && (option.value === 'under-two' || option.value === 'two-to-eleven')) return null;
                 return (
                   <label key={option.value} className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium ${selected ? 'border-teal-700 bg-teal-50 text-teal-900' : 'border-slate-200 bg-white text-slate-700'}`}>
                     <input

@@ -520,3 +520,24 @@ test('diet selections survive restore and show linked findings in screening and 
   assert.deepEqual(evaluateDrugDiseaseInteractions([topical], conditions), []);
   assert.deepEqual(evaluateDrugDiseaseInteractions(medications, ['high-tyramine']), []);
 });
+
+test('restored older adult and child selections show label-specific guidance in screening and print', () => {
+  const drug = { ...metformin, genericName: 'Reglan', persianName: '', brandName: '', dosageForm: 'tablet' };
+  const medications = [drug];
+  for (const age of ['older-adult', 'two-to-eleven']) {
+    const conditions = restoreConditions([age, age]);
+    assert.deepEqual(conditions, [age]);
+    const matrix = renderToStaticMarkup(createElement(InteractionMatrixView, {
+      medications, interactions: [], conditions, isChecking: false, onRecheckWithAi: async () => {},
+    }));
+    const print = renderToStaticMarkup(createElement(ClinicalPrintReport, {
+      mode: 'full', medications, selectedMedication: drug, interactions: [], patientConditions: conditions,
+      riskSummary: { totalMedications: 1, majorCount: 0, moderateCount: 1, minorCount: 0, highAlertCount: 0, overallLevel: 'unverified' },
+      clinicalSummary: '',
+    }));
+    for (const html of [matrix, print]) {
+      assert.ok(html.includes(age === 'older-adult' ? 'نیاز به کاهش دوز' : 'مصرف در کودکان را توصیه نمی‌کند'));
+      assert.ok(html.includes('de55c133-eb08-4a35-91a2-5dc093027397'));
+    }
+  }
+});

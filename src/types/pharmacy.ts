@@ -10,6 +10,15 @@ export type InteractionSeverity = 'major' | 'moderate' | 'minor';
 export type SeverityFilter = 'all' | InteractionSeverity;
 
 export type PatientCondition =
+  | 'teen-general'
+  | 'older-adult'
+  | 'under-six-months'
+  | 'six-to-23-months'
+  | 'two-to-five'
+  | 'six-to-eleven'
+  | 'under-two'
+  | 'two-to-eleven'
+  | 'teen-post-tonsil'
   | 'grapefruit'
   | 'high-tyramine'
   | 'st-johns-wort'
