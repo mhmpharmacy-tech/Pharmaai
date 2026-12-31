@@ -8,8 +8,12 @@ export interface PatientConditionOption {
 }
 
 export const PEDIATRIC_OPTIONS: PatientConditionOption[] = [
-  { value: 'under-two', labelFa: 'کمتر از ۲ سال', labelEn: 'Under 2 years' },
-  { value: 'two-to-eleven', labelFa: '۲ تا ۱۱ سال', labelEn: 'Ages 2–11' },
+  { value: 'under-six-months', labelFa: 'کمتر از ۶ ماه', labelEn: 'Under 6 months' },
+  { value: 'under-two', labelFa: 'کمتر از ۲ سال (سن را تأیید کنید)', labelEn: 'Under 2 years (confirm age)' },
+  { value: 'six-to-23-months', labelFa: '۶ تا ۲۳ ماه', labelEn: '6–23 months' },
+  { value: 'two-to-five', labelFa: '۲ تا ۵ سال', labelEn: 'Ages 2–5' },
+  { value: 'two-to-eleven', labelFa: '۲ تا ۱۱ سال (سن را تأیید کنید)', labelEn: 'Ages 2–11 (confirm age)' },
+  { value: 'six-to-eleven', labelFa: '۶ تا ۱۱ سال', labelEn: 'Ages 6–11' },
   { value: 'teen-post-tonsil', labelFa: '۱۲ تا ۱۷ سال، برای درد پس از جراحی لوزه یا لوزه سوم', labelEn: 'Ages 12–17, pain after tonsillectomy or adenoidectomy' },
   { value: 'teen-general', labelFa: '۱۲ تا ۱۷ سال، سایر موارد', labelEn: 'Ages 12–17, other indications' },
 ];
@@ -193,6 +197,12 @@ const pediatricRules = PEDIATRIC_OPTIONS.filter(o => o.value !== 'teen-general')
 );
 
 const ageLabels = {
+  eszopiclone: { terms: ['eszopiclone', 'اسزوپیکلون', 'ازوپیکلون', 'lunesta'], label: 'LUNESTA', setId: '3821f4b7-a3c8-4920-ba80-18aa96532c09' },
+  suvorexant: { terms: ['suvorexant', 'سوورکسانت', 'سوورکسنت', 'belsomra'], label: 'BELSOMRA', setId: 'e5b72731-1acb-45b7-9c13-290ad12d3951' },
+  daridorexant: { terms: ['daridorexant', 'داریدورکسانت', 'داریدورکسنت', 'quviviq'], label: 'QUVIVIQ', setId: '3a2d1503-b816-40c9-9fac-7e03c5a3bcef' },
+  gabapentin: { terms: ['gabapentin', 'گاباپنتین', 'نورونتین', 'neurontin'], label: 'NEURONTIN', setId: '97935fd9-1d4a-43b6-a5d9-de994591187b' },
+  pregabalin: { terms: ['pregabalin', 'پرگابالین', 'لیریکا', 'lyrica'], label: 'LYRICA', setId: 'd4734e7d-5079-455e-8ff5-8f4539c998a9' },
+  duloxetine: { terms: ['duloxetine', 'دولوکستین', 'سیمبالتا', 'cymbalta'], label: 'CYMBALTA', setId: '00acd9e9-b26a-4626-949e-112ecd2f27e6' },
   zolpidem: { terms: ['zolpidem', 'زولپیدم', 'ambien'], label: 'Ambien CR', setId: '2d934da3-bd77-4470-e063-6294a90a64f5' },
   metoclopramide: { terms: METOCLOPRAMIDE.medicationTerms, label: 'Reglan', setId: 'de55c133-eb08-4a35-91a2-5dc093027397' },
   alprazolam: { terms: ['alprazolam', 'آلپرازولام', 'الپرازولام', 'xanax', 'زاناکس'], label: 'Xanax', setId: 'bb5cf72e-3a41-41a8-9a38-80f974eca33f' },
@@ -211,19 +221,56 @@ function ageRule(condition: PatientCondition, drug: typeof pediatricOpioids[numb
   };
 }
 
+const infantBands: PatientCondition[] = ['under-six-months', 'under-two', 'six-to-23-months'];
+const lomotilBands: PatientCondition[] = [...infantBands, 'two-to-five', 'two-to-eleven'];
+
 export const DRUG_DISEASE_RULES: DrugDiseaseRule[] = [
-  {
-    id: 'pediatric-linaclotide', condition: 'under-two', medicationTerms: ['linaclotide', 'لیناکلوتاید', 'لیناکلوتید', 'linzess'],
+  ...(['under-six-months', 'under-two'] as const).map<DrugDiseaseRule>(condition => ({
+    id: 'dicyclomine-' + condition, condition, medicationTerms: ['dicyclomine', 'dicycloverine', 'bentyl', 'دی سیکلومین', 'دیسیکلومین'],
+    severity: 'major', actionLevel: condition === 'under-two' ? 'monitor' : 'contraindicated',
+    mechanism: 'اثر آنتی‌کولینرژیک', clinicalEffect: 'خطر عوارض شدید از جمله اختلال تنفس در شیرخوار.',
+    management: 'سن دقیق را بررسی کنید. مصرف دی‌سیکلومین در شیرخوار زیر ۶ ماه ممنوع است.',
+    sourceRef: 'DailyMed · Dicyclomine §4',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=da82cb46-7b4b-1ef5-e053-2a95a90ad10d',
+  })),
+  ...lomotilBands.map<DrugDiseaseRule>(condition => ({
+    id: 'lomotil-' + condition, condition, medicationTerms: ['lomotil', 'لوموتیل', 'diphenoxylate', 'دیفنوکسیلات'],
+    severity: 'major', actionLevel: condition === 'two-to-eleven' ? 'monitor' : 'contraindicated',
+    mechanism: 'مهار سیستم عصبی مرکزی', clinicalEffect: 'خطر افت هوشیاری و سرکوب تنفس.',
+    management: 'سن و ترکیب فرآورده را بررسی کنید. مصرف دیفنوکسیلات همراه آتروپین در کودکان زیر ۶ سال ممنوع است.',
+    sourceRef: 'DailyMed · Lomotil contraindications',
+    sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f170584a-1072-4fd7-b1dc-6756703483b9',
+  })),
+  ...infantBands.map<DrugDiseaseRule>(value => ({
+    id: 'pediatric-linaclotide-' + value, condition: value, medicationTerms: ['linaclotide', 'لیناکلوتاید', 'لیناکلوتید', 'linzess'],
     severity: 'major', actionLevel: 'contraindicated',
     mechanism: 'افزایش ترشح مایع در روده', clinicalEffect: 'خطر کم‌آبی شدید در کودک زیر دو سال.',
     management: 'مصرف لیناکلوتاید در سن کمتر از دو سال ممنوع است. در صورت مصرف فوراً با مرکز مسمومیت تماس بگیرید.',
     sourceRef: 'DailyMed · Linzess §4',
     sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09beda19-56d6-4a56-afdc-9a77b70b2ef3',
-  },
+  })),
   ...pediatricOpioids.map(drug => ageRule('teen-general', drug, 'monitor',
     'مهار تنفس', 'ایمنی و اثربخشی در کودکان اثبات نشده است. خطر کاهش تنفس وجود دارد.',
     'پیش از مصرف، پزشک باید عوامل خطر تنفسی را بررسی کند. برای درد پس از جراحی لوزه یا لوزه سوم مصرف ممنوع است.', 'major')),
+  ageRule('older-adult', ageLabels.eszopiclone, 'adjust', 'کاهش سرعت دفع',
+    'افزایش مواجهه و احتمال خواب‌آلودگی روز بعد.', 'نیاز به کاهش دوز را با پزشک بررسی کنید.'),
+  ageRule('older-adult', ageLabels.suvorexant, 'monitor', 'کاهش هوشیاری',
+    'احتمال خواب‌آلودگی و زمین‌خوردن.', 'خطر سقوط و مصرف سایر داروهای آرام‌بخش را بررسی کنید.'),
+  ageRule('older-adult', ageLabels.daridorexant, 'monitor', 'کاهش هوشیاری',
+    'احتمال خستگی و سقوط.', 'خطر زمین‌خوردن را بررسی کنید. سن به‌تنهایی نیاز به تغییر دوز ایجاد نمی‌کند.'),
+  ageRule('older-adult', ageLabels.gabapentin, 'adjust', 'کاهش دفع کلیوی',
+    'احتمال عدم تعادل و ورم اندام‌ها.', 'پزشک عملکرد کلیه و تناسب دوز گاباپنتین را بررسی کند.'),
+  ageRule('older-adult', ageLabels.pregabalin, 'monitor', 'عوارض عصبی',
+    'افزایش احتمال سرگیجه، گیجی و اختلال تعادل.', 'وضعیت تعادل، خطر سقوط و عملکرد کلیه را بررسی کنید.'),
+  ageRule('older-adult', ageLabels.duloxetine, 'monitor', 'احتمال اختلال تنظیم آب و سدیم',
+    'افزایش خطر کاهش سدیم خون.', 'در صورت گیجی، ضعف یا اختلال تعادل، ارزیابی پزشکی و بررسی سدیم لازم است.'),
   ...PEDIATRIC_OPTIONS.flatMap(({ value }) => [
+    ageRule(value, ageLabels.eszopiclone, 'monitor', 'اثر خواب‌آور مرکزی',
+      'ایمنی و اثربخشی در کودکان ثابت نشده است.', 'پیش از مصرف، علت تجویز و گزینه‌های جایگزین را با پزشک کودک بررسی کنید.'),
+    ageRule(value, ageLabels.suvorexant, 'monitor', 'اثر خواب‌آور مرکزی',
+      'ایمنی و اثربخشی در کودکان ثابت نشده است.', 'پیش از مصرف، علت تجویز و گزینه‌های جایگزین را با پزشک کودک بررسی کنید.'),
+    ageRule(value, ageLabels.daridorexant, 'monitor', 'اثر خواب‌آور مرکزی',
+      'ایمنی و اثربخشی در کودکان ثابت نشده است.', 'پیش از مصرف، علت تجویز و گزینه‌های جایگزین را با پزشک کودک بررسی کنید.'),
     ageRule(value, ageLabels.metoclopramide, 'avoid', 'مهار گیرنده دوپامین',
       'خطر اختلال حرکتی و حرکات غیرارادی، و در نوزادان خطر متهموگلوبینمی.',
       'برچسب رگلان مصرف در کودکان را توصیه نمی‌کند. جایگزین را با پزشک بررسی کنید.'),
@@ -247,14 +294,14 @@ export const DRUG_DISEASE_RULES: DrugDiseaseRule[] = [
     'خطر خواب‌آلودگی طولانی و اختلال تعادل، به‌ویژه در اختلال کلیه.',
     'عملکرد کلیه، مدت مصرف و خطر سقوط را با پزشک مرور کنید. دارو را ناگهانی قطع نکنید.'),
   ...pediatricRules,
-  {
-    id: 'pediatric-promethazine', condition: 'under-two', medicationTerms: ['promethazine', 'پرومتازین', 'phenergan'],
+  ...infantBands.map<DrugDiseaseRule>(value => ({
+    id: 'pediatric-promethazine-' + value, condition: value, medicationTerms: ['promethazine', 'پرومتازین', 'phenergan'],
     severity: 'major', actionLevel: 'contraindicated',
     mechanism: 'مهار تنفس', clinicalEffect: 'خطر کاهش تنفس مرگ‌بار در کودک زیر دو سال.',
     management: 'مصرف پرومتازین خوراکی زیر دو سال ممنوع است. در صورت مصرف فوراً با مرکز مسمومیت یا اورژانس تماس بگیرید.',
     sourceRef: 'DailyMed · Promethazine contraindications',
     sourceUrl: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d9cb1a44-d646-d9e9-e053-2995a90a24ff',
-  },
+  })),
   {
     id: 'diet-grapefruit-simvastatin', condition: 'grapefruit', medicationTerms: ['simvastatin', 'سیمواستاتین', 'زوکور', 'zocor'],
     severity: 'major', actionLevel: 'avoid', systemicOnly: true,
