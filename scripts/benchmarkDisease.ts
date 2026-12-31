@@ -5,6 +5,11 @@ import type { MedicationItem, PatientCondition } from '../src/types/pharmacy';
 
 type Group = [PatientCondition, string[], string[]];
 const groups: Group[] = [
+  ['under-two', ['Linzess', 'لیناکلوتاید', 'Reglan', 'زولپیدم', 'Xanax'], ['Linzesslike']],
+  ['two-to-eleven', ['Ambien CR', 'متوکلوپرامید', 'آلپرازولام'], ['Linzess']],
+  ['teen-general', ['Codeine', 'Tramadol', 'Reglan', 'Zolpidem', 'زاناکس'], ['Codeinelike']],
+  ['teen-post-tonsil', ['Reglan', 'Ambien', 'Xanax'], ['Xanaxlike']],
+  ['older-adult', ['Diazepam', 'والیوم', 'Xanax', 'آلپرازولام', 'Reglan', 'زولپیدم'], ['Diazepamlike', 'Linzess']],
   ['under-two', ['Promethazine', 'پرومتازین', 'Codeine', 'ترامادول'], ['Promethazinelike']],
   ['two-to-eleven', ['Acetaminophen + Codeine', 'Tramadol', 'کدئین'], ['Codeinelike']],
   ['teen-post-tonsil', ['Codeine sulfate', 'Ultram', 'ترامادول'], ['Tramadollike']],

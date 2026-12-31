@@ -422,3 +422,19 @@ test('pediatric contraindications respect age, surgical context, combinations an
   assert.ok(postOp.every(a => a.management.includes('جراحی لوزه')));
   assert.deepEqual(evaluateDrugDiseaseInteractions(drugs, togglePatientCondition(teen, 'teen-post-tonsil')), []);
 });
+
+test('age screening separates teen precautions, infant contraindications and older adult reviews', () => {
+  const opioid = med('Codeine');
+  assert.equal(evaluateDrugDiseaseInteractions([opioid], ['teen-general'])[0].actionLevel, 'monitor');
+  assert.equal(evaluateDrugDiseaseInteractions([opioid], ['teen-post-tonsil'])[0].actionLevel, 'contraindicated');
+  assert.equal(evaluateDrugDiseaseInteractions([med('Linzess')], ['under-two'])[0].actionLevel, 'contraindicated');
+  assert.deepEqual(evaluateDrugDiseaseInteractions([med('Linzess')], ['two-to-eleven']), []);
+  const older = togglePatientCondition(['asthma', 'teen-general'], 'older-adult');
+  assert.deepEqual(older, ['asthma', 'older-adult']);
+  assert.deepEqual(togglePatientCondition(older, 'under-two'), ['asthma', 'under-two']);
+  const drugs = ['Xanax', 'Diazepam', 'Ambien CR', 'Reglan'].map(name => med(name));
+  const alerts = evaluateDrugDiseaseInteractions(drugs, older);
+  assert.equal(alerts.length, 4);
+  assert.ok(alerts.every(a => a.sourceRef.endsWith('§8.5') && a.sourceUrl && a.actionLevel !== 'contraindicated'));
+  assert.equal(evaluateDrugDiseaseInteractions([med('Reglan')], ['teen-general'])[0].actionLevel, 'avoid');
+});
