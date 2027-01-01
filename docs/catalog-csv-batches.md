@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 604 (2027-01-01)
+## Draft intake through round 605 (2027-01-01)
 
-3,514 unique retail packages with matching source-linked package photos and printed GTINs; 5,880 total references, including 5,838 source URLs. Ninety-two additional exact packages since the R585 main checkpoint, including four from R604; all earlier references retained. AquaGum, Zakhmiran, Sizin, Emsig, Annab/Herbectorant, Optimacast, Voche cleansing foam and Ditron hair mask GTIN conflicts remain outside exact lookup. Package observations, not current official market approval or clinical validation. Software tests deferred until catalogue completion.
+3,516 unique retail packages with matching source-linked package photos and printed GTINs; 5,882 total references, including 5,840 source URLs. Two newly verified exact retailer packages; main remains at 3,514 exact packages and 5,880 references until the next merge checkpoint. AquaGum, Zakhmiran, Sizin, Emsig, Annab/Herbectorant, Optimacast, Voche cleansing foam and Ditron hair mask GTIN conflicts remain outside exact lookup. Package observations, not current official market approval or clinical validation. Software tests deferred until catalogue completion.
 
 ## Merged intake through round 378
 
