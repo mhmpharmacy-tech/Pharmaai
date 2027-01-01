@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Draft intake through round 606 (2027-01-01)
+## Draft intake through round 607 (2027-01-01)
 
-3,522 unique retail packages with matching source-linked package photos and printed GTINs; 5,888 total references, including 5,846 source URLs. Eight newly verified exact retailer packages after R604; main remains at 3,514 exact packages and 5,880 references until the next merge checkpoint. AquaGum, Zakhmiran, Sizin, Emsig, Annab/Herbectorant, Optimacast, Voche cleansing foam and Ditron hair mask GTIN conflicts remain outside exact lookup. Package observations, not current official market approval or clinical validation. Software tests deferred until catalogue completion.
+3,527 unique retail packages with matching source-linked package photos and printed GTINs; 5,893 total references, including 5,851 source URLs. Thirteen newly verified exact retailer packages after R604; main remains at 3,514 exact packages and 5,880 references until the next merge checkpoint. AquaGum, Zakhmiran, Sizin, Emsig, Annab/Herbectorant, Optimacast, Voche cleansing foam and Ditron hair mask GTIN conflicts remain outside exact lookup. Package observations, not current official market approval or clinical validation. Software tests deferred until catalogue completion.
 
 ## Merged intake through round 378
 
