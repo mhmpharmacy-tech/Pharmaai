@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Draft intake through round 636 (2027-01-01)
+## Draft intake through round 637 (2027-01-01)
 
-3,661 unique retail packages with matching source-linked package photos and printed GTINs; 6,028 browse-only references, including 5,986 source URLs. Main (merged R625): 3,605 unique packages / 5,971 references. Four newly verified exact packages, net +56 versus main. All prior quarantines preserved, including Misswake Snowman Tutti Frutti Gel and Stitch Kids strawberry conflicting code. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
+3,667 unique retail packages with matching source-linked package photos and printed GTINs; 6,034 browse-only references, including 5,992 source URLs. Main (merged R625): 3,605 unique packages / 5,971 references. Six newly verified exact packages, net +62 versus main. All prior quarantines preserved, including Misswake Snowman Tutti Frutti Gel and Stitch Kids strawberry conflicting code. Retailer observations, not current official market approval or clinical validation. Software tests are deferred until catalogue completion.
 
 ## Merged intake through round 378
 
