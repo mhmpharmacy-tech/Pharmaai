@@ -51,7 +51,8 @@ const EXACT_EXTERNAL_PACKAGE_PHOTOS = new Map<string, string>([
   ["https://ofoghdarou.com/_m/85cc16ca22d4263d-1193.webp", "06269470800389"],
   ["https://ofoghdarou.com/_m/c300d2d0a432b156-1193.webp", "06269470800396"],
   ["https://hakimtejarat.com/fa/wp-content/uploads/2023/06/Hakim-Tejarat-Sahand-Anty-Dia-30-Caps.jpg", "06263543700064"],
-  ["https://www.darooyab.ir/Content/BrandMultimedia/image/b18346d4-5ea5-4dde-b08c-288c69c8cd52_omper20_47_11zon.webp", "06260094353053"]
+  ["https://www.darooyab.ir/Content/BrandMultimedia/image/b18346d4-5ea5-4dde-b08c-288c69c8cd52_omper20_47_11zon.webp", "06260094353053"],
+  ["https://morvabon.com/wp-content/uploads/2026/08/%D8%A2%D9%81%DB%8C%D8%B3-%D8%A8%D9%84%DB%8C%DA%86%DB%8C%D9%86%DA%AF-%D9%BE%D8%B1%D9%88-%D9%85%D8%B1%D9%88%D8%A7%D8%A8%D9%86-Morva-Bleach-Office-Pro-Morvabon-scaled.webp", "06269533000916"]
 ]);
 
 export function isSafeCataloguePhotoUrl(url?: string): boolean {
