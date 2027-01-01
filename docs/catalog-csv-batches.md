@@ -14,9 +14,9 @@ For staging, map permitted source data to the template fields: `source` (`pharma
 
 Staging keeps each canonical package once across sources, excludes packages already mapped to a reviewed `pharmaai` record, retains all eligible source references for new packages, and sorts IDs before splitting into files of 5,000 unique packages (the last file may be smaller). Conflicting mappings quarantine affected packages, and unresolved/invalid rows are separated in `needs-review.csv`. The output folder must be new. The script does not add products to the application, validate clinical facts, attest source completeness, or publish anything. Keep private source exports and staging output out of Git. The [comparative benchmark](catalog-size-benchmark.md) separately requires three complete, comparable snapshots.
 
-## Merged intake through round 644 (2027-01-01)
+## Draft intake through round 645 (2027-01-01)
 
-3,696 unique retail packages with matching source-linked package photos and original printed linear GTINs; 6,063 browse-only references including 6,021 source URLs. Net 91 additional exact packages since main R625 (92 new exact packages and one prior GTIN quarantined), with 92 added reference rows. All prior conflict quarantines preserved. Retailer observations, not current official market approval or clinical validation. Software tests remain deferred until catalogue completion.
+3,700 unique retail packages with matching source-linked package photos and original printed linear GTINs; 6,067 reference rows including 6,025 source URLs. Four additional exact packages since merged main R644 (3,696 packages / 6,063 references). All prior GTIN quarantines preserved. Retailer observations, not current official market approval or clinical validation. Software tests remain deferred until catalogue completion.
 
 ## Merged intake through round 378
 
