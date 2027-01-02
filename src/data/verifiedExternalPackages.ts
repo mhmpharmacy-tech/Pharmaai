@@ -482,10 +482,9 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "form": "قرص",
     "strength": "250 mg + 65 mg + 250 mg per tablet",
     "packCount": 14,
-    "gtinOnLabel": "06269470803793",
     "packagePhotoUrl": "https://ofoghdarou.com/_m/8bb2ce7a340a4dc0.webp",
-    "alsoObservedInPhoto": true,
-    "reviewNote": "Official manufacturer exact carton and bottle photograph; original carton EAN 6269470803793 manually corroborated and checksum valid; clean exact front and original commercial linear in same image, without individualized dates/lot/serial. Printed 14 tablets. Package identity only, not clinical/regulatory validation."
+    "alsoObservedInPhoto": false,
+    "reviewNote": "HOLD: R514 review used the same official composite URL as front and barcode witness; no separate clean physical front and original printed commercial linear pair established. Historical candidate 06269470803793 not exact eligible pending independent exact 14-tablet presentation evidence. Keep 14 and 20 presentations distinct; no claim that the historical code is wrong. Browse source retained, not clinical or regulatory validation."
   },
   {
     "id": "library-manufacturer-ofogh-opheen-period-pain-14",
@@ -499,10 +498,9 @@ export const VERIFIED_EXTERNAL_PACKAGES: readonly ObservedCatalogAddition[] = [
     "form": "قرص",
     "strength": "500 mg + 65 mg per tablet",
     "packCount": 14,
-    "gtinOnLabel": "06269470803816",
     "packagePhotoUrl": "https://ofoghdarou.com/_m/3dfecaac3fc95459.webp",
-    "alsoObservedInPhoto": true,
-    "reviewNote": "Official manufacturer exact carton and bottle photograph; original carton EAN 6269470803816 manually corroborated and checksum valid; clean exact front and original commercial linear in same image, without individualized dates/lot/serial. Printed 14 tablets. Package identity only, not clinical/regulatory validation."
+    "alsoObservedInPhoto": false,
+    "reviewNote": "HOLD: R514 review used the same official composite URL as front and barcode witness; no separate clean physical front and original printed commercial linear pair established. Historical candidate 06269470803816 not exact eligible pending independent exact 14-tablet presentation evidence. Keep 14 and 20 presentations distinct; no claim that the historical code is wrong. Browse source retained, not clinical or regulatory validation."
   },
   {
     "id": "library-manufacturer-hakim-tejarat-cynacare-300mg-30",

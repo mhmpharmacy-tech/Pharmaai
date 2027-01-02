@@ -169,8 +169,6 @@ const EXPECTED_GTIN_PACK_COUNTS = new Map<string, number | undefined>([
     ["library-manufacturer-hakim-tejarat-cynacare-300mg-30", 30],
     ["library-manufacturer-hakim-tejarat-liveraid-600mg-30", 30],
     ["library-manufacturer-hakim-tejarat-donnacare-500mg-30", 30],
-    ["library-manufacturer-ofogh-opheen-migraine-14", 14],
-    ["library-manufacturer-ofogh-opheen-period-pain-14", 14],
     ["library-manufacturer-ofogh-opheen-acetaminophen-500mg-14", 14],
     ["library-manufacturer-ofogh-domperion-suspension-120ml", undefined],
     ["library-manufacturer-ofogh-formodil-inhalation-capsules-60", 60],
@@ -5942,6 +5940,13 @@ const EXPECTED_GTIN_VOLUMES: ReadonlyArray<readonly [string, number]> = [
   ['library-darukade-33425', 30],
 ];
 
+test('Opheen evidence holds retain distinct browse references without exact GTINs', () => {
+  const held = rows.filter(r => ['library-manufacturer-ofogh-opheen-migraine-14', 'library-manufacturer-ofogh-opheen-period-pain-14'].includes(r.id));
+  assert.equal(held.length, 2);
+  assert.ok(held.every(r => r.packCount === 14 && !r.gtinOnLabel && r.alsoObservedInPhoto === false));
+  assert.equal(rows.find(r => r.id === 'library-manufacturer-ofogh-opheen-acetaminophen-500mg-14')?.gtinOnLabel, '06269470803779');
+});
+
 test('GTIN package photos retain the exact pack count and original credited image', () => {
   const withPhotos = rows.filter(r => r.gtinOnLabel);
   // Compare every independently recorded identity/count without imposing intake order.
@@ -5985,8 +5990,6 @@ test('GTIN package photos retain the exact pack count and original credited imag
     else if (r.id === "library-manufacturer-ofogh-domperion-suspension-120ml") assert.equal(r.packagePhotoUrl, "https://ofoghdarou.com/_m/fccb5aec87a50cc0.webp");
     else if (r.id === "library-manufacturer-ofogh-formodil-inhalation-capsules-60") assert.equal(r.packagePhotoUrl, "https://ofoghdarou.com/_m/13ef76fdcbfd0dc2.webp");
     else if (r.id === "library-manufacturer-ofogh-opheen-acetaminophen-500mg-14") assert.equal(r.packagePhotoUrl, "https://ofoghdarou.com/_m/aa1944e4cc5ecfb1-480.webp");
-    else if (r.id === "library-manufacturer-ofogh-opheen-migraine-14") assert.equal(r.packagePhotoUrl, "https://ofoghdarou.com/_m/8bb2ce7a340a4dc0.webp");
-    else if (r.id === "library-manufacturer-ofogh-opheen-period-pain-14") assert.equal(r.packagePhotoUrl, "https://ofoghdarou.com/_m/3dfecaac3fc95459.webp");
     else if (r.id === "library-manufacturer-hakim-tejarat-cynacare-300mg-30") assert.equal(r.packagePhotoUrl, "https://hakimtejarat.com/fa/wp-content/uploads/2023/06/H.T.S-CynaCare-30-Caps.jpg");
     else if (r.id === "library-manufacturer-hakim-tejarat-liveraid-600mg-30") assert.equal(r.packagePhotoUrl, "https://hakimtejarat.com/fa/wp-content/uploads/2020/01/LiverAid.jpg");
     else if (r.id === "library-manufacturer-hakim-tejarat-donnacare-500mg-30") assert.equal(r.packagePhotoUrl, "https://hakimtejarat.com/fa/wp-content/uploads/2023/06/Hakim-Tejarat-Sahand-Donna-Care-30-Capsules.jpg");
